@@ -104,6 +104,7 @@ class DistrictOfColumbia(State):
         resp = checked_requests.get(
             "https://lims.dccouncil.gov/api/v2/PublicData/CouncilPeriods",
             headers=headers,
+            timeout=60,
         )
         resp.raise_for_status()
         sessions = []
