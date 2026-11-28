@@ -595,6 +595,10 @@ class VoteList(Utf8HtmlMixin, HtmlPage):
                 vote.set_count(VOTES_MAPPINGS.get(name, "other"), value)
 
             votes_members_url = CSS(".panelAllVoters a").match_one(row).get("href")
+            # OPEN-965: NELIS gives every vote its own address (GetBillVoteMembers?voteKey=N,
+            # under the session's folder), so that address is the vote's key. Without one the
+            # importer matches on motion text + date, which is why the "(2)" suffix above exists.
+            vote.dedupe_key = votes_members_url
             yield VoteMembers(vote, source=votes_members_url)
 
 
