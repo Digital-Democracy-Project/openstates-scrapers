@@ -129,6 +129,17 @@ def test_every_vote_key_is_the_votes_own_nelis_address():
     ]
 
 
+def test_every_vote_in_every_fixture_is_keyed_on_its_own_all_voters_address():
+    # the page lists each vote's "All" members link in vote order; the key must be exactly that link
+    for path in KEY_FIXTURES:
+        html = path.read_text(encoding="utf-8")
+        hrefs = lxml.html.fromstring(html).xpath(
+            "//*[contains(@class,'panelAllVoters')]//a/@href"
+        )
+        assert [v.dedupe_key for v in _votes(html)] == hrefs
+        assert len(hrefs) >= 2
+
+
 def test_keys_are_never_repeated_across_the_fixtures_and_sessions():
     keys = _all_keys()
     assert len(keys) == 9 and all(keys)
