@@ -102,3 +102,67 @@ def test_vote_result_reads_nelis_text_first_and_the_count_only_when_it_is_silent
     assert vote_result("", 10, 8) == "pass"
     assert vote_result("", 8, 10) == "fail"
     assert vote_result(None, 5, 5) == "fail"
+
+
+# OPEN-965: every vote's dedupe_key is the address NELIS gives that vote (voteKey is the vote's own
+# number, under the session's folder), not anything built from the motion text.
+KEY_FIXTURES = [
+    FIXTURE,
+    FIXTURES / "ab5_2025special36_final_passage.html",
+    FIXTURES / "sb10_2025special36_final_passage.html",
+    FIXTURES / "82nd2023_9545_final_passage.html",
+]
+
+
+def _all_keys():
+    return [
+        v.dedupe_key for path in KEY_FIXTURES for v in _votes(path.read_text("utf-8"))
+    ]
+
+
+def test_every_vote_key_is_the_votes_own_nelis_address():
+    votes = _votes(FIXTURE.read_text(encoding="utf-8"))
+    assert [v.dedupe_key for v in votes] == [
+        "/App/NELIS/REL/36th2025Special/Bill/GetBillVoteMembers"
+        f"?voteKey={key}&voteResultPanel=All"
+        for key in (13583, 13596, 13594)
+    ]
+
+
+def test_every_vote_in_every_fixture_is_keyed_on_its_own_all_voters_address():
+    # the page lists each vote's "All" members link in vote order; the key must be exactly that link
+    for path in KEY_FIXTURES:
+        html = path.read_text(encoding="utf-8")
+        hrefs = lxml.html.fromstring(html).xpath(
+            "//*[contains(@class,'panelAllVoters')]//a/@href"
+        )
+        assert [v.dedupe_key for v in _votes(html)] == hrefs
+        assert len(hrefs) >= 2
+
+
+def test_keys_are_never_repeated_across_the_fixtures_and_sessions():
+    keys = _all_keys()
+    assert len(keys) == 9 and all(keys)
+    assert len(set(keys)) == len(keys)
+    # the 2023 regular session and the 2025 special session sit in different folders
+    assert any("/82nd2023/" in k for k in keys) and any(
+        "/36th2025Special/" in k for k in keys
+    )
+
+
+def test_two_same_day_same_motion_votes_get_two_keys_and_keys_are_stable():
+    # make the three AB 4 votes one motion on one day (the "(2)" case the scraper pads)
+    html = FIXTURE.read_text(encoding="utf-8")
+    for old in ("Assembly (1st Reprint)", "Senate (3rd Reprint)"):
+        html = html.replace(old, "Senate (4th Reprint)")
+    for old in ("Sunday, November 16, 2025", "Tuesday, November 18, 2025"):
+        html = html.replace(old, "Wednesday, November 19, 2025")
+    first, second = _votes(html), _votes(html)
+    assert [v.motion_text for v in first] == [
+        "Senate (4th Reprint)",
+        "Senate (4th Reprint) (2)",
+        "Senate (4th Reprint) (3)",
+    ]
+    keys = [v.dedupe_key for v in first]
+    assert len(set(keys)) == 3
+    assert keys == [v.dedupe_key for v in second]
