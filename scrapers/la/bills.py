@@ -344,6 +344,10 @@ class LABillScraper(Scraper, LXMLMixin):
             vote.extras[
                 "senate-rollcall-num" if chamber == "upper" else "house-rollcall-num"
             ] = number.group(1)
+        # OPEN-966: every Louisiana vote is its own document, ViewDocument.aspx?d=<id>, and the id is
+        # one counter across sessions, chambers and bills. That address is the vote's key. Without one
+        # the importer matches on motion text + date + chamber (core vote_events.py).
+        vote.dedupe_key = url
         vote.add_source(url)
         yield vote
 
