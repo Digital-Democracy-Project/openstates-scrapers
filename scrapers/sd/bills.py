@@ -305,9 +305,19 @@ class SDBillScraper(Scraper, LXMLMixin):
                     )
                     full_action.append(f"Amendment {version_name}")
 
+            # The API names the house of an action in ActionCommittee.Body ("S" or "H"; "J" is a joint
+            # committee). That is what files "Signed by the President" under the Senate after the House
+            # has acted; the first-reading switch above is only the fallback when no Body is given, and
+            # the Governor's signature stays the executive's (OPEN-1010).
+            body = (action["ActionCommittee"] or {}).get("Body")
+            if actor == "executive":
+                action_chamber = actor
+            else:
+                action_chamber = {"S": "upper", "H": "lower"}.get(body, actor)
+
             description = " ".join(full_action)
             action_instance = bill.add_action(
-                description, date, chamber=actor, classification=atypes
+                description, date, chamber=action_chamber, classification=atypes
             )
             if committee:
                 action_instance.add_related_entity(
