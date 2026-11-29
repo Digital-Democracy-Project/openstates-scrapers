@@ -1,3 +1,5 @@
+from datetime import date
+
 from .bills import SCBillScraper
 from .events import SCEventScraper
 from openstates.scrape import State
@@ -5,6 +7,17 @@ import requests
 import lxml.html
 
 settings = {"SCRAPELIB_RPM": 30}
+
+# OPEN-1009: the legislature's session list (billsearch.php) has offered "127 - (2027-2028)" since
+# before 2026-11-29. As with Arizona's and New Mexico's 2027 sessions, 127 becomes the active
+# session on its start date and 126 stops being active then; until then 126 stays the only active
+# one. Read once per run.
+# UNCONFIRMED: no legislature page we hold gives 127's dates. The start is the second Tuesday of
+# January (the rule behind 2025-01-14, 2023-01-10, 2021-01-12), and the end is the second Thursday
+# of May (the rule behind 2025-05-08); a single read of the 2027 session calendar on
+# scstatehouse.gov would confirm both.
+SESSION_127_START = "2027-01-12"
+SESSION_127_STARTED = date.today() >= date.fromisoformat(SESSION_127_START)
 
 
 class SouthCarolina(State):
@@ -78,7 +91,17 @@ class SouthCarolina(State):
             "name": "2025-2026 Regular Session",
             "start_date": "2025-01-14",
             "end_date": "2025-05-08",
-            "active": True,
+            "active": not SESSION_127_STARTED,
+        },
+        {
+            "_scraped_name": "127 - (2027-2028)",
+            "classification": "primary",
+            "identifier": "2027-2028",
+            "name": "2027-2028 Regular Session",
+            # UNCONFIRMED start and end (see SESSION_127_START above)
+            "start_date": SESSION_127_START,
+            "end_date": "2027-05-13",
+            "active": SESSION_127_STARTED,
         },
     ]
     ignored_scraped_sessions = [
