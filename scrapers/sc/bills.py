@@ -137,8 +137,15 @@ def get_index_url(session, chamber, chamber_letter):
         "2019-2020-upper": "20201101152857",
         "2021-2022-lower": "20221110101038",
         "2021-2022-upper": "20221110101352",
-        # TODO: Add archive id values for both chambers for outgoing session
-        #  during transition between sessions (Upcoming: Nov or Dec 2024).
+        # OPEN-1013: id from the Wayback availability lookup (timestamp=20241101) read
+        #  2026-11-29. The snapshot page itself was NOT opened, so it is not confirmed
+        #  that it lists the full 2023-2024 session.
+        "2023-2024-lower": "20241126230616",
+        # TODO (OPEN-1013): still needed before session 127 starts on 2027-01-12 (the live
+        #  index then lists 127's bills). The availability lookup (read 2026-11-29) returned
+        #  these snapshots, none confirmed to list the full session, so none is added:
+        #  2023-2024-upper 20241012085424 (October, not November);
+        #  2025-2026-lower 20261031164902 (October); 2025-2026-upper 20260814162254 (August).
     }
 
     web_archive_id = web_archive_ids.get(f"{session}-{chamber}", None)
