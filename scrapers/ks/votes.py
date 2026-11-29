@@ -4,7 +4,7 @@ import time
 
 import lxml.html
 
-from classify_motion import classify_motion
+from classify_motion import classify_motion, yes_is_against
 from openstates.scrape import Scraper, VoteEvent
 
 
@@ -221,6 +221,11 @@ class KSVoteScraper(Scraper):
             result="pass" if yes_count > no_count else "fail",
             classification=classify_motion("ks", action),
         )
+
+        # A YES on the report's rejection is a vote against the bill (Maine, North
+        # Carolina): the broker's scorecards turn each member's round for it.
+        if yes_is_against("ks", action):
+            vote.extras["ddp_yes_is_against"] = True
 
         vote.dedupe_key = link
 
