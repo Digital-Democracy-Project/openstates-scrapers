@@ -94,7 +94,7 @@ def test_a_numbered_bill_is_labelled_as_before(folder, name, identifier, label):
 def test_a_draft_request_is_kept_and_labelled_as_what_it_is():
     (bill,) = scrape([draft_row()])
 
-    assert bill.identifier == "LC 382"  # the scrape object spaces it, as stored
+    assert bill.identifier == "LC0382"  # the importer spaces it when storing ("LC 382")
     assert bill.classification == ["draft request"]
     # kept as it was scraped: its chamber, its title and its drafting statuses are unchanged
     assert json.loads(bill.from_organization[1:]) == {"classification": "legislature"}
@@ -106,10 +106,8 @@ def test_a_numbered_bill_still_links_to_its_draft():
     (bill,) = scrape([bill_row("mt_open694", "HB228")])
 
     related = [(r["identifier"], r["relation_type"]) for r in bill.related_bills]
-    # the link carries the draft number exactly as the API gives it
-    assert related == [
-        (bill_row("mt_open694", "HB228")["draft"]["draftNumber"], "replaces")
-    ]
+    # the draft number the API gives ("LC3417"), as add_related_bill spaces it
+    assert related == [("LC 3417", "replaces")]
 
 
 def test_a_page_with_both_labels_each_item_by_whether_it_has_a_number():
@@ -123,7 +121,7 @@ def test_a_page_with_both_labels_each_item_by_whether_it_has_a_number():
 
     assert labels == [
         ("HB 228", ["bill"]),
-        ("LC 1", ["draft request"]),
+        ("LC0001", ["draft request"]),
         ("SB 285", ["bill"]),
     ]
 
@@ -137,7 +135,58 @@ def test_a_draft_that_got_a_number_is_a_numbered_bill_not_a_draft():
 
     (draft,), (bill,) = scrape([before]), scrape([after])
 
-    assert (draft.identifier, draft.classification) == ("LC 382", ["draft request"])
+    assert (draft.identifier, draft.classification) == ("LC0382", ["draft request"])
     assert (bill.identifier, bill.classification) == ("HB 41", ["bill"])
-    # the draft the bill replaces is the draft record, named by the number the API gives
-    assert bill.related_bills[0]["identifier"] == "LC0382"
+    # the draft the bill replaces is the draft record the earlier scrape stored (LC 382 once spaced)
+    assert bill.related_bills[0]["identifier"] == "LC 382"
+
+
+# the archive API (sessions up to 2023) has the same two kinds of item
+
+
+class ArchiveScraper(ListScraper):
+    results_per_page = 50
+    mt_session_id = 20231
+
+    def scrape_archive_actions(self, *args, **kwargs):
+        return iter(())
+
+    def scrape_archive_extras(self, *args, **kwargs):
+        pass
+
+    def scrape_archive_subjects(self, *args, **kwargs):
+        pass
+
+
+def scrape_archive(monkeypatch, rows):
+    import mt.bills
+
+    class Response:
+        def json(_):
+            # the archive scraper asks for the next page while totalPages > the page number
+            return {"bills": {"content": rows, "totalPages": 0}}
+
+    monkeypatch.setattr(mt.bills.requests, "post", lambda *a, **k: Response())
+    return [
+        b
+        for b in ArchiveScraper([]).scrape_archive_list_page("2023", 0)
+        if isinstance(b, Bill)
+    ]
+
+
+def test_an_archive_draft_request_is_labelled_and_a_numbered_bill_is_not(monkeypatch):
+    numbered = json.load(
+        open(os.path.join(FIXTURES, "mt_open694", "archive-2023-HB95.json"))
+    )
+    draft = copy.deepcopy(
+        numbered
+    )  # constructed: the same row before a number is assigned
+    draft["billNumber"] = None
+    draft["billType"] = None
+
+    labels = [
+        (b.identifier, b.classification)
+        for b in scrape_archive(monkeypatch, [numbered, draft])
+    ]
+
+    assert labels == [("HB 95", ["bill"]), ("LC0440", ["draft request"])]
