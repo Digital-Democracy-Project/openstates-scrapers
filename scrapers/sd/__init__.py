@@ -1,9 +1,24 @@
 import json
+from datetime import date
+
 import requests
 
 from .bills import SDBillScraper
 from .events import SDEventScraper
 from openstates.scrape import State
+
+# OPEN-1016: sdlegislature.gov's own Sessions list (https://sdlegislature.gov/api/Sessions/) has
+# offered the 2027 session (SessionId 174, "One Hundred-Second", StartDate 2027-01-12, not
+# special) since 2026-11-05. As with Arizona's and New Mexico's 2027 sessions, 2027 becomes the
+# active session on its start date and 2026 stops being active then; until then 2026 stays the
+# only active one. Read once per run.
+# UNCONFIRMED end date: the list gives a start but no end. The end is the last Monday of March,
+# the rule behind 2013-03-25, 2015-03-30, 2017-03-27, 2021-03-29, 2023-03-27 and 2025-03-31 (the
+# odd-year sessions; 2019 ended on Friday 03-29, so the rule is not exact). The 102nd Session's
+# legislative calendar on sdlegislature.gov (exact URL not checked) would confirm it; not read,
+# no live request was made.
+SESSION_2027_START = "2027-01-12"
+SESSION_2027_STARTED = date.today() >= date.fromisoformat(SESSION_2027_START)
 
 
 class SouthDakota(State):
@@ -216,7 +231,17 @@ class SouthDakota(State):
             "name": "2026 Regular Session",
             "start_date": "2026-01-14",
             "end_date": "2026-03-31",
-            "active": True,
+            "active": not SESSION_2027_STARTED,
+        },
+        {
+            "_scraped_name": "2027",
+            "classification": "primary",
+            "identifier": "2027",
+            "name": "2027 Regular Session",
+            # start from the legislature's Sessions list; UNCONFIRMED end (see above)
+            "start_date": SESSION_2027_START,
+            "end_date": "2027-03-29",
+            "active": SESSION_2027_STARTED,
         },
     ]
     ignored_scraped_sessions = []
