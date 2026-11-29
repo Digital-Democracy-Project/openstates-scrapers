@@ -13,6 +13,7 @@ class Ohio(State):
     legislative_sessions = [
         {
             "_scraped_name": "131st (2015-2016)",
+            "classification": "primary",
             "identifier": "131",
             "name": "131st Legislature (2015-2016)",
             "start_date": "2015-01-05",
@@ -20,6 +21,7 @@ class Ohio(State):
         },
         {
             "_scraped_name": "132nd (2017-2018)",
+            "classification": "primary",
             "identifier": "132",
             "name": "132st Legislature (2017-2018)",
             "start_date": "2017-01-02",
@@ -27,6 +29,7 @@ class Ohio(State):
         },
         {
             "_scraped_name": "133rd (2019-2020)",
+            "classification": "primary",
             "identifier": "133",
             "name": "133rd Legislature (2019-2020)",
             "start_date": "2019-01-07",
@@ -34,6 +37,7 @@ class Ohio(State):
         },
         {
             "_scraped_name": "134th (2021-2022)",
+            "classification": "primary",
             "identifier": "134",
             "name": "134th Legislature (2021-2022)",
             "start_date": "2021-01-04",
@@ -52,6 +56,7 @@ class Ohio(State):
         },
         {
             "_scraped_name": "135th (2023-2024)",
+            "classification": "primary",
             "identifier": "135",
             "name": "135th Legislature (2023-2024)",
             "start_date": "2023-01-02",
@@ -60,6 +65,7 @@ class Ohio(State):
         },
         {
             "_scraped_name": "136th (2025-2026)",
+            "classification": "primary",
             "identifier": "136",
             "name": "136th Legislature (2025-2026)",
             "start_date": "2025-01-06",

@@ -90,6 +90,23 @@ read on 2026-11-17:
   no special session, so every session is regular; the page does not say whether a special
   session is held inside a General Assembly, and gives no dates (the scraper's are upstream's,
   not checked here). Its 127th (2027-2028) entry is not in the scraper's list yet.
+* South Dakota (OPEN-996, read 2026-11-29): the session list the scraper reads
+  (sdlegislature.gov/api/Sessions/, 44 entries) flags each session with SpecialSession: true for
+  2011s, 2017s, 2018s, 2020s, 2021r, 2021i and 2025s, false for the rest. 2025s had no
+  classification before; every other primary entry had none either. The list gives only a start
+  date: 2015, 2021r, 2021i, 2025s and 2026 differ from the scraper's (upstream's, left as they
+  are), and 2021r and 2021i overlap. Its 2027 entry (visible since 2026-11-05) is not in the
+  scraper's list yet.
+* Ohio (OPEN-996, not read today: legislature.ohio.gov answered 403, so no retry): the scraper's
+  own list takes its names from the legislature's general-assembly menu, which labels the one
+  special session "135th - Special Session (2024)" (135S1) and every other entry a numbered,
+  two-year General Assembly. Not confirmed against the legislature's page on 2026-11-29. 135S1
+  sits inside the 135th's dates.
+* West Virginia (OPEN-996, not read today: wvlegislature.gov gave no response, so no retry): the
+  classification is the scraper's own, each entry named "Regular Session" or "Nth Special
+  Session" in the list the Bill Status year menu feeds. Not confirmed against the legislature's
+  page on 2026-11-29. 20221S (2021-02-10 to 2022-01-11) covers 2021's regular session and three
+  other special sessions, and 20222S and 20223S overlap; those dates are upstream's and left.
 * Virginia: LIS (lis.virginia.gov GetSessionListAsync), SessionType "Special".
 * Washington: leg.wa.gov lists only two-year bienniums, which are regular sessions; its special
   sessions are not separate sessions there.
@@ -228,8 +245,28 @@ SPECIAL = {
         "2026S1",
     },
     "ri": set(),
+    "oh": {"135S1"},
     "sc": set(),
+    "sd": {"2011s", "2017s", "2018s", "2020s", "2021r", "2021i", "2025s"},
     "wa": set(),
+    "wv": {
+        "20161S",
+        "20171S",
+        "20172S",
+        "20181S",
+        "20182S",
+        "20191S",
+        "20211S",
+        "20212S",
+        "20213S",
+        "20221S",
+        "20222S",
+        "20223S",
+        "20224S",
+        "20231S",
+        "20241S",
+        "20242S",
+    },
     "wy": {"2020S1", "2021S1"},
 }
 
