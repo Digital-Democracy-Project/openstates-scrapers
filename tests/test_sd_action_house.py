@@ -108,19 +108,20 @@ def test_constructed_bodies(body_value, origin, expected):
 
 def test_the_passage_actions_reach_the_stage_rule_in_the_senate_then_house_order():
     # 604aaf (2026): a Senate bill. What the broker's stage rule reads is the chamber of each passage action in
-    # order: the Senate's floor Do Pass, the House's, then the two signatures (the President's, the Speaker's).
+    # order: the Senate's floor Do Pass, then the House's (the signatures are not passage actions: OPEN-1012).
     pairs = scrape(
         load(os.path.join(FIXTURES, "actions_2026_first_reading_house_604aaf.json"))
     )
 
-    passage = [chamber for r, chamber in pairs if _is_passage(r)]
-    assert passage == ["upper", "lower", "upper", "lower"]
+    passage = [chamber for r, chamber in pairs if _is_floor_passage(r)]
+    assert passage == ["upper", "lower"]
 
 
-def _is_passage(raw):
-    text = raw["StatusText"] or ""
+def _is_floor_passage(raw):
     committee = (raw["ActionCommittee"] or {}).get("Name") or ""
     floor = bool(re.match(r"(Senate|House of Representatives)", committee))
-    return (text == "Do Pass" and floor and raw["Result"] == "P") or re.match(
-        r"Signed by the (President|Speaker)", text
+    return (
+        raw["StatusText"] in ("Do Pass", "Do Pass Amended")
+        and floor
+        and raw["Result"] == "P"
     )

@@ -162,7 +162,10 @@ class SDBillScraper(Scraper, LXMLMixin):
                 atypes.append("introduction")
                 atypes.append("reading-1")
 
-            if action_text == "Do Pass":
+            # A floor vote that passes the bill is its passage, with or without amendments; the
+            # presiding officers' signatures on the enrolled bill are not (as Nebraska and Washington,
+            # OPEN-1012). A committee's "Do Pass" is a committee-passage.
+            if action_text in ("Do Pass", "Do Pass Amended"):
                 if action["ActionCommittee"] is not None and re.match(
                     r"(Senate|House of Representatives)",
                     action["ActionCommittee"]["Name"],
@@ -214,12 +217,6 @@ class SDBillScraper(Scraper, LXMLMixin):
 
             if "vetoed by the governor" in action_text.lower():
                 atypes.append("executive-veto")
-
-            if "signed by the president" in action_text.lower():
-                atypes.append("passage")
-
-            if "signed by the speaker" in action_text.lower():
-                atypes.append("passage")
 
             if "signed by the governor" in action_text.lower():
                 atypes.append("executive-signature")
