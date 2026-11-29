@@ -809,12 +809,16 @@ jurisdictions:
   # as the second field (as va does); the bill_action list wins first. Only a floor "Do Pass" / "Do Pass Amended"
   # is passage (a lost one too: the label says what the vote is, the result says it failed). Read on the 76 saved
   # vote pages of 2026 and 2025 SB 1-10 (OPEN-989 measurement): 30 floor and 30 committee "Do Pass" votes. Everything
-  # else ("Deferred to ...", "Tabled", "Motion to amend", "Conference Committee Report adopted", "Placed on calendar
-  # pursuant to JR 6F-6") stays unlabelled; the scraper labels "Concurred in amendments" "amendment" after this returns [].
+  # else ("Deferred to ...", "Tabled", "Motion to amend", "Placed on calendar pursuant to JR 6F-6") stays
+  # unlabelled; the scraper labels "Concurred in amendments" "amendment" after this returns [].
+  # OPEN-1003 (Ramon's vote rule, 2026-11-24, OPEN-714): the whole House or Senate adopting a conference committee's
+  # report is passage, as in va, nc, me and md. The same motion at a conference committee's own location ("3 A")
+  # is a committee vote and goes to committee_passage above, never passage (the scraper skips it first, OPEN-989).
   sd:
     bill_action:
       committee_passage:
-        - '^(?!(senate|house of representatives): ).+: do pass'   # any location but the whole chamber
+        - '^(?!(senate|house of representatives): ).+: (do pass|conference committee report adopted$)'   # any location but the whole chamber (a conference committee's own vote, location "3 A", is skipped by the scraper before this runs)
     passage:
       - '^do pass'                               # "Do Pass", "Do Pass Amended" on the floor (the location rule above took the committees)
+      - '^conference committee report adopted$'  # OPEN-1003: the whole House or Senate adopting a conference report (the last vote on the bill; as va, nc, me, md)
     default: null                                # anything not seen stays unclassified, never passage
