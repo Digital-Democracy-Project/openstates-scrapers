@@ -772,3 +772,21 @@ jurisdictions:
       - '^(senate|house) vote to override veto$' # "Senate vote to override veto" (2025 S 1023): a whole-bill override counts (Ramon, OPEN-677); a line-item one does not match
       - '^motion to reconsider\s+passed$'        # the row above a text-less tally: the re-vote on the bill after a reconsider motion carried (2026 H 760, Senate, failed 15-20); a roll call on the motion itself ("Motion to reconsider –") does not match
     default: null                                # an unseen text stays unclassified
+
+  # OPEN-1001 (South Dakota, gate E). The motion text is the vote page's StatusText (sdlegislature.gov/api/Votes/<id>)
+  # and the vote's location is its actionLog.FullName: "Senate" or "House of Representatives" for a floor vote, a
+  # standing committee's name ("House Transportation", "Senate Judiciary", "Joint Committee on Appropriations")
+  # otherwise. South Dakota lists committee votes in the same list as floor votes and the motion text is the same
+  # ("Do Pass", "Do Pass Amended"), so the location decides. The sd scraper hands classify_motion "<location>: <motion>"
+  # as the second field (as va does); the bill_action list wins first. Only a floor "Do Pass" / "Do Pass Amended"
+  # is passage (a lost one too: the label says what the vote is, the result says it failed). Read on the 76 saved
+  # vote pages of 2026 and 2025 SB 1-10 (OPEN-989 measurement): 30 floor and 30 committee "Do Pass" votes. Everything
+  # else ("Deferred to ...", "Tabled", "Motion to amend", "Conference Committee Report adopted", "Placed on calendar
+  # pursuant to JR 6F-6") stays unlabelled; the scraper labels "Concurred in amendments" "amendment" after this returns [].
+  sd:
+    bill_action:
+      committee_passage:
+        - '^(?!(senate|house of representatives): ).+: do pass'   # any location but the whole chamber
+    passage:
+      - '^do pass'                               # "Do Pass", "Do Pass Amended" on the floor (the location rule above took the committees)
+    default: null                                # anything not seen stays unclassified, never passage

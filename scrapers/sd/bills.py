@@ -5,6 +5,7 @@ from collections import Counter
 from openstates.scrape import Scraper, Bill, VoteEvent
 from openstates.exceptions import EmptyScrape
 
+from classify_motion import classify_motion
 from utils import LXMLMixin
 
 # via https://sdlegislature.gov/api/Sessions
@@ -381,15 +382,16 @@ class SDBillScraper(Scraper, LXMLMixin):
 
             passed = yes_count > no_count
 
-            if motion.startswith("Do Pass"):
-                vtype = "passage"
-            elif motion == "Concurred in amendments":
+            # OPEN-1001: "Do Pass" is passage only on the floor of the whole House or Senate;
+            # a committee's "Do Pass" is "committee-passage". The rule is the "sd" block of
+            # config/motion_classification.yaml. It decides by location, so the location goes
+            # in front of the motion as the second field (Virginia's mechanism).
+            vtype = classify_motion("sd", motion, bill_action=f"{location}: {motion}")
+            if not vtype and motion == "Concurred in amendments":
                 vtype = "amendment"
             # commenting out until we add these back to OS-core
             # elif motion == "Veto override":
             #     vtype = "veto-override"
-            else:
-                vtype = []
 
             # SD sometimes records one roll call under two VoteIds (e.g. a motion
             # restated in the minutes after a failed substitute motion), so skip
