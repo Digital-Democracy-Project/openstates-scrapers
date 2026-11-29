@@ -349,13 +349,6 @@ class SDBillScraper(Scraper, LXMLMixin):
         page = self.get(url).json()
 
         location = page["actionLog"]["FullName"]
-        if page["actionLog"].get("ConferenceCommitteeId"):
-            # OPEN-989: a conference committee's own vote (motion to amend, adopting its
-            # report) names the committee, not a chamber ("3 A" = conference committee 3,
-            # 6 members). It is a committee vote, not a floor vote, so it is not imported;
-            # the floor votes adopting the report are separate votes and are kept.
-            self.skip_vote("conference committee", location, url)
-            return
         if location:
             if "House" in location:
                 chamber = "lower"
@@ -363,6 +356,14 @@ class SDBillScraper(Scraper, LXMLMixin):
                 chamber = "upper"
             elif "Joint" in location:
                 chamber = "legislature"
+            elif page["actionLog"].get("ConferenceCommitteeId"):
+                # OPEN-989: a conference committee's own vote (motion to amend, adopting its
+                # report) names the committee ("3 A"), not a chamber. It is a committee vote,
+                # not a floor vote, so it is not imported. The id alone is not enough: the
+                # API also sets it on real floor votes (2025 SB 8, House 52-18), which name
+                # their chamber and are kept above.
+                self.skip_vote("conference committee", location, url)
+                return
             else:
                 self.skip_vote("location names no chamber", location, url)
                 return

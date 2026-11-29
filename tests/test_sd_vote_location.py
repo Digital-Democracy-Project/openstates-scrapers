@@ -81,3 +81,14 @@ def test_location_with_no_chamber_counted_separately():
     votes, scraper = run(page)
     assert votes == []
     assert scraper.skipped_votes == {"location names no chamber": 1}
+
+
+def test_floor_vote_carrying_a_conference_id_kept():
+    # 2025 SB 8: a House floor vote (52-18) the API tags with ConferenceCommitteeId 331
+    page = load("vote_82049_house_floor_with_conference_id")
+    assert page["actionLog"]["ConferenceCommitteeId"]
+    votes, scraper = run(page)
+    assert [(chamber(v), v.motion_text) for v in votes] == [
+        ("lower", "Do Pass Amended")
+    ]
+    assert not scraper.skipped_votes
