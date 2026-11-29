@@ -190,3 +190,25 @@ def test_an_archive_draft_request_is_labelled_and_a_numbered_bill_is_not(monkeyp
     ]
 
     assert labels == [("HB 95", ["bill"]), ("LC0440", ["draft request"])]
+
+
+def test_a_scraped_draft_request_passes_the_scrape_schema():
+    # os-update runs strict: save_object validates each Bill against openstates-core's closed label list, so a label
+    # core does not list ends the whole Montana scrape at its first draft (needs core's "draft request", OPEN-1015)
+    (draft,) = scrape([draft_row()])
+    (numbered,) = scrape([bill_row("mt_open694", "HB228")])
+
+    draft.validate()
+    numbered.validate()
+
+
+def test_an_archive_draft_request_passes_the_scrape_schema(monkeypatch):
+    numbered = json.load(
+        open(os.path.join(FIXTURES, "mt_open694", "archive-2023-HB95.json"))
+    )
+    draft = copy.deepcopy(numbered)  # constructed, as above
+    draft["billNumber"] = None
+    draft["billType"] = None
+
+    for bill in scrape_archive(monkeypatch, [numbered, draft]):
+        bill.validate()
