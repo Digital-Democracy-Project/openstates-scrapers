@@ -13,9 +13,10 @@ import types
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scrapers"))
 
+import lxml.html  # noqa: E402
 import pytest  # noqa: E402
 
-from classify_motion import classify_motion  # noqa: E402
+from classify_motion import classify_motion, yes_is_against  # noqa: E402
 from ks.votes import KSVoteScraper  # noqa: E402
 
 FIXTURES = os.path.join(os.path.dirname(__file__), "fixtures", "ks_open1002")
@@ -51,7 +52,10 @@ def run(list_html):
 # the list's 20 rows in page order: (Action as printed, label)
 LIST_ROWS = [
     ("Conference Committee Report was adopted;", ["passage"]),
-    ("Motion to not adopt Conference Committee Report passed; (Bill is killed)", []),
+    (
+        "Motion to not adopt Conference Committee Report passed; (Bill is killed)",
+        ["passage"],
+    ),
     ("Motion to concur with amendments failed;", ["passage"]),
     ("Conference Committee Report was adopted;", ["passage"]),
     ("Conference Committee Report was adopted;", ["passage"]),
@@ -140,12 +144,18 @@ def test_a_row_without_an_action_stays_unlabelled():
         # constructed (no line-item wording is in the saved sample): an override that names a line item is not passage
         ("Motion to override line item veto prevailed;", []),
         ("Motion to override veto of line items prevailed;", []),
-        # not counted: the report's rejection (direction reversed), the motion that moves a bill to its vote, an
-        # amendment, anything no rule names, no text
+        # the report's rejection: a vote on the bill with the direction reversed (yes_is_against, see below)
         (
             "Motion to not adopt Conference Committee Report passed; (Bill is killed)",
-            [],
+            ["passage"],
         ),
+        # constructed (not in the saved sample): the same motion lost
+        ("Motion to not adopt Conference Committee Report failed;", ["passage"]),
+        # the Senate's roll call passing one bill on the consent calendar
+        ("Consent Calendar Passed", ["passage"]),
+        # not counted: a confirmation of an appointment (not a bill), the motion that moves a bill to its vote, an
+        # amendment, anything no rule names, no text
+        ("Final Action - Appointment confirmed;", []),
         ("Motion to advance to Emergency Final Action failed;", []),
         ("Committee of the Whole - Amendment by Rep. Smith was rejected;", []),
         ("Committee of the Whole - Be passed as amended;", []),
@@ -155,3 +165,98 @@ def test_a_row_without_an_action_stays_unlabelled():
 )
 def test_the_ks_wordings(text, expected):
     assert classify_motion("ks", text) == expected
+
+
+NOT_ADOPT = "Motion to not adopt Conference Committee Report"
+
+
+def test_only_the_reports_rejection_is_marked_yes_is_against():
+    votes, _ = run(read("votes_list_page1.html"))
+
+    marked = [
+        action
+        for vote, (action, _) in zip(votes, LIST_ROWS)
+        if vote.extras.get("ddp_yes_is_against")
+    ]
+    assert len(marked) == 1 and marked[0].startswith(NOT_ADOPT)
+
+
+def test_yes_is_against_covers_the_motion_whichever_way_it_went():
+    assert yes_is_against("ks", NOT_ADOPT + " passed; (Bill is killed)")
+    assert yes_is_against("ks", NOT_ADOPT + " failed;")
+    assert not yes_is_against("ks", "Conference Committee Report was adopted;")
+    assert not yes_is_against("ks", "Motion to concur with amendments failed;")
+    assert not yes_is_against("ks", "")
+
+
+# the 100 rows of five pages read across the session (page 20, 35, 50, 62, 72 of 75; 16 days of 2025 and 2026): the
+# wording of each row, numbers and names taken out, and the label it must get
+REGULAR_SESSION_PAGES = [20, 35, 50, 62, 72]
+WORDING_LABELS = {
+    "Final Action - Passed as amended;": ["passage"],
+    "Emergency Final Action - Passed as amended;": ["passage"],
+    "Final Action - Passed;": ["passage"],
+    "Concurred with amendments;": ["passage"],
+    "Emergency Final Action - Passed;": ["passage"],
+    "Final Action - Appointment confirmed;": [],
+    "Emergency Final Action - Substitute passed;": ["passage"],
+    "Consent Calendar Passed": ["passage"],
+    "Committee of the Whole - Amendment by was rejected;": [],  # the member is not in the cell text
+    "Conference Committee Report was adopted;": ["passage"],
+    "Motion to override veto prevailed;": ["passage"],
+    "Emergency Final Action - Adopted;": ["passage"],
+    "Final Action - Substitute passed as amended;": ["passage"],
+    "Emergency Final Action - Substitute passed as amended;": ["passage"],
+    "Concurred with amendments in conference;": ["passage"],
+    "Emergency Final Action - Substitute adopted;": ["passage"],
+    "Final Action - Adopted as amended by required N/N Majority;": ["passage"],
+    "Final Action - Adopted;": ["passage"],
+    "Final Action - Substitute passed;": ["passage"],
+}
+
+
+def normal(action):
+    return re.sub(r"\d+", "N", action)
+
+
+def regular_session_rows():
+    for page in REGULAR_SESSION_PAGES:
+        html = read(f"votes_list_page{page}.html")
+        votes, _ = run(html)
+        actions = [
+            re.sub(
+                r"\s+", " ", row.xpath("string(.//td[@data-label='Action'])")
+            ).strip()
+            for row in lxml.html.fromstring(html).xpath("//tr[@data-href]")
+        ]
+        assert len(votes) == len(actions) == 20
+        yield from zip(actions, votes)
+
+
+def test_every_regular_session_row_gets_the_label_its_wording_names():
+    rows = list(regular_session_rows())
+
+    assert len(rows) == 100
+    assert {normal(a) for a, _ in rows} == set(
+        WORDING_LABELS
+    )  # no wording the table does not know
+    for action, vote in rows:
+        assert vote.motion_classification == WORDING_LABELS[normal(action)], action
+    assert sum(v.motion_classification == ["passage"] for _, v in rows) == 87
+
+
+def test_the_regular_session_has_no_committee_or_other_committee_of_the_whole_roll_call():
+    # what the read showed: the votes list holds floor Final Action, concurrence, consent calendar, conference and
+    # veto roll calls, and Committee of the Whole only for amendments
+    rows = list(regular_session_rows())
+
+    assert not [
+        a
+        for a, _ in rows
+        if "committee of the whole" in a.lower() and "amendment" not in a.lower()
+    ]
+    assert not [
+        a
+        for a, _ in rows
+        if a.lower().startswith("committee") and "amendment by" not in a.lower()
+    ]

@@ -258,23 +258,30 @@ jurisdictions:
   # OPEN-1002 (Kansas, gate E). A Kansas roll call's own page carries only the bill's short title, so the vote is
   # named by the Action column of the votes list the scraper already reads ("Conference Committee Report was
   # adopted;", "Motion to concur with amendments failed;"; that text is matched here, not the title). Rules written
-  # from the 20 rows of the list read 2026-04-10/11 (one end-of-session day) and the 24 saved bills' tallied actions;
-  # a regular-session day (Final Action, Committee of the Whole) is not in the saved sample, so a wording no rule
-  # names stays unlabelled. Scorecard rule (Ramon, OPEN-714): every up-or-down roll call on a bill counts, the latest
+  # from the 20 rows of the list read 2026-04-10/11 (an end-of-session day), 100 rows of five pages across the session
+  # (OPEN-1008: 16 days of 2025 and 2026: Final Action, concurrence, consent calendar, Committee of the Whole
+  # amendment votes; the list has no committee roll call and no other Committee of the Whole one), and the 24 saved
+  # bills' tallied actions; a wording no rule names stays unlabelled. Scorecard rule (Ramon, OPEN-714): every up-or-down roll call on a bill counts, the latest
   # replaces earlier ones, a concurrence or conference vote counts, a failed vote counts, only a whole-bill veto
   # override counts.
   ks:
     not_passage:
-      - "^motion to not adopt conference committee report"  # a vote on the report with the direction reversed (a YES is against); not counted unless Ramon decides
       - "^motion to advance to emergency final action"      # procedural: moves the bill to the vote, is not the vote
+      - "^final action - appointment confirmed"             # a Senate confirmation of an appointment (measure "No. 1580"), not a bill
       - '^motion to override .*line.?item'                   # only a whole-bill override counts (Ramon); no line-item wording seen yet, so a text that names one is never passage
     passage:
       - '^(emergency )?final action\b'                       # Final Action - Passed / Passed as amended / Failed; Emergency Final Action - Adopted as amended ...
       - "^conference committee report was adopted"           # the vote that decides a conference bill
+      - "^motion to not adopt conference committee report"   # the vote on the report, direction reversed: yes_is_against below (Ramon: Maine BROKER-564, NC OPEN-926)
       - "^motion to concur with amendments"                  # passed or failed: the vote on the other chamber's amendments
       - "^concurred with amendments"                         # the same vote, in the bill's own action wording
-      - "^motion to override veto"                           # a whole-bill override (no line-item wording in the sample)
+      - "^consent calendar passed"                           # the Senate's roll call passing one bill on the consent calendar (as Kentucky's consent passage)
+      - "^motion to override veto"                           # a whole-bill override
     default: null
+    # OPEN-1008 (Ramon's precedent, Maine OPEN-698 / North Carolina OPEN-926): a YES on these is a vote AGAINST the bill.
+    # The ks scraper marks the roll call (extras ddp_yes_is_against) and the broker's scorecards turn each legislator's round.
+    yes_is_against:
+      - "^motion to not adopt conference committee report"
 
   # OPEN-689 (Kentucky, gate E). The motion text is the motion line of one page of a bill's vote_history.pdf
   # (apps.legislature.ky.gov/record/<session>/<bill>/vote_history.pdf), with the amendment the page's roll-call line

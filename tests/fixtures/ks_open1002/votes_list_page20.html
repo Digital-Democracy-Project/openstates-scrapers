@@ -1,0 +1,667 @@
+<div class="site-table-wrap">
+  <div class="site-table-toolbar">
+    <div class="site-table-tabs" role="tablist">
+      
+      <a role="tab" tabindex="0" class="site-table-tab active"
+         href="/b2025_26/votes/fragment/?"
+         hx-get="/b2025_26/votes/fragment/?"
+         hx-target="#votes-container" hx-swap="innerHTML">All</a>
+      <a role="tab" tabindex="0" class="site-table-tab"
+         href="/b2025_26/votes/fragment/?chamber=House"
+         hx-get="/b2025_26/votes/fragment/?chamber=House"
+         hx-target="#votes-container" hx-swap="innerHTML">House</a>
+      <a role="tab" tabindex="0" class="site-table-tab"
+         href="/b2025_26/votes/fragment/?chamber=Senate"
+         hx-get="/b2025_26/votes/fragment/?chamber=Senate"
+         hx-target="#votes-container" hx-swap="innerHTML">Senate</a>
+    </div>
+    <label class="site-table-toolbar-field">
+      <span class="site-table-toolbar-label">Type</span>
+      <select id="votes-type-input" name="type"
+              hx-get="/b2025_26/votes/fragment/"
+              hx-target="#votes-container" hx-swap="innerHTML"
+              hx-trigger="change"
+              hx-vals='{"chamber": ""}'
+              hx-include="#votes-search-input, #votes-from-input, #votes-to-input"
+              aria-label="Measure type">
+        <option value="" selected>All</option>
+        <option value="bill">Bill</option>
+        <option value="resolution">Resolution</option>
+        <option value="appointment">Appointment</option>
+      </select>
+    </label>
+    <div class="site-table-search">
+      <input type="search" id="votes-search-input" name="q" value=""
+             placeholder="Search bill number&hellip;"
+             hx-get="/b2025_26/votes/fragment/"
+             hx-target="#votes-container" hx-swap="innerHTML"
+             hx-trigger="keyup changed delay:300ms, search"
+             hx-vals='{"chamber": ""}'
+             hx-include="#votes-type-input, #votes-from-input, #votes-to-input"
+             aria-label="Search by bill number"
+             autocomplete="off">
+    </div>
+    <label class="site-table-toolbar-field">
+      <span class="site-table-toolbar-label">From</span>
+      <input type="date" id="votes-from-input" name="from" value=""
+             hx-get="/b2025_26/votes/fragment/"
+             hx-target="#votes-container" hx-swap="innerHTML"
+             hx-trigger="change"
+             hx-vals='{"chamber": ""}'
+             hx-include="#votes-type-input, #votes-search-input, #votes-to-input"
+             aria-label="From date">
+    </label>
+    <label class="site-table-toolbar-field">
+      <span class="site-table-toolbar-label">To</span>
+      <input type="date" id="votes-to-input" name="to" value=""
+             hx-get="/b2025_26/votes/fragment/"
+             hx-target="#votes-container" hx-swap="innerHTML"
+             hx-trigger="change"
+             hx-vals='{"chamber": ""}'
+             hx-include="#votes-type-input, #votes-search-input, #votes-from-input"
+             aria-label="To date">
+    </label>
+  </div>
+
+  <table class="site-table">
+    <thead>
+      <tr>
+        <th scope="col" data-sortable data-sort-col="date" data-sort-dir="desc"
+        aria-sort="descending"
+        hx-get="/b2025_26/votes/fragment/?sort=date&dir=asc&amp;per_page=20"
+        hx-target="#votes-container" hx-swap="innerHTML">Date</th>
+
+        <th scope="col" data-sortable data-sort-col="chamber"
+      aria-sort="none"
+      hx-get="/b2025_26/votes/fragment/?sort=chamber&dir=asc&amp;per_page=20"
+      hx-target="#votes-container" hx-swap="innerHTML">Chamber</th>
+
+        <th scope="col" data-sortable data-sort-col="bill"
+      aria-sort="none"
+      hx-get="/b2025_26/votes/fragment/?sort=bill&dir=asc&amp;per_page=20"
+      hx-target="#votes-container" hx-swap="innerHTML">Measure</th>
+
+        <th scope="col">Action</th>
+        <th scope="col" data-sortable data-sort-col="tally"
+      aria-sort="none" title="Sorted within this page"
+      hx-get="/b2025_26/votes/fragment/?sort=tally&dir=desc&amp;per_page=20"
+      hx-target="#votes-container" hx-swap="innerHTML">Tally</th>
+
+      </tr>
+    </thead>
+    <tbody>
+      
+      <tr data-href="/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day045_20260318/vote_records/0274_SB418.odt">
+        <td data-label="Date">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day045_20260318/vote_records/0274_SB418.odt" class="sr-only">View vote</a>
+          Mar 18, 2026
+        </td>
+        <td data-label="Chamber">House</td>
+        <td data-label="Measure" class="col-primary">
+          
+          <a href="/b2025_26/bills/SB418/">SB 418</a>
+          
+        </td>
+        <td data-label="Action">Emergency Final Action - Passed as amended;</td>
+        <td data-label="Tally">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day045_20260318/vote_records/0274_SB418.odt">97–27</a>
+        </td>
+      </tr>
+      
+      <tr data-href="/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day045_20260318/vote_records/0273_SB334.odt">
+        <td data-label="Date">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day045_20260318/vote_records/0273_SB334.odt" class="sr-only">View vote</a>
+          Mar 18, 2026
+        </td>
+        <td data-label="Chamber">House</td>
+        <td data-label="Measure" class="col-primary">
+          
+          <a href="/b2025_26/bills/SB334/">SB 334</a>
+          
+        </td>
+        <td data-label="Action">Emergency Final Action - Passed;</td>
+        <td data-label="Tally">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day045_20260318/vote_records/0273_SB334.odt">81–43</a>
+        </td>
+      </tr>
+      
+      <tr data-href="/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day045_20260318/vote_records/0272_SB55.odt">
+        <td data-label="Date">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day045_20260318/vote_records/0272_SB55.odt" class="sr-only">View vote</a>
+          Mar 18, 2026
+        </td>
+        <td data-label="Chamber">House</td>
+        <td data-label="Measure" class="col-primary">
+          
+          <a href="/b2025_26/bills/SB55/">SB 55</a>
+          
+        </td>
+        <td data-label="Action">Emergency Final Action - Passed;</td>
+        <td data-label="Tally">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day045_20260318/vote_records/0272_SB55.odt">124–0</a>
+        </td>
+      </tr>
+      
+      <tr data-href="/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day045_20260318/vote_records/0271_SB380.odt">
+        <td data-label="Date">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day045_20260318/vote_records/0271_SB380.odt" class="sr-only">View vote</a>
+          Mar 18, 2026
+        </td>
+        <td data-label="Chamber">House</td>
+        <td data-label="Measure" class="col-primary">
+          
+          <a href="/b2025_26/bills/SB380/">SB 380</a>
+          
+        </td>
+        <td data-label="Action">Emergency Final Action - Passed as amended;</td>
+        <td data-label="Tally">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day045_20260318/vote_records/0271_SB380.odt">122–2</a>
+        </td>
+      </tr>
+      
+      <tr data-href="/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day045_20260318/vote_records/0270_SB232.odt">
+        <td data-label="Date">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day045_20260318/vote_records/0270_SB232.odt" class="sr-only">View vote</a>
+          Mar 18, 2026
+        </td>
+        <td data-label="Chamber">House</td>
+        <td data-label="Measure" class="col-primary">
+          
+          <a href="/b2025_26/bills/SB232/">SB 232</a>
+          
+        </td>
+        <td data-label="Action">Emergency Final Action - Passed as amended;</td>
+        <td data-label="Tally">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day045_20260318/vote_records/0270_SB232.odt">123–1</a>
+        </td>
+      </tr>
+      
+      <tr data-href="/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day045_20260318/vote_records/0269_SB375.odt">
+        <td data-label="Date">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day045_20260318/vote_records/0269_SB375.odt" class="sr-only">View vote</a>
+          Mar 18, 2026
+        </td>
+        <td data-label="Chamber">House</td>
+        <td data-label="Measure" class="col-primary">
+          
+          <a href="/b2025_26/bills/SB375/">SB 375</a>
+          
+        </td>
+        <td data-label="Action">Emergency Final Action - Passed as amended;</td>
+        <td data-label="Tally">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day045_20260318/vote_records/0269_SB375.odt">84–40</a>
+        </td>
+      </tr>
+      
+      <tr data-href="/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day045_20260318/vote_records/0268_SB51.odt">
+        <td data-label="Date">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day045_20260318/vote_records/0268_SB51.odt" class="sr-only">View vote</a>
+          Mar 18, 2026
+        </td>
+        <td data-label="Chamber">House</td>
+        <td data-label="Measure" class="col-primary">
+          
+          <a href="/b2025_26/bills/SB51/">SB 51</a>
+          
+        </td>
+        <td data-label="Action">Emergency Final Action - Substitute passed;</td>
+        <td data-label="Tally">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day045_20260318/vote_records/0268_SB51.odt">123–1</a>
+        </td>
+      </tr>
+      
+      <tr data-href="/b2025_26/vote/?apn=b2025_26/year2/senate/legislative_days/day045_20260318/vote_records/vote_188_HB2763.odt">
+        <td data-label="Date">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/senate/legislative_days/day045_20260318/vote_records/vote_188_HB2763.odt" class="sr-only">View vote</a>
+          Mar 18, 2026
+        </td>
+        <td data-label="Chamber">Senate</td>
+        <td data-label="Measure" class="col-primary">
+          
+          <a href="/b2025_26/bills/HB2763/">HB 2763</a>
+          
+        </td>
+        <td data-label="Action">Final Action - Passed as amended;</td>
+        <td data-label="Tally">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/senate/legislative_days/day045_20260318/vote_records/vote_188_HB2763.odt">39–1</a>
+        </td>
+      </tr>
+      
+      <tr data-href="/b2025_26/vote/?apn=b2025_26/year2/senate/legislative_days/day045_20260318/vote_records/vote_187_HB2737.odt">
+        <td data-label="Date">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/senate/legislative_days/day045_20260318/vote_records/vote_187_HB2737.odt" class="sr-only">View vote</a>
+          Mar 18, 2026
+        </td>
+        <td data-label="Chamber">Senate</td>
+        <td data-label="Measure" class="col-primary">
+          
+          <a href="/b2025_26/bills/HB2737/">HB 2737</a>
+          
+        </td>
+        <td data-label="Action">Final Action - Passed as amended;</td>
+        <td data-label="Tally">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/senate/legislative_days/day045_20260318/vote_records/vote_187_HB2737.odt">34–6</a>
+        </td>
+      </tr>
+      
+      <tr data-href="/b2025_26/vote/?apn=b2025_26/year2/senate/legislative_days/day045_20260318/vote_records/vote_186_HB2702.odt">
+        <td data-label="Date">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/senate/legislative_days/day045_20260318/vote_records/vote_186_HB2702.odt" class="sr-only">View vote</a>
+          Mar 18, 2026
+        </td>
+        <td data-label="Chamber">Senate</td>
+        <td data-label="Measure" class="col-primary">
+          
+          <a href="/b2025_26/bills/HB2702/">HB 2702</a>
+          
+        </td>
+        <td data-label="Action">Final Action - Passed;</td>
+        <td data-label="Tally">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/senate/legislative_days/day045_20260318/vote_records/vote_186_HB2702.odt">40–0</a>
+        </td>
+      </tr>
+      
+      <tr data-href="/b2025_26/vote/?apn=b2025_26/year2/senate/legislative_days/day045_20260318/vote_records/vote_185_HB2647.odt">
+        <td data-label="Date">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/senate/legislative_days/day045_20260318/vote_records/vote_185_HB2647.odt" class="sr-only">View vote</a>
+          Mar 18, 2026
+        </td>
+        <td data-label="Chamber">Senate</td>
+        <td data-label="Measure" class="col-primary">
+          
+          <a href="/b2025_26/bills/HB2647/">HB 2647</a>
+          
+        </td>
+        <td data-label="Action">Final Action - Passed as amended;</td>
+        <td data-label="Tally">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/senate/legislative_days/day045_20260318/vote_records/vote_185_HB2647.odt">40–0</a>
+        </td>
+      </tr>
+      
+      <tr data-href="/b2025_26/vote/?apn=b2025_26/year2/senate/legislative_days/day045_20260318/vote_records/vote_184_HB2579.odt">
+        <td data-label="Date">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/senate/legislative_days/day045_20260318/vote_records/vote_184_HB2579.odt" class="sr-only">View vote</a>
+          Mar 18, 2026
+        </td>
+        <td data-label="Chamber">Senate</td>
+        <td data-label="Measure" class="col-primary">
+          
+          <a href="/b2025_26/bills/HB2579/">HB 2579</a>
+          
+        </td>
+        <td data-label="Action">Final Action - Passed as amended;</td>
+        <td data-label="Tally">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/senate/legislative_days/day045_20260318/vote_records/vote_184_HB2579.odt">40–0</a>
+        </td>
+      </tr>
+      
+      <tr data-href="/b2025_26/vote/?apn=b2025_26/year2/senate/legislative_days/day045_20260318/vote_records/vote_183_HB2412.odt">
+        <td data-label="Date">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/senate/legislative_days/day045_20260318/vote_records/vote_183_HB2412.odt" class="sr-only">View vote</a>
+          Mar 18, 2026
+        </td>
+        <td data-label="Chamber">Senate</td>
+        <td data-label="Measure" class="col-primary">
+          
+          <a href="/b2025_26/bills/HB2412/">HB 2412</a>
+          
+        </td>
+        <td data-label="Action">Final Action - Passed as amended;</td>
+        <td data-label="Tally">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/senate/legislative_days/day045_20260318/vote_records/vote_183_HB2412.odt">40–0</a>
+        </td>
+      </tr>
+      
+      <tr data-href="/b2025_26/vote/?apn=b2025_26/year2/senate/legislative_days/day045_20260318/vote_records/vote_182_HB2393.odt">
+        <td data-label="Date">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/senate/legislative_days/day045_20260318/vote_records/vote_182_HB2393.odt" class="sr-only">View vote</a>
+          Mar 18, 2026
+        </td>
+        <td data-label="Chamber">Senate</td>
+        <td data-label="Measure" class="col-primary">
+          
+          <a href="/b2025_26/bills/HB2393/">HB 2393</a>
+          
+        </td>
+        <td data-label="Action">Final Action - Passed;</td>
+        <td data-label="Tally">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/senate/legislative_days/day045_20260318/vote_records/vote_182_HB2393.odt">25–15</a>
+        </td>
+      </tr>
+      
+      <tr data-href="/b2025_26/vote/?apn=b2025_26/year2/senate/legislative_days/day045_20260318/vote_records/vote_181_HB2323.odt">
+        <td data-label="Date">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/senate/legislative_days/day045_20260318/vote_records/vote_181_HB2323.odt" class="sr-only">View vote</a>
+          Mar 18, 2026
+        </td>
+        <td data-label="Chamber">Senate</td>
+        <td data-label="Measure" class="col-primary">
+          
+          <a href="/b2025_26/bills/HB2323/">HB 2323</a>
+          
+        </td>
+        <td data-label="Action">Final Action - Passed as amended;</td>
+        <td data-label="Tally">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/senate/legislative_days/day045_20260318/vote_records/vote_181_HB2323.odt">40–0</a>
+        </td>
+      </tr>
+      
+      <tr data-href="/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day044_20260317/vote_records/0266_HB2793.odt">
+        <td data-label="Date">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day044_20260317/vote_records/0266_HB2793.odt" class="sr-only">View vote</a>
+          Mar 17, 2026
+        </td>
+        <td data-label="Chamber">House</td>
+        <td data-label="Measure" class="col-primary">
+          
+          <a href="/b2025_26/bills/HB2793/">HB 2793</a>
+          
+        </td>
+        <td data-label="Action">Emergency Final Action - Passed as amended;</td>
+        <td data-label="Tally">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day044_20260317/vote_records/0266_HB2793.odt">79–41</a>
+        </td>
+      </tr>
+      
+      <tr data-href="/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day044_20260317/vote_records/0265_HB2212.odt">
+        <td data-label="Date">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day044_20260317/vote_records/0265_HB2212.odt" class="sr-only">View vote</a>
+          Mar 17, 2026
+        </td>
+        <td data-label="Chamber">House</td>
+        <td data-label="Measure" class="col-primary">
+          
+          <a href="/b2025_26/bills/HB2212/">HB 2212</a>
+          
+        </td>
+        <td data-label="Action">Concurred with amendments;</td>
+        <td data-label="Tally">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day044_20260317/vote_records/0265_HB2212.odt">118–2</a>
+        </td>
+      </tr>
+      
+      <tr data-href="/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day044_20260317/vote_records/0264_HB2468.odt">
+        <td data-label="Date">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day044_20260317/vote_records/0264_HB2468.odt" class="sr-only">View vote</a>
+          Mar 17, 2026
+        </td>
+        <td data-label="Chamber">House</td>
+        <td data-label="Measure" class="col-primary">
+          
+          <a href="/b2025_26/bills/HB2468/">HB 2468</a>
+          
+        </td>
+        <td data-label="Action">Conference Committee Report was adopted;</td>
+        <td data-label="Tally">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day044_20260317/vote_records/0264_HB2468.odt">76–44</a>
+        </td>
+      </tr>
+      
+      <tr data-href="/b2025_26/vote/?apn=b2025_26/year2/senate/legislative_days/day044_20260317/vote_records/vote_180_HB2761.odt">
+        <td data-label="Date">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/senate/legislative_days/day044_20260317/vote_records/vote_180_HB2761.odt" class="sr-only">View vote</a>
+          Mar 17, 2026
+        </td>
+        <td data-label="Chamber">Senate</td>
+        <td data-label="Measure" class="col-primary">
+          
+          <a href="/b2025_26/bills/HB2761/">HB 2761</a>
+          
+        </td>
+        <td data-label="Action">Final Action - Passed;</td>
+        <td data-label="Tally">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/senate/legislative_days/day044_20260317/vote_records/vote_180_HB2761.odt">38–2</a>
+        </td>
+      </tr>
+      
+      <tr data-href="/b2025_26/vote/?apn=b2025_26/year2/senate/legislative_days/day044_20260317/vote_records/vote_179_HB2622.odt">
+        <td data-label="Date">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/senate/legislative_days/day044_20260317/vote_records/vote_179_HB2622.odt" class="sr-only">View vote</a>
+          Mar 17, 2026
+        </td>
+        <td data-label="Chamber">Senate</td>
+        <td data-label="Measure" class="col-primary">
+          
+          <a href="/b2025_26/bills/HB2622/">HB 2622</a>
+          
+        </td>
+        <td data-label="Action">Final Action - Passed as amended;</td>
+        <td data-label="Tally">
+          <a href="/b2025_26/vote/?apn=b2025_26/year2/senate/legislative_days/day044_20260317/vote_records/vote_179_HB2622.odt">40–0</a>
+        </td>
+      </tr>
+      
+    </tbody>
+  </table>
+
+  
+<div class="site-table-footer">
+  <span class="site-table-count">
+    Showing 381&ndash;400 of 1495 votes
+  </span>
+  <div class="site-table-footer-controls">
+    <label class="site-table-per-page">
+      <span>Show <span class="sr-only">results per page</span></span>
+      <select
+        
+        hx-get="/b2025_26/votes/fragment/?page=1&amp;per_page=20&amp;sort=date&amp;dir=desc"
+        hx-target="#votes-container"
+        hx-swap="innerHTML"
+        
+        hx-include="this"
+        name="per_page">
+        <option value="5">5</option>
+        <option value="10">10</option>
+        <option value="15">15</option>
+        <option value="20" selected>20</option>
+        
+      </select>
+    </label>
+    
+    <nav class="site-table-pages" aria-label="Pagination">
+      
+      <a href="?page=1&amp;per_page=20&amp;sort=date&amp;dir=desc"
+         hx-get="/b2025_26/votes/fragment/?page=1&amp;per_page=20&amp;sort=date&amp;dir=desc"
+         hx-target="#votes-container"
+         hx-swap="innerHTML">First</a>
+      <a href="?page=19&amp;per_page=20&amp;sort=date&amp;dir=desc"
+         hx-get="/b2025_26/votes/fragment/?page=19&amp;per_page=20&amp;sort=date&amp;dir=desc"
+         hx-target="#votes-container"
+         hx-swap="innerHTML">Prev</a>
+      
+
+      
+        
+          <a href="?page=1&amp;per_page=20&amp;sort=date&amp;dir=desc"
+             hx-get="/b2025_26/votes/fragment/?page=1&amp;per_page=20&amp;sort=date&amp;dir=desc"
+             hx-target="#votes-container"
+             hx-swap="innerHTML">1</a>
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          <span class="ellipsis">&hellip;</span>
+        
+      
+        
+          <a href="?page=19&amp;per_page=20&amp;sort=date&amp;dir=desc"
+             hx-get="/b2025_26/votes/fragment/?page=19&amp;per_page=20&amp;sort=date&amp;dir=desc"
+             hx-target="#votes-container"
+             hx-swap="innerHTML">19</a>
+        
+      
+        
+          <span class="active">20</span>
+        
+      
+        
+          <a href="?page=21&amp;per_page=20&amp;sort=date&amp;dir=desc"
+             hx-get="/b2025_26/votes/fragment/?page=21&amp;per_page=20&amp;sort=date&amp;dir=desc"
+             hx-target="#votes-container"
+             hx-swap="innerHTML">21</a>
+        
+      
+        
+          <span class="ellipsis">&hellip;</span>
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          <a href="?page=75&amp;per_page=20&amp;sort=date&amp;dir=desc"
+             hx-get="/b2025_26/votes/fragment/?page=75&amp;per_page=20&amp;sort=date&amp;dir=desc"
+             hx-target="#votes-container"
+             hx-swap="innerHTML">75</a>
+        
+      
+
+      
+      <a href="?page=21&amp;per_page=20&amp;sort=date&amp;dir=desc"
+         hx-get="/b2025_26/votes/fragment/?page=21&amp;per_page=20&amp;sort=date&amp;dir=desc"
+         hx-target="#votes-container"
+         hx-swap="innerHTML">Next</a>
+      <a href="?page=75&amp;per_page=20&amp;sort=date&amp;dir=desc"
+         hx-get="/b2025_26/votes/fragment/?page=75&amp;per_page=20&amp;sort=date&amp;dir=desc"
+         hx-target="#votes-container"
+         hx-swap="innerHTML">Last</a>
+      
+    </nav>
+    
+  </div>
+</div>
+
+
+</div>
