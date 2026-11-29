@@ -144,10 +144,10 @@ def get_index_url(session, chamber, chamber_letter):
         "2023-2024-upper": "20241012085424",
         "2025-2026-lower": "20261031164902",
         "2025-2026-upper": "20260814162254",
-        # TODO (OPEN-1013): "2023-2024-lower" is still missing. The Nov 26 2024 snapshot
-        #  (20241126230616) is NOT usable: it already shows only the empty 2025 heading with no
-        #  daily links. Find a 2024 House snapshot taken before the 2024-11-12 update that still
-        #  lists the 2023 and 2024 intro days. Until then 2023-2024 lower reads the live page.
+        # OPEN-1013: 2023-2024 lower. Not the Nov 2024 snapshot (20241126230616: only an empty
+        #  2025 heading, 0 daily links); this one (read 2026-11-29, taken before the
+        #  2024-11-12 page update) lists 99 daily links, 2022-12-06 to 2024-06-26.
+        "2023-2024-lower": "20240802195022",
     }
 
     web_archive_id = web_archive_ids.get(f"{session}-{chamber}", None)
