@@ -137,8 +137,17 @@ def get_index_url(session, chamber, chamber_letter):
         "2019-2020-upper": "20201101152857",
         "2021-2022-lower": "20221110101038",
         "2021-2022-upper": "20221110101352",
-        # TODO: Add archive id values for both chambers for outgoing session
-        #  during transition between sessions (Upcoming: Nov or Dec 2024).
+        # OPEN-1013: ids from the Wayback availability lookup, each page opened and its daily
+        #  intro-sheet links counted (read 2026-11-29): 2024 upper 20241012 lists 111 days
+        #  (2023-01-10 to 2024-06-26); 2026 lower 20261031 lists 88 days; 2026 upper 20260814
+        #  lists 106 days of session 126.
+        "2023-2024-upper": "20241012085424",
+        "2025-2026-lower": "20261031164902",
+        "2025-2026-upper": "20260814162254",
+        # TODO (OPEN-1013): "2023-2024-lower" is still missing. The Nov 26 2024 snapshot
+        #  (20241126230616) is NOT usable: it already shows only the empty 2025 heading with no
+        #  daily links. Find a 2024 House snapshot taken before the 2024-11-12 update that still
+        #  lists the 2023 and 2024 intro days. Until then 2023-2024 lower reads the live page.
     }
 
     web_archive_id = web_archive_ids.get(f"{session}-{chamber}", None)
