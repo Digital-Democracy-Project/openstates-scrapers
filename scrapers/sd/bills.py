@@ -235,9 +235,15 @@ class SDBillScraper(Scraper, LXMLMixin):
                 if match:
                     committee = match.group(1)
 
-            match = re.match("First read in (Senate|House)", action_text)
+            # A bill's first reading in each house starts that house's actions. The site words it
+            # "First read in House and referred to" or "First Reading House" (OPEN-1007).
+            match = re.match(
+                r"First read(?:ing)?(?: in)? (Senate|House)\b",
+                action_text,
+                re.IGNORECASE,
+            )
             if match:
-                if match.group(1) == "Senate":
+                if match.group(1).lower() == "senate":
                     actor = "upper"
                 else:
                     actor = "lower"
