@@ -405,6 +405,11 @@ class MDBillScraper(Scraper):
                         on_duplicate="ignore",
                     )
 
+        # OPEN-1014: the site lists a hearing notice dated before the first reading it follows (69 of 2,677
+        # stored bills step backwards), so the bill's actions are stored oldest first; the sort is stable, so a
+        # day keeps the page's order (Iowa OPEN-894, Maine OPEN-839, Hawaii OPEN-823, Wyoming OPEN-780)
+        bill.actions.sort(key=lambda a: str(a["date"]))
+
     def scrape_bill_subjects(self, bill, page):
         # TODO: this xpath gets both 'subjects' and 'file codes'
         # they both link to subjects on the site and seem to fit the definition of subject
