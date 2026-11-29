@@ -4,6 +4,7 @@ import time
 
 import lxml.html
 
+from classify_motion import classify_motion
 from openstates.scrape import Scraper, VoteEvent
 
 
@@ -59,10 +60,20 @@ class KSVoteScraper(Scraper):
                 if not vote_url.startswith("http"):
                     vote_url = f"{self.BASE_URL}{vote_url}"
 
+                # The list names what each vote was ("Conference Committee Report was
+                # adopted;", "Motion to concur with amendments failed;"); the vote page
+                # only carries the bill's short title. The label comes from this text.
+                action = re.sub(
+                    r"\s+",
+                    " ",
+                    row.xpath("string(.//td[@data-label='Action'])"),
+                ).strip()
+
                 yield from self.parse_vote(
                     bill,
                     vote_url,
                     session,
+                    action,
                 )
 
             # Past the last page the site keeps returning the last page's
@@ -72,7 +83,7 @@ class KSVoteScraper(Scraper):
 
             page += 1
 
-    def parse_vote(self, bill, link, session):
+    def parse_vote(self, bill, link, session, action=""):
         response = None
 
         # Kansas occasionally resets SSL connections while processing
@@ -208,7 +219,7 @@ class KSVoteScraper(Scraper):
             motion_text=motion_text,
             legislative_session=session,
             result="pass" if yes_count > no_count else "fail",
-            classification="passage",
+            classification=classify_motion("ks", action),
         )
 
         vote.dedupe_key = link
