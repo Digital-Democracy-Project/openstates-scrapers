@@ -2,8 +2,8 @@
 
 The live scstatehouse.gov/sessphp/{h,s}intros.php always lists the CURRENT session, so a past
 session must read a web.archive.org snapshot chosen by get_index_url's web_archive_ids.
-2023-2024-lower is the id the Wayback availability lookup returned on 2026-11-29. The other
-three ids (2023-2024-upper, 2025-2026-lower/upper) are not added yet; see the TODO in bills.py.
+The 2023-2024 and 2025-2026 ids come from the Wayback availability lookup of 2026-11-29, each
+snapshot opened and checked. 2023-2024-lower has no usable id yet; see the TODO in bills.py.
 """
 import os
 import sys
@@ -23,7 +23,9 @@ ARCHIVED = [
     ("2019-2020", "upper", "s", "20201101152857"),
     ("2021-2022", "lower", "h", "20221110101038"),
     ("2021-2022", "upper", "s", "20221110101352"),
-    ("2023-2024", "lower", "h", "20241126230616"),
+    ("2023-2024", "upper", "s", "20241012085424"),
+    ("2025-2026", "lower", "h", "20261031164902"),
+    ("2025-2026", "upper", "s", "20260814162254"),
 ]
 
 
