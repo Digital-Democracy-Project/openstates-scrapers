@@ -8,6 +8,11 @@ read on 2026-11-17:
 
 * Georgia: the legislature's Session service (webservices.legis.ga.gov GetSessions), the "...EX"
   library sessions named "Special Session".
+* Alaska (OPEN-983, read 2026-11-29): the Archive page on akleg.gov (basis/Home/Archive, the page
+  get_session_list reads) lists only numbered Legislatures (18th to 34th, two years each), no
+  special session, so every session in the scraper's list is regular; the page does not say
+  whether a special session is held inside a Legislature, and does not give dates (the scraper's
+  are upstream's, not checked here).
 * Hawaii (OPEN-729, read 2026-11-21): the year menu on data.capitol.hawaii.gov
   (session/archives/main.aspx, the page get_session_list reads) offers one entry a year and lists
   no special sessions, and the scraper names each session a "Regular Session", so every session
@@ -27,6 +32,12 @@ read on 2026-11-17:
   convened by the Governor's proclamation in an "Extraordinary Session"; since OPEN-745 (Ramon
   2026-11-21: "Separate sessions, own dates") each is a special session of its own, 2021s1,
   2021s2, 2023s1 and 2026s1, though the site lists them under their General Assembly.
+* Kansas (OPEN-983, read 2026-11-29): the archive page on kslegislature.gov
+  (b2025_26/archive/, the page get_session_list reads) names each session "Regular Sessions"
+  (two-year) or "Special Session": 2013, 2016, 2020, 2021 and 2024. 2020 and 2021 are in the
+  scraper's list (2020S1, 2021S1), the other three are in ignored_scraped_sessions; every other
+  session is regular. The session pages give no dates, so the scraper's dates are upstream's,
+  not checked here.
 * Kentucky (OPEN-728, read 2026-11-21): apps.legislature.ky.gov/record/pastses.html (the page
   get_session_list reads) names a "Special Session" in 2011, 2012, 2013, 2018, 2019, 2021 and
   2022 and every other entry a "Regular Session"; 2024 to 2026 are current and not on that page.
@@ -74,6 +85,11 @@ read on 2026-11-17:
   session runs from the first to the last day either chamber sat, on the House and Senate
   Journals pages (rilegislature.gov/journals/), each year one "January Session". Since OPEN-756
   the end is the official close where one is recorded: 2021 closed on 2022-01-04.
+* South Carolina (OPEN-983, read 2026-11-29): the session menu on scstatehouse.gov (billsearch,
+  the page get_session_list reads) offers only two-year General Assemblies (101st to 127th) and
+  no special session, so every session is regular; the page does not say whether a special
+  session is held inside a General Assembly, and gives no dates (the scraper's are upstream's,
+  not checked here). Its 127th (2027-2028) entry is not in the scraper's list yet.
 * Virginia: LIS (lis.virginia.gov GetSessionListAsync), SessionType "Special".
 * Washington: leg.wa.gov lists only two-year bienniums, which are regular sessions; its special
   sessions are not separate sessions there.
@@ -123,6 +139,8 @@ SPECIAL = {
     },
     "ia": {"2021s1", "2021s2", "2023s1", "2026s1"},
     "id": {"2015spcl", "2020spcl", "2022spcl"},
+    "ak": set(),
+    "ks": {"2020S1", "2021S1"},
     "ky": {"2011SS", "2012SS", "2013SS", "2018SS", "2019SS", "2021SS", "2022SS"},
     "md": {"2007s1", "2011s1", "2012s1", "2012s2", "2021s1", "2026s1"},
     "me": {
@@ -210,6 +228,7 @@ SPECIAL = {
         "2026S1",
     },
     "ri": set(),
+    "sc": set(),
     "wa": set(),
     "wy": {"2020S1", "2021S1"},
 }

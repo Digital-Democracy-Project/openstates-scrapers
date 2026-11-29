@@ -12,6 +12,7 @@ class Alaska(State):
     legislative_sessions = [
         {
             "_scraped_name": "28th Legislature (2013-2014)",
+            "classification": "primary",
             "identifier": "28",
             "name": "28th Legislature (2013-2014)",
             "start_date": "2013-01-15",
@@ -19,6 +20,7 @@ class Alaska(State):
         },
         {
             "_scraped_name": "29th Legislature (2015-2016)",
+            "classification": "primary",
             "identifier": "29",
             "name": "29th Legislature (2015-2016)",
             "start_date": "2015-01-19",
@@ -26,6 +28,7 @@ class Alaska(State):
         },
         {
             "_scraped_name": "30th Legislature (2017-2018)",
+            "classification": "primary",
             "identifier": "30",
             "name": "30th Legislature (2017-2018)",
             "start_date": "2017-01-16",
@@ -33,6 +36,7 @@ class Alaska(State):
         },
         {
             "_scraped_name": "31st Legislature (2019-2020)",
+            "classification": "primary",
             "identifier": "31",
             "name": "31st Legislature (2019-2020)",
             "start_date": "2019-01-21",
@@ -40,6 +44,7 @@ class Alaska(State):
         },
         {
             "_scraped_name": "32nd Legislature (2021-2022)",
+            "classification": "primary",
             "identifier": "32",
             "name": "32nd Legislature (2021-2022)",
             "start_date": "2021-01-19",
@@ -48,6 +53,7 @@ class Alaska(State):
         },
         {
             "_scraped_name": "33rd Legislature (2023-2024)",
+            "classification": "primary",
             "identifier": "33",
             "name": "33rd Legislature (2023-2024)",
             "start_date": "2023-01-17",
@@ -56,6 +62,7 @@ class Alaska(State):
         },
         {
             "_scraped_name": "34th Legislature (2025-2026)",
+            "classification": "primary",
             "identifier": "34",
             "name": "34th Legislature (2025-2026)",
             "start_date": "2025-01-21",
