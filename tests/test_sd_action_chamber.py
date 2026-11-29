@@ -128,6 +128,8 @@ def test_each_first_reading_wording_switches_the_chamber(wording, chamber):
     action = dict(next(r for r in template if r["StatusText"] == "First Reading House"))
     follow = dict(next(r for r in template if r["StatusText"] == "Referred to"))
     action["StatusText"] = wording
+    # no Body, so the first-reading wording is what decides (OPEN-1010: a Body, when given, outranks it)
+    action["ActionCommittee"] = follow["ActionCommittee"] = None
     origin = "lower" if chamber == "upper" else "upper"
 
     pairs = scrape([action, follow], origin=origin)
@@ -140,6 +142,7 @@ def test_a_text_that_only_mentions_a_house_does_not_switch_the_chamber():
     follow = dict(next(r for r in template if r["StatusText"] == "Referred to"))
     mention = dict(follow)
     mention["StatusText"] = "Referred to House committee"
+    mention["ActionCommittee"] = None
 
     assert [c for _, c in scrape([mention], origin="upper")] == ["upper"]
 
@@ -149,5 +152,6 @@ def test_a_word_that_only_starts_with_a_chamber_name_does_not_switch_the_chamber
     template = load(FIRST_READING_HOUSE[0])
     action = dict(next(r for r in template if r["StatusText"] == "First Reading House"))
     action["StatusText"] = "First Reading Housekeeping"
+    action["ActionCommittee"] = None
 
     assert [c for _, c in scrape([action], origin="upper")] == ["upper"]
