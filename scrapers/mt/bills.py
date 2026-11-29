@@ -223,6 +223,12 @@ class MTBillScraper(Scraper):
 
     bill_types = {"B": "bill", "J": "joint resolution", "R": "resolution", "C": "bill"}
 
+    # OPEN-1015: an item with no bill number is a legislative draft request ("LC nnnn"), not yet a filed bill. It is kept
+    # and stored, and labelled as what it is, like Massachusetts' reports and Hawaii's governor's messages, so it is not
+    # listed, counted, staged "Introduced", polled or scored as a bill; once a number is assigned the numbered bill
+    # replaces it (add_related_bill below) and takes its place.
+    draft_request_type = "draft request"
+
     # legislator and action lookup tables for populating votes
     legislators_by_id = {}
     actions_by_id = {}
@@ -376,7 +382,9 @@ class MTBillScraper(Scraper):
                 legislative_session=session,
                 chamber=chamber,
                 title=title,
-                classification=self.bill_types[bill_id[1]],
+                classification=self.draft_request_type
+                if is_draft
+                else self.bill_types[bill_id[1]],
             )
 
             bills_base_url = "https://bills.legmt.gov/#"
@@ -548,7 +556,9 @@ class MTBillScraper(Scraper):
                 legislative_session=session,
                 chamber=chamber,
                 title=title,
-                classification=self.bill_types[bill_id[1]],
+                classification=self.draft_request_type
+                if is_draft
+                else self.bill_types[bill_id[1]],
             )
             bill.add_source(
                 f"https://bills.legmt.gov/#/bill/{self.mt_session_id}/{row['id']['billDraftNumber']}"
