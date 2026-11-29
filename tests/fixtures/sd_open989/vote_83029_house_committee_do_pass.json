@@ -1,0 +1,174 @@
+{
+ "Absent": 0,
+ "Bill": [
+  {
+   "BillId": 26339,
+   "BillNumber": 2,
+   "BillNumberOnly": 2,
+   "BillType": "SB",
+   "Title": "provide that a firearm silencer is not a controlled weapon."
+  }
+ ],
+ "Excused": 1,
+ "Nays": 0,
+ "NotVoting": 0,
+ "Present": 0,
+ "PresidentVote": null,
+ "RollCalls": [
+  {
+   "FirstName": "Aaron",
+   "FormattedUniqueName": "Aylward",
+   "LastName": "Aylward",
+   "Picture": "aylward, aaron rep-2745 full rt.jpg",
+   "SessionMemberId": 4734,
+   "UniqueName": "Aylward",
+   "Vote": 0,
+   "Vote1": "Yea",
+   "VoteVote": 1
+  },
+  {
+   "FirstName": "Steve",
+   "FormattedUniqueName": "Duffy",
+   "LastName": "Duffy",
+   "Picture": "duffy, steve rep-1719 rt.jpg",
+   "SessionMemberId": 4747,
+   "UniqueName": "Duffy",
+   "Vote": 1,
+   "Vote1": "Yea",
+   "VoteVote": 1
+  },
+  {
+   "FirstName": "Lana",
+   "FormattedUniqueName": "Greenfield",
+   "LastName": "Greenfield",
+   "Picture": null,
+   "SessionMemberId": 4755,
+   "UniqueName": "Greenfield",
+   "Vote": 2,
+   "Vote1": "Yea",
+   "VoteVote": 1
+  },
+  {
+   "FirstName": "Tony",
+   "FormattedUniqueName": "Kayser",
+   "LastName": "Kayser",
+   "Picture": null,
+   "SessionMemberId": 4775,
+   "UniqueName": "Kayser",
+   "Vote": 3,
+   "Vote1": "Yea",
+   "VoteVote": 1
+  },
+  {
+   "FirstName": "Tina",
+   "FormattedUniqueName": "Mulally",
+   "LastName": "Mulally",
+   "Picture": "mulally_2019.jpg",
+   "SessionMemberId": 4792,
+   "UniqueName": "Mulally",
+   "Vote": 4,
+   "Vote1": "Yea",
+   "VoteVote": 1
+  },
+  {
+   "FirstName": "Kaley",
+   "FormattedUniqueName": "Nolz",
+   "LastName": "Nolz",
+   "Picture": null,
+   "SessionMemberId": 4795,
+   "UniqueName": "Nolz",
+   "Vote": 5,
+   "Vote1": "Yea",
+   "VoteVote": 1
+  },
+  {
+   "FirstName": "Drew",
+   "FormattedUniqueName": "Peterson (Drew)",
+   "LastName": "Peterson",
+   "Picture": "peterson, drew rep-2074 rt.jpg",
+   "SessionMemberId": 4801,
+   "UniqueName": "Peterson (Drew)",
+   "Vote": 6,
+   "Vote1": "Yea",
+   "VoteVote": 1
+  },
+  {
+   "FirstName": "Tesa",
+   "FormattedUniqueName": "Schwans",
+   "LastName": "Schwans",
+   "Picture": null,
+   "SessionMemberId": 4818,
+   "UniqueName": "Schwans",
+   "Vote": 7,
+   "Vote1": "Yea",
+   "VoteVote": 1
+  },
+  {
+   "FirstName": "William",
+   "FormattedUniqueName": "Shorma",
+   "LastName": "Shorma",
+   "Picture": "shorma, william rep-1194 rt.jpg",
+   "SessionMemberId": 4819,
+   "UniqueName": "Shorma",
+   "Vote": 8,
+   "Vote1": "Excused",
+   "VoteVote": 3
+  },
+  {
+   "FirstName": "Nicole",
+   "FormattedUniqueName": "Uhre-Balk",
+   "LastName": "Uhre-Balk",
+   "Picture": null,
+   "SessionMemberId": 4824,
+   "UniqueName": "Uhre-Balk",
+   "Vote": 9,
+   "Vote1": "Yea",
+   "VoteVote": 1
+  },
+  {
+   "FirstName": "Mike",
+   "FormattedUniqueName": "Weisgram",
+   "LastName": "Weisgram",
+   "Picture": "weisgram, mike rep-2753 full rt.jpg",
+   "SessionMemberId": 4832,
+   "UniqueName": "Weisgram",
+   "Vote": 10,
+   "Vote1": "Yea",
+   "VoteVote": 1
+  },
+  {
+   "FirstName": "Jessica",
+   "FormattedUniqueName": "Bahmuller",
+   "LastName": "Bahmuller",
+   "Picture": "bahmuller, jessica  rep-9889 rt.jpg",
+   "SessionMemberId": 4735,
+   "UniqueName": "Bahmuller",
+   "Vote": 11,
+   "Vote1": "Yea",
+   "VoteVote": 1
+  },
+  {
+   "FirstName": "Karla",
+   "FormattedUniqueName": "Lems",
+   "LastName": "Lems",
+   "Picture": "lems, karla rep-1043 rt.jpg",
+   "SessionMemberId": 4782,
+   "UniqueName": "Lems",
+   "Vote": 12,
+   "Vote1": "Yea",
+   "VoteVote": 1
+  }
+ ],
+ "SessionId": 71,
+ "VoteId": 83029,
+ "Yeas": 12,
+ "actionLog": {
+  "ActionCommitteeId": 1261,
+  "ActionDate": "2026-01-28T10:00:00-06:00",
+  "ActionLogId": 475129,
+  "ConferenceCommitteeId": null,
+  "FullName": "House Commerce and Energy",
+  "SessionId": 71,
+  "StatusText": "Do Pass"
+ }
+}

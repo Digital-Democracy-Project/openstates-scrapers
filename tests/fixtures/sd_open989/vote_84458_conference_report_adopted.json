@@ -1,0 +1,97 @@
+{
+ "Absent": 0,
+ "Bill": [
+  {
+   "BillId": 26320,
+   "BillNumber": 3,
+   "BillNumberOnly": 3,
+   "BillType": "SB",
+   "Title": "limit the types of residential improvements for which counties, municipalities, and townships may require a permit."
+  }
+ ],
+ "Excused": 0,
+ "Nays": 0,
+ "NotVoting": 0,
+ "Present": 0,
+ "PresidentVote": null,
+ "RollCalls": [
+  {
+   "FirstName": "Kaley",
+   "FormattedUniqueName": "Nolz",
+   "LastName": "Nolz",
+   "Picture": null,
+   "SessionMemberId": 4795,
+   "UniqueName": "Nolz",
+   "Vote": 0,
+   "Vote1": "Yea",
+   "VoteVote": 1
+  },
+  {
+   "FirstName": "Mellissa",
+   "FormattedUniqueName": "Heermann",
+   "LastName": "Heermann",
+   "Picture": "heermann, mellissa rep-1839 rt.jpg",
+   "SessionMemberId": 4760,
+   "UniqueName": "Heermann",
+   "Vote": 1,
+   "Vote1": "Yea",
+   "VoteVote": 1
+  },
+  {
+   "FirstName": "Marty",
+   "FormattedUniqueName": "Overweg",
+   "LastName": "Overweg",
+   "Picture": "overweg_2020.jpg",
+   "SessionMemberId": 4799,
+   "UniqueName": "Overweg",
+   "Vote": 2,
+   "Vote1": "Yea",
+   "VoteVote": 1
+  },
+  {
+   "FirstName": "Liz",
+   "FormattedUniqueName": "Larson",
+   "LastName": "Larson",
+   "Picture": "larson, liz sen-1652 rt.jpg",
+   "SessionMemberId": 4781,
+   "UniqueName": "Larson",
+   "Vote": 3,
+   "Vote1": "Yea",
+   "VoteVote": 1
+  },
+  {
+   "FirstName": "Lauren",
+   "FormattedUniqueName": "Nelson (Lauren)",
+   "LastName": "Nelson",
+   "Picture": null,
+   "SessionMemberId": 4794,
+   "UniqueName": "Nelson (Lauren)",
+   "Vote": 4,
+   "Vote1": "Yea",
+   "VoteVote": 1
+  },
+  {
+   "FirstName": "Michael",
+   "FormattedUniqueName": "Rohl",
+   "LastName": "Rohl",
+   "Picture": "rohl, michael sen-2772 full rt.jpg",
+   "SessionMemberId": 4814,
+   "UniqueName": "Rohl",
+   "Vote": 5,
+   "Vote1": "Yea",
+   "VoteVote": 1
+  }
+ ],
+ "SessionId": 71,
+ "VoteId": 84458,
+ "Yeas": 6,
+ "actionLog": {
+  "ActionCommitteeId": null,
+  "ActionDate": "2026-03-02T15:00:00-06:00",
+  "ActionLogId": 480594,
+  "ConferenceCommitteeId": 336,
+  "FullName": "3 A",
+  "SessionId": 71,
+  "StatusText": "Conference Committee Report adopted"
+ }
+}

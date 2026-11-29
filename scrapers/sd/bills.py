@@ -1,5 +1,6 @@
 import re
 import datetime
+from collections import Counter
 
 from openstates.scrape import Scraper, Bill, VoteEvent
 from openstates.exceptions import EmptyScrape
@@ -28,6 +29,7 @@ _CHAMBER_MAP = {
 class SDBillScraper(Scraper, LXMLMixin):
     def scrape(self, chamber=None, session=None):
         self.seen_votes = set()
+        self.skipped_votes = Counter()
 
         # removing Light here adds more info, maybe useful
         url = (
@@ -60,6 +62,9 @@ class SDBillScraper(Scraper, LXMLMixin):
                 # API endpoints for item['BillId']
                 self.info(f"{bill_id} {link}")
                 yield from self.scrape_bill(chamber, session, bill_id, title, api_link)
+
+        if self.skipped_votes:
+            self.info(f"SD votes skipped, by reason: {dict(self.skipped_votes)}")
 
     def scrape_bill(self, chamber, session, bill_id, title, url):
         page = self.get(url).json()
@@ -335,6 +340,11 @@ class SDBillScraper(Scraper, LXMLMixin):
         for version in versions:
             self.add_bill_version(bill, version, api_id)
 
+    def skip_vote(self, reason, location, url):
+        self.skipped_votes[reason] += 1
+        log = self.info if reason == "conference committee" else self.warning
+        log(f"Vote skipped ({reason}): location {location!r}, {url}")
+
     def scrape_vote(self, bill, date, url, amendment=None):
         page = self.get(url).json()
 
@@ -346,11 +356,19 @@ class SDBillScraper(Scraper, LXMLMixin):
                 chamber = "upper"
             elif "Joint" in location:
                 chamber = "legislature"
+            elif page["actionLog"].get("ConferenceCommitteeId"):
+                # OPEN-989: a conference committee's own vote (motion to amend, adopting its
+                # report) names the committee ("3 A"), not a chamber. It is a committee vote,
+                # not a floor vote, so it is not imported. The id alone is not enough: the
+                # API also sets it on real floor votes (2025 SB 8, House 52-18), which name
+                # their chamber and are kept above.
+                self.skip_vote("conference committee", location, url)
+                return
             else:
-                self.warning("Bad Vote chamber: '%s', skipping" % location)
+                self.skip_vote("location names no chamber", location, url)
                 return
         else:
-            self.warning("Bad Vote chamber: '%s', skipping" % location)
+            self.skip_vote("location names no chamber", location, url)
             return
 
         motion = page["actionLog"]["StatusText"]
