@@ -192,8 +192,17 @@ class KSVoteScraper(Scraper):
             self.warning(f"No votes found for {link}")
             return
 
+        # Kansas bills are stored under the chamber they started in, which is
+        # the first letter of the bill id (SB 430, SCR 1616 -> upper; HB 2535,
+        # HCR 5008 -> lower). Without it the importer looks for the bill under
+        # "legislature", finds none, and drops the vote without a word.
+        bill_chamber = None
+        if bill:
+            bill_chamber = "upper" if bill.upper().startswith("S") else "lower"
+
         vote = VoteEvent(
             bill=bill,
+            bill_chamber=bill_chamber,
             start_date=vote_date.strftime("%Y-%m-%d"),
             chamber=chamber,
             motion_text=motion_text,
