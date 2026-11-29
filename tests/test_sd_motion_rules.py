@@ -6,6 +6,9 @@ Transportation", "Senate State Affairs", "Joint Committee on Appropriations"). T
 scrapers/config/motion_classification.yaml. On the 76 saved pages of OPEN-989 (2026 and 2025 SB 1-10) it moves 30
 committee "Do Pass" votes from "passage" to "committee-passage" and leaves the 30 floor ones. Fixtures are the live
 API's own pages (tests/fixtures/sd_open989), read 2026-11-29.
+
+OPEN-1003 adds the whole chamber adopting a conference committee report as "passage" (votes 84613 Senate 34-0 and 84598
+House 67-0); a conference committee's own vote (84458, location "3 A") is skipped and is never passage.
 """
 import os
 import sys
@@ -54,6 +57,40 @@ def test_failed_committee_do_pass_amended_is_committee_passage():
     assert vote.motion_classification == ["committee-passage"]
 
 
+@pytest.mark.parametrize(
+    "name",
+    [
+        "vote_84613_senate_floor_conference_report_adopted",  # Senate, 34-0
+        "vote_84598_house_floor_conference_report_adopted",  # House of Representatives, 67-0
+    ],
+)
+def test_floor_conference_report_adopted_is_passage(name):
+    # OPEN-1003: the whole chamber adopting a conference report is the last vote on the bill
+    assert label(name).motion_classification == ["passage"]
+
+
+def test_conference_committee_own_vote_is_not_passage():
+    # vote 84458, location "3 A" (the conference committee itself, 6-0): the scraper skips it (OPEN-989), and
+    # the rule would call it committee-passage, never passage, if it were ever classified
+    votes, scraper = run(load("vote_84458_conference_report_adopted"))
+    assert votes == [] and scraper.skipped_votes == {"conference committee": 1}
+    motion = "Conference Committee Report adopted"
+    assert classify_motion("sd", motion, bill_action=f"3 A: {motion}") == [
+        "committee-passage"
+    ]
+    assert classify_motion("sd", motion, bill_action=f"Senate: {motion}") == ["passage"]
+    assert classify_motion(
+        "sd", motion, bill_action=f"House of Representatives: {motion}"
+    ) == ["passage"]
+
+
+def test_conference_report_variants_stay_unlabelled():
+    # the rule matches the motion exactly: a suffixed variant is unseen text, so it stays unclassified
+    motion = "Conference Committee Report adopted as amended"
+    assert classify_motion("sd", motion, bill_action=f"Senate: {motion}") == []
+    assert classify_motion("sd", motion, bill_action=f"3 A: {motion}") == []
+
+
 def test_concurred_in_amendments_unchanged():
     vote = label("vote_82490_senate_floor_concurred_in_amendments")
     assert vote.motion_classification == ["amendment"]
@@ -62,7 +99,6 @@ def test_concurred_in_amendments_unchanged():
 @pytest.mark.parametrize(
     "name",
     [
-        "vote_84613_senate_floor_conference_report_adopted",
         "vote_80619_senate_floor_placed_on_calendar",
         "vote_82837_senate_committee_deferred",  # a committee motion that is not a Do Pass
     ],
