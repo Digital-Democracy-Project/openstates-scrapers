@@ -223,6 +223,7 @@ class KSBillScraper(Scraper):
     def _parse_actions(self, bill_url, bill):
         history_base = BASE_URL + bill_url.rstrip("/") + "/history/"
         page = 1
+        rows = []
         while True:
             history_url = f"{history_base}?per_page=20&page={page}"
             resp = self.get(history_url)
@@ -254,11 +255,19 @@ class KSBillScraper(Scraper):
                 chamber_text = chamber_els[0].strip() if chamber_els else ""
                 actor = "upper" if chamber_text == "Senate" else "lower"
 
-                atype = _classify_action(action)
-                bill.add_action(action, date, chamber=actor, classification=atype)
+                rows.append((action, date, actor))
 
             if not doc.xpath(
                 '//nav[@aria-label="Pagination"]//a[normalize-space(text())="Next"]'
             ):
                 break
             page += 1
+
+        # The site lists a bill's history newest first, a day's actions included. Every page is read
+        # first, then the actions are added oldest first (a plain reverse, not a date sort, as
+        # Alabama, Louisiana and Nebraska), so the stored order replays a bill's stages forwards and a
+        # day ends on its last action (OPEN-1006).
+        for action, date, actor in reversed(rows):
+            bill.add_action(
+                action, date, chamber=actor, classification=_classify_action(action)
+            )
