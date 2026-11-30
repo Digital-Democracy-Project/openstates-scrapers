@@ -73,6 +73,11 @@ read on 2026-11-17:
   Since OPEN-746 (read 2026-11-21) each special session is a session of its own, as the
   legislature's own session pages and journals name it: 62S1 (Nov 2011), 64S1 (Aug 2016), 67S1
   (Nov 2021), 68S1 (Oct 2023), 69S1 (Jan 2026) and 69S2 (Sep 2026).
+* New York (OPEN-1088, no live read: the labels are the scraper's own list, 2009-2010 to
+  2025-2026): each entry is a two-year "Regular Session" (the scraper's names, one "_scraped_name"
+  per odd year, which get_session_list reads from the Senate open-legislation API), and no entry
+  is a special session, so all nine are regular. None had a classification before. Its 2027-2028
+  entry is not in the scraper's list; not confirmed whether one is expected.
 * Oklahoma (OPEN-727, read 2026-11-21): the session menu on webapps.oklegislature.gov
   (WebApplication3/WebForm1.aspx, the page get_session_list reads) names each session "Regular
   Session" or "... Special Session"; the twelve special ones are below, every other is regular.
@@ -244,6 +249,7 @@ SPECIAL = {
         "2024S1",
         "2026S1",
     },
+    "ny": set(),
     "ri": set(),
     "oh": {"135S1"},
     "sc": set(),
