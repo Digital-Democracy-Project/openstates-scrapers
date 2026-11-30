@@ -822,3 +822,30 @@ jurisdictions:
       - '^do pass'                               # "Do Pass", "Do Pass Amended" on the floor (the location rule above took the committees)
       - '^conference committee report adopted$'  # OPEN-1003: the whole House or Senate adopting a conference report (the last vote on the bill; as va, nc, me, md)
     default: null                                # anything not seen stays unclassified, never passage
+
+  # OPEN-1019 (Colorado, gate E). Colorado's votes come from two lists on a bill page: the committee accordion
+  # (committee_meeting_hearing_items votes: "Refer House Bill 26-1033, as amended, to the Committee of the Whole.",
+  # "Adopt amendment L.004", "Postpone Senate 26-080 indefinitely ...") and the floor tables (bill_votes: a short code
+  # as the motion). The scraper hands classify_motion "committee: <motion>" or "floor: <motion>" as the second field
+  # (as sd and va do); the bill_action list wins first. Read on the saved 10-31 sample (10 bills, 153 votes: 106
+  # committee, 47 floor) with the bill's own action on each floor vote's day:
+  #   BILL     = the chamber's third reading ("House Third Reading Passed - No Amendments", 20 of 20 days)
+  #   REPASS   = the repass vote after a concurrence or a conference report ("... Result was to Concur - Repass", 10)
+  #   CONCUR   = the motion to concur in the other chamber's amendments (the same day's action, 8)
+  #   ADOPT, ADOPT CCR = the whole chamber adopting a conference committee report ("... result was to Adopt Committee
+  #                      Report - Repass", 2)
+  # Ramon's vote rule (2026-11-24, OPEN-714): a full up-or-down roll call on the bill counts, a concurrence or a
+  # conference adoption counts, the latest replaces the earlier; so all five are passage (lost ones too: the result
+  # says it failed). Not passage: a committee referral's amendments ("Adopt amendment ...", labelled "amendment" by the
+  # scraper), a floor amendment (AMD / AMEND (L.019)), NOT CNCR (the motion not to concur, which sends the bill to a
+  # conference committee: not a vote on the bill), PERM and MISC (what they are is not in the saved data; unlabelled),
+  # a committee's own conference-report draft, its "Postpone ... indefinitely" and its "Reconsider SB ...". A committee's referral of the bill
+  # onward ("Refer ... to the Committee of the Whole / on Appropriations", with or without "as amended") is the
+  # committee's report: committee-passage.
+  co:
+    bill_action:
+      committee_passage:
+        - '^committee: refer .+ to the committee (of the whole|on )'
+    passage:
+      - '^(bill|repass|concur|adopt|adopt ccr)$'   # the floor codes above (the scraper drops "passage" from a committee row)
+    default: null                                  # an unseen text stays unclassified, never passage
