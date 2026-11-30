@@ -136,6 +136,9 @@ def test_label_counts_on_the_saved_votes_before_and_after(scraper):
         # constructed (not in the saved sample): a code in a committee row, a motion nothing names, and no text
         ("committee", "BILL", []),
         ("floor", "MISC", []),
+        # read on HB26-1410 (2026-11-29, OPEN-1019): the MISC calendar's motion, a floor amendment in Committee of the Whole
+        ("floor", "LIMIT", []),
+        ("floor", "AMD (H.006)", AMENDMENT),
         ("floor", "", []),
         ("floor", "Floor vote", []),
     ],
