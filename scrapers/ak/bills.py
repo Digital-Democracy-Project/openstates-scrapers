@@ -11,8 +11,85 @@ SPONSOR_CHAMBER_MAP = {
     "SENATOR": "upper",
 }
 
+# OPEN-986: the House and Senate journal pages the action lines link to name the voters. Each roll call is one bold
+# header, "YEAS: 23 NAYS: 17 EXCUSED: 0 ABSENT: 0", then running text "Yeas: Name, Name, ..." and "Nays: ..." (and
+# "Excused:" / "Absent:" when there are any): member LAST NAMES only, comma separated, wrapping across lines, and the
+# journal's narrative follows the last name with no separating tag. A page can hold several roll calls.
+ROLL_CALL_HEADER = re.compile(
+    r"YEAS:\s*(\d+)\s+NAYS:\s*(\d+)\s+EXCUSED:\s*(\d+)\s+ABSENT:\s*(\d+)"
+)
+ROLL_CALL_LABELS = (
+    ("Yeas", "yes"),
+    ("Nays", "no"),
+    ("Excused", "excused"),
+    ("Absent", "absent"),
+)
+# the first word of the text after the last name of a roll call is narrative, not part of the name
+LAST_NAME = re.compile(r"^[A-Z][A-Za-z'\u2019.\-]*")
+
+
+def parse_journal_roll_calls(html):
+    """Every roll call on a journal page, in page order: {"counts": {yes, no, excused, absent}, "voters": {option:
+    [last name, ...]} or None}. `voters` is None when the names found do not add up to the header's numbers (a
+    reader that guessed would put wrong names on a legislator's record), so the caller keeps the counts only."""
+    text = " ".join(lxml.html.fromstring(html).text_content().split())
+    headers = list(ROLL_CALL_HEADER.finditer(text))
+    calls = []
+    for i, header in enumerate(headers):
+        counts = dict(
+            zip(("yes", "no", "excused", "absent"), (int(n) for n in header.groups()))
+        )
+        end = headers[i + 1].start() if i + 1 < len(headers) else len(text)
+        calls.append(
+            {
+                "counts": counts,
+                "voters": _read_roll_call_names(text[header.end() : end], counts),
+            }
+        )
+    return calls
+
+
+def _read_roll_call_names(segment, counts):
+    """The names after one header, or None when they do not match its numbers. The list of the last non-empty
+    option runs straight into the journal's narrative, so only the first `count` entries are taken and the last
+    is cut to its leading name."""
+    found = []  # (option, start of its label, end of its label)
+    position = 0
+    for label, option in ROLL_CALL_LABELS:
+        at = segment.find(label + ":", position)
+        if at < 0:
+            if counts[option]:
+                return None  # a list the header says is not empty is missing
+            continue
+        found.append((option, at, at + len(label) + 1))
+        position = at + len(label) + 1
+    last_with_names = max(
+        (i for i, (option, _, _) in enumerate(found) if counts[option]), default=None
+    )
+    voters = {}
+    for i, (option, _, name_start) in enumerate(found):
+        stop = found[i + 1][1] if i + 1 < len(found) else len(segment)
+        entries = [e.strip() for e in segment[name_start:stop].split(",") if e.strip()]
+        wanted = counts[option]
+        if i == last_with_names:
+            entries = entries[:wanted]
+            if entries:
+                match = LAST_NAME.match(entries[-1])
+                entries[-1] = match.group(0) if match else ""
+        elif i > (last_with_names if last_with_names is not None else -1):
+            entries = []  # only narrative follows the last list that has names
+        if len(entries) != wanted or not all(entries):
+            return None
+        voters[option] = entries
+    return voters
+
 
 class AKBillScraper(Scraper):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # journal page URL -> its roll calls, read once however many votes link to it
+        self._journal_pages = {}
+
     def scrape(self, chamber=None, session=None):
         bill_types = {
             "B": "bill",
@@ -252,9 +329,7 @@ class AKBillScraper(Scraper):
     def parse_vote(
         self, bill, journal_entry_number, action, act_chamber, act_date, url
     ):
-        # html = self.get(url).text
-        # doc = lxml.html.fromstring(html)
-        yes = no = other = 0
+        yes = no = excused = absent = 0
         result = ""
         vote_counts = action.split()
         for vote_count in vote_counts:
@@ -263,8 +338,11 @@ class AKBillScraper(Scraper):
                     yes = int(vote_count[1:])
                 elif "N" in vote_count:
                     no = int(vote_count[1:])
-                elif "E" in vote_count or "A" in vote_count:
-                    other += int(vote_count[1:])
+                elif "E" in vote_count:
+                    excused += int(vote_count[1:])
+                elif "A" in vote_count:
+                    absent += int(vote_count[1:])
+        other = excused + absent
 
         if "PASSED" in action:
             result = "pass"
@@ -287,4 +365,47 @@ class AKBillScraper(Scraper):
         vote.set_count("other", other)
         vote.add_source(url)
 
+        # OPEN-986: the journal page the action links to names the voters (last names only)
+        # Excused and absent members are recorded as "other", the one option the counts above use, so the named
+        # voters add up to the counts per option.
+        voters = self.journal_voters(url, yes, no, excused, absent)
+        if voters:
+            for option, names in voters.items():
+                for name in names:
+                    vote.vote(option if option in ("yes", "no") else "other", name)
+
         yield vote
+
+    def journal_voters(self, url, yes, no, excused, absent):
+        """{option: [last name, ...]} for the roll call on the journal page `url` whose numbers are this
+        action's, or None (the vote then keeps its counts only). Never raises: a page that cannot be read, has no
+        matching roll call, or whose names do not add up to its header is a warning, not a failed bill."""
+        try:
+            if url not in self._journal_pages:
+                self._journal_pages[url] = parse_journal_roll_calls(self.get(url).text)
+            calls = self._journal_pages[url]
+        except Exception as e:  # a refused page (Cloudflare 52x), a timeout, markup lxml cannot read
+            self.warning("no journal page for the vote at %s: %s", url, e)
+            return None
+        wanted = {"yes": yes, "no": no, "excused": excused, "absent": absent}
+        matching = [call for call in calls if call["counts"] == wanted]
+        if not matching:
+            self.warning(
+                "no roll call with the numbers %s on the journal page %s", wanted, url
+            )
+            return None
+        # Two roll calls with the same tally on one page cannot be told apart from the page, so the names of one
+        # would be a guess: unless both name the same voters, the vote keeps its counts only.
+        if any(call["voters"] != matching[0]["voters"] for call in matching):
+            self.warning(
+                "%s roll calls with the numbers %s on the journal page %s: not told apart",
+                len(matching),
+                wanted,
+                url,
+            )
+            return None
+        if matching[0]["voters"] is None:
+            self.warning(
+                "journal roll call at %s: names do not match the header %s", url, wanted
+            )
+        return matching[0]["voters"]
