@@ -1,8 +1,23 @@
+from datetime import date
+
 from utils import checked_requests
 import lxml
 from openstates.scrape import State
 from .bills import DEBillScraper
 from .events import DEEventScraper
+
+# OPEN-1033: legis.delaware.gov (the page get_session_list reads) lists "2026 - 2028 (GA 154)" (the
+# probe of 2026-11-30 reported it); the scraper did not know it, so check_session_list() raised
+# and the dry scrape found no session. The site's label for a General Assembly runs from the
+# election year to its end year (GA 153, 2025-2026, is "2024 - 2026"), so GA 154 sits in 2027-2028.
+# As with South Dakota's 2027 (OPEN-1016), GA 154 becomes the active session on its start date and
+# GA 153 stops being active then; until then 153 stays the only active one.
+# UNCONFIRMED dates: no page we hold gives them. The start is the second Tuesday of January, the
+# day GA 153 (2025-01-14) and 151 (2021-01-12) opened; the end is June 30 of the
+# second year, as GA 150 to 153 end. The 154th General Assembly's own calendar on legis.delaware.gov
+# (not read, no live request was made) would confirm both.
+GA154_START = "2027-01-12"
+GA154_STARTED = date.today() >= date.fromisoformat(GA154_START)
 
 
 class Delaware(State):
@@ -110,7 +125,17 @@ class Delaware(State):
             "name": "153rd General Assembly (2025-2026)",
             "start_date": "2025-01-14",
             "end_date": "2026-06-30",
-            "active": True,
+            "active": not GA154_STARTED,
+        },
+        {
+            "_scraped_name": "2026 - 2028 (GA 154)",
+            "classification": "primary",
+            "identifier": "154",
+            "name": "154th General Assembly (2027-2028)",
+            # UNCONFIRMED start and end (see GA154_START above)
+            "start_date": GA154_START,
+            "end_date": "2028-06-30",
+            "active": GA154_STARTED,
         },
     ]
     ignored_scraped_sessions = [
