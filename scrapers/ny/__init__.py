@@ -18,6 +18,7 @@ class NewYork(State):
     legislative_sessions = [
         {
             "_scraped_name": "2009",
+            "classification": "primary",
             "identifier": "2009-2010",
             "name": "2009 Regular Session",
             "start_date": "2009-01-07",
@@ -25,6 +26,7 @@ class NewYork(State):
         },
         {
             "_scraped_name": "2011",
+            "classification": "primary",
             "identifier": "2011-2012",
             "name": "2011 Regular Session",
             "start_date": "2011-01-05",
@@ -32,6 +34,7 @@ class NewYork(State):
         },
         {
             "_scraped_name": "2013",
+            "classification": "primary",
             "identifier": "2013-2014",
             "name": "2013 Regular Session",
             "start_date": "2013-01-09",
@@ -39,6 +42,7 @@ class NewYork(State):
         },
         {
             "_scraped_name": "2015",
+            "classification": "primary",
             "identifier": "2015-2016",
             "name": "2015 Regular Session",
             "start_date": "2015-01-07",
@@ -46,6 +50,7 @@ class NewYork(State):
         },
         {
             "_scraped_name": "2017",
+            "classification": "primary",
             "identifier": "2017-2018",
             "name": "2017 Regular Session",
             "start_date": "2017-01-04",
@@ -53,6 +58,7 @@ class NewYork(State):
         },
         {
             "_scraped_name": "2019",
+            "classification": "primary",
             "identifier": "2019-2020",
             "name": "2019 Regular Session",
             "start_date": "2019-01-09",
@@ -60,6 +66,7 @@ class NewYork(State):
         },
         {
             "_scraped_name": "2021",
+            "classification": "primary",
             "identifier": "2021-2022",
             "name": "2021 Regular Session",
             "start_date": "2021-01-06",
@@ -68,6 +75,7 @@ class NewYork(State):
         },
         {
             "_scraped_name": "2023",
+            "classification": "primary",
             "identifier": "2023-2024",
             "name": "2023 Regular Session",
             "start_date": "2023-01-04",
@@ -76,6 +84,7 @@ class NewYork(State):
         },
         {
             "_scraped_name": "2025",
+            "classification": "primary",
             "identifier": "2025-2026",
             "name": "2025 Regular Session",
             "start_date": "2025-01-08",
