@@ -139,6 +139,30 @@ def test_the_end_of_run_share_check_still_raises_when_failures_are_not_consecuti
     assert len(ids) == 9
 
 
+def test_the_bulk_file_steps_after_the_abort_still_run_before_the_raise():
+    # the abort stops the per-bill requests only: the vote, action and sponsor bulk files are still
+    # read so the yielded bills are complete
+    _, ids, requested, error = run(["2003", "2004", "2005", "2006", "2007"])
+    assert error is not None and sorted(ids) == ["HB201", "HB202"]
+    for name in ("legislators.txt", "Docket.txt", "LsrSponsors.txt", "RollCallSummary.txt"):
+        assert any(name in u for u in requested), name
+
+
+def test_a_bulk_file_failing_after_the_abort_does_not_hide_the_abort_error():
+    scraper = NHBillScraper(NewHampshire(), "/tmp/")
+    get, _ = make_get(["2003", "2004", "2005", "2006", "2007"], forbidden)
+
+    def get_then_refuse(url, **kwargs):
+        if "legislators.txt" in url:  # first bulk file after the loop
+            raise forbidden(url)
+        return get(url, **kwargs)
+
+    scraper.get = get_then_refuse
+    with pytest.raises(RuntimeError, match="5 bills in a row") as info:
+        list(scraper.scrape(chamber="lower", session=SESSION))
+    assert isinstance(info.value.__cause__, scrapelib.HTTPError)
+
+
 def test_the_second_chamber_is_not_started_after_an_abort():
     scraper = NHBillScraper(NewHampshire(), "/tmp/")
     started = []

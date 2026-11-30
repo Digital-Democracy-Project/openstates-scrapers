@@ -99,7 +99,14 @@ class NHBillScraper(Scraper):
 
         chambers = [chamber] if chamber else ["upper", "lower"]
         for chamber in chambers:
-            yield from self.scrape_chamber(chamber, session, scrape_from_web)
+            try:
+                yield from self.scrape_chamber(chamber, session, scrape_from_web)
+            except Exception as e:
+                # the bulk-file steps after the abort are not per-bill, but if the site is
+                # refusing us one of them can fail too: the clear abort error must win
+                if self.abort_error:
+                    raise self.abort_error from e
+                raise
             # the bills read before the abort were yielded just above; now stop
             if self.abort_error:
                 raise self.abort_error
