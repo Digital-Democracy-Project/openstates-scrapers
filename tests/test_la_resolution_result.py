@@ -1,11 +1,12 @@
-"""OPEN-1120: Louisiana simple resolutions (HR, SR) pass by a majority of those voting.
+"""OPEN-1120: Louisiana Senate simple resolutions (SR) pass by a majority of those voting.
 
 The roll-call PDFs do not say whether a vote passed, so scrape_vote decides: a bill or a concurrent or joint resolution
 (Senate Rule 12.10: majority of the members elected) needs more yeas than nays and absent together; a simple
-resolution (HR, SR: a majority present and voting) needs more yeas than nays, absent members not counting
+resolution (SR, Senate Rule 12.10(C): a majority present and voting) needs more yeas than nays, absent members not counting
 against it. The counts below are the stored 2026 votes (yes, no, absent) read from the replica on 2026-11-30; the
 PDF reader is replaced by a body with that many names, as in test_la_vote_keys.py, so no request leaves the test.
-HR 383 (52-22, 31 absent) was stored "fail" while the legislature's page shows it adopted.
+The House simple resolution (HR) rule is NOT changed here: House Rule 8.11 is silent on it (custom page read pending), so HR
+keeps the bill rule (HR 383, 52-22 with 31 absent, stored "fail" while the clerk's line says adopted, is the pending case).
 """
 import os
 import sys
@@ -46,13 +47,11 @@ def result_of(identifier, yes, no, absent, motion="FINAL CONSIDERATION (#1899)")
 @pytest.mark.parametrize(
     "identifier,yes,no,absent",
     [
-        ("HR 383", 52, 22, 31),  # the ticket's case
-        ("HR 360", 51, 39, 15),
-        ("HR 307", 49, 45, 11),
         ("SR 12", 20, 10, 9),  # constructed: Senate simple resolution
+        ("SR 13", 30, 8, 1),  # constructed
     ],
 )
-def test_a_simple_resolution_with_more_yeas_than_nays_passes(
+def test_a_senate_simple_resolution_with_more_yeas_than_nays_passes(
     identifier, yes, no, absent
 ):
     assert result_of(identifier, yes, no, absent) == "pass"
@@ -61,14 +60,11 @@ def test_a_simple_resolution_with_more_yeas_than_nays_passes(
 @pytest.mark.parametrize(
     "identifier,yes,no,absent",
     [
-        ("HR 3", 45, 46, 14),  # real: lost
-        ("HR 368", 7, 89, 9),  # real: lost
-        ("HR 386", 41, 45, 19),  # real: lost
-        ("HCR 10", 42, 49, 14),  # real: lost under either rule
-        ("HR 12", 30, 30, 45),  # constructed: a tie is not a majority
+        ("SR 14", 12, 20, 7),  # constructed: lost
+        ("SR 12", 30, 30, 5),  # constructed: a tie is not a majority
     ],
 )
-def test_a_simple_resolution_without_more_yeas_than_nays_fails(
+def test_a_senate_simple_resolution_without_more_yeas_than_nays_fails(
     identifier, yes, no, absent
 ):
     assert result_of(identifier, yes, no, absent) == "fail"
@@ -88,6 +84,15 @@ def test_a_simple_resolution_without_more_yeas_than_nays_fails(
         ("SB 65", 19, 17, 3, "FINAL PASSAGE (#333)"),
         ("SB 208", 46, 45, 14, "ADOPT CONFERENCE REPORT (#1795)"),
         (
+            "HR 383",
+            52,
+            22,
+            31,
+            "FINAL CONSIDERATION (#1899)",
+        ),  # real: House rule pending, keeps the bill rule
+        ("HR 360", 51, 39, 15, "FINAL CONSIDERATION (#1892)"),  # real
+        ("HR 307", 49, 45, 11, "FINAL CONSIDERATION (#1885)"),  # real
+        (
             "HCR 98",
             46,
             39,
@@ -106,7 +111,7 @@ def test_a_simple_resolution_without_more_yeas_than_nays_fails(
         ("SJR 5", 40, 20, 45, "FINAL PASSAGE (#1)"),  # constructed
     ],
 )
-def test_a_bill_or_concurrent_or_joint_resolution_keeps_the_members_majority_rule(
+def test_a_bill_or_house_or_concurrent_or_joint_resolution_keeps_the_members_majority_rule(
     identifier, yes, no, absent, motion
 ):
     assert result_of(identifier, yes, no, absent, motion) == "fail"
