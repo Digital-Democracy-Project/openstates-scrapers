@@ -102,6 +102,26 @@ def drain(generator):
             return items, stop.value
 
 
+# OPEN-1090: the chamber's own action line can say the vote failed ("House/ failed", "House/ substitute adoption
+# failed") while the roll-call page's header or its counts say otherwise: HB 596 (2026, House 34-37) and HB 212 (2026,
+# Senate 17-12, a vote that needed more than a simple majority) were stored "pass" under "House/ failed" and
+# "Senate/ failed". On the replica (2026-11-29) 49 of 51 such votes were stored fail, 2 pass; no vote is stored
+# against a "passed" line.
+FAILED_LINE_RE = re.compile(r"^(Senate|House)/ (.* )?failed$", re.I)
+
+
+def vote_result(motion, yes_count, no_count, page_passed=None):
+    """The result ("pass" or "fail") of a Utah roll call. The legislature's own action line wins: a line that says the vote failed
+    is a fail whatever the counts are (a threshold above a simple majority makes 17-12 a fail). Otherwise the roll-call
+    page's own Passed/Failed wording (`page_passed`, None when the page has none) decides, and a pass is never kept on
+    a tally where yes does not beat no. With neither a line nor wording, the count decides."""
+    if FAILED_LINE_RE.match((motion or "").strip()):
+        return "fail"
+    if page_passed is False:
+        return "fail"
+    return "pass" if yes_count > no_count else "fail"
+
+
 def voting_chamber(description):
     """The chamber that voted ("upper"/"lower") on a floor vote line (passage, concurrence or its refusal, a failed
     vote, a conference committee report's final passage), or None for any other line."""
@@ -720,7 +740,7 @@ class UTBillScraper(Scraper, LXMLMixin):
             start_date=date,
             motion_text=motion,
             identifier=str(uniqid),
-            result="pass" if (yes_count > no_count) else "fail",
+            result=vote_result(motion, yes_count, no_count),
             classification=classify_motion("ut", motion),
             bill=bill,
         )
@@ -809,7 +829,9 @@ class UTBillScraper(Scraper, LXMLMixin):
             chamber=actor,
             start_date=date,
             motion_text=motion,
-            result="pass" if passed else "fail",
+            result=vote_result(
+                motion, vdict["Yeas"]["count"], vdict["Nays"]["count"], passed
+            ),
             bill=bill,
             classification=classify_motion("ut", motion),
             identifier=str(uniqid),
@@ -842,11 +864,6 @@ class UTBillScraper(Scraper, LXMLMixin):
         no_count = int(match.group(3))
         other_count = int(match.group(6))
 
-        if yes_count > no_count:
-            passed = True
-        else:
-            passed = False
-
         if actor == "upper" or actor == "lower":
             vote_chamber = actor
         else:
@@ -856,7 +873,7 @@ class UTBillScraper(Scraper, LXMLMixin):
             chamber=vote_chamber,
             start_date=date,
             motion_text=motion,
-            result="pass" if passed else "fail",
+            result=vote_result(motion, yes_count, no_count),
             identifier=str(uniqid),
             classification=classify_motion("ut", motion),
             bill=bill,
