@@ -222,3 +222,15 @@ def test_a_full_walk_that_finds_nothing_is_not_turned_into_an_empty_scrape():
     scraper, patcher = make_scraper(links=[])
     # incremental, but the index page listed nothing: not a quiet week, leave it to do_scrape
     assert run(scraper, patcher, start="2026-11-12T17:00:00") == []
+
+
+def test_the_export_request_sends_the_browser_user_agent():
+    # OPEN-1124: palegis.us answered the export request with 403 every night; the bill pages
+    # are asked for with this header, the export was not
+    scraper, patcher = make_scraper()
+    run(scraper, patcher, start="2026-11-16T00:00:00")
+
+    scraper.get.assert_called_once()
+    assert scraper.get.call_args.args == (EXPORT_URL,)
+    assert scraper.get.call_args.kwargs["headers"] == pa_bills.BROWSER_HEADERS
+    assert "Mozilla/5.0" in pa_bills.BROWSER_HEADERS["User-Agent"]
