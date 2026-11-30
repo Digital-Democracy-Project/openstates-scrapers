@@ -120,6 +120,12 @@ read on 2026-11-17:
 * Virginia: LIS (lis.virginia.gov GetSessionListAsync), SessionType "Special".
 * Washington: leg.wa.gov lists only two-year bienniums, which are regular sessions; its special
   sessions are not separate sessions there.
+* Wisconsin (OPEN-1062, read from the scraper's own list on 2026-11-30, no request to the
+  legislature): get_session_list reads the session menu on docs.legis.wisconsin.gov/search, whose
+  labels are "<Year> Regular Session" and "<Month> <Year> Special Session"; each entry's
+  "_scraped_name" is that label. Nine labels are regular and fourteen say "Special Session", and
+  every entry's classification already matched its label (no "Extraordinary Session" is in the
+  list; the one on the menu, February 2015, is in ignored_scraped_sessions).
 * Wyoming (OPEN-752, read 2026-11-22): the session menu on wyoleg.gov/Legislation/<year> names a
   "General Session" in odd years and a "Budget Session" in even years (both regular) and a
   "Special Session" in 2020 and 2021 (and 2004, before the scraper's list starts); the
@@ -294,6 +300,22 @@ SPECIAL = {
         "20231S",
         "20241S",
         "20242S",
+    },
+    "wi": {
+        "December 2009 Special Session",
+        "December 2013 Special Session",
+        "January 2011 Special Session",
+        "January 2014 Special Session",
+        "June 2009 Special Session",
+        "October 2013 Special Session",
+        "September 2011 Special Session",
+        "January 2017 Special Session",
+        "August 2017 Special Session",
+        "January 2018 Special Session",
+        "March 2018 Special Session",
+        "2021S1",
+        "2023S1",
+        "2026S1",
     },
     "wy": {"2020S1", "2021S1"},
 }
@@ -490,3 +512,13 @@ WY_LAST_WORKING_DAY = {
 def test_wy_sessions_end_on_the_last_working_day():
     got = {s["identifier"]: s["end_date"] for s in _sessions("wy")}
     assert got == WY_LAST_WORKING_DAY
+
+
+def test_wi_classification_follows_the_legislatures_own_label():
+    # OPEN-1062: the label the scraper reads from the legislature's menu is the source; compare each
+    # entry with its label, not with the identifier (which is a bare year or "2021S1" for later ones)
+    for s in _sessions("wi"):
+        label = s["_scraped_name"]
+        special = "Special Session" in label or "Extraordinary Session" in label
+        assert s["classification"] == ("special" if special else "primary"), label
+        assert special or label.endswith("Regular Session"), label
