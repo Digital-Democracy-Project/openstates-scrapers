@@ -54,9 +54,9 @@ def test_the_served_list_names_the_2027_session(served_list):
 
 def test_session_check_accepts_the_list_with_2027(served_list):
     active = check_session_list(ar.Arkansas())
-    # the 2026 First Extraordinary Session stays the active one until 2027 starts, then 2027 takes over
+    # OPEN-1114: 2027 is active now (pre-filed rows); 2026S1 stays beside it until 2027 starts
     started = date.today() >= date.fromisoformat(ar.SESSION_2027_START)
-    assert active == ({"2027"} if started else {"2026S1"})
+    assert active == ({"2027"} if started else {"2026S1", "2027"})
 
 
 def test_session_check_rejects_the_list_when_2027_is_unknown(served_list, monkeypatch):
@@ -92,11 +92,11 @@ def test_2027_is_a_regular_session_entry_shaped_like_its_neighbours():
     assert len({s["identifier"] for s in ar.Arkansas.legislative_sessions}) == len(
         ar.Arkansas.legislative_sessions
     )
-    # exactly one session is active at a time
+    # 2027 is always active (OPEN-1114); 2026S1 only until 2027 starts
     assert [
         s["identifier"] for s in ar.Arkansas.legislative_sessions if s.get("active")
     ] in (
-        ["2026S1"],
+        ["2026S1", "2027"],
         ["2027"],
     )
 
@@ -104,12 +104,12 @@ def test_2027_is_a_regular_session_entry_shaped_like_its_neighbours():
 @pytest.mark.parametrize(
     "today,active",
     [
-        (date(2026, 11, 30), {"2026S1"}),
-        (date(2027, 1, 10), {"2026S1"}),
+        (date(2026, 11, 30), {"2026S1", "2027"}),
+        (date(2027, 1, 10), {"2026S1", "2027"}),
         (date(2027, 1, 11), {"2027"}),
     ],
 )
-def test_2027_takes_over_as_the_active_session_on_its_start_date(
+def test_2027_is_active_from_pre_filing_and_2026S1_drops_on_the_start_date(
     monkeypatch, today, active
 ):
     class FakeDate(date):
@@ -127,3 +127,11 @@ def test_2027_takes_over_as_the_active_session_on_its_start_date(
         monkeypatch.undo()
         importlib.reload(ar)
     assert got == active
+
+
+def test_bill_scraper_keeps_2027R_rows_when_scraping_2027():
+    # the rows named in the prod report are tagged 2027R; scraping session "2027" must match them
+    from ar.common import get_slug_for_session
+
+    assert get_slug_for_session("2027") == "2027R"
+    assert get_slug_for_session("2026S1") == "2026S1"
