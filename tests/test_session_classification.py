@@ -13,6 +13,19 @@ read on 2026-11-17:
   special session, so every session in the scraper's list is regular; the page does not say
   whether a special session is held inside a Legislature, and does not give dates (the scraper's
   are upstream's, not checked here).
+* Colorado (OPEN-1065, read from the scraper's own list on 2026-11-30, no request to the
+  legislature): get_session_list reads the session filter on leg.colorado.gov/bills/bill-search,
+  and each entry's "_scraped_name" is that label. The labels are "<Year> Regular Session",
+  "<Year> Legislative Session" (2014 to 2016), "<Year> First Extraordinary Session" (2012, 2017,
+  2020) and "<Year> Extraordinary Session" (2023 to 2025); the five special ones before were
+  2012B, 2017B, 2023B, 2024B and 2025B, and 2020B (labelled "2020 First Extraordinary Session",
+  2020-11-30 to 2020-12-02) was stored primary by mistake and is now special. 2013A is labelled
+  "2013 Regular/Special Session" and stays regular: it is the 2013 regular session (January to
+  May 2013, and the scraper's name for it is "2013 Regular Session"); the legislature's own page
+  for it was not read, so the "Special" in that label is not confirmed. Dates are unchanged and
+  were not checked against the legislature. Not checked: 2023B's start (2023-11-18) is after its
+  end (2023-11-14), 2021A ends 2022-06-08 and 2017B's "_scraped_name" reads "8017 ..."; all are
+  upstream's and left for a source-backed fix.
 * Hawaii (OPEN-729, read 2026-11-21): the year menu on data.capitol.hawaii.gov
   (session/archives/main.aspx, the page get_session_list reads) offers one entry a year and lists
   no special sessions, and the scraper names each session a "Regular Session", so every session
@@ -157,6 +170,7 @@ SPECIAL = {
     "ia": {"2021s1", "2021s2", "2023s1", "2026s1"},
     "id": {"2015spcl", "2020spcl", "2022spcl"},
     "ak": set(),
+    "co": {"2012B", "2017B", "2020B", "2023B", "2024B", "2025B"},
     "ks": {"2020S1", "2021S1"},
     "ky": {"2011SS", "2012SS", "2013SS", "2018SS", "2019SS", "2021SS", "2022SS"},
     "md": {"2007s1", "2011s1", "2012s1", "2012s2", "2021s1", "2026s1"},
@@ -449,3 +463,20 @@ WY_LAST_WORKING_DAY = {
 def test_wy_sessions_end_on_the_last_working_day():
     got = {s["identifier"]: s["end_date"] for s in _sessions("wy")}
     assert got == WY_LAST_WORKING_DAY
+
+
+def test_co_classification_follows_the_scraped_label():
+    # OPEN-1065: the label the scraper stored from the legislature's filter (not the identifier)
+    # decides. An unrecognised label fails, so new wording gets looked at rather than read as
+    # regular; 2013A ("Regular/Special") is the one regular session whose label says "Special".
+    for s in _sessions("co"):
+        label = s["_scraped_name"]
+        if s["identifier"] == "2013A":
+            assert label == "2013 Regular/Special Session"
+            special = False
+        elif label.endswith("Extraordinary Session"):
+            special = True
+        else:
+            assert label.endswith(("Regular Session", "Legislative Session")), label
+            special = False
+        assert s["classification"] == ("special" if special else "primary"), label
