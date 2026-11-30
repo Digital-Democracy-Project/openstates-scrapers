@@ -65,6 +65,13 @@ def substitution_links(text):
 SIMPLE_RESOLUTION_RE = r"^SR\s*\d"
 
 
+# OPEN-1120: the House clerk's history line for a simple House resolution's roll call states the outcome
+# ("Read by title, roll called, yeas 52, nays 22. The resolution was adopted."). No rule text says how an HR is
+# adopted, so its result is that stated outcome, not a computed rule.
+HOUSE_RESOLUTION_RE = r"^HR\s*\d"
+STATED_OUTCOME_RE = r"roll called[^.]*\.\s*The resolution was (adopted|rejected)\b"
+
+
 class LABillScraper(Scraper, LXMLMixin):
     categorizer = Categorizer()
 
@@ -240,15 +247,31 @@ class LABillScraper(Scraper, LXMLMixin):
             raise Exception
         return ret[0]
 
-    def scrape_votes(self, bill, url):
+    def stated_outcomes(self, page):
+        """{date: "adopted" | "rejected"} from the bill page's history: the days with exactly one roll-call line that
+        states the resolution's outcome (OPEN-1120)."""
+        found = defaultdict(set)
+        for action in page.xpath("//table[.//th[contains(text(),'Journal')]]//tr")[1:]:
+            cells = [x.text for x in action.xpath(".//td")]
+            if len(cells) < 4 or not cells[0] or not cells[3]:
+                continue
+            said = re.search(STATED_OUTCOME_RE, cells[3])
+            if said:
+                day = dt.datetime.strptime(
+                    "{}/{}".format(cells[0], self.start_year), "%m/%d/%Y"
+                )
+                found[day.strftime("%Y-%m-%d")].add(said.group(1))
+        return {day: o.pop() for day, o in found.items() if len(o) == 1}
+
+    def scrape_votes(self, bill, url, outcomes=None):
         text = self.get(url).text
         page = lxml.html.fromstring(text)
         page.make_links_absolute(url)
 
         for a in page.xpath("//a[contains(@href, 'ViewDocument.aspx')]"):
-            yield from self.scrape_vote(bill, a.text, a.attrib["href"])
+            yield from self.scrape_vote(bill, a.text, a.attrib["href"], outcomes)
 
-    def scrape_vote(self, bill, name, url):
+    def scrape_vote(self, bill, name, url, outcomes=None):
         match = re.match("^(Senate|House) Vote on [^,]*,(.*)$", name)
 
         if not match:
@@ -315,6 +338,14 @@ class LABillScraper(Scraper, LXMLMixin):
             passed = yes_count > no_count
         else:
             passed = yes_count > (no_count + other_count)
+        # OPEN-1120: a simple House resolution's roll call takes the clerk's stated outcome for that day
+        stated = (outcomes or {}).get(start_date.strftime("%Y-%m-%d"))
+        if (
+            stated
+            and re.match(HOUSE_RESOLUTION_RE, bill.identifier)
+            and "passage" in (type or [])
+        ):
+            passed = stated == "adopted"
 
         vote = VoteEvent(
             chamber=chamber,
@@ -471,7 +502,9 @@ class LABillScraper(Scraper, LXMLMixin):
             for a in menu_links("Votes")
         ):
             votes_link = page.xpath("//a[text() = 'Votes']")[0]
-            yield from self.scrape_votes(bill, votes_link.attrib["href"])
+            yield from self.scrape_votes(
+                bill, votes_link.attrib["href"], self.stated_outcomes(page)
+            )
 
         self.scrape_actions(bill, page)
 
