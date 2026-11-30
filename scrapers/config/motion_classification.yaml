@@ -255,6 +255,21 @@ jurisdictions:
       - "^senate adopted conference report"      # Senate variant
     default: null
 
+  # OPEN-1063 (West Virginia, gate E). The motion text is the line two above the "Yeas: Nays: Absent:" line of a House
+  # roll-call PDF (scrape_house_vote in wv/bills.py), or the fixed "Passage" the Senate scraper gives its votes.
+  # Rules written from the only West Virginia roll calls read so far, the 10 vote events of the saved 2026-10-31 probe
+  # sample (4 distinct texts): "PASSAGE" x4, "Passage" x2, "EFFECT FROM PASSAGE" x2, "HFA HORNBUCKLE 3-11" x2. The full
+  # list of motion texts comes from the first scrape; a text no rule names stays unlabelled, never passage.
+  # Passage: the bill's own floor vote, "Passage" in either case (the scraper labelled every vote passage before).
+  # Not passage, left unlabelled by the anchored rule: "Effect from passage" is the vote on whether the bill takes effect on passage (FOR RAMON, judged by
+  # what the vote decides, 11-20): it does not decide the bill. A floor amendment ("HFA HORNBUCKLE 3-11", House floor
+  # amendment; "SFA ..." is its Senate form, not seen yet) is labelled "amendment" by vote_classification() in
+  # wv/bills.py after this returns [] (the YAML only decides passage).
+  wv:
+    passage:
+      - "^passage$"                              # only the exact text: "Effect from passage" and the amendment votes do not match
+    default: null
+
   # OPEN-1002 (Kansas, gate E). A Kansas roll call's own page carries only the bill's short title, so the vote is
   # named by the Action column of the votes list the scraper already reads ("Conference Committee Report was
   # adopted;", "Motion to concur with amendments failed;"; that text is matched here, not the title). Rules written
