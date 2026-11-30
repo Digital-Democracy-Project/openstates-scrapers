@@ -57,6 +57,12 @@ extended_type_map = {
 # means the site is refusing us (a block), and a "successful" run would be missing bills.
 MAX_SKIPPED_BILL_SHARE = 0.10
 
+# OPEN-1116: the shared client retries each failing request 3 times (10, 20, 40 s: about 70 s),
+# so a site that refuses everything after its first 403 would take ~70 s per bill over 1,000+
+# bills and the task would time out before the end-of-run check above is ever reached.
+# This many skipped bills IN A ROW (a bill that succeeds resets the count) stops the run at once.
+MAX_CONSECUTIVE_SKIPPED_BILLS = 5
+
 VERSION_URL = "https://gc.nh.gov/legislation/%s/%s.html"
 AMENDMENT_URL = "https://gc.nh.gov/legislation/amendments/%s.html"
 
@@ -87,17 +93,39 @@ class NHBillScraper(Scraper):
 
         self.bill_fetch_attempts = 0
         self.skipped_bills = []
+        self.consecutive_skips = 0
+        self.last_skip_error = None
+        self.abort_error = None
 
         chambers = [chamber] if chamber else ["upper", "lower"]
         for chamber in chambers:
             yield from self.scrape_chamber(chamber, session, scrape_from_web)
+            # the bills read before the abort were yielded just above; now stop
+            if self.abort_error:
+                raise self.abort_error
 
         self.check_skipped_bills()
 
     def skip_bill(self, bill_id, error):
         """Log the bill id and count it; the caller drops the bill and goes on."""
         self.skipped_bills.append(bill_id)
+        self.consecutive_skips += 1
+        self.last_skip_error = error
         self.warning(f"Skipping bill {bill_id}: its page fetch failed: {error!r}")
+        if self.consecutive_skips >= MAX_CONSECUTIVE_SKIPPED_BILLS:
+            last = self.skipped_bills[-MAX_CONSECUTIVE_SKIPPED_BILLS:]
+            self.abort_error = RuntimeError(
+                f"NH stopped after {self.consecutive_skips} bills in a row were skipped "
+                f"({', '.join(last)}); {len(self.skipped_bills)} skipped of "
+                f"{self.bill_fetch_attempts} fetched so far. Last error: "
+                f"{self.last_skip_error!r}. gc.nh.gov is refusing or dropping our requests; "
+                "the remaining bills were not requested. The bills that were read are still "
+                "written, but this run is not complete."
+            )
+
+    def bill_fetch_ok(self):
+        """A bill's page came back: the run of consecutive skips is over."""
+        self.consecutive_skips = 0
 
     def check_skipped_bills(self):
         """Report the count; fail loudly if too large a share of bills was skipped."""
@@ -324,7 +352,10 @@ class NHBillScraper(Scraper):
                 except requests.exceptions.RequestException as e:
                     self.skip_bill(bill_id, e)
                     del bills[lsr]
+                    if self.abort_error:
+                        break
                     continue
+                self.bill_fetch_ok()
 
             if lsr in self.versions_by_lsr:
                 version_id = self.versions_by_lsr[lsr]
@@ -518,6 +549,11 @@ class NHBillScraper(Scraper):
                         self.skip_bill(bill_id, e)
                         del self.bills[lsr]
                         self.bills_by_id.pop(bill_id, None)
+                        if self.abort_error:
+                            # stop asking: the bills read so far are yielded below
+                            break
+                    else:
+                        self.bill_fetch_ok()
 
         # load legislators
         self.legislators = {}
