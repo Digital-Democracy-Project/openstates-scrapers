@@ -1,7 +1,21 @@
+from datetime import date
+
 from utils import url_xpath
 from openstates.scrape import State
 from .bills import ARBillScraper
 from .events import AREventScraper
+
+# OPEN-1032: arkleg.state.ar.us/Bills/Search (the page get_session_list reads) lists "Regular
+# Session, 2027" (the probe of 2026-11-30 reported it); the scraper did not know it, so
+# check_session_list() raised and the dry scrape found no session. As with South Dakota's 2027
+# (OPEN-1016), 2027 becomes the active session on its start date and the 2026 First Extraordinary
+# Session stops being active then; until then it stays the only active one.
+# UNCONFIRMED dates: no page we hold gives them. The start is the second Monday of January, the
+# day the regular sessions of 2023 (01-09) and 2025 (01-13) opened. The end is a placeholder, the
+# later of the last two regular sessions' ends (2023-05-01; 2025-04-11); the 2027 session's own
+# calendar on arkleg.state.ar.us (not read, no live request was made) would confirm both.
+SESSION_2027_START = "2027-01-11"
+SESSION_2027_STARTED = date.today() >= date.fromisoformat(SESSION_2027_START)
 
 
 class Arkansas(State):
@@ -268,7 +282,17 @@ class Arkansas(State):
             "name": "2026 First Extraordinary Session",
             "start_date": "2026-05-04",
             "end_date": "2026-08-15",
-            "active": True,
+            "active": not SESSION_2027_STARTED,
+        },
+        {
+            "_scraped_name": "Regular Session, 2027",
+            "classification": "primary",
+            "identifier": "2027",
+            "name": "2027 Regular Session",
+            # UNCONFIRMED start and end (see SESSION_2027_START above)
+            "start_date": SESSION_2027_START,
+            "end_date": "2027-05-01",
+            "active": SESSION_2027_STARTED,
         },
     ]
     ignored_scraped_sessions = [
