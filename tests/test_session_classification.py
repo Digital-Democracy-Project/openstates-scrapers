@@ -24,6 +24,13 @@ read on 2026-11-17:
   Extraordinary Session" in 2015, 2020 and 2022 (and 2000 and 2006, before the scraper's list
   starts); every other session is regular. Since OPEN-753 (read 2026-11-22) every session's dates
   are the "Convened" and "Adjourned" days on legislature.idaho.gov/sessioninfo/sessiondates/.
+* Illinois (OPEN-1064, saved labels read 2026-11-30, no live request: ilga.gov is not reachable
+  from the Mac): the scraper reads the labels of ilga.gov's GetGeneralAssemblies API ("90th
+  General Assembly (1997-1998)" ... "104th General Assembly (2025-2026)"), every one a numbered
+  General Assembly and so a regular session; the API names no special session. The four special
+  sessions (93rd, 95th, 96th and 100th) are the scraper's own entries, each with its SpecSess
+  parameter in bills.py. The "100th General Assembly (2017-2018)" label sat on the special
+  100th-special entry and the regular 100th had none; it is on the regular 100th now.
 * Iowa (OPEN-741, read 2026-11-21): legis.iowa.gov/legislation/findLegislation (the page
   get_session_list reads) names only two-year General Assemblies (76 to 91) and lists no special
   or extraordinary sessions, which Iowa keeps inside their General Assembly, so every session is
@@ -154,6 +161,7 @@ SPECIAL = {
         "2023 Second Special Session",
         "2024 Special Session",
     },
+    "il": {"93rd-special", "95th-special", "96th-special", "100th-special"},
     "ia": {"2021s1", "2021s2", "2023s1", "2026s1"},
     "id": {"2015spcl", "2020spcl", "2022spcl"},
     "ak": set(),
@@ -309,6 +317,17 @@ def test_every_session_is_classified_as_the_legislature_lists_it(state):
     assert got == expected
     # every special named above is in the list (a typo here would otherwise pass silently)
     assert SPECIAL[state] <= set(got)
+
+
+def test_il_general_assembly_labels_are_on_regular_sessions():
+    # OPEN-1064: a label naming a numbered General Assembly belongs to the regular session of that
+    # number, never to its special session.
+    for s in _sessions("il"):
+        label = s.get("_scraped_name", "")
+        if "General Assembly" in label:
+            assert s["classification"] == "primary", s["identifier"]
+            assert label.startswith(s["identifier"].split("-")[0]), s["identifier"]
+            assert not s["identifier"].endswith("-special"), s["identifier"]
 
 
 def test_ri_sessions_do_not_overlap_and_end_after_they_start():
