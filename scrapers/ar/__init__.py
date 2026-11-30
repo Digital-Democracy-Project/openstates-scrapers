@@ -8,8 +8,14 @@ from .events import AREventScraper
 # OPEN-1032: arkleg.state.ar.us/Bills/Search (the page get_session_list reads) lists "Regular
 # Session, 2027" (the probe of 2026-11-30 reported it); the scraper did not know it, so
 # check_session_list() raised and the dry scrape found no session. As with South Dakota's 2027
-# (OPEN-1016), 2027 becomes the active session on its start date and the 2026 First Extraordinary
-# Session stops being active then; until then it stays the only active one.
+# (OPEN-1016), the 2026 First Extraordinary Session stops being active when 2027 starts.
+# OPEN-1114 (prod probe report f65bd8d, 2026-11-30; OPEN-659's pre-filing rule as Nevada's 84th and
+# Washington's 2027-2028, OPEN-853): the bill listing the scraper reads (LegislativeMeasures.txt)
+# already carries rows tagged 2027R (pre-filed 2027 bills), so 2027 is active now. Until then only
+# 2026S1 was active and the scraper skipped every row ("Skipping row in session 2027R because it
+# does not match 2026S1"), so the dry scrape wrote zero objects. 2026S1 stays active beside 2027
+# until 2027 starts, then drops (as OPEN-1032 set). The pre-filing start is not a date in code: the
+# evidence is the rows themselves.
 # UNCONFIRMED dates: no page we hold gives them. The start is the second Monday of January, the
 # day the regular sessions of 2023 (01-09) and 2025 (01-13) opened. The end is a placeholder, the
 # later of the last two regular sessions' ends (2023-05-01; 2025-04-11); the 2027 session's own
@@ -292,7 +298,7 @@ class Arkansas(State):
             # UNCONFIRMED start and end (see SESSION_2027_START above)
             "start_date": SESSION_2027_START,
             "end_date": "2027-05-01",
-            "active": SESSION_2027_STARTED,
+            "active": True,
         },
     ]
     ignored_scraped_sessions = [
