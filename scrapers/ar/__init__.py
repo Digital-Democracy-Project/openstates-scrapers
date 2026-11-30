@@ -19,8 +19,9 @@ from .events import AREventScraper
 # Dates (prod read of the legislature's pages, ddp-open-states 3fdfeab, 2026-11-30): the start 2027-01-11
 # is CONFIRMED by arkleg.state.ar.us (front page and the Important Dates PDF). The end 2027-05-01 is
 # UNCONFIRMED: the legislature's pages give no end date, so it is a placeholder (the later of the last
-# two regular sessions' ends: 2023-05-01, 2025-04-11). No rule reads it: the flip above uses only the
-# start, so a wrong end changes nothing in what is scraped. Pre-filing opens 2026-11-16 or when the
+# two regular sessions' ends: 2023-05-01, 2025-04-11). The flip above reads only the
+# start; core's importer still uses the end for legislator matching and session placement, so correct
+# it when the legislature publishes it. Pre-filing opens 2026-11-16 or when the
 # results are certified (same read); the rows themselves are the evidence, not a date in code.
 SESSION_2027_START = "2027-01-11"
 SESSION_2027_STARTED = date.today() >= date.fromisoformat(SESSION_2027_START)
