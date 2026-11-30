@@ -34,7 +34,7 @@ class Arkansas(State):
         },
         {
             "_scraped_name": "Fiscal Session, 2012",
-            "classification": "special",
+            "classification": "primary",
             "end_date": "2012-03-09",
             "identifier": "2012F",
             "name": "2012 Fiscal Session",
@@ -66,7 +66,7 @@ class Arkansas(State):
         },
         {
             "_scraped_name": "Fiscal Session, 2014",
-            "classification": "special",
+            "classification": "primary",
             "end_date": "2014-03-19",
             "identifier": "2014F",
             "name": "2014 Fiscal Session",
@@ -98,7 +98,7 @@ class Arkansas(State):
         },
         {
             "_scraped_name": "Fiscal Session, 2016",
-            "classification": "special",
+            "classification": "primary",
             "end_date": "2016-05-09",
             "identifier": "2016F",
             "name": "2016 Fiscal Session",
@@ -138,7 +138,7 @@ class Arkansas(State):
         },
         {
             "_scraped_name": "Fiscal Session, 2018",
-            "classification": "special",
+            "classification": "primary",
             "end_date": "2018-03-12",
             "identifier": "2018F",
             "name": "2018 Fiscal Session",
@@ -170,7 +170,7 @@ class Arkansas(State):
         },
         {
             "_scraped_name": "Fiscal Session, 2020",
-            "classification": "special",
+            "classification": "primary",
             "identifier": "2020F",
             "name": "2020 Fiscal Session",
             "start_date": "2020-04-08",
