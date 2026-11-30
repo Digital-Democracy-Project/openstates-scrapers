@@ -61,8 +61,8 @@ def substitution_links(text):
 
 
 # OPEN-1120: Senate simple resolutions (SR) pass by a majority of those voting (Senate Rule 12.10(C)); bills and
-# concurrent resolutions need a majority of the members elected (see scrape_vote)
-SIMPLE_RESOLUTION_RE = r"^SR \d"
+# concurrent resolutions need a majority of the members elected (see scrape_vote). The scraper's identifier is the page's own spelling with no space ("SR93"); the space is the importer's later spelling ("SR 93"), so both match.
+SIMPLE_RESOLUTION_RE = r"^SR\s*\d"
 
 
 class LABillScraper(Scraper, LXMLMixin):

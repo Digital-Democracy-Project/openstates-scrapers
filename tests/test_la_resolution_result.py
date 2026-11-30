@@ -22,6 +22,16 @@ from openstates.scrape import Bill  # noqa: E402
 
 
 def result_of(identifier, yes, no, absent, motion="FINAL CONSIDERATION (#1899)"):
+    """The result for both spellings of the identifier: the page's own ("SR93", what the scraper holds when it
+    reads the votes, as the la_open795 fixtures print "HB123", "HCR15") and the importer's later one ("SR 93")."""
+    spaced = identifier
+    unspaced = identifier.replace(" ", "")
+    results = {_result(i, yes, no, absent, motion) for i in (unspaced, spaced)}
+    assert len(results) == 1, (identifier, results)
+    return results.pop()
+
+
+def _result(identifier, yes, no, absent, motion):
     names = lambda prefix, n: "\n".join(f"{prefix}{i}" for i in range(n))  # noqa: E731
     body = lxml.html.fromstring(
         "<html><body>Date: 6/1/2026\nYEAS\n%s\nTotal\n--\nNAYS\n%s\nTotal\n--\nABSENT\n%s\nTotal\n</body></html>"
