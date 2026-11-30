@@ -130,6 +130,13 @@ read on 2026-11-17:
   Session" in the list the Bill Status year menu feeds. Not confirmed against the legislature's
   page on 2026-11-29. 20221S (2021-02-10 to 2022-01-11) covers 2021's regular session and three
   other special sessions, and 20222S and 20223S overlap; those dates are upstream's and left.
+* Tennessee (OPEN-1067, no live read: the labels are the "_scraped_name"s in the scraper's own
+  list, which get_session_list matches against the archive page on capitol.tn.gov and the
+  session menu on wapp.capitol.tn.gov/apps/Indexes/BillsByIndex): a "Nth General Assembly" is a
+  regular session (107 to 114), every "... Extraordinary Session" is special (109s1, 109s2,
+  111S1, 111S2, 112S2, 112S3, 113S1, 114S1, 114S2). All 17 entries already matched, nothing
+  changed. The dates and names were not checked here (109s1's label says February 2015, its name
+  and dates say 2016: left as upstream has them).
 * Texas (OPEN-1061, read from the scraper's own saved labels, no live request): each session's
   "_scraped_name" is the string capitol.texas.gov's cboLegSess menu (the page get_session_list
   reads) shows: "88(R) - 2023" is a regular session and "88(1) - 2023" to "88(4) - 2023" are the
@@ -317,6 +324,17 @@ SPECIAL = {
     "ri": set(),
     "oh": {"135S1"},
     "sc": set(),
+    "tn": {
+        "109s1",
+        "109s2",
+        "111S1",
+        "111S2",
+        "112S2",
+        "112S3",
+        "113S1",
+        "114S1",
+        "114S2",
+    },
     "sd": {"2011s", "2017s", "2018s", "2020s", "2021r", "2021i", "2025s"},
     "wa": set(),
     "wv": {
