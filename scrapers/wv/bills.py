@@ -12,6 +12,12 @@ import scrapelib
 
 from .actions import Categorizer
 
+# OPEN-1118: a bill link with an empty id is skipped with a warning (OPEN-1117). Past this
+# share of the bills read, the run fails loudly at the end: one odd link in a few dozen is
+# noise, more than one in ten means the site's layout changed and a "successful" run would
+# be missing bills.
+MAX_SKIPPED_BILL_SHARE = 0.10
+
 
 class _Url(object):
     """A url object that can be compared with other url orbjects
@@ -65,11 +71,39 @@ class WVBillScraper(Scraper):
         )
         return None
 
+    # Bills read and bills skipped for an empty id; reset at the start of every
+    # scrape(). A skipped bill is the only way a read bill gives no output, so
+    # "everything skipped" is already the over-the-limit case (100%).
+    bills_read = 0
+    bills_skipped = 0
+
     def scrape(self, chamber=None, session=None):
+        self.bills_read = 0
+        self.bills_skipped = 0
         self.senate_president = self._senate_president(session)
         chambers = [chamber] if chamber is not None else ["upper", "lower"]
         for chamber in chambers:
             yield from self.scrape_chamber(chamber, session)
+        # After the loops, so every bill that was read has already been yielded.
+        self.check_skipped_bills()
+
+    def check_skipped_bills(self):
+        """Fail loudly when too large a share of the bill links was skipped."""
+        if self.bills_skipped:
+            self.warning(
+                f"WV skipped {self.bills_skipped} of {self.bills_read} bills "
+                "with an empty id"
+            )
+        if not self.bills_read:
+            return
+        share = self.bills_skipped / self.bills_read
+        if share > MAX_SKIPPED_BILL_SHARE:
+            raise RuntimeError(
+                f"WV skipped {self.bills_skipped} of {self.bills_read} bills "
+                f"({share:.0%}), over the {MAX_SKIPPED_BILL_SHARE:.0%} limit: the "
+                "wvlegislature.gov page layout has probably changed. The bills that "
+                "were read are still written, but this run is not complete."
+            )
 
     def scrape_chamber(self, chamber, session):
         if chamber == "lower":
@@ -146,12 +180,14 @@ class WVBillScraper(Scraper):
         strip_sponsors=re.compile(r"\s*\(.{,50}\)\s*").sub,
     ):
 
+        self.bills_read += 1
         html = self.get(url).text
 
         page = lxml.html.fromstring(html)
         page.make_links_absolute(url)
 
         if not bill_id.split():
+            self.bills_skipped += 1
             self.warning("Empty bill id on %s, skipping" % url)
             return
         bill_type = self.bill_types[bill_id.split()[0][1:]]
