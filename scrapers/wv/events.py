@@ -264,9 +264,14 @@ class WVEventScraper(Scraper, LXMLMixin):
 
         # The committee name is in the h1 (e.g. "Senate Finance Committee - Agenda")
         # and the meeting date/time is in the h2 (e.g. "March 12, 2026, 3:00 PM").
-        com = page.xpath('//div[@id="wrapleftcol"]/h1[1]/text()')[0].strip()
+        com_text = page.xpath('//div[@id="wrapleftcol"]/h1[1]/text()')
+        when_text = page.xpath('//div[@id="wrapleftcol"]/h2[1]/text()')
+        if not com_text or not when_text:
+            self.warning(f"Meeting page has no committee name or date, skipping {url}")
+            return
+        com = com_text[0].strip()
         com = re.sub(r"\s*-\s*Agenda\s*$", "", com).strip()
-        when = page.xpath('//div[@id="wrapleftcol"]/h2[1]/text()')[0].strip()
+        when = when_text[0].strip()
 
         if when == "test, test" or when == ",":
             # Ignore test page
@@ -305,14 +310,15 @@ class WVEventScraper(Scraper, LXMLMixin):
         if when.year < datetime.datetime.today().year:
             return
 
-        where = page.xpath(
+        where_text = page.xpath(
             '//div[@id="wrapleftcol"]/*[contains(text(), "Location")]/text()'
-        )[0].strip()
-        desc = (
-            page.xpath('//div[@id="wrapleftcol"]/blockquote[1]')[0]
-            .text_content()
-            .strip()
         )
+        blockquote = page.xpath('//div[@id="wrapleftcol"]/blockquote[1]')
+        if not where_text or not blockquote:
+            self.warning(f"Meeting page has no location or agenda, skipping {url}")
+            return
+        where = where_text[0].strip()
+        desc = blockquote[0].text_content().strip()
         event = Event(
             name=com,
             start_date=when,
