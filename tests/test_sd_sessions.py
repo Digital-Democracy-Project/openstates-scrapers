@@ -76,9 +76,9 @@ def test_2027_is_a_regular_session_starting_on_the_legislatures_date():
     # the start is the list's own StartDate (a date, the offset is the legislature's time zone)
     assert new["start_date"] == row["StartDate"][:10] == sd.SESSION_2027_START
     assert new["start_date"] < new["end_date"]
-    # OPEN-1016 changes no date of any other session (2026's are as before)
+    # OPEN-1016 changes no date of any other session (2026's end is as before; its start is OPEN-1059's)
     old = by_id["2026"]
-    assert (old["start_date"], old["end_date"]) == ("2026-01-14", "2026-03-31")
+    assert (old["start_date"], old["end_date"]) == ("2026-01-13", "2026-03-31")
     assert len(by_id) == len(sd.SouthDakota.legislative_sessions)
     # exactly one of the two is active at a time
     assert old["active"] != new["active"]
@@ -119,3 +119,64 @@ def test_2027_takes_over_as_the_active_session_on_its_start_date(
         monkeypatch.undo()
         importlib.reload(sd)
     assert got == active
+
+
+# --- OPEN-1059: every start date is the legislature's own --------------------------------
+
+
+def _list_start_dates():
+    """{scraper identifier: StartDate} from the saved Sessions list, for the sessions the scraper carries (2009 on)."""
+    with open(FIXTURE) as f:
+        rows = json.load(f)
+    # the list's own "Year" is the identifier get_session_list() returns ("2021r", "2021i", "2025s")
+    out = {
+        row["Year"].strip(): row["StartDate"][:10]
+        for row in rows
+        if int(row["Year"][0:4]) > 2008
+    }
+    return out
+
+
+def test_every_start_date_is_the_start_date_in_the_legislatures_list():
+    ours = {
+        s["identifier"]: s["start_date"] for s in sd.SouthDakota.legislative_sessions
+    }
+    theirs = _list_start_dates()
+
+    # 26 of the list's 44: get_session_list() keeps only sessions from 2009 on (Year > 2008); the other 18 are 1997-2008
+    assert len(theirs) == 26
+    assert set(ours) == set(theirs)
+    assert {i: d for i, d in ours.items() if d != theirs[i]} == {}
+
+
+@pytest.mark.parametrize(
+    "ident,start",
+    [
+        ("2015", "2015-01-14"),
+        ("2021r", "2021-11-08"),
+        ("2021i", "2021-11-09"),
+        ("2025s", "2025-09-23"),
+        ("2026", "2026-01-13"),
+    ],
+)
+def test_the_five_corrected_start_dates(ident, start):
+    by_id = {s["identifier"]: s for s in sd.SouthDakota.legislative_sessions}
+    assert by_id[ident]["start_date"] == start
+
+
+def test_no_session_ends_before_it_starts():
+    bad = [
+        s["identifier"]
+        for s in sd.SouthDakota.legislative_sessions
+        if s["end_date"] < s["start_date"]
+    ]
+    assert bad == []
+
+
+def test_the_end_dates_other_than_2025s_are_as_before():
+    # the list has no end dates: OPEN-1059 changed none except 2025s's, which was before its real start
+    by_id = {s["identifier"]: s for s in sd.SouthDakota.legislative_sessions}
+    assert by_id["2021r"]["end_date"] == "2021-11-09"
+    assert by_id["2021i"]["end_date"] == "2021-11-11"
+    assert by_id["2026"]["end_date"] == "2026-03-31"
+    assert by_id["2027"]["end_date"] == "2027-03-29"
