@@ -60,8 +60,9 @@ def substitution_links(text):
     return links
 
 
-# OPEN-1120: the identifiers whose votes pass by a majority of those voting (see scrape_vote)
-SIMPLE_RESOLUTION_RE = r"^(HR|HCR|SR|SCR) \d"
+# OPEN-1120: simple resolutions (HR, SR) pass by a majority of those voting (Senate Rule 12.10); bills and
+# concurrent resolutions need a majority of the members elected (see scrape_vote)
+SIMPLE_RESOLUTION_RE = r"^(HR|SR) \d"
 
 
 class LABillScraper(Scraper, LXMLMixin):
@@ -306,8 +307,8 @@ class LABillScraper(Scraper, LXMLMixin):
         no_count = len(d["no"])
         other_count = len(d["other"])
         # The PDFs oddly don't say whether a vote passed or failed.
-        # Bills and joint resolutions: yeas must exceed everyone else (nays and absent), a majority
-        # of the members. OPEN-1120: simple resolutions (HR, HCR, SR, SCR) pass by a majority of
+        # Bills and concurrent resolutions: yeas must exceed everyone else (nays and absent), a majority
+        # of the members. OPEN-1120: simple resolutions (HR, SR) pass by a majority of
         # those voting, so absent members do not count against them (HR 383, 52-22 with 31 absent,
         # was stored as failed).
         if re.match(SIMPLE_RESOLUTION_RE, bill.identifier):
