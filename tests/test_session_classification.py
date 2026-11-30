@@ -6,6 +6,12 @@ Georgia's "2026_ss" as regular). The import copies each list entry onto the stor
 stored value is only as good as this list. The special sessions below are each legislature's own,
 read on 2026-11-17:
 
+* Arkansas (OPEN-1057, read 2026-11-30 from the scraper's own list, no live request): the labels
+  the scraper reads from arkleg.state.ar.us/Bills/Search (`_scraped_name`) are "Regular Session",
+  "Fiscal Session" or "<Nth> Extraordinary Session". Extraordinary sessions are special; Regular
+  and Fiscal sessions are primary (the fiscal session is the regular session of even years). The
+  list had marked the 2012, 2014, 2016, 2018 and 2020 Fiscal Sessions special while 2022, 2024 and
+  2026 were primary; all are primary now.
 * Georgia: the legislature's Session service (webservices.legis.ga.gov GetSessions), the "...EX"
   library sessions named "Special Session".
 * Alaska (OPEN-983, read 2026-11-29): the Archive page on akleg.gov (basis/Home/Archive, the page
@@ -42,6 +48,13 @@ read on 2026-11-17:
   Extraordinary Session" in 2015, 2020 and 2022 (and 2000 and 2006, before the scraper's list
   starts); every other session is regular. Since OPEN-753 (read 2026-11-22) every session's dates
   are the "Convened" and "Adjourned" days on legislature.idaho.gov/sessioninfo/sessiondates/.
+* Illinois (OPEN-1064, saved labels read 2026-11-30, no live request: ilga.gov is not reachable
+  from the Mac): the scraper reads the labels of ilga.gov's GetGeneralAssemblies API ("90th
+  General Assembly (1997-1998)" ... "104th General Assembly (2025-2026)"), every one a numbered
+  General Assembly and so a regular session; the API names no special session. The four special
+  sessions (93rd, 95th, 96th and 100th) are the scraper's own entries, each with its SpecSess
+  parameter in bills.py. The "100th General Assembly (2017-2018)" label sat on the special
+  100th-special entry and the regular 100th had none; it is on the regular 100th now.
 * Iowa (OPEN-741, read 2026-11-21): legis.iowa.gov/legislation/findLegislation (the page
   get_session_list reads) names only two-year General Assemblies (76 to 91) and lists no special
   or extraordinary sessions, which Iowa keeps inside their General Assembly, so every session is
@@ -130,6 +143,13 @@ read on 2026-11-17:
   Session" in the list the Bill Status year menu feeds. Not confirmed against the legislature's
   page on 2026-11-29. 20221S (2021-02-10 to 2022-01-11) covers 2021's regular session and three
   other special sessions, and 20222S and 20223S overlap; those dates are upstream's and left.
+* Tennessee (OPEN-1067, no live read: the labels are the "_scraped_name"s in the scraper's own
+  list, which get_session_list matches against the archive page on capitol.tn.gov and the
+  session menu on wapp.capitol.tn.gov/apps/Indexes/BillsByIndex): a "Nth General Assembly" is a
+  regular session (107 to 114), every "... Extraordinary Session" is special (109s1, 109s2,
+  111S1, 111S2, 112S2, 112S3, 113S1, 114S1, 114S2). All 17 entries already matched, nothing
+  changed. The dates and names were not checked here (109s1's label says February 2015, its name
+  and dates say 2016: left as upstream has them).
 * Texas (OPEN-1061, read from the scraper's own saved labels, no live request): each session's
   "_scraped_name" is the string capitol.texas.gov's cboLegSess menu (the page get_session_list
   reads) shows: "88(R) - 2023" is a regular session and "88(1) - 2023" to "88(4) - 2023" are the
@@ -188,10 +208,27 @@ SPECIAL = {
         "2023 Second Special Session",
         "2024 Special Session",
     },
+    "il": {"93rd-special", "95th-special", "96th-special", "100th-special"},
     "ia": {"2021s1", "2021s2", "2023s1", "2026s1"},
     "id": {"2015spcl", "2020spcl", "2022spcl"},
     "ak": set(),
     "co": {"2012B", "2017B", "2020B", "2023B", "2024B", "2025B"},
+    "ar": {
+        "2013S1",
+        "2014S2",
+        "2015S1",
+        "2016S2",
+        "2016S3",
+        "2017S1",
+        "2018S2",
+        "2020S1",
+        "2021S1",
+        "2021S2",
+        "2022S3",
+        "2023S1",
+        "2024S2",
+        "2026S1",
+    },
     "de": set(),
     "ks": {"2020S1", "2021S1"},
     "ky": {"2011SS", "2012SS", "2013SS", "2018SS", "2019SS", "2021SS", "2022SS"},
@@ -301,6 +338,17 @@ SPECIAL = {
     "ri": set(),
     "oh": {"135S1"},
     "sc": set(),
+    "tn": {
+        "109s1",
+        "109s2",
+        "111S1",
+        "111S2",
+        "112S2",
+        "112S3",
+        "113S1",
+        "114S1",
+        "114S2",
+    },
     "sd": {"2011s", "2017s", "2018s", "2020s", "2021r", "2021i", "2025s"},
     "wa": set(),
     "wv": {
@@ -379,6 +427,17 @@ def test_every_session_is_classified_as_the_legislature_lists_it(state):
     assert got == expected
     # every special named above is in the list (a typo here would otherwise pass silently)
     assert SPECIAL[state] <= set(got)
+
+
+def test_il_general_assembly_labels_are_on_regular_sessions():
+    # OPEN-1064: a label naming a numbered General Assembly belongs to the regular session of that
+    # number, never to its special session.
+    for s in _sessions("il"):
+        label = s.get("_scraped_name", "")
+        if "General Assembly" in label:
+            assert s["classification"] == "primary", s["identifier"]
+            assert label.startswith(s["identifier"].split("-")[0]), s["identifier"]
+            assert not s["identifier"].endswith("-special"), s["identifier"]
 
 
 def test_tx_classification_follows_the_legislatures_label():
