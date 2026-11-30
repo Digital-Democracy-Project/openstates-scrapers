@@ -304,3 +304,44 @@ def test_collapsed_same_named_documents_keep_every_link_in_the_one_version():
         "https://x/GetDocumentPdf/540990/a.pdf",
         "https://x/GetDocumentPdf/540993/b.pdf",
     ]
+
+
+# ── OPEN-1092: a standing committee's "DPA" / "DPA/SE" is committee passage ─────────────────────────
+def _az_action(action, type_name, short, body="H", name="Commerce"):
+    return {
+        "Action": action,
+        "ReportDate": "2026-02-10T00:00:00.000",
+        "Committee": {
+            "TypeName": type_name,
+            "CommitteeShortName": short,
+            "CommitteeName": name,
+            "LegislativeBody": body,
+        },
+    }
+
+
+def _az_labels(action, type_name, short, body="H"):
+    scraper = make_scraper()
+    bill = Bill("HB2001", legislative_session=SESSION, title="t", chamber="lower")
+    scraper.action_from_struct(bill, _az_action(action, type_name, short, body))
+    return [a["classification"] for a in bill.actions]
+
+
+def test_standing_committee_dpa_and_dpa_se_are_committee_passage():
+    assert _az_labels("DPA", "Standing", "COM") == [["committee-passage"]]
+    assert _az_labels("DPA/SE", "Standing", "APPROP", "S") == [["committee-passage"]]
+
+
+def test_standing_committee_dp_is_still_committee_passage():
+    assert _az_labels("DP", "Standing", "COM") == [["committee-passage"]]
+
+
+def test_floor_and_committee_of_the_whole_dpa_keep_amendment_passage():
+    assert _az_labels("DPA", "Floor", "COW") == [["amendment-passage"]]
+    assert _az_labels("DPA/SE", "Floor", "COW", "S") == [["amendment-passage"]]
+    assert _az_labels("DPA", "Floor", "THIRD") == [["amendment-passage", "reading-3"]]
+
+
+def test_standing_committee_other_labels_are_unchanged():
+    assert _az_labels("FAILED", "Standing", "COM") == [["failure"]]
+    assert _az_labels("AMEND", "Standing", "COM") == [["amendment-introduction"]]
