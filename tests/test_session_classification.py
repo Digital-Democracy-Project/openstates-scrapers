@@ -13,6 +13,11 @@ read on 2026-11-17:
   special session, so every session in the scraper's list is regular; the page does not say
   whether a special session is held inside a Legislature, and does not give dates (the scraper's
   are upstream's, not checked here).
+* Delaware (OPEN-1058, from the scraper's own saved "_scraped_name"s; no legislature page was
+  read, no live request): the billSearchGARefiner menu on legis.delaware.gov (the page
+  get_session_list reads) offers only two-year General Assemblies, each labelled like "2024 - 2026
+  (GA 153)", and no special session, so every session (GA 140 to 154) is regular. 154 had
+  "primary" since OPEN-1033, the other fourteen (140 to 153) had none.
 * Hawaii (OPEN-729, read 2026-11-21): the year menu on data.capitol.hawaii.gov
   (session/archives/main.aspx, the page get_session_list reads) offers one entry a year and lists
   no special sessions, and the scraper names each session a "Regular Session", so every session
@@ -157,6 +162,7 @@ SPECIAL = {
     "ia": {"2021s1", "2021s2", "2023s1", "2026s1"},
     "id": {"2015spcl", "2020spcl", "2022spcl"},
     "ak": set(),
+    "de": set(),
     "ks": {"2020S1", "2021S1"},
     "ky": {"2011SS", "2012SS", "2013SS", "2018SS", "2019SS", "2021SS", "2022SS"},
     "md": {"2007s1", "2011s1", "2012s1", "2012s2", "2021s1", "2026s1"},
