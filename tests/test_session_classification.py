@@ -112,6 +112,11 @@ read on 2026-11-17:
   Session" in the list the Bill Status year menu feeds. Not confirmed against the legislature's
   page on 2026-11-29. 20221S (2021-02-10 to 2022-01-11) covers 2021's regular session and three
   other special sessions, and 20222S and 20223S overlap; those dates are upstream's and left.
+* Texas (OPEN-1061, read from the scraper's own saved labels, no live request): each session's
+  "_scraped_name" is the string capitol.texas.gov's cboLegSess menu (the page get_session_list
+  reads) shows: "88(R) - 2023" is a regular session and "88(1) - 2023" to "88(4) - 2023" are the
+  first to fourth called sessions. The 25 sessions from 81(R) to 90(R) include 15 called ones, below;
+  every other is regular. The scraper's names misspell some ordinals ("83nd", "2st"), left as they are.
 * Virginia: LIS (lis.virginia.gov GetSessionListAsync), SessionType "Special".
 * Washington: leg.wa.gov lists only two-year bienniums, which are regular sessions; its special
   sessions are not separate sessions there.
@@ -234,6 +239,23 @@ SPECIAL = {
         "2024S1",
         "2025S1",
     },
+    "tx": {
+        "811",
+        "821",
+        "831",
+        "832",
+        "833",
+        "851",
+        "871",
+        "872",
+        "873",
+        "881",
+        "882",
+        "883",
+        "884",
+        "891",
+        "892",
+    },
     "va": {
         "2011specialI",
         "2012specialI",
@@ -315,6 +337,19 @@ def test_every_session_is_classified_as_the_legislature_lists_it(state):
     assert got == expected
     # every special named above is in the list (a typo here would otherwise pass silently)
     assert SPECIAL[state] <= set(got)
+
+
+def test_tx_classification_follows_the_legislatures_label():
+    # OPEN-1061: independent of the SPECIAL table, the label the scraper saved from the legislature's
+    # session menu decides: "NN(R) - YYYY" is regular, "NN(k) - YYYY" (k a number) a called session.
+    import re
+
+    sessions = _sessions("tx")
+    for s in sessions:
+        m = re.fullmatch(r"(\d+)\((R|\d)\) - (\d{4})", s["_scraped_name"])
+        assert m, s["_scraped_name"]
+        assert s["classification"] == ("primary" if m.group(2) == "R" else "special")
+    assert len(sessions) == 25
 
 
 def test_ri_sessions_do_not_overlap_and_end_after_they_start():
