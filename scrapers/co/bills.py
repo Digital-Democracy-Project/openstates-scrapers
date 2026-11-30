@@ -10,6 +10,7 @@ import pytz
 from openstates.scrape import Scraper, Bill, VoteEvent
 from openstates.data.common import VOTE_OPTIONS
 from utils import LXMLMixin
+from classify_motion import classify_motion
 
 from .actions import Categorizer
 
@@ -31,6 +32,8 @@ BILL_CHAMBERS = {
     "H": "lower",
     "S": "upper",
 }
+
+AMENDMENT_MOTION = re.compile(r"(adopt amendment|amd|amend)\b", re.I)
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
@@ -299,6 +302,21 @@ class COBillScraper(Scraper, LXMLMixin):
                     media_type="text/html",
                 )
 
+    def vote_type(self, motion: str, source: str):
+        """OPEN-1019: the label of one vote from its motion and its source ("committee" or "floor").
+
+        The rule is the "co" block of config/motion_classification.yaml; the source goes in front of the
+        motion as the second field (as sd and va do). A motion it does not name is unlabelled, never passage,
+        and a committee row is never "passage"; an amendment vote (committee "Adopt amendment L.004",
+        floor "AMD (L.019)") is "amendment".
+        """
+        vtype = classify_motion("co", motion, bill_action=f"{source}: {motion}")
+        if source == "committee" and vtype == ["passage"]:
+            vtype = []  # a committee row is never a vote of the chamber on the bill
+        if not vtype and AMENDMENT_MOTION.match(motion):
+            vtype = ["amendment"]
+        return vtype
+
     def scrape_votes(self, bill: Bill, page: lxml.html.HtmlElement, chamber: str):
         # committee votes are slightly differently formatted
         for parent in page.cssselect("div#bill-activity-committees div.gen-accordion"):
@@ -319,7 +337,7 @@ class COBillScraper(Scraper, LXMLMixin):
                     motion_text=motion,
                     result="pass" if "passed" in result_text else "fail",
                     bill=bill,
-                    classification="passage",
+                    classification=self.vote_type(motion, "committee"),
                 )
                 votes_url = row.xpath("td[3]/span/a/@href")[0]
                 votes_page = self.get(votes_url, headers=HEADERS).content
@@ -386,7 +404,7 @@ class COBillScraper(Scraper, LXMLMixin):
                     motion_text=motion,
                     result="pass" if ct_yes > (ct_no + ct_other) else "fail",
                     bill=bill,
-                    classification="passage",
+                    classification=self.vote_type(motion, "floor"),
                 )
                 vote.set_count("yes", ct_yes)
                 vote.set_count("no", ct_no)
