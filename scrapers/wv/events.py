@@ -8,6 +8,12 @@ from utils import LXMLMixin
 
 INTERIMS_URL = "http://www.wvlegislature.gov/committees/Interims/interims.cfm"
 
+# OPEN-1118: a meeting page missing its committee name, date, location or agenda is skipped
+# with a warning (OPEN-1117). Past this share of the meeting pages read, the run fails loudly
+# at the end: one odd page in a few dozen is noise, more than one in ten means the site's
+# layout changed and a "successful" run would be missing events.
+MAX_SKIPPED_PAGE_SHARE = 0.10
+
 
 class WVEventScraper(Scraper, LXMLMixin):
     _tz = pytz.timezone("US/Eastern")
@@ -17,7 +23,16 @@ class WVEventScraper(Scraper, LXMLMixin):
         re.IGNORECASE,
     )
 
+    # Meeting pages read, pages skipped by the missing-part guards, and events
+    # that came out of meeting pages; reset at the start of every scrape().
+    meeting_pages_read = 0
+    meeting_pages_skipped = 0
+    meeting_page_events = 0
+
     def scrape(self):
+        self.meeting_pages_read = 0
+        self.meeting_pages_skipped = 0
+        self.meeting_page_events = 0
         com_urls = [
             ("Senate", "http://www.wvlegislature.gov/committees/senate/main.cfm"),
             ("House", "http://www.wvlegislature.gov/committees/House/main.cfm"),
@@ -31,6 +46,32 @@ class WVEventScraper(Scraper, LXMLMixin):
         # committee schedule (e.g. the June 14-16 Canaan Valley meetings).
         # Scrape those schedule pages directly so those events are captured.
         yield from self.scrape_interim_schedules()
+
+        # After the loops, so every event that was read has already been yielded.
+        self.check_meeting_pages()
+
+    def check_meeting_pages(self):
+        """Fail loudly when the meeting pages were mostly skipped or gave nothing."""
+        if self.meeting_pages_skipped:
+            self.warning(
+                f"WV skipped {self.meeting_pages_skipped} of "
+                f"{self.meeting_pages_read} meeting pages with a missing part"
+            )
+        if not self.meeting_pages_read:
+            return
+        share = self.meeting_pages_skipped / self.meeting_pages_read
+        if share > MAX_SKIPPED_PAGE_SHARE:
+            raise RuntimeError(
+                f"WV skipped {self.meeting_pages_skipped} of {self.meeting_pages_read} "
+                f"meeting pages ({share:.0%}), over the {MAX_SKIPPED_PAGE_SHARE:.0%} limit: "
+                "the wvlegislature.gov page layout has probably changed. The events that "
+                "were read are still written, but this run is not complete."
+            )
+        if not self.meeting_page_events:
+            raise RuntimeError(
+                f"WV read {self.meeting_pages_read} meeting pages and got no events from "
+                "any of them: the wvlegislature.gov page layout has probably changed."
+            )
 
     def scrape_committees(self, chamber, url):
         event_objects = set()
@@ -253,6 +294,7 @@ class WVEventScraper(Scraper, LXMLMixin):
 
     def scrape_meeting_page(self, url):
         self.info(f"GET {url}")
+        self.meeting_pages_read += 1
         page = self.lxmlize(url)
         page.make_links_absolute(url)
 
@@ -267,6 +309,7 @@ class WVEventScraper(Scraper, LXMLMixin):
         com_text = page.xpath('//div[@id="wrapleftcol"]/h1[1]/text()')
         when_text = page.xpath('//div[@id="wrapleftcol"]/h2[1]/text()')
         if not com_text or not when_text:
+            self.meeting_pages_skipped += 1
             self.warning(f"Meeting page has no committee name or date, skipping {url}")
             return
         com = com_text[0].strip()
@@ -315,6 +358,7 @@ class WVEventScraper(Scraper, LXMLMixin):
         )
         blockquote = page.xpath('//div[@id="wrapleftcol"]/blockquote[1]')
         if not where_text or not blockquote:
+            self.meeting_pages_skipped += 1
             self.warning(f"Meeting page has no location or agenda, skipping {url}")
             return
         where = where_text[0].strip()
@@ -338,6 +382,7 @@ class WVEventScraper(Scraper, LXMLMixin):
 
         event.add_source(url)
 
+        self.meeting_page_events += 1
         yield event
 
     def parse_agenda_items(self, event, rows):
