@@ -6,6 +6,12 @@ Georgia's "2026_ss" as regular). The import copies each list entry onto the stor
 stored value is only as good as this list. The special sessions below are each legislature's own,
 read on 2026-11-17:
 
+* Arkansas (OPEN-1057, read 2026-11-30 from the scraper's own list, no live request): the labels
+  the scraper reads from arkleg.state.ar.us/Bills/Search (`_scraped_name`) are "Regular Session",
+  "Fiscal Session" or "<Nth> Extraordinary Session". Extraordinary sessions are special; Regular
+  and Fiscal sessions are primary (the fiscal session is the regular session of even years). The
+  list had marked the 2012, 2014, 2016, 2018 and 2020 Fiscal Sessions special while 2022, 2024 and
+  2026 were primary; all are primary now.
 * Georgia: the legislature's Session service (webservices.legis.ga.gov GetSessions), the "...EX"
   library sessions named "Special Session".
 * Alaska (OPEN-983, read 2026-11-29): the Archive page on akleg.gov (basis/Home/Archive, the page
@@ -186,6 +192,22 @@ SPECIAL = {
     "ia": {"2021s1", "2021s2", "2023s1", "2026s1"},
     "id": {"2015spcl", "2020spcl", "2022spcl"},
     "ak": set(),
+    "ar": {
+        "2013S1",
+        "2014S2",
+        "2015S1",
+        "2016S2",
+        "2016S3",
+        "2017S1",
+        "2018S2",
+        "2020S1",
+        "2021S1",
+        "2021S2",
+        "2022S3",
+        "2023S1",
+        "2024S2",
+        "2026S1",
+    },
     "de": set(),
     "ks": {"2020S1", "2021S1"},
     "ky": {"2011SS", "2012SS", "2013SS", "2018SS", "2019SS", "2021SS", "2022SS"},
