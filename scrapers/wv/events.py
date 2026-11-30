@@ -294,6 +294,15 @@ class WVEventScraper(Scraper, LXMLMixin):
             return
 
         if not page.xpath('//div[@id="wrapleftcol"]/h2'):
+            # OPEN-1119: no h2 means no date to read, so the page cannot be dated. It is not
+            # an Error page (checked above). Both callers only reach here for a page that is
+            # listed as this year or later (scrape_committee_page checks the list date of
+            # every row, and only opens the first-meeting path when an h2 exists), so a page
+            # like this is a current meeting that lost its h2: a read page that was skipped.
+            # Last year's meetings are never listed here, so early January stays quiet.
+            self.meeting_pages_read += 1
+            self.meeting_pages_skipped += 1
+            self.warning(f"Meeting page has no date heading (h2), skipping {url}")
             return
 
         # The committee name is in the h1 (e.g. "Senate Finance Committee - Agenda")

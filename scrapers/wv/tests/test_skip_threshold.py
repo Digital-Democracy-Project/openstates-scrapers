@@ -3,7 +3,8 @@ OPEN-1118: after the OPEN-1117 empty-read guards, a site-wide layout change must
 not end as a successful run with no data. The guards count what they skip; at
 the end of the scrape the run raises when more than MAX_SKIPPED_*_SHARE of the
 meeting pages dated this year or later (bills) were skipped. Pages that return silently
-(Error, no h2, test, unparseable date, last year's meeting) are not counted.
+(Error, test, unparseable date, last year's meeting) are not counted; a current page with
+no h2 is (OPEN-1119).
 Below the limit a skip only warns. Fakes only: no request is made.
 Run directly: `python3 -m pytest scrapers/wv/tests/test_skip_threshold.py`
 """
@@ -103,8 +104,12 @@ def test_events_error_page_does_not_raise():
     _silent("<html><body><div>Error</div></body></html>")
 
 
-def test_events_page_without_h2_does_not_raise():
-    _silent('<html><body><div id="wrapleftcol"><h1>x</h1></div></body></html>')
+NO_H2 = '<html><body><div id="wrapleftcol"><h1>x</h1></div></body></html>'
+
+
+def test_events_error_page_without_h2_does_not_count():
+    # an Error page has no h2 either: it is told apart by the Error check, not counted
+    _silent('<html><body><div>Error</div><div id="wrapleftcol"></div></body></html>')
 
 
 def test_events_test_page_does_not_raise():
@@ -128,6 +133,67 @@ def test_events_interim_events_do_not_hide_a_broken_layout():
     scraper.scrape_interim_schedules = lambda: iter(["interim event"])
     out, error = _run(scraper)
     assert out == ["interim event"] and error is not None
+
+
+def test_events_every_current_page_without_h2_raises():
+    scraper = _events({f"http://x/n{i}": NO_H2 for i in range(5)})
+    out, error = _run(scraper)
+    assert out == [] and error is not None and "5 of 5" in str(error)
+    assert (scraper.meeting_pages_read, scraper.meeting_pages_skipped) == (5, 5)
+
+
+def test_events_a_few_pages_without_h2_below_the_limit_only_warn():
+    pages = _pages(good=19, broken=0)
+    pages["http://x/n"] = NO_H2  # 1 of 20
+    scraper = _events(pages)
+    out, error = _run(scraper)
+    assert error is None and len(out) == 19
+    assert any("skipped 1 of 20" in w for w in scraper.warnings)
+
+
+def test_events_no_h2_pages_count_with_the_other_skips_in_one_share():
+    pages = _pages(good=2, broken=1)
+    pages["http://x/n"] = NO_H2  # 2 of 4 together
+    out, error = _run(_events(pages))
+    assert error is not None and "2 of 4" in str(error)
+
+
+def test_events_no_h2_pages_do_not_dilute_or_hide_noise():
+    pages = {"http://x/n": NO_H2}
+    pages.update(
+        {
+            f"http://x/e{i}": "<html><body><div>Error</div></body></html>"
+            for i in range(30)
+        }
+    )
+    out, error = _run(_events(pages))
+    assert error is not None and "1 of 1" in str(error)
+
+
+def _committee(list_year, meeting_html):
+    """The real scrape_committee_page: a committee page with no h2 of its own and
+    one agenda row dated list_year, whose meeting page is meeting_html."""
+    committee = (
+        '<html><body><div id="wrapleftcol"><h1>Finance</h1></div><table><tr><td>'
+        f'<a href="http://x/agendas.cfm">March 12, {list_year}</a></td></tr></table></body></html>'
+    )
+    pages = {"http://x/c": committee, "http://x/agendas.cfm": meeting_html}
+    scraper = _events(pages)
+    out = list(scraper.scrape_committee_page("http://x/c"))
+    return scraper, out
+
+
+def test_events_committee_page_without_h2_and_last_years_rows_count_nothing():
+    # early January: the committee page has no h2 and its rows are last year's:
+    # the row filter keeps them from ever reaching the meeting page
+    scraper, out = _committee(datetime.date.today().year - 1, NO_H2)
+    assert out == [] and scraper.meeting_pages_read == 0
+
+
+def test_events_committee_row_dated_this_year_with_no_h2_counts():
+    scraper, out = _committee(datetime.date.today().year, NO_H2)
+    assert out == []
+    assert (scraper.meeting_pages_read, scraper.meeting_pages_skipped) == (1, 1)
 
 
 def test_events_h2_without_text_counts_as_a_skipped_page():
