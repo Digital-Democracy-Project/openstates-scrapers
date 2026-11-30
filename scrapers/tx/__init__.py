@@ -163,7 +163,7 @@ class Texas(State):
         # date source: https://lrl.texas.gov/sessions/sessionyears.cfm
         {
             "_scraped_name": "88(R) - 2023",
-            "classification": "regular",
+            "classification": "primary",
             "identifier": "88",
             "name": "88th Legislature (2023)",
             "start_date": "2023-01-10",
@@ -209,7 +209,7 @@ class Texas(State):
         },
         {
             "_scraped_name": "89(R) - 2025",
-            "classification": "regular",
+            "classification": "primary",
             "identifier": "89R",
             "name": "89th Legislature (2025)",
             "start_date": "2025-01-10",
