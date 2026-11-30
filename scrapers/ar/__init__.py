@@ -16,10 +16,12 @@ from .events import AREventScraper
 # does not match 2026S1"), so the dry scrape wrote zero objects. 2026S1 stays active beside 2027
 # until 2027 starts, then drops (as OPEN-1032 set). The pre-filing start is not a date in code: the
 # evidence is the rows themselves.
-# UNCONFIRMED dates: no page we hold gives them. The start is the second Monday of January, the
-# day the regular sessions of 2023 (01-09) and 2025 (01-13) opened. The end is a placeholder, the
-# later of the last two regular sessions' ends (2023-05-01; 2025-04-11); the 2027 session's own
-# calendar on arkleg.state.ar.us (not read, no live request was made) would confirm both.
+# Dates (prod read of the legislature's pages, ddp-open-states 3fdfeab, 2026-11-30): the start 2027-01-11
+# is CONFIRMED by arkleg.state.ar.us (front page and the Important Dates PDF). The end 2027-05-01 is
+# UNCONFIRMED: the legislature's pages give no end date, so it is a placeholder (the later of the last
+# two regular sessions' ends: 2023-05-01, 2025-04-11). No rule reads it: the flip above uses only the
+# start, so a wrong end changes nothing in what is scraped. Pre-filing opens 2026-11-16 or when the
+# results are certified (same read); the rows themselves are the evidence, not a date in code.
 SESSION_2027_START = "2027-01-11"
 SESSION_2027_STARTED = date.today() >= date.fromisoformat(SESSION_2027_START)
 
@@ -295,7 +297,7 @@ class Arkansas(State):
             "classification": "primary",
             "identifier": "2027",
             "name": "2027 Regular Session",
-            # UNCONFIRMED start and end (see SESSION_2027_START above)
+            # start confirmed; end an UNCONFIRMED placeholder (see the dates note above SESSION_2027_START)
             "start_date": SESSION_2027_START,
             "end_date": "2027-05-01",
             "active": True,
