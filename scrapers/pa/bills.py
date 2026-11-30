@@ -29,6 +29,14 @@ EXPORT_LOOKBACK = datetime.timedelta(days=2)
 EXPORT_MAX_AGE = datetime.timedelta(days=1)
 
 
+# palegis.us refuses a request without a browser User-Agent (upstream "PA: add required user agent",
+# "PA: events quick fix for user-agent ban"). The bill pages send it; OPEN-1124: the Bill History export
+# request did not, and got a 403 on every Fargate night, so the incremental walk never engaged.
+BROWSER_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/111.0.0.0 Safari/537.36"
+}
+
+
 def _utcnow():
     return datetime.datetime.now(datetime.timezone.utc)
 
@@ -78,7 +86,7 @@ class PABillScraper(Scraper):
         """The Bill History export's XML, or None (with a warning) if it cannot be read."""
         url = utils.bill_history_url(session, special)
         try:
-            response = self.get(url)
+            response = self.get(url, headers=BROWSER_HEADERS)
             with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
                 names = [n for n in archive.namelist() if n.lower().endswith(".xml")]
                 return archive.read(names[0])
@@ -435,10 +443,7 @@ class PABillScraper(Scraper):
                 raise Exception(msg)
 
     def get_page(self, url):
-        headers = {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/111.0.0.0 Safari/537.36"
-        }
-        html = self.get(url, headers=headers).text
+        html = self.get(url, headers=BROWSER_HEADERS).text
         page = lxml.html.fromstring(html)
         page.make_links_absolute(url)
         return page
