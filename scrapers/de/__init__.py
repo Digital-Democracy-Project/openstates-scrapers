@@ -28,6 +28,7 @@ class Delaware(State):
     legislative_sessions = [
         {
             "_scraped_name": "1998 - 2000 (GA 140)",
+            "classification": "primary",
             "identifier": "140",
             "name": "140th General Assembly (1999-2000)",
             "start_date": "1999-01-05",
@@ -35,6 +36,7 @@ class Delaware(State):
         },
         {
             "_scraped_name": "2000 - 2002 (GA 141)",
+            "classification": "primary",
             "identifier": "141",
             "name": "141st General Assembly (2001-2002)",
             "start_date": "2001-01-02",
@@ -42,6 +44,7 @@ class Delaware(State):
         },
         {
             "_scraped_name": "2002 - 2004 (GA 142)",
+            "classification": "primary",
             "identifier": "142",
             "name": "142nd General Assembly (2003-2004)",
             "start_date": "2003-01-07",
@@ -49,6 +52,7 @@ class Delaware(State):
         },
         {
             "_scraped_name": "2004 - 2006 (GA 143)",
+            "classification": "primary",
             "identifier": "143",
             "name": "143rd General Assembly (2005-2006)",
             "start_date": "2005-01-04",
@@ -56,6 +60,7 @@ class Delaware(State):
         },
         {
             "_scraped_name": "2006 - 2008 (GA 144)",
+            "classification": "primary",
             "identifier": "144",
             "name": "144th General Assembly (2007-2008)",
             "start_date": "2007-01-09",
@@ -63,6 +68,7 @@ class Delaware(State):
         },
         {
             "_scraped_name": "2008 - 2010 (GA 145)",
+            "classification": "primary",
             "identifier": "145",
             "name": "145th General Assembly (2009-2010)",
             "start_date": "2009-01-06",
@@ -70,6 +76,7 @@ class Delaware(State):
         },
         {
             "_scraped_name": "2010 - 2012 (GA 146)",
+            "classification": "primary",
             "identifier": "146",
             "name": "146th General Assembly (2011-2012)",
             "start_date": "2011-01-05",
@@ -77,6 +84,7 @@ class Delaware(State):
         },
         {
             "_scraped_name": "2012 - 2014 (GA 147)",
+            "classification": "primary",
             "identifier": "147",
             "name": "147th General Assembly (2013-2014)",
             "start_date": "2013-01-09",
@@ -84,6 +92,7 @@ class Delaware(State):
         },
         {
             "_scraped_name": "2014 - 2016 (GA 148)",
+            "classification": "primary",
             "identifier": "148",
             "name": "148th General Assembly (2015-2016)",
             "start_date": "2015-01-07",
@@ -91,6 +100,7 @@ class Delaware(State):
         },
         {
             "_scraped_name": "2016 - 2018 (GA 149)",
+            "classification": "primary",
             "identifier": "149",
             "name": "149th General Assembly (2017-2018)",
             "start_date": "2017-01-10",
@@ -98,6 +108,7 @@ class Delaware(State):
         },
         {
             "_scraped_name": "2018 - 2020 (GA 150)",
+            "classification": "primary",
             "identifier": "150",
             "name": "150th General Assembly (2019-2020)",
             "start_date": "2019-01-08",
@@ -105,6 +116,7 @@ class Delaware(State):
         },
         {
             "_scraped_name": "2020 - 2022 (GA 151)",
+            "classification": "primary",
             "identifier": "151",
             "name": "151st General Assembly (2021-2022)",
             "start_date": "2021-01-12",
@@ -113,6 +125,7 @@ class Delaware(State):
         },
         {
             "_scraped_name": "2022 - 2024 (GA 152)",
+            "classification": "primary",
             "identifier": "152",
             "name": "152nd General Assembly (2023-2024)",
             "start_date": "2022-01-10",
@@ -121,6 +134,7 @@ class Delaware(State):
         },
         {
             "_scraped_name": "2024 - 2026 (GA 153)",
+            "classification": "primary",
             "identifier": "153",
             "name": "153rd General Assembly (2025-2026)",
             "start_date": "2025-01-14",
