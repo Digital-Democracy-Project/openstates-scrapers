@@ -51,12 +51,22 @@ class WVBillScraper(Scraper):
             session_type = "RS"
         return (year, session_type)
 
-    def scrape(self, chamber=None, session=None):
-        self.senate_president = next(
-            s.get("extras", {}).get("senate_president")
-            for s in self.jurisdiction.legislative_sessions
-            if s["identifier"] == session
+    def _senate_president(self, session):
+        # A bare next() here raised StopIteration when the session was not in
+        # the jurisdiction's list; inside the scrape() generator that becomes
+        # RuntimeError (PEP 479) and kills the run. The name is only used to
+        # label 3-column Senate votes, so an unknown session just has none.
+        for s in self.jurisdiction.legislative_sessions:
+            if s["identifier"] == session:
+                return s.get("extras", {}).get("senate_president")
+        self.warning(
+            "Session %s is not in the jurisdiction's session list; "
+            "no senate president name will be applied to votes" % session
         )
+        return None
+
+    def scrape(self, chamber=None, session=None):
+        self.senate_president = self._senate_president(session)
         chambers = [chamber] if chamber is not None else ["upper", "lower"]
         for chamber in chambers:
             yield from self.scrape_chamber(chamber, session)
@@ -141,6 +151,9 @@ class WVBillScraper(Scraper):
         page = lxml.html.fromstring(html)
         page.make_links_absolute(url)
 
+        if not bill_id.split():
+            self.warning("Empty bill id on %s, skipping" % url)
+            return
         bill_type = self.bill_types[bill_id.split()[0][1:]]
 
         bill = Bill(
@@ -493,7 +506,11 @@ class WVBillScraper(Scraper):
             '//a[contains(@class,"billbundle") and contains(text(),"adopted")]'
         ):
             version_name = row.xpath("string(.)").strip()
-            version_url = row.xpath("@href")[0]
+            hrefs = row.xpath("@href")
+            if not hrefs:
+                self.warning("Amendment link without an href on %s" % bill.identifier)
+                continue
+            version_url = hrefs[0]
             version_url = version_url.replace(" ", "%20")
             bill.add_version_link(
                 version_name, version_url, media_type="text/html", on_duplicate="ignore"
