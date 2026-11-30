@@ -210,6 +210,7 @@ SPECIAL = {
     },
     "il": {"93rd-special", "95th-special", "96th-special", "100th-special"},
     "ia": {"2021s1", "2021s2", "2023s1", "2026s1"},
+    "in": {"2018ss1", "2022ss1"},
     "id": {"2015spcl", "2020spcl", "2022spcl"},
     "ak": set(),
     "co": {"2012B", "2017B", "2020B", "2023B", "2024B", "2025B"},
@@ -618,3 +619,20 @@ def test_wi_classification_follows_the_legislatures_own_label():
         special = "Special Session" in label or "Extraordinary Session" in label
         assert s["classification"] == ("special" if special else "primary"), label
         assert special or label.endswith("Regular Session"), label
+
+
+def test_in_classification_follows_the_scraped_label():
+    # OPEN-1086: the label the scraper reads from Indiana's own sessions list ("First/Second Regular Session ...",
+    # "Special Session ...") decides, not the identifier. An unrecognised label fails so new wording is looked at.
+    sessions = _sessions("in")
+    assert len(sessions) == 20
+    for s in sessions:
+        label = s["_scraped_name"]
+        if label.startswith("Special Session"):
+            special = True
+        else:
+            assert label.startswith(
+                ("First Regular Session", "Second Regular Session")
+            ), label
+            special = False
+        assert s["classification"] == ("special" if special else "primary"), label

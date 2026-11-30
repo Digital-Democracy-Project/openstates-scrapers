@@ -15,6 +15,7 @@ class Indiana(State):
     legislative_sessions = [
         {
             "_scraped_name": "First Regular Session 116th General Assembly (2009)",
+            "classification": "primary",
             "identifier": "2009",
             "name": "2009 Regular Session",
             "start_date": "2009-01-07",
@@ -22,6 +23,7 @@ class Indiana(State):
         },
         {
             "_scraped_name": "Second Regular Session 116th General Assembly (2010)",
+            "classification": "primary",
             "identifier": "2010",
             "name": "2010 Regular Session",
             "start_date": "2010-01-05",
@@ -29,6 +31,7 @@ class Indiana(State):
         },
         {
             "_scraped_name": "First Regular Session 117th General Assembly (2011)",
+            "classification": "primary",
             "identifier": "2011",
             "name": "2011 Regular Session",
             "start_date": "2011-01-05",
@@ -36,6 +39,7 @@ class Indiana(State):
         },
         {
             "_scraped_name": "Second Regular Session 117th General Assembly (2012)",
+            "classification": "primary",
             "identifier": "2012",
             "name": "2012 Regular Session",
             "start_date": "2012-01-04",
@@ -43,6 +47,7 @@ class Indiana(State):
         },
         {
             "_scraped_name": "First Regular Session 118th General Assembly (2013)",
+            "classification": "primary",
             "identifier": "2013",
             "name": "2013 Regular Session",
             "start_date": "2013-01-07",
@@ -50,6 +55,7 @@ class Indiana(State):
         },
         {
             "_scraped_name": "Second Regular Session 118th General Assembly (2014)",
+            "classification": "primary",
             "identifier": "2014",
             "name": "2014 Regular Session",
             "start_date": "2014-01-06",
@@ -57,6 +63,7 @@ class Indiana(State):
         },
         {
             "_scraped_name": "First Regular Session 119th General Assembly (2015)",
+            "classification": "primary",
             "identifier": "2015",
             "name": "2015 Regular Session",
             "start_date": "2015-01-06",
@@ -64,6 +71,7 @@ class Indiana(State):
         },
         {
             "_scraped_name": "Second Regular Session 119th General Assembly (2016)",
+            "classification": "primary",
             "identifier": "2016",
             "name": "2016 Regular Session",
             "start_date": "2016-01-05",
@@ -71,6 +79,7 @@ class Indiana(State):
         },
         {
             "_scraped_name": "First Regular Session 120th General Assembly (2017)",
+            "classification": "primary",
             "identifier": "2017",
             "name": "2017 Regular Session",
             "start_date": "2017-01-03",
@@ -78,6 +87,7 @@ class Indiana(State):
         },
         {
             "_scraped_name": "Second Regular Session 120th General Assembly (2018)",
+            "classification": "primary",
             "identifier": "2018",
             "name": "2018 Regular Session",
             "start_date": "2018-01-02",
@@ -85,6 +95,7 @@ class Indiana(State):
         },
         {
             "_scraped_name": "Special Session 120th General Assembly (2018)",
+            "classification": "special",
             "identifier": "2018ss1",
             "name": "2018 Special Session",
             "start_date": "2018-05-14",
@@ -92,6 +103,7 @@ class Indiana(State):
         },
         {
             "_scraped_name": "First Regular Session 121st General Assembly (2019)",
+            "classification": "primary",
             "identifier": "2019",
             "name": "2019 Regular Session",
             "start_date": "2019-01-03",
@@ -99,6 +111,7 @@ class Indiana(State):
         },
         {
             "_scraped_name": "Second Regular Session 121st General Assembly (2020)",
+            "classification": "primary",
             "identifier": "2020",
             "name": "2020 Regular Session",
             "start_date": "2020-01-06",
@@ -123,7 +136,7 @@ class Indiana(State):
         },
         {
             "_scraped_name": "Special Session 122nd General Assembly (2022)",
-            "classification": "primary",
+            "classification": "special",
             "identifier": "2022ss1",
             "name": "2022 Special Session",
             "start_date": "2022-07-25",
