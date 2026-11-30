@@ -3,6 +3,21 @@ from openstates.scrape import State
 from .bills import WIBillScraper
 from .events import WIEventScraper
 
+# OPEN-1035: docs.legis.wisconsin.gov answers HTTP 429 when the scraper walks it at the platform's
+# default 60 requests a minute. Both probes (2026-10-31 and 2026-11-30, gate D) ended the same way:
+# a fiscal-estimate page ("/2025/related/fe/my6_sb1", reached through a 302 from
+# "/document/fiscalestimates/2025/MY6/SB1") returned 429 on every one of scrapelib's retries
+# (waits of 10, 20 and 40 seconds, about 70 s in all), so the limit is a penalty window longer than
+# the retry ladder, not a single dropped request; the run lasted 332.9 s (2026-11-30).
+# The limit itself is NOT known: no log gives the requests per minute the site accepts. Half the
+# default, as South Carolina's 30, is an ESTIMATE; one capped Fargate probe at this rate would show
+# whether a full walk completes without 429 (it would not reveal the site's real limit; if 429 still
+# ends it, lower the rate). WI is not stored yet, so the walk's
+# request count and run time are not measured either (the scraper makes one request for each
+# bill's history page, one for each of its Amendments / Fiscal Estimates / Record of Committee
+# Proceedings pages and one for each distinct vote).
+settings = {"SCRAPELIB_RPM": 30}
+
 
 class Wisconsin(State):
     scrapers = {

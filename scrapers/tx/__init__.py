@@ -1,8 +1,23 @@
+from datetime import date
+
 from utils import url_xpath
 from openstates.scrape import State
 from .bills import TXBillScraper
 from .events import TXEventScraper
 from .votes import TXVoteScraper
+
+# OPEN-1034: capitol.texas.gov (the page get_session_list reads) lists "90(R) - 2027" (the probe of
+# 2026-11-30 reported it); the scraper did not know it, so check_session_list() raised and the dry
+# scrape found no session. As with South Dakota's 2027 (OPEN-1016), the 90th Legislature becomes the
+# active session on its start date and the 89th's 2nd Called Session stops being active then; until
+# then it stays the only active one.
+# UNCONFIRMED dates: no page we hold gives them. The Texas Constitution convenes a regular session on
+# the second Tuesday of January of an odd year (2027-01-12) and limits it to 140 days (through
+# 2027-05-31); the 88th (2023-01-10 to 2023-05-29) and 89th (2025-01-14 to 2025-06-02) ran exactly so,
+# though the list below carries 2025-01-10 as the 89th's start. The 90th's own calendar on
+# capitol.texas.gov (not read, no live request was made) would confirm both.
+SESSION_90R_START = "2027-01-12"
+SESSION_90R_STARTED = date.today() >= date.fromisoformat(SESSION_90R_START)
 
 
 class Texas(State):
@@ -148,7 +163,7 @@ class Texas(State):
         # date source: https://lrl.texas.gov/sessions/sessionyears.cfm
         {
             "_scraped_name": "88(R) - 2023",
-            "classification": "regular",
+            "classification": "primary",
             "identifier": "88",
             "name": "88th Legislature (2023)",
             "start_date": "2023-01-10",
@@ -194,7 +209,7 @@ class Texas(State):
         },
         {
             "_scraped_name": "89(R) - 2025",
-            "classification": "regular",
+            "classification": "primary",
             "identifier": "89R",
             "name": "89th Legislature (2025)",
             "start_date": "2025-01-10",
@@ -217,7 +232,17 @@ class Texas(State):
             "name": "89th Legislature, 2nd Called Session (2025)",
             "start_date": "2025-08-18",
             "end_date": "2025-09-18",  # Estimated
-            "active": True,
+            "active": not SESSION_90R_STARTED,
+        },
+        {
+            "_scraped_name": "90(R) - 2027",
+            "classification": "primary",
+            "identifier": "90R",
+            "name": "90th Legislature (2027)",
+            # UNCONFIRMED start and end (see SESSION_90R_START above)
+            "start_date": SESSION_90R_START,
+            "end_date": "2027-05-31",
+            "active": SESSION_90R_STARTED,
         },
         # TODO: Re-enable vote scraper when adding next regular session
     ]
