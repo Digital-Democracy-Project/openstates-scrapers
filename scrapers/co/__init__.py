@@ -108,7 +108,7 @@ class Colorado(State):
         },
         {
             "_scraped_name": "2020 First Extraordinary Session",
-            "classification": "primary",
+            "classification": "special",
             "identifier": "2020B",
             "name": "2020 First Extraordinary Session",
             "start_date": "2020-11-30",
