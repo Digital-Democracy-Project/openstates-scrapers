@@ -11,8 +11,9 @@ stated, not a saved page. The 90th's start and end dates are NOT confirmed by a 
 scrapers/tx/__init__.py); the test pins the entry's shape, the session check and the dates' rule (second
 Tuesday of January, 140 days, as the 88th and 89th ran), not a published calendar.
 
-The scraper labels the 88th's and 89th's regular sessions "regular", which is not one of core's two session
-classifications ("primary", "special"); the new entry uses "primary" and those two are left as they were.
+The 88th's and 89th's regular sessions were labelled "regular", which is not one of core's two session
+classifications ("primary", "special"); OPEN-1042 made them "primary" like the new entry
+(tests/test_session_classification_values.py checks every state).
 """
 import datetime
 import importlib
