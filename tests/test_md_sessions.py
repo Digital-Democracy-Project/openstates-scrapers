@@ -20,6 +20,7 @@ The votes scraper's handling of 2026s1 (?ys=2026s1, its own session days) is tes
 test_md_votes_session.py (OPEN-717) on the site's saved floor-action pages.
 """
 import datetime
+import importlib
 import os
 import re
 import sys
@@ -73,7 +74,12 @@ def test_session_check_accepts_the_sites_current_menu(monkeypatch):
     assert {"2026 Special Session", "2025 Special Session"} <= set(scraped)
     # openstates-core's own check: it raises on a listed session the scraper does not know,
     # and returns the active identifiers otherwise
-    assert check_session_list(jurisdiction) == {"2026", "2026s1"}
+    started = datetime.date.today() >= datetime.date.fromisoformat(
+        md.SESSION_2027_START
+    )
+    assert check_session_list(jurisdiction) == (
+        {"2026", "2026s1", "2027"} if started else {"2026", "2026s1"}
+    )
 
 
 def sitting_days(chamber):
@@ -123,8 +129,37 @@ def test_2027_dates_follow_the_constitutions_rule():
     assert s["classification"] == "primary"
     assert s["start_date"] == start.isoformat()
     assert s["end_date"] == (start + datetime.timedelta(days=89)).isoformat()
-    # no 2027 bills on the site yet (2026-11-21): switched on once pre-files appear
-    assert not s.get("active")
+    assert s["start_date"] == md.SESSION_2027_START
+    # active from the start date, not before (OPEN-1098; the clock cases are below)
+    assert s["active"] is (datetime.date.today() >= start)
+
+
+@pytest.mark.parametrize(
+    "today,active",
+    [
+        (datetime.date(2026, 11, 30), {"2026", "2026s1"}),
+        (datetime.date(2027, 1, 12), {"2026", "2026s1"}),
+        # 2026 and 2026s1 stay on beside 2027 (veto overrides of 2026 bills): "keep 2026 on until the veto window ends"
+        (datetime.date(2027, 1, 13), {"2026", "2026s1", "2027"}),
+        (datetime.date(2027, 6, 1), {"2026", "2026s1", "2027"}),
+    ],
+)
+def test_2027_turns_on_on_its_start_date_and_2026_stays_on(monkeypatch, today, active):
+    class FakeDate(datetime.date):
+        @classmethod
+        def today(cls):
+            return today
+
+    monkeypatch.setattr(datetime, "date", FakeDate)
+    try:
+        importlib.reload(md)
+        got = {
+            s["identifier"] for s in md.Maryland.legislative_sessions if s.get("active")
+        }
+    finally:
+        monkeypatch.undo()
+        importlib.reload(md)
+    assert got == active
 
 
 def test_2025_special_session_stays_ignored():
