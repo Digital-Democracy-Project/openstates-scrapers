@@ -131,3 +131,53 @@ def test_the_outcome_is_used_only_for_an_hr_passage_vote():
 
 def test_a_vote_on_another_day_does_not_take_the_outcome():
     assert result_of("HR383", 52, 22, 31, {"2026-05-31": "adopted"}) == "fail"
+
+
+# ── through the scrape itself: the clerk's line must reach the vote ───────────────────────────────────────────────
+
+
+def scrape_bill_with_vote(fixture, day, yes, no, absent):
+    """scrape_bill_page() on a real saved bill page, its Votes list faked with one roll call (a PDF body with that
+    many names, dated `day`)."""
+    with open(fixture, encoding="utf-8") as f:
+        page = lxml.html.fromstring(f.read())
+    names = lambda p, n: "\\n".join(f"{p}{i}" for i in range(n))  # noqa: E731
+    pdf = lxml.html.fromstring(
+        "<html><body>Date: %s\\nYEAS\\n%s\\nTotal\\n--\\nNAYS\\n%s\\nTotal\\n--\\nABSENT\\n%s\\nTotal\\n</body></html>"
+        % (day, names("Y", yes), names("N", no), names("A", absent))
+    )
+    votes_page = (
+        "<html><body><a href='https://legis.la.gov/legis/ViewDocument.aspx?d=1'>"
+        "House Vote on HR 171, FINAL CONSIDERATION (#1)</a></body></html>"
+    )
+    s = scraper()
+    s.lxmlize = mock.Mock(return_value=page)
+    s.get = mock.Mock(return_value=mock.Mock(text=votes_page))
+    s.urlretrieve = mock.Mock()
+    s.pdf_to_lxml = mock.Mock(return_value=pdf)
+    out = list(s.scrape_bill_page("lower", "2026", "u", "HR"))
+    return [o for o in out if o.__class__.__name__ == "VoteEvent"]
+
+
+HR171 = os.path.join(os.path.dirname(FIXTURE), "bill_HR171.html")
+HCR86 = os.path.join(os.path.dirname(__file__), "fixtures", "la_open795", "HCR86.html")
+
+
+def test_a_real_scrape_passes_an_hr_vote_only_because_the_clerk_says_adopted():
+    # 30 yeas, 10 nays, 60 absent: the bill rule fails it (30 is not more than 70); the page's 05/11 line says adopted
+    (vote,) = scrape_bill_with_vote(HR171, "5/11/2026", 30, 10, 60)
+    assert vote.result == "pass"
+
+
+def test_a_real_scrape_keeps_the_bill_rule_for_an_hr_roll_call_on_another_day():
+    (vote,) = scrape_bill_with_vote(HR171, "5/12/2026", 30, 10, 60)
+    assert vote.result == "fail"
+
+
+def test_a_real_scrape_does_not_give_a_concurrent_resolution_the_clerk_outcome():
+    # HCR 86's 05/05 line reads "... The resolution was adopted and ordered to the Senate." and matches the outcome
+    # pattern (it is read), but only an HR takes it: the same counts stay failed
+    page = lxml.html.fromstring(open(HCR86, encoding="utf-8").read())
+    assert scraper().stated_outcomes(page) == {"2026-05-05": "adopted"}
+    (vote,) = scrape_bill_with_vote(HCR86, "5/5/2026", 30, 10, 60)
+    assert vote.result == "fail"
