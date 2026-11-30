@@ -382,8 +382,10 @@ class AZBillScraper(Scraper):
                 if status["Committee"]["CommitteeShortName"] == "THIRD":
                     categories.append("reading-3")
             elif status["Committee"]["TypeName"] == "Standing":
-                # Differentiate committee passage from chamber passage
-                if category == "passage":
+                # Differentiate committee passage from chamber passage. A standing
+                # committee's "DPA" / "DPA/SE" (do pass as amended) is the committee
+                # passing the bill, not a floor amendment passing (OPEN-1092).
+                if category in ("passage", "amendment-passage"):
                     categories = ["committee-passage"]
                 else:
                     categories = [category]
