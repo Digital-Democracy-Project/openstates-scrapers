@@ -95,7 +95,7 @@ def test_a_simple_resolution_without_more_yeas_than_nays_fails(
             "FINAL CONSIDERATION (#1302)",
         ),  # real: concurrent resolutions keep the bill rule
         ("HCR 119", 47, 45, 13, "FINAL CONSIDERATION (#1808)"),  # real
-        ("SCR 12", 20, 10, 9, "FINAL CONSIDERATION (#1)"),  # constructed
+        ("SCR 12", 20, 10, 15, "FINAL CONSIDERATION (#1)"),  # constructed
         (
             "HJR 5",
             40,
