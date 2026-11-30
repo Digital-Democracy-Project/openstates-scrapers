@@ -131,7 +131,24 @@ class DEBillScraper(Scraper, LXMLMixin):
         # and is not a search by chamber-of-origin
         per_page = 20
 
-        bills_and_votes = []
+        # OPEN-1133: list the session first (one request per 20 bills, no detail pages), group the rows by the bill
+        # identifier their display code names, then fetch and yield one identifier at a time. filter_bills() only ever
+        # compares rows of the SAME identifier (it keeps the highest-numbered substitute of one bill and re-points that
+        # bill's votes), so its answer per group is the answer it gave on the whole list; but the first bill is now yielded
+        # after its own rows are fetched, not after the whole session (a probe's sample cap works, and a run that is cut
+        # off still leaves the bills it finished). Requests, pacing and retries are unchanged.
+        groups = {}
+        for row in self.list_rows(session, per_page, start_page, end_page):
+            bill_id, _, _ = self.parse_display_code(row["LegislationDisplayCode"])
+            groups.setdefault(bill_id, []).append(row)
+        for rows in groups.values():
+            items = []
+            for row in rows:
+                items.extend(self.scrape_bill(row, session))
+            yield from self.filter_bills(items)
+
+    def list_rows(self, session, per_page, start_page, end_page):
+        """The search list's rows, page by page, until an empty page (or end_page)."""
         page_number = start_page
         while True:
             post_search = partial(
@@ -144,15 +161,35 @@ class DEBillScraper(Scraper, LXMLMixin):
             if not page["Data"]:
                 self.info("Found no more bills in pagination")
                 break
-            for bill in page["Data"]:
-                bills_and_votes.extend(list(self.scrape_bill(bill, session)))
+            yield from page["Data"]
             page_number += 1
             if end_page and page_number > end_page:
                 self.info(
                     f"Stopping bills fetch at the specified ending page number {end_page}"
                 )
                 break
-        yield from self.filter_bills(bills_and_votes)
+
+    def parse_display_code(self, display_code):
+        """A list row's display code -> (bill identifier, amendment, substitute): "HB 5" -> ("HB 5", None, None),
+        "HS 1 for HB 5" -> ("HB 5", None, "HS 1"), "HB 5 w/ HA 1" -> ("HB 5", "HA 1", None)."""
+        bill_id = display_code
+        amendment = None
+        substitute = None
+
+        if bill_id.count(" ") > 1:
+            if " w/ " in bill_id:
+                self.info(f"Found amended bill `{bill_id}`")
+                bill_id, amendment = bill_id.split(" w/ ")
+            if " -" in bill_id:
+                self.info(f"Found amended bill `{bill_id}`")
+                bill_id, amendment = bill_id.split(" -")
+            # A bill can _both_ be amended and be substituted
+            if " for " in bill_id:
+                self.info(f"Found substitute to use instead: `{bill_id}`")
+                substitute, bill_id = bill_id.split(" for ")
+            if amendment is None and substitute is None:
+                raise ValueError(f"unknown bill_id format: {bill_id}")
+        return bill_id, amendment, substitute
 
     def filter_bills(self, items):
         """
@@ -216,24 +253,9 @@ class DEBillScraper(Scraper, LXMLMixin):
         yield from bills.values()
 
     def scrape_bill(self, row, session):
-        bill_id = row["LegislationDisplayCode"]
-
-        amendment = None
-        substitute = None
-
-        if bill_id.count(" ") > 1:
-            if " w/ " in bill_id:
-                self.info(f"Found amended bill `{bill_id}`")
-                bill_id, amendment = bill_id.split(" w/ ")
-            if " -" in bill_id:
-                self.info(f"Found amended bill `{bill_id}`")
-                bill_id, amendment = bill_id.split(" -")
-            # A bill can _both_ be amended and be substituted
-            if " for " in bill_id:
-                self.info(f"Found substitute to use instead: `{bill_id}`")
-                substitute, bill_id = bill_id.split(" for ")
-            if amendment is None and substitute is None:
-                raise ValueError(f"unknown bill_id format: {bill_id}")
+        bill_id, amendment, substitute = self.parse_display_code(
+            row["LegislationDisplayCode"]
+        )
 
         bill_type = self.classify_bill(bill_id)
         chamber = "upper" if bill_id.startswith("S") else "lower"
