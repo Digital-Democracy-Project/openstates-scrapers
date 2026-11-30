@@ -65,6 +65,25 @@ def split_columns(pages):
                     yield name
 
 
+ACTION_CHAMBERS = {"Senate": "upper", "House": "lower", "": "legislature"}
+
+
+def action_chamber(cell_text, warn=None):
+    """
+    Map the chamber cell of a bill-history row to upper/lower/legislature.
+    The state writes the cell with surrounding spaces (" Senate "), so the text is
+    stripped (str.strip also drops nbsp and tabs) before the lookup. An empty cell is the
+    legislature; any other text is reported through warn and also becomes the
+    legislature rather than raising.
+    """
+    text = (cell_text or "").strip()
+    if text not in ACTION_CHAMBERS:
+        if warn:
+            warn("unknown action chamber %r, using legislature" % cell_text)
+        return "legislature"
+    return ACTION_CHAMBERS[text]
+
+
 def action_type(action):
     """
     Used to standardise the bill actions to the terms specified
@@ -493,9 +512,7 @@ class SCBillScraper(Scraper):
             date_td, chamber_td, action_td = row.xpath("td")
 
             date = datetime.datetime.strptime(date_td.text, "%m/%d/%y")
-            action_chamber = {"Senate": "upper", "House": "lower", None: "legislature"}[
-                chamber_td.text
-            ]
+            chamber_of_action = action_chamber(chamber_td.text, self.warning)
 
             action = action_td.text_content()
             action = action.split("(House Journal")[0]
@@ -506,7 +523,7 @@ class SCBillScraper(Scraper):
             bill.add_action(
                 description=action,  # Action description, from the state
                 date=date.strftime("%Y-%m-%d"),  # `YYYY-MM-DD` format
-                chamber=action_chamber,  # 'upper' or 'lower'
+                chamber=chamber_of_action,  # 'upper' or 'lower'
                 classification=atype,  # Options explained in the next section
             )
 
