@@ -1,10 +1,10 @@
-"""OPEN-1156: the 34th Legislature (2025-2026) no longer ends before its own second year.
+"""OPEN-1156: the 32nd and 34th Legislatures no longer end at their first year's close.
 
 It was stored as ending 2025-05-21 (the first year only), but the probe sample (dev-probe-ak-20261201-v110-100, prod note
 52bd3b6 and a241125) has House votes dated 2026-05-16 and 2026-05-20 and the second regular session convened 2026-01-20
 (akleg.gov's 2026 session calendar, prod note 8e7d134). The importer reads a session's end to match members, so a member
-who started after it (Garret Nelson, 2025-12-30) was excluded. The new end is a labelled PLACEHOLDER (2026-12-31); the
-legislature's own last adjournment is not read yet. Every other session is as it was (tests/fixtures/ak_open1156).
+who started after it (Garret Nelson, 2025-12-30) was excluded. The new ends are the legislature's last adjournments (sources
+on OPEN-1156). Every other session is as it was (tests/fixtures/ak_open1156).
 """
 import json
 import os
@@ -37,16 +37,23 @@ def fields(s):
     }
 
 
-def test_the_34th_ends_after_every_date_the_sample_shows_in_its_second_year():
+def test_the_34th_ends_on_its_last_adjournment_after_every_vote_the_sample_shows():
     end = NOW["34"]["end_date"]
-    assert end == "2026-12-31"
+    assert end == "2026-08-25"  # the 30th day of the fourth special session of 2026
     for seen in (
+        "2025-05-20",
         "2026-01-20",
         "2026-05-20",
         "2026-06-19",
-        "2026-09-30",
-    ):  # convened; a vote; the last vote; the last action
+    ):  # 1st session ends; 2nd convenes; 2nd ends; last vote
         assert seen <= end
+
+
+def test_the_32nd_ends_with_its_second_regular_session_not_its_first():
+    assert BEFORE["32"]["end_date"] == "2021-04-19"
+    assert NOW["32"]["end_date"] == "2022-05-18"
+    assert NOW["32"]["start_date"] == BEFORE["32"]["start_date"] == "2021-01-19"
+    assert NOW["32"]["end_date"] < NOW["33"]["start_date"]
 
 
 def test_the_34th_start_and_flags_are_unchanged():
@@ -61,7 +68,7 @@ def test_the_34th_start_and_flags_are_unchanged():
 def test_every_other_session_is_exactly_as_it_was():
     assert set(NOW) == set(BEFORE)
     for ident in BEFORE:
-        if ident != "34":
+        if ident not in ("32", "34"):
             assert fields(NOW[ident]) == fields(BEFORE[ident]), ident
 
 
