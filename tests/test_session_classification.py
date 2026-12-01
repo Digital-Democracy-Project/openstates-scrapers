@@ -109,6 +109,10 @@ read on 2026-11-17:
   per odd year, which get_session_list reads from the Senate open-legislation API), and no entry
   is a special session, so all nine are regular. None had a classification before. Its 2027-2028
   entry is not in the scraper's list; not confirmed whether one is expected.
+* New Hampshire (OPEN-1158, no live read: the scraper's own list, "2011 Regular Session" to
+  "2027 Regular Session"): each entry is a one-year regular session and no entry is a special
+  session, so all seventeen are regular. 2021 to 2027 already said primary, 2011 to 2020 had no
+  classification. Not confirmed against the General Court's own session list.
 * Oklahoma (OPEN-727, read 2026-11-21): the session menu on webapps.oklegislature.gov
   (WebApplication3/WebForm1.aspx, the page get_session_list reads) names each session "Regular
   Session" or "... Special Session"; the twelve special ones are below, every other is regular.
@@ -336,6 +340,7 @@ SPECIAL = {
         "2026S1",
     },
     "ny": set(),
+    "nh": set(),
     "ri": set(),
     "oh": {"135S1"},
     "sc": set(),
