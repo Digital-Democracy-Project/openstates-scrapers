@@ -274,7 +274,24 @@ class INBillScraper(Scraper):
                         note=title, url=link, media_type="application/pdf"
                     )
 
+    def active_session(self):
+        """The identifier of the active session in the jurisdiction's list (the newest if several), or an error that says what is missing."""
+        active = [
+            s["identifier"]
+            for s in self.jurisdiction.legislative_sessions
+            if s.get("active")
+        ]
+        if not active:
+            raise ValueError(
+                "no session was given and the session list has no active session"
+            )
+        return max(active)
+
     def scrape(self, session=None):
+        if not session:
+            # the API answers "Invalid Year ... got None" for no session (the v110 probe ran with none when gate A failed): use the
+            # session the list marks active, as the run would have been given
+            session = self.active_session()
         self._bill_prefix_map = {
             "HB": {"type": "bill", "url_segment": "bills/house"},
             "HR": {"type": "resolution", "url_segment": "resolutions/house/simple"},
