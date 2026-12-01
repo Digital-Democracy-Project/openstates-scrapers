@@ -1,6 +1,21 @@
 import requests
 
 
+def changed_filter(since):
+    """OPEN-1188: the OData $filter for the measures with anything new after `since` (a datetime): the measure's own
+    ModifiedDate, or a history action dated or entered after it, or a document, sponsor or committee agenda item
+    entered or modified after it. A measure's ModifiedDate alone is not enough: 1,236 of 1,770 measures sampled in
+    the 2025 session had a last action dated later than their ModifiedDate."""
+    t = "datetime'{}'".format(since.replace(microsecond=0).isoformat())
+    return (
+        "ModifiedDate gt {t}"
+        " or MeasureHistoryActions/any(a: a/ActionDate gt {t} or a/CreatedDate gt {t})"
+        " or MeasureDocuments/any(d: d/CreatedDate gt {t} or d/ModifiedDate gt {t})"
+        " or MeasureSponsors/any(s: s/CreatedDate gt {t} or s/ModifiedDate gt {t})"
+        " or CommitteeAgendaItems/any(c: c/CreatedDate gt {t} or c/ModifiedDate gt {t})"
+    ).format(t=t)
+
+
 class OregonLegislatorODataClient(object):
     """
     Client for interfacing with Oregon Legislator OData API.
@@ -19,6 +34,10 @@ class OregonLegislatorODataClient(object):
         "SessionKey='{session}')/CommitteeMembers",
         measures="LegislativeSessions('{session}')/Measures"
         "?$expand=MeasureSponsors,MeasureDocuments,MeasureHistoryActions,"
+        "CommitteeAgendaItems/CommitteeProposedAmendments",
+        # OPEN-1188: the same measures, only those with anything new since a time (see changed_filter())
+        measures_changed="LegislativeSessions('{session}')/Measures?$filter={changed}"
+        "&$expand=MeasureSponsors,MeasureDocuments,MeasureHistoryActions,"
         "CommitteeAgendaItems/CommitteeProposedAmendments",
         votes="LegislativeSessions('{session}')/Measures"
         "?$expand=MeasureHistoryActions/MeasureVotes,CommitteeAgendaItems/CommitteeVotes",
