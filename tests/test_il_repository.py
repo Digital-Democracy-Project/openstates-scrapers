@@ -569,31 +569,97 @@ def test_the_pacing_is_about_two_requests_a_second():
     assert scraper._request_frequency == 60.0 / repo.REQUESTS_PER_MINUTE
 
 
-def test_the_session_list_comes_from_the_repository_listing_not_the_blocked_api(
-    monkeypatch,
-):
+class FakeResponse:
+    def __init__(self, text="", status_code=200):
+        self.text = text
+        self.status_code = status_code
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise RuntimeError(f"HTTP {self.status_code}")
+
+
+def session_labels(monkeypatch, top, folders):
+    """get_session_list on a fake repository: `top` is the Legislation/ listing, `folders` maps a GA number to the
+    BillStatus/XML listing (a FakeResponse). Returns (labels, urls asked)."""
     import il
 
     seen = []
 
-    class R:
-        text = listing(
-            row("102", folder=True), row("104", folder=True), row("105", folder=True)
-        )
+    def fake_get(url, **kwargs):
+        seen.append(url)
+        if url == "https://ftp.ilga.gov/Legislation/":
+            return FakeResponse(top)
+        ga = int(url.split("/")[4])
+        return folders[ga]
 
-        def raise_for_status(self):
-            pass
-
-    monkeypatch.setattr(
-        il.checked_requests, "get", lambda url, **k: (seen.append(url), R())[1]
-    )
+    monkeypatch.setattr(il.checked_requests, "get", fake_get)
     labels = il.Illinois.get_session_list(il.Illinois.__new__(il.Illinois))
-    assert seen == ["https://ftp.ilga.gov/Legislation/"]
+    return labels, seen
+
+
+def test_the_session_list_comes_from_the_repository_listing_not_the_blocked_api(
+    monkeypatch,
+):
+    top = listing(
+        row("102", folder=True), row("104", folder=True), row("105", folder=True)
+    )
+    # the 105th folder holds a bill-status file: it is a session our list lacks, and is reported as such
+    full = FakeResponse(listing(row("10500HB0001.xml")))
+    labels, seen = session_labels(monkeypatch, top, {105: full})
+    assert seen[0] == "https://ftp.ilga.gov/Legislation/"
     assert labels == [
         "102nd General Assembly (2021-2022)",
         "104th General Assembly (2025-2026)",
         "105th General Assembly",
     ]
+
+
+@pytest.mark.parametrize(
+    "empty",
+    [
+        FakeResponse(listing(), 200),  # the folder exists and lists nothing
+        FakeResponse("", 404),  # there is no BillStatus/XML folder yet
+        # only appointments / special-session files of another GA: no regular-session bill-status file of the 105th
+        FakeResponse(listing(row("10401HB0001.xml"), row("10400HB0001.xml.bak"))),
+    ],
+)
+def test_an_empty_undeclared_folder_is_not_a_session_yet(monkeypatch, empty):
+    """OPEN-1160: the empty 105th folder must not make gate A report a session; the declared sessions come out unchanged."""
+    top = listing(
+        row("102", folder=True), row("104", folder=True), row("105", folder=True)
+    )
+    labels, seen = session_labels(monkeypatch, top, {105: empty})
+    assert labels == [
+        "102nd General Assembly (2021-2022)",
+        "104th General Assembly (2025-2026)",
+    ]
+    # only the undeclared folder was looked into
+    assert seen[1:] == ["https://ftp.ilga.gov/Legislation/105/BillStatus/XML/"]
+
+
+def test_a_failure_reading_an_undeclared_folder_stops_the_run(monkeypatch):
+    top = listing(row("104", folder=True), row("105", folder=True))
+    with pytest.raises(RuntimeError):
+        session_labels(monkeypatch, top, {105: FakeResponse("", 503)})
+
+
+def test_the_saved_real_listing_counts_as_a_folder_with_files(monkeypatch):
+    """The saved real BillStatus/XML listing head (104th) is non-empty, so an undeclared folder that returned it would be kept:
+    the skip rule is not just "everything undeclared is dropped"."""
+    import il
+
+    il_cls = il.Illinois.__new__(il.Illinois)
+    il_cls.legislative_sessions = []  # nothing declared: every folder is looked into
+    top = listing(row("104", folder=True))
+
+    def fake_get(url, **kwargs):
+        if url.endswith("/Legislation/"):
+            return FakeResponse(top)
+        return FakeResponse(listing_head())
+
+    monkeypatch.setattr(il.checked_requests, "get", fake_get)
+    assert il.Illinois.get_session_list(il_cls) == ["104th General Assembly"]
 
 
 def test_the_state_runs_the_repository_bill_reader_and_no_ilga_gov_scraper():
