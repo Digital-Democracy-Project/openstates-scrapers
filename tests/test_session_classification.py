@@ -158,6 +158,12 @@ read on 2026-11-17:
 * Virginia: LIS (lis.virginia.gov GetSessionListAsync), SessionType "Special".
 * Washington: leg.wa.gov lists only two-year bienniums, which are regular sessions; its special
   sessions are not separate sessions there.
+* Minnesota (OPEN-1153, read from the scraper's own list on 2026-12-01, no request to the
+  legislature): the "_scraped_name" labels are the revisor.mn.gov session menu's, "<nth>
+  Legislature, <y1>-<y2>" for a biennium and "<nth> Legislature, <year> <nth> Special Session" for
+  a special session. Seventeen labels say Special Session (2010 to 2025); seven of them (2019s1,
+  2020s1 to s4, 2021s1, 2025s1) were stored primary and are special now. Dates and active flags are
+  unchanged.
 * Wisconsin (OPEN-1062, read from the scraper's own list on 2026-11-30, no request to the
   legislature): get_session_list reads the session menu on docs.legis.wisconsin.gov/search, whose
   labels are "<Year> Regular Session" and "<Month> <Year> Special Session"; each entry's
@@ -335,6 +341,25 @@ SPECIAL = {
         "2023S1",
         "2024S1",
         "2026S1",
+    },
+    "mn": {
+        "2010 1st Special Session",
+        "2010 2nd Special Session",
+        "2011s1",
+        "2012s1",
+        "2013s1",
+        "2015s1",
+        "2017s1",
+        "2019s1",
+        "2020s1",
+        "2020s2",
+        "2020s3",
+        "2020s4",
+        "2020s5",
+        "2020s6",
+        "2020s7",
+        "2021s1",
+        "2025s1",
     },
     "ny": set(),
     "ri": set(),
@@ -620,6 +645,20 @@ def test_wi_classification_follows_the_legislatures_own_label():
         special = "Special Session" in label or "Extraordinary Session" in label
         assert s["classification"] == ("special" if special else "primary"), label
         assert special or label.endswith("Regular Session"), label
+
+
+def test_mn_classification_follows_the_scraped_label():
+    # OPEN-1153: the label the scraper reads from revisor.mn.gov's session menu ("<nth> Legislature,
+    # <years>" or "<nth> Legislature, <year> <nth> Special Session") decides, not the identifier.
+    # An unrecognised label fails so new wording is looked at. Seven special sessions (2019s1,
+    # 2020s1 to s4, 2021s1, 2025s1) were stored primary before.
+    sessions = _sessions("mn")
+    assert len(sessions) == 27
+    for s in sessions:
+        label = s["_scraped_name"]
+        special = "Special Session" in label
+        assert special or label.split(", ")[1].count("-") == 1, label
+        assert s["classification"] == ("special" if special else "primary"), label
 
 
 def test_in_classification_follows_the_scraped_label():
