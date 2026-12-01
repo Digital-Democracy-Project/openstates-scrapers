@@ -856,7 +856,11 @@ class HIBillScraper(Scraper):
         qs = dict(urlparse.parse_qsl(urlparse.urlparse(url).query))
         return qs.get("billtype"), qs.get("billnumber")
 
-    def scrape(self, chamber=None, session=None, scrape_since=None):
+    # OPEN-1185: the runners append start=<watermark> (UTC, one hour back) on every run after the
+    # first. The site's per-session file listing (scrape_xml) says when each measure last changed, so
+    # start= selects the measures changed since a day before it; scrape_since=<days> (a manual run)
+    # does the same by days. Without either every measure is read.
+    def scrape(self, chamber=None, session=None, scrape_since=None, start=None):
         if is_special(self.jurisdiction.legislative_sessions, session):
             # OPEN-748: the site lists no special-session measures, and this session's roll calls
             # on regular bills come with those bills. OPEN-751: the measures of the four special
@@ -872,7 +876,13 @@ class HIBillScraper(Scraper):
         # OPEN-709: seated members, for the tallies that print no aye count
         self.members = load_members(self)
 
-        if scrape_since is None:
+        day = None
+        if scrape_since is not None:
+            day = dt.datetime.now(self.tz).date() - dt.timedelta(days=int(scrape_since))
+        elif start:
+            day = self.start_day(start)
+
+        if day is None:
             bill_types = ["bill", "cr", "r"]
             chambers = [chamber] if chamber else ["lower", "upper"]
             for chamber in chambers:
@@ -882,8 +892,19 @@ class HIBillScraper(Scraper):
                 for typ in bill_types:
                     yield from self.scrape_type(chamber, session, typ)
         else:
-            day = dt.datetime.now(self.tz).date() - dt.timedelta(days=int(scrape_since))
             yield from self.scrape_xml(session, day)
+
+    def start_day(self, start):
+        """OPEN-1185: the first day whose changes a run given start= must read: the day before
+        start's own, because the listing's times are Hawaii's and start= is UTC. None (a full walk,
+        with a warning) when start= is not a date."""
+        try:
+            return dt.datetime.strptime(
+                start[:19], "%Y-%m-%dT%H:%M:%S"
+            ).date() - dt.timedelta(days=1)
+        except ValueError:
+            self.warning(f"HI OPEN-1185: invalid start={start!r}, doing a full walk")
+            return None
 
     def scrape_special(self, session, chamber=None):
         """OPEN-751: the bills and resolutions of a two-chamber special session, from its
@@ -1004,9 +1025,12 @@ class HIBillScraper(Scraper):
         yield bill
 
     def scrape_xml(self, session, day):
-        url = "https://www.capitol.hawaii.gov/sessions/session2024/rss/"
+        # OPEN-1185: the listing of this session's own site year (it read 2024's whatever the session)
+        year = scraped_name(self.jurisdiction.legislative_sessions, session)
+        url = f"https://www.capitol.hawaii.gov/sessions/session{year}/rss/"
         self.info(f"fetching url {url}")
         page = self.get(make_data_url(url)).text
+        listed = selected = 0
         # this content isn't amenable to lxml, but it's machine generated so regex should be ok
         bill_re = r"(?P<date>\d+\/\d+\/\d+)\s+(?P<time>.*?)\s+\d+\s\<a href=\"(?P<url>.*?)\">(?P<filename>.*?)\.xml<\/a>"
         for match in re.finditer(bill_re, page, flags=re.IGNORECASE):
@@ -1020,7 +1044,9 @@ class HIBillScraper(Scraper):
             except TypeError:
                 self.error(f"Skipping {match.group('filename')}")
                 continue
+            listed += 1
             if posted >= day and bill_type in self.bill_types:
+                selected += 1
                 self.info(
                     f"Scraping {bill_type}{bill_num} posted on {posted.strftime('%Y-%m-%d')}"
                 )
@@ -1029,13 +1055,20 @@ class HIBillScraper(Scraper):
                 )
 
                 # https://www.capitol.hawaii.gov/session/measure_indiv.aspx?billtype=SB&billnumber=3013
-                bill_url = f"https://www.capitol.hawaii.gov/session/measure_indiv.aspx?billtype={bill_type}&billnumber={bill_num}"
+                bill_url = f"https://www.capitol.hawaii.gov/session/measure_indiv.aspx?billtype={bill_type}&billnumber={bill_num}&year={year}"
 
                 yield from self.scrape_bill(session, chamber, classification, bill_url)
             else:
                 self.info(
                     f"Skipping {bill_type}{bill_num} posted on {posted.strftime('%Y-%m-%d')}"
                 )
+        # a listing that names no measure at all is a page we cannot read, which must stop the
+        # run; one that names measures none changed since `day` is a quiet window, a real answer
+        if not listed:
+            raise ValueError(f"{url}: no measure files read from the listing")
+        if not selected:
+            self.info(f"HI OPEN-1185: no measure changed since {day}")
+            raise EmptyScrape
 
     def session_from_scraped_name(self, scraped_name):
         # find the session from __init__.py matching scraped_name
