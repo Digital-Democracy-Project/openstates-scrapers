@@ -126,6 +126,7 @@ class MNBillScraper(Scraper, LXMLMixin):
         bill_num_start=None,
         bill_num_end=None,
         bill_has_action_since=None,
+        start=None,
     ):
         """
         Scrape all bills for a given chamber and a given session.
@@ -145,7 +146,22 @@ class MNBillScraper(Scraper, LXMLMixin):
             Useful for partial scrapes or resuming interrupted runs.
         :param bill_has_action_since: If provided, only bills with a last-action date on or
             after this date are scraped. Format: "today" or "YYYY-MM-DD" (e.g. "2026-01-01").
+        :param start: OPEN-1181: the collector's watermark ("YYYY-MM-DDTHH:MM:SS", UTC), passed on every run after
+            the first when the manifest has scrape.start_filter. Maps to bill_has_action_since = its date less
+            one day (the list shows Central dates; the day covers the zone gap and a run that overlapped midnight).
+            Without start= every bill is walked. An explicit bill_has_action_since wins. Misses edits with no new
+            action line, so the manifest also needs a periodic full walk (scrape.full_walk).
         """
+        if start and bill_has_action_since is None:
+            try:
+                bill_has_action_since = (
+                    datetime.datetime.strptime(start[:19], "%Y-%m-%dT%H:%M:%S").date()
+                    - datetime.timedelta(days=1)
+                ).isoformat()
+            except ValueError:
+                self.logger.warning(
+                    f"MN OPEN-1181: start={start!r} is not a date, walking every bill"
+                )
         # If testing, print a message
         if self.is_testing():
             self.debug("TESTING...")
