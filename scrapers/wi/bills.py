@@ -1,4 +1,5 @@
 import re
+import time
 import pytz
 import datetime
 from collections import defaultdict
@@ -21,10 +22,27 @@ motion_classifiers = {
 
 TIMEZONE = pytz.timezone("US/Central")
 
+# OPEN-1111: docs.legis.wisconsin.gov answered HTTP 429 after about 260 requests in a few minutes, at the 30 a minute of
+# OPEN-1035 too (prod report f65bd8d: first 429 after 264 requests, 4 min 10 s), so the limit looks like a total in a
+# window, not only a rate. Ramon chose fewer requests plus longer pauses: the per-bill fiscal-estimate pages are no longer
+# fetched (see scrape_bill_history), and every PAUSE_EVERY_REQUESTS requests the scraper waits PAUSE_SECONDS. Both numbers
+# are ESTIMATES (the window is not measured); a probe at this plan, stopped at the first 429, is what settles them.
+PAUSE_EVERY_REQUESTS = 50
+PAUSE_SECONDS = 60
+
 
 class WIBillScraper(Scraper):
     subjects = defaultdict(list)
     categorizer = Categorizer()
+    _requests_made = 0
+    _sleep = staticmethod(time.sleep)  # the tests hand in a recorder
+
+    def get(self, *args, **kwargs):
+        """Every page of this scraper goes through here: a long pause after each PAUSE_EVERY_REQUESTS (OPEN-1111)."""
+        if self._requests_made and self._requests_made % PAUSE_EVERY_REQUESTS == 0:
+            self._sleep(PAUSE_SECONDS)
+        self._requests_made += 1
+        return super().get(*args, **kwargs)
 
     def scrape_subjects(self, year, site_id):
         last_url = None
@@ -179,10 +197,11 @@ class WIBillScraper(Scraper):
 
             elif a.text in (
                 "Amendments",
-                "Fiscal Estimates",
-                "Fiscal Estimates and Reports",
                 "Record of Committee Proceedings",
             ):
+                # OPEN-1111: the "Fiscal Estimates" pages (/related/fe/<bill>, where the first 429 came) are not fetched
+                # any more: one request fewer per bill with one. They fall to the last branch below, which keeps the
+                # page itself as the bill's document link instead of one link per fiscal-estimate file.
                 extra_doc_url = a.get("href")
                 extra_doc = lxml.html.fromstring(self.get(extra_doc_url).text)
                 extra_doc.make_links_absolute(extra_doc_url)
