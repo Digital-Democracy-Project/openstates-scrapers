@@ -113,6 +113,10 @@ def test_an_adopted_amendment_is_not_also_a_passage():
     assert "amendment-passage" in labels("Senate Amendment 1 adopted")
     # the resolution's own "Adopted" is still one
     assert "passage" in labels("Adopted")
+    # the other passage rules are untouched: the third-reading vote still is one
+    assert "passage" in labels("Read a third time and passed")
+    # flags=0 makes the "Adopted" rule case-sensitive, it does not remove it: a capital-A "Adopted ..." still is a passage
+    assert "passage" in labels("Adopted as amended")
 
 
 # ── #5930: cosponsors; #5979: the referral committee; #6031: amendment versions ──────────────────────────────────────
