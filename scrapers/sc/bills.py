@@ -10,6 +10,7 @@ from openstates.scrape import Scraper, Bill, VoteEvent
 from openstates.utils import convert_pdf
 import lxml.html
 import urllib
+from classify_motion import classify_motion
 
 # Workaround to prevent chunking error (thanks @showerst)
 #
@@ -307,7 +308,7 @@ class SCBillScraper(Scraper):
             # OPEN-1166: the motion and the result are read from the cell's whole text, whitespace folded. `.text` is
             # None when the cell holds child markup and unstripped when it has spaces, which gave prod's v107 votes an
             # empty motion and a 114-0 vote the result "fail" (anything but the bare text "Passed" was a fail). The real
-            # cell markup is not seen yet; a plain cell reads exactly as before.
+            # cell markup is the site's real one: the text sits in a <span> inside the cell (OPEN-1150, tests/fixtures/sc_open1150).
             motion_text = " ".join(motion.text_content().split())
             result_text = " ".join(result.text_content().split())
             if result_text == "Passed":
@@ -328,7 +329,7 @@ class SCBillScraper(Scraper):
                 start_date=timestamp.strftime("%Y-%m-%d"),  # 'YYYY-MM-DD' format
                 motion_text=motion_text,
                 result=passed,
-                classification="passage",  # Can also be 'other'
+                classification=classify_motion("sc", motion_text),  # OPEN-1150
                 # Provide a Bill instance to link with the VoteEvent...
                 bill=bill,
             )
