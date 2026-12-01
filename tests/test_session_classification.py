@@ -115,6 +115,10 @@ read on 2026-11-17:
   per odd year, which get_session_list reads from the Senate open-legislation API), and no entry
   is a special session, so all nine are regular. None had a classification before. Its 2027-2028
   entry is not in the scraper's list; not confirmed whether one is expected.
+* New Hampshire (OPEN-1158, no live read: the scraper's own list, "2011 Regular Session" to
+  "2027 Regular Session"): each entry is a one-year regular session and no entry is a special
+  session, so all seventeen are regular. 2021 to 2027 already said primary, 2011 to 2020 had no
+  classification. Not confirmed against the General Court's own session list.
 * New Jersey (OPEN-1157, no live read: the labels are the "_scraped_name"s in the scraper's own
   list, "2008-2009 Session" to "2026-2027 Session", which get_session_list matches against the
   session list on njleg.state.nj.us/api/downloads/sessions): each entry is a two-year legislature
@@ -415,6 +419,7 @@ SPECIAL = {
         "2025s1",
     },
     "ny": set(),
+    "nh": set(),
     "nj": set(),
     "ri": set(),
     "oh": {"135S1"},
