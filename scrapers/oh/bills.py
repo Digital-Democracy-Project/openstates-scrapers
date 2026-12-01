@@ -1,4 +1,5 @@
 import datetime
+from classify_motion import classify_motion
 from openstates.scrape import Scraper, Bill, VoteEvent
 import scrapelib
 import lxml
@@ -258,7 +259,8 @@ class OHBillScraper(Scraper):
             if action["amended"]:
                 classifications.append("amendment")
             if len(classifications) == 0:
-                classifications.append("passage")
+                # OPEN-1149: the rest are labelled from the wording by the oh block (default passage, as before)
+                classifications = classify_motion("oh", action["description"])
             if action["result"] in self.passing_results:
                 result = "pass"
             else:
