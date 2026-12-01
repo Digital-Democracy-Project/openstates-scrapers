@@ -4,6 +4,7 @@ import datetime
 import lxml.html
 
 from classify_motion import classify_motion
+from openstates.exceptions import EmptyScrape
 from openstates.scrape import Scraper, Bill, VoteEvent
 from . import actions
 
@@ -138,7 +139,11 @@ class AKBillScraper(Scraper):
         # journal page URL -> its roll calls, read once however many votes link to it
         self._journal_pages = {}
 
-    def scrape(self, chamber=None, session=None):
+    # OPEN-1188: the runners append start=<watermark> on every run after the first. The bill list this scraper already
+    # reads gives each bill's Status Date (a day, MM/DD/YYYY), so a run given start= reads only the bills whose status
+    # date is on or after the day before start= (the day before, because start= is UTC and the list's days are not).
+    def scrape(self, chamber=None, session=None, start=None):
+        cutoff = self.start_cutoff(start)
         bill_types = {
             "B": "bill",
             "R": "resolution",
@@ -170,7 +175,12 @@ class AKBillScraper(Scraper):
                 )  # Search for the content between the last set of brackets
                 conference_committee_bills_list.append(bill_id)
 
+        listed = selected = 0
         for bill_link in doc.xpath("//tr//td[1]//nobr[1]//a[1]"):
+            listed += 1
+            if cutoff and not self.changed_since(bill_link, cutoff):
+                continue
+            selected += 1
             bill_abbr = bill_link.text
             if " " in bill_abbr:
                 bill_abbr = bill_abbr.split(" ")[0]
@@ -194,6 +204,37 @@ class AKBillScraper(Scraper):
             yield from self.scrape_bill(
                 chamber, session, bill_id, bill_type, bill_url, conference_committee
             )
+
+        # nothing changed since the watermark is a real answer, not a broken scrape
+        if cutoff and listed and not selected:
+            self.info("AK OPEN-1188: no bill has a status date since %s", cutoff)
+            raise EmptyScrape
+
+    def start_cutoff(self, start):
+        """The first day whose bills an incremental run reads, or None (a full walk) without start= or when it
+        is not a date."""
+        if not start:
+            return None
+        try:
+            return datetime.datetime.strptime(
+                start[:19], "%Y-%m-%dT%H:%M:%S"
+            ).date() - datetime.timedelta(days=1)
+        except ValueError:
+            self.warning("AK OPEN-1188: invalid start=%r, doing a full walk", start)
+            return None
+
+    @staticmethod
+    def changed_since(bill_link, cutoff):
+        """False only for a bill whose row's Status Date is a day before `cutoff`; a row with no (or an
+        unreadable) date is read, as a bill we cannot place in time must not be skipped."""
+        cells = bill_link.xpath("ancestor::tr[1]/td[contains(@class, 'col05')]")
+        try:
+            day = datetime.datetime.strptime(
+                cells[0].text_content().strip(), "%m/%d/%Y"
+            ).date()
+        except (IndexError, ValueError):
+            return True
+        return day >= cutoff
 
     def scrape_bill(
         self, chamber, session, bill_id, bill_type, url, conference_committee
