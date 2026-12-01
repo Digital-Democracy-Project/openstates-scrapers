@@ -20,6 +20,7 @@ class NewJersey(State):
         {
             "_scraped_name": "2008-2009 Session",
             "identifier": "213",
+            "classification": "primary",
             "name": "2008-2009 Regular Session",
             "start_date": "2008-01-12",
             "end_date": "2010-01-10",
@@ -27,6 +28,7 @@ class NewJersey(State):
         {
             "_scraped_name": "2010-2011 Session",
             "identifier": "214",
+            "classification": "primary",
             "name": "2010-2011 Regular Session",
             "start_date": "2010-01-12",
             "end_date": "2012-01-09",
@@ -34,6 +36,7 @@ class NewJersey(State):
         {
             "_scraped_name": "2012-2013 Session",
             "identifier": "215",
+            "classification": "primary",
             "name": "2012-2013 Regular Session",
             "start_date": "2012-01-10",
             "end_date": "2014-01-13",
@@ -41,6 +44,7 @@ class NewJersey(State):
         {
             "_scraped_name": "2014-2015 Session",
             "identifier": "216",
+            "classification": "primary",
             "name": "2014-2015 Regular Session",
             "start_date": "2014-01-15",
             "end_date": "2016-01-11",
@@ -48,6 +52,7 @@ class NewJersey(State):
         {
             "_scraped_name": "2016-2017 Session",
             "identifier": "217",
+            "classification": "primary",
             "name": "2016-2017 Regular Session",
             "start_date": "2016-01-12",
             "end_date": "2018-01-09",
@@ -55,6 +60,7 @@ class NewJersey(State):
         {
             "_scraped_name": "2018-2019 Session",
             "identifier": "218",
+            "classification": "primary",
             "name": "2018-2019 Regular Session",
             "start_date": "2018-01-09",
             "end_date": "2020-01-14",
@@ -62,6 +68,7 @@ class NewJersey(State):
         {
             "_scraped_name": "2020-2021 Session",
             "identifier": "219",
+            "classification": "primary",
             "name": "2020-2021 Regular Session",
             "start_date": "2020-01-14",
             "end_date": "2022-01-11",
@@ -70,6 +77,7 @@ class NewJersey(State):
         {
             "_scraped_name": "2022-2023 Session",
             "identifier": "220",
+            "classification": "primary",
             "name": "2022-2023 Regular Session",
             "start_date": "2022-01-11",
             "end_date": "2023-12-31",
@@ -78,6 +86,7 @@ class NewJersey(State):
         {
             "_scraped_name": "2024-2025 Session",
             "identifier": "221",
+            "classification": "primary",
             "name": "2024-2025 Regular Session",
             "start_date": "2024-01-09",
             "end_date": "2025-12-31",
@@ -86,6 +95,7 @@ class NewJersey(State):
         {
             "_scraped_name": "2026-2027 Session",
             "identifier": "222",
+            "classification": "primary",
             "name": "2026-2027 Regular Session",
             "start_date": "2026-01-13",
             "end_date": "2027-12-31",
