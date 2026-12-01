@@ -14,16 +14,19 @@ from .bills import _categorize_action
 
 
 class IlRepositoryBillScraper(Scraper):
-    requests_per_minute = repo.REQUESTS_PER_MINUTE
-
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.requests_per_minute = (
-            repo.REQUESTS_PER_MINUTE
-        )  # core sets it from settings in the base constructor
+        # core sets these from its settings in the base constructor: the pacing is ours, and a refusal is asked ONCE (scrapelib would
+        # otherwise retry a 403, 429 or 503 three more times, 10/20/40 s apart: no retry storm, no work-around)
+        self.requests_per_minute = repo.REQUESTS_PER_MINUTE
+        self.retry_attempts = 0
+        self.not_recorded = (
+            0  # committee and procedural vote counts that were not recorded this run
+        )
+        self.repository = repo.REPOSITORY
 
     def listing_url(self, ga):
-        return f"{repo.REPOSITORY}/Legislation/{ga}/BillStatus/XML/"
+        return f"{self.repository}/Legislation/{ga}/BillStatus/XML/"
 
     def scrape(self, session=None, chamber=None, start=None):
         ga = repo.ga_number(session)

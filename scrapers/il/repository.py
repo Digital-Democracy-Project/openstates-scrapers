@@ -10,8 +10,9 @@ bill, resolution or amendment, e.g. `10400HB0001.xml`):
 
 Vote COUNTS appear only inside an action's text ("Third Reading - Passed; 048-004-000"); the repository holds no named voters.
 
-DRAFT NOTE: the parsers below are written from an as-seen sketch of HB 1's XML (Chrome's XML viewer, not byte-exact) and from the
-tag counts of SB 2111, and from the shape of an IIS directory listing; none has been run on a byte-exact saved file yet.
+Tested on the byte-exact saved files (tests/fixtures/il_open1138/: HB 1, HR 1, SB 2111 and the head of the listing, 2026-12-01). Not settled
+by any saved file: the listing's clock zone (a one-day re-read margin covers it), the title forms of joint resolutions and constitutional
+amendments, and the appointment (AM) and executive-order (EO) files.
 """
 import datetime
 import re

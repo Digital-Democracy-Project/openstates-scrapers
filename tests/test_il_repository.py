@@ -346,10 +346,25 @@ REAL = {
 }
 
 
+def construct(tmp_path_factory=None):
+    """The real class through its real constructor (the pacing, retry and counters are set there), on a stub jurisdiction."""
+    import tempfile
+    import types
+
+    return IlRepositoryBillScraper(
+        types.SimpleNamespace(
+            jurisdiction_id="ocd-jurisdiction/country:us/state:il/government"
+        ),
+        tempfile.mkdtemp(),
+    )
+
+
 def run(net, **kw):
-    scraper = IlRepositoryBillScraper.__new__(IlRepositoryBillScraper)
-    scraper.get = net.get
-    scraper.warnings, scraper.infos, scraper.not_recorded = [], [], 0
+    scraper = construct()
+    scraper.get = (
+        net.get
+    )  # the HTTP client is faked here; the real client is exercised in the local-server tests below
+    scraper.warnings, scraper.infos = [], []
     scraper.warning = lambda message, *a: scraper.warnings.append(
         message % a if a else message
     )
@@ -544,10 +559,14 @@ def test_a_special_session_is_not_read_from_the_regular_session_files():
 
 
 def test_the_pacing_is_about_two_requests_a_second():
+    scraper = construct()
+    assert repo.REQUESTS_PER_MINUTE <= 120
+    # scrapelib's own throttle reads the property's setter: the frequency and the switch, not just a stored number
     assert (
-        repo.REQUESTS_PER_MINUTE <= 120
-        and IlRepositoryBillScraper.requests_per_minute == repo.REQUESTS_PER_MINUTE
+        scraper.requests_per_minute == repo.REQUESTS_PER_MINUTE
+        and scraper._throttled is True
     )
+    assert scraper._request_frequency == 60.0 / repo.REQUESTS_PER_MINUTE
 
 
 def test_the_session_list_comes_from_the_repository_listing_not_the_blocked_api(
@@ -612,3 +631,151 @@ def test_the_skip_of_an_unmapped_title_names_the_file_and_the_prefix():
         "10400HJ0001.xml" in w and "XYZ" in w and "no classification" in w
         for w in scraper.warnings
     )
+
+
+# ── the REAL class and the REAL scrapelib client, against a local server serving the saved fixtures ──────────────────────
+
+
+class LocalRepository:
+    """A 127.0.0.1 HTTP server that serves the saved listing and files under the repository's paths, and counts every request. `answers`
+    maps a file name to a status to answer instead of the file (403, 429, 503...). No request leaves this machine."""
+
+    def __init__(self, files, listing_html, answers=None):
+        import http.server
+        import threading
+
+        outer = self
+        self.requests, self.answers = [], answers or {}
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):  # noqa: N802
+                outer.requests.append(self.path)
+                name = self.path.rsplit("/", 1)[1]
+                status = outer.answers.get(name)
+                if status:
+                    self.send_response(status)
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
+                body = (
+                    listing_html.encode("latin-1")
+                    if self.path.endswith("/BillStatus/XML/")
+                    else files.get(name)
+                )
+                if body is None:
+                    self.send_response(404)
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *a):
+                pass
+
+        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.url = "http://127.0.0.1:%d" % self.server.server_address[1]
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+
+    def __enter__(self):
+        self.thread.start()
+        return self
+
+    def __exit__(self, *a):
+        self.server.shutdown()
+        self.server.server_close()
+
+
+def real_scraper(base_url):
+    scraper = construct()
+    scraper.repository = base_url
+    scraper.requests_per_minute = (
+        0  # only for the test's speed; the production value is asserted separately
+    )
+    return scraper
+
+
+FILES3 = {n: REAL[n] for n in ("10400HB0001.xml", "10400HR0001.xml", "10400SB2111.xml")}
+LISTING3 = listing(
+    row("10400HB0001.xml"), row("10400SB2111.xml"), row("10400HR0001.xml")
+)
+
+
+def test_the_real_constructor_sets_the_pacing_the_retry_and_the_counter():
+    scraper = construct()
+    assert scraper.requests_per_minute == repo.REQUESTS_PER_MINUTE
+    assert (
+        scraper.retry_attempts == 0
+    )  # core's default (3 retries, 10/20/40 s apart) would ask a refused file four times
+    assert scraper.not_recorded == 0
+    assert scraper.repository == "https://ftp.ilga.gov"
+
+
+def test_a_real_run_with_the_real_client_reads_all_three_files_and_counts_the_unrecorded_votes():
+    with LocalRepository(FILES3, LISTING3) as server:
+        scraper = real_scraper(server.url)
+        objects = list(scraper.scrape(session="104th"))
+    assert sorted(o.identifier for o in objects if o._type == "bill") == [
+        "HB 1",
+        "HR 1",
+        "SB 2111",
+    ]
+    assert len([o for o in objects if o._type == "vote_event"]) == 4
+    assert scraper.not_recorded == 9
+    assert [r.rsplit("/", 1)[1] for r in server.requests] == [
+        "",
+        "10400HB0001.xml",
+        "10400SB2111.xml",
+        "10400HR0001.xml",
+    ]
+    assert all(
+        r.startswith("/Legislation/104/BillStatus/XML/") for r in server.requests
+    )
+
+
+@pytest.mark.parametrize("status", [401, 403, 429, 503])
+def test_a_refused_file_is_asked_exactly_once_by_the_real_client_and_ends_the_run(
+    status,
+):
+    with LocalRepository(
+        FILES3, LISTING3, answers={"10400SB2111.xml": status}
+    ) as server:
+        scraper = real_scraper(server.url)
+        got = []
+        with pytest.raises(scrapelib.HTTPError):
+            for obj in scraper.scrape(session="104th"):
+                got.append(obj)
+    names = [r.rsplit("/", 1)[1] for r in server.requests]
+    assert names == [
+        "",
+        "10400HB0001.xml",
+        "10400SB2111.xml",
+    ]  # the refused file once, the file after it never
+    assert [o.identifier for o in got if o._type == "bill"] == ["HB 1"]
+
+
+def test_a_missing_file_is_asked_once_and_skipped_by_the_real_client():
+    names = ["10400HB0001.xml", "10400HB0002.xml", "10400SB2111.xml"]
+    with LocalRepository(FILES3, listing(*[row(n) for n in names])) as server:
+        scraper = real_scraper(server.url)
+        objects = list(scraper.scrape(session="104th"))
+    assert sorted(o.identifier for o in objects if o._type == "bill") == [
+        "HB 1",
+        "SB 2111",
+    ]
+    assert [r.rsplit("/", 1)[1] for r in server.requests].count("10400HB0002.xml") == 1
+
+
+def test_the_real_client_spaces_its_requests_at_the_production_pace():
+    import time
+
+    with LocalRepository(FILES3, LISTING3) as server:
+        scraper = construct()  # the production pacing, not the test shortcut
+        scraper.repository = server.url
+        started = time.monotonic()
+        list(scraper.scrape(session="104th"))
+        elapsed = time.monotonic() - started
+    # 4 requests (the listing and three files) at 120 a minute: three gaps of 0.5 s at least
+    assert elapsed >= 1.4
