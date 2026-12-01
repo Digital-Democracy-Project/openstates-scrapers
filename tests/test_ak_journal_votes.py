@@ -137,7 +137,9 @@ def scraper():
 
 
 def run_vote(scraper, action, url, pages):
-    scraper.get = lambda u, *a, **k: (scraper.calls.append(u), pages[u])[1]
+    # the scraper asks for the page without the address's #fragment (a fragment is never sent to a server)
+    by_page = {k.partition("#")[0]: v for k, v in pages.items()}
+    scraper.get = lambda u, *a, **k: (scraper.calls.append(u), by_page[u])[1]
     bill = Bill("HB 10", legislative_session="34", title="t")
     (vote,) = list(
         scraper.parse_vote(
@@ -238,7 +240,9 @@ def test_a_journal_page_is_fetched_once_however_many_votes_link_to_it(scraper):
     html = page(block(4, 2, 0, 0, YEAS, NAYS), block(3, 1, 0, 0, "A, B, C", "D"))
     run_vote(scraper, "(H) PASSED Y4 N2", URL, {URL: FakeResponse(html)})
     run_vote(scraper, "(H) AM NO 1 ADOPTED Y3 N1", URL, {URL: FakeResponse(html)})
-    assert scraper.calls == [URL]
+    assert scraper.calls == [
+        URL.partition("#")[0]
+    ]  # the page, without the #fragment, once
 
 
 def test_a_page_that_cannot_be_read_leaves_the_counts_only_and_does_not_fail(scraper):

@@ -24,15 +24,60 @@ ROLL_CALL_LABELS = (
     ("Excused", "excused"),
     ("Absent", "absent"),
 )
-# the first word of the text after the last name of a roll call is narrative, not part of the name
-LAST_NAME = re.compile(r"^[A-Z][A-Za-z'\u2019.\-]*")
+# the first word of the text after the last name of a roll call is narrative, not part of the name; a particle
+# ("St. Clair", "Van Dyke") is part of the name
+LAST_NAME = re.compile(
+    r"^(?:(?:St\.|Van|Von|De|Del|Di|Da|La|Le)\s+)?[A-Z][A-Za-z'\u2019.\-]*"
+)
+# A page break inside a list (OPEN-986 follow-up, the 100-bill sample): the journal prints the page header "2025-03-10  House Journal  Page 0319"
+# in the middle of the running text, between two names or inside one ("St." and "Clair"). It is not part of any name.
+JOURNAL_PAGE_HEADER = re.compile(
+    r"\d{4}-\d{2}-\d{2}\s+(?:House|Senate)\s+Journal\s+Page\s+\d+"
+)
+ANCHOR_MARK = "\u2063"  # an invisible separator that cannot occur in the journal's text
+
+
+def _flatten(html):
+    """(text, [(anchor name, offset in text)]) of a journal page: its text on one line with the page headers taken out, and where each named
+    anchor (`<a name=AM1></a>`) sits in it."""
+    root = lxml.html.fromstring(html)
+    for element in root.iter("a"):
+        name = element.get("name") or element.get("id")
+        if name:
+            element.text = (element.text or "") + f" {ANCHOR_MARK}{name}{ANCHOR_MARK} "
+    parts, anchors = [], []
+    for i, piece in enumerate(" ".join(root.text_content().split()).split(ANCHOR_MARK)):
+        if i % 2:  # an anchor's name
+            anchors.append((piece, len(" ".join(parts)) + (1 if parts else 0)))
+        elif piece.strip():
+            parts.append(" ".join(piece.split()))
+    text = " ".join(parts)
+    # take the page headers out, each replaced by one space, and move the anchors behind them back by what was removed
+    removed, cleaned, last = [], [], 0
+    for match in JOURNAL_PAGE_HEADER.finditer(text):
+        cleaned.append(text[last : match.start()])
+        removed.append((match.start(), match.end()))
+        last = match.end()
+    cleaned.append(text[last:])
+    text = " ".join(" ".join("".join(c for c in cleaned).split()).split())
+    shifted = []
+    for name, offset in anchors:
+        moved = 0
+        for start, end in removed:
+            if offset >= end:
+                moved += end - start
+            elif offset > start:
+                moved += offset - start
+        shifted.append((name, max(0, offset - moved)))
+    return text, shifted
 
 
 def parse_journal_roll_calls(html):
     """Every roll call on a journal page, in page order: {"counts": {yes, no, excused, absent}, "voters": {option:
-    [last name, ...]} or None}. `voters` is None when the names found do not add up to the header's numbers (a
-    reader that guessed would put wrong names on a legislator's record), so the caller keeps the counts only."""
-    text = " ".join(lxml.html.fromstring(html).text_content().split())
+    [last name, ...]} or None, "anchors": [names of the page's named anchors whose first roll call after them is this one]}.
+    `voters` is None when the names found do not add up to the header's numbers (a reader that guessed would put wrong names on a
+    legislator's record), so the caller keeps the counts only."""
+    text, anchors = _flatten(html)
     headers = list(ROLL_CALL_HEADER.finditer(text))
     calls = []
     for i, header in enumerate(headers):
@@ -44,8 +89,14 @@ def parse_journal_roll_calls(html):
             {
                 "counts": counts,
                 "voters": _read_roll_call_names(text[header.end() : end], counts),
+                "anchors": [],
             }
         )
+    for name, offset in anchors:
+        for call, header in zip(calls, headers):
+            if header.start() >= offset:  # the first roll call at or after the anchor
+                call["anchors"].append(name)
+                break
     return calls
 
 
@@ -380,15 +431,30 @@ class AKBillScraper(Scraper):
         """{option: [last name, ...]} for the roll call on the journal page `url` whose numbers are this
         action's, or None (the vote then keeps its counts only). Never raises: a page that cannot be read, has no
         matching roll call, or whose names do not add up to its header is a warning, not a failed bill."""
+        page_url, _, fragment = url.partition(
+            "#"
+        )  # one GET per page however many actions point at it
         try:
-            if url not in self._journal_pages:
-                self._journal_pages[url] = parse_journal_roll_calls(self.get(url).text)
-            calls = self._journal_pages[url]
+            if page_url not in self._journal_pages:
+                self._journal_pages[page_url] = parse_journal_roll_calls(
+                    self.get(page_url).text
+                )
+            calls = self._journal_pages[page_url]
         except Exception as e:  # a refused page (Cloudflare 52x), a timeout, markup lxml cannot read
             self.warning("no journal page for the vote at %s: %s", url, e)
             return None
         wanted = {"yes": yes, "no": no, "excused": excused, "absent": absent}
         matching = [call for call in calls if call["counts"] == wanted]
+        # A named anchor in the action's address ("#AM1": an amendment, offered at the anchor and voted on at the roll call after it) says
+        # which roll call it is, even when other roll calls on the page have the same tally. A number ("#1046") is the page's own anchor,
+        # which says nothing about which roll call: not used.
+        anchored = [
+            c
+            for c in calls
+            if fragment and not fragment.isdigit() and fragment in c["anchors"]
+        ]
+        if len(anchored) == 1:
+            matching = [c for c in anchored if c["counts"] == wanted]
         if not matching:
             self.warning(
                 "no roll call with the numbers %s on the journal page %s", wanted, url
