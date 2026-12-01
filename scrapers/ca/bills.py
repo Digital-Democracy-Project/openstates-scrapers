@@ -6,6 +6,7 @@ import itertools
 import datetime
 from lxml import etree, html
 from utils import LXMLMixin
+from classify_motion import classify_motion
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
 from openstates.scrape import Scraper, Bill, VoteEvent
@@ -581,12 +582,8 @@ class CABillScraper(Scraper, LXMLMixin):
                     else:
                         motion = ""
 
-                    if "Third Reading" in motion or "3rd Reading" in motion:
-                        vtype = "passage"
-                    elif "Do Pass" in motion:
-                        vtype = "passage"
-                    else:
-                        vtype = []
+                    # OPEN-1162: the "ca" block of config/motion_classification.yaml (floor third reading only)
+                    vtype = classify_motion("ca", motion)
 
                     motion = motion.strip()
                     motion = re.compile(
@@ -699,12 +696,8 @@ class CABillScraper(Scraper, LXMLMixin):
                     elif first_part.startswith("sen"):
                         vote_chamber = "upper"
 
-                    if "Third Reading" in motion or "3rd Reading" in motion:
-                        vtype = "passage"
-                    elif "Do Pass" in motion:
-                        vtype = "passage"
-                    else:
-                        vtype = "other"
+                    # OPEN-1162: same "ca" rules; an unlabelled vote keeps this branch's old "other"
+                    vtype = classify_motion("ca", motion) or "other"
                     if len(motion) > 0:
                         fsvote = VoteEvent(
                             motion_text=motion,
