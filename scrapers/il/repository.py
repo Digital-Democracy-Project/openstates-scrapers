@@ -41,16 +41,31 @@ LISTING_ROW_RE = re.compile(
 )
 
 # the order bills are read in: bills first, then resolutions, then the rest, so a bounded probe sample is made of bills
-PREFIX_ORDER = ("HB", "SB", "HR", "SR", "HJR", "SJR", "HJRCA", "SJRCA")
+PREFIX_ORDER = (
+    "HB",
+    "SB",
+    "HR",
+    "SR",
+    "HJ",
+    "SJ",
+    "HC",
+    "SC",
+)  # the FILE name's prefix (HJ, SJ, HC, SC are listed by Onboard New States)
 
-# the identifier's prefix in the XML title ("Bill Status for HB 1") -> the classification
+# the identifier's prefix in the XML title ("Bill Status for HB 1") -> the classification. HB, SB (HB 1) and HR (HR 1) are seen in saved
+# files; the joint-resolution and constitutional-amendment forms are not (no such file saved yet): both the file-name and the long form are
+# listed, and a title with another prefix is skipped with a warning, never guessed.
 CLASSIFICATION = {
     "HB": "bill",
     "SB": "bill",
     "HR": "resolution",
     "SR": "resolution",
+    "HJ": "joint resolution",
+    "SJ": "joint resolution",
     "HJR": "joint resolution",
     "SJR": "joint resolution",
+    "HC": "constitutional amendment",
+    "SC": "constitutional amendment",
     "HJRCA": "constitutional amendment",
     "SJRCA": "constitutional amendment",
 }
@@ -154,11 +169,42 @@ def to_iso_date(value):
     return datetime.datetime.strptime(value.strip(), "%m/%d/%Y").strftime("%Y-%m-%d")
 
 
+SUFFIXES = {"jr", "jr.", "sr", "sr.", "ii", "iii", "iv"}
+
+
 def split_names(text):
-    """Sponsor names from the free text ("Rep. La Shawn K. Ford and Rita Mayfield"): titles dropped, split on commas and "and"."""
-    text = re.sub(r"\b(Reps?|Sens?|Representatives?|Senators?)\.?\s+", "", text or "")
-    parts = re.split(r",\s*(?:and\s+)?|\s+and\s+", text)
-    return [p.strip() for p in parts if p.strip()]
+    """Person names from the sponsor free text, as the repository prints it (HB 1: "Rep. La Shawn K. Ford and Rita Mayfield"; SB 2111:
+    "Sen. Ram Villivalam-Celina Villanueva-Mike Porfirio-Robert Peters, Adriane L. Johnson, ... and Mike Simmons" and, for the other
+    chamber, "(Rep. Eva-Dina Delgado-Kam Buckner-..., Jaime M. Andrade, Jr., ...)"). Titles and the wrapping parentheses are dropped; commas
+    and "and" separate people; a suffix ("Jr.") stays with its person; a hyphen is a separator between people only when each side holds
+    at least two words, so "Eva-Dina Delgado" and "Jehan Gordon-Booth" stay whole."""
+    text = (text or "").strip().strip("()").strip()
+    text = re.sub(r"\b(Reps?|Sens?|Representatives?|Senators?)\.?\s+", "", text)
+    pieces = [
+        p.strip() for p in re.split(r",\s*(?:and\s+)?|\s+and\s+", text) if p.strip()
+    ]
+    merged = []
+    for piece in pieces:
+        if merged and piece.lower().strip(".") in {x.strip(".") for x in SUFFIXES}:
+            merged[-1] += ", " + piece
+        else:
+            merged.append(piece)
+    names = []
+    for piece in merged:
+        parts = piece.split("-")
+        current = parts[0]
+        for i, part in enumerate(parts[1:], start=1):
+            # words after this hyphen up to the next one: a new person needs at least two, and so does the person it follows
+            if (
+                len(current.split(",")[0].split()) >= 2
+                and len(part.split(",")[0].split()) >= 2
+            ):
+                names.append(current.strip())
+                current = part
+            else:
+                current += "-" + part
+        names.append(current.strip())
+    return [n for n in names if n]
 
 
 def parse_bill_status(xml_bytes):
@@ -224,9 +270,25 @@ def vote_counts(action_text):
 
 
 FAIL_WORDS = re.compile(
-    r"\b(lost|failed|defeated|not adopted|not concurred|not approved)\b", re.IGNORECASE
+    r"\b(lost|failed|defeated|not adopted|refuses? to concur|non-?concur(?:s|red)?)\b",
+    re.IGNORECASE,
 )
-PASS_WORDS = re.compile(r"\b(passed|adopted|concurred|approved)\b", re.IGNORECASE)
+PASS_WORDS = re.compile(r"\b(passed|adopted|concurs|concurred)\b", re.IGNORECASE)
+# The actions that carry counts are of three kinds: committee votes ("Do Pass Transportation;  013-004-000", "House Floor Amendment No. 2
+# Recommends Be Adopted Executive Committee;  008-004-000", "Approved for Consideration Rules Committee;  003-002-000"), procedural
+# motions ("Motion to Suspend Rule 21 - Prevailed 075-039-000") and floor votes. Only the floor votes are recorded here: third reading
+# and the concurrence vote, and a resolution's adoption. The committee and procedural ones are counted and reported, never guessed.
+FLOOR_VOTE = re.compile(
+    r"^(Third Reading\b|Resolution Adopted\b|.*\bConcurs?\b|.*\bConcurred\b|.*\bRefuses? to Concur\b)",
+    re.IGNORECASE,
+)
+
+
+def is_floor_vote(action_text):
+    return (
+        bool(FLOOR_VOTE.search((action_text or "").strip()))
+        and vote_counts(action_text) is not None
+    )
 
 
 def vote_result(action_text):

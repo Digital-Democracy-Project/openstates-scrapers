@@ -69,6 +69,12 @@ class IlRepositoryBillScraper(Scraper):
                 self.warning("%s: %s: skipped", url, e)
                 continue
             yield from self.build_bill(session, bill, url)
+        if self.not_recorded:
+            self.info(
+                "%s: %s committee or procedural vote(s) carried counts and were not recorded",
+                session,
+                self.not_recorded,
+            )
 
     def build_bill(self, session, parsed, url):
         classification = repo.CLASSIFICATION.get(parsed["prefix"])
@@ -107,11 +113,14 @@ class IlRepositoryBillScraper(Scraper):
                 classification=classifications or None,
             )
             counts = repo.vote_counts(action["text"])
+            if counts and actor and not repo.is_floor_vote(action["text"]):
+                self.not_recorded += 1  # a committee vote or a procedural motion: counted and reported once per run, not recorded
+                continue
             if counts and actor:
                 result = repo.vote_result(action["text"])
                 if result is None:
                     self.warning(
-                        "%s: counts but no pass/fail wording in %r: no vote event (the outcome is not guessed from the counts)",
+                        "%s: floor vote counts but no pass/fail wording in %r: no vote event (the outcome is not guessed from the counts)",
                         url,
                         action["text"],
                     )
