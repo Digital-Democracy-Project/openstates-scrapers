@@ -2,12 +2,16 @@
 import os
 from utils import checked_requests
 from openstates.scrape import State
-from .bills import IlBillScraper
-from .events import IlEventScraper
+from . import repository
+from .repository_bills import IlRepositoryBillScraper
 
 
 class Illinois(State):
-    scrapers = {"bills": IlBillScraper, "events": IlEventScraper}
+    # OPEN-1138: ilga.gov blocks automated clients on purpose and names its public file repository (ftp.ilga.gov) as the route, so
+    # bills are read from there only. The committee-hearing scraper (events.py) read ilga.gov pages and is NOT run any more: the
+    # repository carries no hearings that we know of (OPEN-1135). The old ilga.gov bill reader (bills.py) stays in the tree until the
+    # repository reader has passed on byte-exact saved files; nothing runs it.
+    scrapers = {"bills": IlRepositoryBillScraper}
     legislative_sessions = [
         {
             "name": "90th Regular Session",
@@ -191,15 +195,21 @@ class Illinois(State):
     ]
 
     def get_session_list(self):
-        # User-agent "openstates.org" and "python-requests/2.32.3" are blocked as of 10/6/26
+        # OPEN-1138: the General Assembly folders of the repository's `Legislation/` listing (the API call that got ilga.gov's 403 is
+        # gone). A folder we declare is named as we declare it; one we do not (a new General Assembly) gets a plain "<n>th General
+        # Assembly" label, which the sessions check reports as a new session.
         useragent = os.getenv("USER_AGENT", "openstates")
-        headers = {"User-Agent": useragent}
         response = checked_requests.get(
-            "https://ilga.gov/API/Legislation/GetGeneralAssemblies",
-            headers=headers,
+            f"{repository.REPOSITORY}/Legislation/",
+            headers={"User-Agent": useragent},
         )
-
         response.raise_for_status()
-        session_list = [ga["gaLabel"] for ga in response.json()]
-
-        return session_list
+        declared = {
+            repository.ga_number(s["identifier"]): s["_scraped_name"]
+            for s in self.legislative_sessions
+            if "_scraped_name" in s and repository.ga_number(s["identifier"])
+        }
+        return [
+            declared.get(n, f"{repository.ordinal(n)} General Assembly")
+            for n in repository.general_assembly_folders(response.text)
+        ]

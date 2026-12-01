@@ -1,0 +1,239 @@
+"""OPEN-1138: Illinois' public file repository (https://ftp.ilga.gov/), the route the legislature itself names for automated
+clients: ilga.gov blocks them on purpose ("Automated Request Blocked"), and this repository is "synchronized nightly from ILGA
+production systems". Plain HTTPS on 443.
+
+What the repository carries for bills (read by Onboard New States, 2026-12-01; `Legislation/<GA>/BillStatus/XML/`, one XML file per
+bill, resolution or amendment, e.g. `10400HB0001.xml`):
+
+    <xml><title/> <shortdesc/> <sponsor><sponsorhead1/><sponsors/>[<sponsorhead2/><altsponsors/>]</sponsor> <lastaction/>
+    <synopsis>...</synopsis> <actions> statusdate, chamber, action  (a FLAT run of repeated triples) </actions></xml>
+
+Vote COUNTS appear only inside an action's text ("Third Reading - Passed; 048-004-000"); the repository holds no named voters.
+
+DRAFT NOTE: the parsers below are written from an as-seen sketch of HB 1's XML (Chrome's XML viewer, not byte-exact) and from the
+tag counts of SB 2111, and from the shape of an IIS directory listing; none has been run on a byte-exact saved file yet.
+"""
+import datetime
+import re
+
+import lxml.etree
+import lxml.html
+
+REPOSITORY = "https://ftp.ilga.gov"
+# At most about two requests a second, one run at a time (OPEN-1138): the repository is small-scale infrastructure.
+REQUESTS_PER_MINUTE = 120
+# A refusal, throttle or outage ends the run at once; other errors on single files are skipped, but never more than this many in a row.
+STOP_STATUSES = (401, 403, 429, 503)
+MAX_CONSECUTIVE_ERRORS = 5
+# The listing's times are the server's own clock, whose zone is not stated: re-read files changed in the day before the marker too.
+LISTING_MARGIN = datetime.timedelta(days=1)
+
+# <GA><session suffix><type><number>.xml, e.g. 10400HB0001.xml; suffix 00 is the regular session
+FILE_RE = re.compile(
+    r"(?P<ga>\d{3})(?P<suffix>\d{2})(?P<prefix>[A-Z]+)(?P<number>\d+)\.xml",
+    re.IGNORECASE,
+)
+# a classic IIS directory-listing row: "11/29/2026 11:20 PM       10156 <A HREF="/path/name.xml">name.xml</A>"
+LISTING_ROW_RE = re.compile(
+    r"(?P<date>\d{1,2}/\d{1,2}/\d{4})\s+(?P<time>\d{1,2}:\d{2}\s*[AP]M)\s+(?P<size>&lt;dir&gt;|<dir>|\d+)\s*"
+    r"<A\s+HREF=\"(?P<href>[^\"]+)\">(?P<name>[^<]+)</A>",
+    re.IGNORECASE,
+)
+
+# the order bills are read in: bills first, then resolutions, then the rest, so a bounded probe sample is made of bills
+PREFIX_ORDER = ("HB", "SB", "HR", "SR", "HJR", "SJR", "HJRCA", "SJRCA")
+
+# the identifier's prefix in the XML title ("Bill Status for HB 1") -> the classification
+CLASSIFICATION = {
+    "HB": "bill",
+    "SB": "bill",
+    "HR": "resolution",
+    "SR": "resolution",
+    "HJR": "joint resolution",
+    "SJR": "joint resolution",
+    "HJRCA": "constitutional amendment",
+    "SJRCA": "constitutional amendment",
+}
+
+VOTE_COUNTS_RE = re.compile(r"(?P<yes>\d{3})-(?P<no>\d{3})-(?P<present>\d{3})")
+
+
+def ordinal(n):
+    suffix = (
+        "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    )
+    return f"{n}{suffix}"
+
+
+def ga_number(session):
+    """The General Assembly number of a session identifier ("104th" -> 104), or None for a special session ("100th-special")."""
+    match = re.fullmatch(r"(\d+)(?:st|nd|rd|th)", session or "")
+    return int(match.group(1)) if match else None
+
+
+def general_assembly_folders(listing_html):
+    """The General Assembly numbers (folders named by number) in the `Legislation/` listing."""
+    return sorted(
+        {
+            int(row["name"].strip("/"))
+            for row in parse_listing(listing_html)
+            if row["is_dir"] and row["name"].strip("/").isdigit()
+        }
+    )
+
+
+def parse_listing(html):
+    """[{"name", "modified": naive datetime or None, "size": int or None, "is_dir"}] for the rows of an IIS directory listing."""
+    rows = []
+    for match in LISTING_ROW_RE.finditer(html):
+        clock = re.sub(r"\s+", " ", match.group("time").upper())
+        try:
+            modified = datetime.datetime.strptime(
+                f"{match.group('date')} {clock}", "%m/%d/%Y %I:%M %p"
+            )
+        except ValueError:
+            modified = None
+        size = match.group("size")
+        name = match.group("name").strip()
+        rows.append(
+            {
+                "name": name,
+                "modified": modified,
+                "size": int(size) if size.isdigit() else None,
+                "is_dir": not size.isdigit(),
+            }
+        )
+    return rows
+
+
+def bill_files(listing_html, ga, since=None):
+    """The bill-status files of one General Assembly's regular session in the order to read them, newest-changed filtered by `since`
+    (a naive datetime marker, or None for all): [{"name", "identifier"-prefix, "number", "modified"}]."""
+    files = []
+    for row in parse_listing(listing_html):
+        match = FILE_RE.fullmatch(row["name"])
+        if (
+            row["is_dir"]
+            or not match
+            or int(match.group("ga")) != ga
+            or match.group("suffix") != "00"
+        ):
+            continue
+        if (
+            since is not None
+            and row["modified"] is not None
+            and row["modified"] < since - LISTING_MARGIN
+        ):
+            continue
+        files.append(
+            {
+                "name": row["name"],
+                "prefix": match.group("prefix").upper(),
+                "number": int(match.group("number")),
+                "modified": row["modified"],
+            }
+        )
+
+    def key(f):
+        order = (
+            PREFIX_ORDER.index(f["prefix"])
+            if f["prefix"] in PREFIX_ORDER
+            else len(PREFIX_ORDER)
+        )
+        return (order, f["prefix"], f["number"])
+
+    return sorted(files, key=key)
+
+
+def _text(element, tag):
+    found = element.find(tag) if element is not None else None
+    return " ".join("".join(found.itertext()).split()) if found is not None else ""
+
+
+def to_iso_date(value):
+    return datetime.datetime.strptime(value.strip(), "%m/%d/%Y").strftime("%Y-%m-%d")
+
+
+def split_names(text):
+    """Sponsor names from the free text ("Rep. La Shawn K. Ford and Rita Mayfield"): titles dropped, split on commas and "and"."""
+    text = re.sub(r"\b(Reps?|Sens?|Representatives?|Senators?)\.?\s+", "", text or "")
+    parts = re.split(r",\s*(?:and\s+)?|\s+and\s+", text)
+    return [p.strip() for p in parts if p.strip()]
+
+
+def parse_bill_status(xml_bytes):
+    """One bill-status file as a dict: identifier, prefix, title, sponsors [(name, "primary"|"cosponsor")], actions [{date, chamber,
+    text}] (the flat statusdate/chamber/action triples), synopsis. Raises ValueError for a file that is not a bill status."""
+    try:
+        root = lxml.etree.fromstring(xml_bytes)
+    except lxml.etree.XMLSyntaxError as e:
+        raise ValueError(f"not XML: {e}") from e
+    title = _text(root, "title")
+    match = re.search(
+        r"Bill Status for\s+(?P<prefix>[A-Za-z]+)\s*(?P<number>\d+)", title
+    )
+    if not match:
+        raise ValueError(f"no 'Bill Status for <bill>' in the title {title!r}")
+    prefix = match.group("prefix").upper()
+    sponsor = root.find("sponsor")
+    sponsors = []
+    if sponsor is not None:
+        # the first name listed under the first head is the chief sponsor; the rest, and the second head's (the other chamber's), co-sponsor
+        for tag in ("sponsors", "altsponsors"):
+            for name in split_names(_text(sponsor, tag)):
+                sponsors.append((name, "primary" if not sponsors else "cosponsor"))
+    actions = []
+    block = root.find("actions")
+    children = list(block) if block is not None else []
+    for i in range(0, len(children) - 2, 3):
+        triple = children[i : i + 3]
+        if [c.tag for c in triple] != ["statusdate", "chamber", "action"]:
+            raise ValueError(
+                f"actions are not statusdate/chamber/action triples at element {i} ({[c.tag for c in triple]})"
+            )
+        actions.append(
+            {
+                "date": to_iso_date("".join(triple[0].itertext())),
+                "chamber": " ".join("".join(triple[1].itertext()).split()),
+                "text": " ".join("".join(triple[2].itertext()).split()),
+            }
+        )
+    return {
+        "prefix": prefix,
+        "number": int(match.group("number")),
+        "identifier": f"{prefix} {int(match.group('number'))}",
+        "title": _text(root, "shortdesc") or title,
+        "sponsors": sponsors,
+        "actions": actions,
+        "synopsis": _text(root.find("synopsis"), "SynopsisText"),
+    }
+
+
+def action_chamber(label):
+    return {"house": "lower", "senate": "upper"}.get((label or "").strip().lower())
+
+
+def vote_counts(action_text):
+    """(yes, no, present) from the counts an action's text carries ("Third Reading - Passed; 048-004-000"), or None."""
+    match = VOTE_COUNTS_RE.search(action_text or "")
+    return (
+        (int(match.group("yes")), int(match.group("no")), int(match.group("present")))
+        if match
+        else None
+    )
+
+
+FAIL_WORDS = re.compile(
+    r"\b(lost|failed|defeated|not adopted|not concurred|not approved)\b", re.IGNORECASE
+)
+PASS_WORDS = re.compile(r"\b(passed|adopted|concurred|approved)\b", re.IGNORECASE)
+
+
+def vote_result(action_text):
+    """ "pass" or "fail" from the words of the action text, or None. The counts are never used to guess the outcome: a vote that needs a
+    supermajority can fail with more yeas than nays, and the repository says what happened in words."""
+    if FAIL_WORDS.search(action_text or ""):
+        return "fail"
+    if PASS_WORDS.search(action_text or ""):
+        return "pass"
+    return None
