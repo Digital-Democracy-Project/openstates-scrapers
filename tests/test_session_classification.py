@@ -19,6 +19,12 @@ read on 2026-11-17:
   special session, so every session in the scraper's list is regular; the page does not say
   whether a special session is held inside a Legislature, and does not give dates (the scraper's
   are upstream's, not checked here).
+* California (OPEN-1161, no live read: the classifications are the scraper's own list, whose
+  names read "YYYY-YYYY Regular Session" and "YYYY-YYYY, Nth Special Session"; get_session_list
+  matches the two-year "_scraped_name"s against the session menu on leginfo.ca.gov/bilinfo.html):
+  every regular entry is primary and the forty special sessions below are special, each with its
+  own identifier ("YYYYYYYY Special Session N"). The 2027-2028 entry is switched off, with dates
+  from California's own pattern, not read from the legislature's page.
 * Colorado (OPEN-1065, read from the scraper's own list on 2026-11-30, no request to the
   legislature): get_session_list reads the session filter on leg.colorado.gov/bills/bill-search,
   and each entry's "_scraped_name" is that label. The labels are "<Year> Regular Session",
@@ -113,6 +119,11 @@ read on 2026-11-17:
   "2027 Regular Session"): each entry is a one-year regular session and no entry is a special
   session, so all seventeen are regular. 2021 to 2027 already said primary, 2011 to 2020 had no
   classification. Not confirmed against the General Court's own session list.
+* New Jersey (OPEN-1157, no live read: the labels are the "_scraped_name"s in the scraper's own
+  list, "2008-2009 Session" to "2026-2027 Session", which get_session_list matches against the
+  session list on njleg.state.nj.us/api/downloads/sessions): each entry is a two-year legislature
+  named a "Regular Session", and no entry is a special session, so all ten (213 to 222) are
+  regular. None had a classification before. Not confirmed against the legislature's own page.
 * Oklahoma (OPEN-727, read 2026-11-21): the session menu on webapps.oklegislature.gov
   (WebApplication3/WebForm1.aspx, the page get_session_list reads) names each session "Regular
   Session" or "... Special Session"; the twelve special ones are below, every other is regular.
@@ -162,6 +173,12 @@ read on 2026-11-17:
 * Virginia: LIS (lis.virginia.gov GetSessionListAsync), SessionType "Special".
 * Washington: leg.wa.gov lists only two-year bienniums, which are regular sessions; its special
   sessions are not separate sessions there.
+* Minnesota (OPEN-1153, read from the scraper's own list on 2026-12-01, no request to the
+  legislature): the "_scraped_name" labels are the revisor.mn.gov session menu's, "<nth>
+  Legislature, <y1>-<y2>" for a biennium and "<nth> Legislature, <year> <nth> Special Session" for
+  a special session. Seventeen labels say Special Session (2010 to 2025); seven of them (2019s1,
+  2020s1 to s4, 2021s1, 2025s1) were stored primary and are special now. Dates and active flags are
+  unchanged.
 * Wisconsin (OPEN-1062, read from the scraper's own list on 2026-11-30, no request to the
   legislature): get_session_list reads the session menu on docs.legis.wisconsin.gov/search, whose
   labels are "<Year> Regular Session" and "<Month> <Year> Special Session"; each entry's
@@ -182,6 +199,48 @@ import pytest
 SCRAPERS = os.path.join(os.path.dirname(__file__), "..", "scrapers")
 
 SPECIAL = {
+    "ca": {
+        "19891990 Special Session 1",
+        "19911992 Special Session 1",
+        "19911992 Special Session 2",
+        "19931994 Special Session 1",
+        "19951996 Special Session 1",
+        "19951996 Special Session 2",
+        "19951996 Special Session 3",
+        "19951996 Special Session 4",
+        "19971998 Special Session 1",
+        "19992000 Special Session 1",
+        "20012002 Special Session 1",
+        "20012002 Special Session 2",
+        "20012002 Special Session 3",
+        "20032004 Special Session 1",
+        "20032004 Special Session 2",
+        "20032004 Special Session 3",
+        "20032004 Special Session 4",
+        "20032004 Special Session 5",
+        "20052006 Special Session 1",
+        "20052006 Special Session 2",
+        "20072008 Special Session 1",
+        "20072008 Special Session 2",
+        "20072008 Special Session 3",
+        "20072008 Special Session 4",
+        "20092010 Special Session 1",
+        "20092010 Special Session 2",
+        "20092010 Special Session 3",
+        "20092010 Special Session 4",
+        "20092010 Special Session 5",
+        "20092010 Special Session 6",
+        "20092010 Special Session 7",
+        "20092010 Special Session 8",
+        "20112012 Special Session 1",
+        "20132014 Special Session 1",
+        "20132014 Special Session 2",
+        "20152016 Special Session 1",
+        "20152016 Special Session 2",
+        "20232024 Special Session 1",
+        "20232024 Special Session 2",
+        "20252026 Special Session 1",
+    },
     "ga": {"2011_ss", "2018_ss", "2020_ss", "2021_ss", "2023_ss", "2026_ss"},
     "hi": {
         "2011 Special Session",
@@ -235,6 +294,7 @@ SPECIAL = {
         "2026S1",
     },
     "de": set(),
+    "dc": set(),
     "ks": {"2020S1", "2021S1"},
     "ky": {"2011SS", "2012SS", "2013SS", "2018SS", "2019SS", "2021SS", "2022SS"},
     "md": {"2007s1", "2011s1", "2012s1", "2012s2", "2021s1", "2026s1"},
@@ -339,8 +399,28 @@ SPECIAL = {
         "2024S1",
         "2026S1",
     },
+    "mn": {
+        "2010 1st Special Session",
+        "2010 2nd Special Session",
+        "2011s1",
+        "2012s1",
+        "2013s1",
+        "2015s1",
+        "2017s1",
+        "2019s1",
+        "2020s1",
+        "2020s2",
+        "2020s3",
+        "2020s4",
+        "2020s5",
+        "2020s6",
+        "2020s7",
+        "2021s1",
+        "2025s1",
+    },
     "ny": set(),
     "nh": set(),
+    "nj": set(),
     "ri": set(),
     "oh": {"135S1"},
     "sc": set(),
@@ -624,6 +704,20 @@ def test_wi_classification_follows_the_legislatures_own_label():
         special = "Special Session" in label or "Extraordinary Session" in label
         assert s["classification"] == ("special" if special else "primary"), label
         assert special or label.endswith("Regular Session"), label
+
+
+def test_mn_classification_follows_the_scraped_label():
+    # OPEN-1153: the label the scraper reads from revisor.mn.gov's session menu ("<nth> Legislature,
+    # <years>" or "<nth> Legislature, <year> <nth> Special Session") decides, not the identifier.
+    # An unrecognised label fails so new wording is looked at. Seven special sessions (2019s1,
+    # 2020s1 to s4, 2021s1, 2025s1) were stored primary before.
+    sessions = _sessions("mn")
+    assert len(sessions) == 27
+    for s in sessions:
+        label = s["_scraped_name"]
+        special = "Special Session" in label
+        assert special or label.split(", ")[1].count("-") == 1, label
+        assert s["classification"] == ("special" if special else "primary"), label
 
 
 def test_in_classification_follows_the_scraped_label():

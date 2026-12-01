@@ -122,7 +122,7 @@ class Minnesota(State):
         },
         {
             "_scraped_name": "91st Legislature, 2019 1st Special Session",
-            "classification": "primary",
+            "classification": "special",
             "identifier": "2019s1",
             "name": "2019, First Special Session",
             "start_date": "2019-05-24",
@@ -138,7 +138,7 @@ class Minnesota(State):
         },
         {
             "_scraped_name": "91st Legislature, 2020 1st Special Session",
-            "classification": "primary",
+            "classification": "special",
             "identifier": "2020s1",
             "name": "2020, First Special Session",
             "start_date": "2020-06-12",
@@ -146,7 +146,7 @@ class Minnesota(State):
         },
         {
             "_scraped_name": "91st Legislature, 2020 2nd Special Session",
-            "classification": "primary",
+            "classification": "special",
             "identifier": "2020s2",
             "name": "2020, Second Special Session",
             "start_date": "2020-07-13",
@@ -154,7 +154,7 @@ class Minnesota(State):
         },
         {
             "_scraped_name": "91st Legislature, 2020 3rd Special Session",
-            "classification": "primary",
+            "classification": "special",
             "identifier": "2020s3",
             "name": "2020, Third Special Session",
             "start_date": "2020-08-12",
@@ -162,7 +162,7 @@ class Minnesota(State):
         },
         {
             "_scraped_name": "91st Legislature, 2020 4th Special Session",
-            "classification": "primary",
+            "classification": "special",
             "identifier": "2020s4",
             "name": "2020, Fourth Special Session",
             "start_date": "2020-09-11",
@@ -203,7 +203,7 @@ class Minnesota(State):
         },
         {
             "_scraped_name": "92nd Legislature, 2021 1st Special Session",
-            "classification": "primary",
+            "classification": "special",
             "identifier": "2021s1",
             "name": "2021, First Special Session",
             "start_date": "2021-06-14",
@@ -231,7 +231,7 @@ class Minnesota(State):
         },
         {
             "_scraped_name": "94th Legislature, 2025 1st Special Session",
-            "classification": "primary",
+            "classification": "special",
             "identifier": "2025s1",
             "name": "2025, First Special Session",
             "start_date": "2025-06-08",
