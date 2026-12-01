@@ -304,10 +304,18 @@ class SCBillScraper(Scraper):
             others = int(nv.text) + int(exc.text) + int(abst.text) + int(pres.text)
             assert yeas + nays + others == int(total.text)
 
-            if result.text == "Passed":
+            # OPEN-1166: the motion and the result are read from the cell's whole text, whitespace folded. `.text` is
+            # None when the cell holds child markup and unstripped when it has spaces, which gave prod's v107 votes an
+            # empty motion and a 114-0 vote the result "fail" (anything but the bare text "Passed" was a fail). The real
+            # cell markup is not seen yet; a plain cell reads exactly as before.
+            motion_text = " ".join(motion.text_content().split())
+            result_text = " ".join(result.text_content().split())
+            if result_text == "Passed":
                 passed = "pass"
             else:
                 passed = "fail"
+                if result_text != "Failed":
+                    self.warning("unknown vote result %r on %s", result_text, vurl)
 
             vote_link = vote.xpath("a")[0]
             if "[H]" in vote_link.text:
@@ -318,7 +326,7 @@ class SCBillScraper(Scraper):
             vote = VoteEvent(
                 chamber=chamber,  # 'upper' or 'lower'
                 start_date=timestamp.strftime("%Y-%m-%d"),  # 'YYYY-MM-DD' format
-                motion_text=motion.text,
+                motion_text=motion_text,
                 result=passed,
                 classification="passage",  # Can also be 'other'
                 # Provide a Bill instance to link with the VoteEvent...
