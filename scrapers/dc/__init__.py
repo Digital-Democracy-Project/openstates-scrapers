@@ -17,6 +17,7 @@ class DistrictOfColumbia(State):
             "name": "19th Council Period (2011-2012)",
             "start_date": "2011-01-01",
             "end_date": "2012-12-31",
+            "classification": "primary",
         },
         {
             "_scraped_name": "20",
@@ -24,6 +25,7 @@ class DistrictOfColumbia(State):
             "name": "20th Council Period (2013-2014)",
             "start_date": "2013-01-01",
             "end_date": "2014-12-31",
+            "classification": "primary",
         },
         {
             "_scraped_name": "21",
@@ -31,6 +33,7 @@ class DistrictOfColumbia(State):
             "name": "21st Council Period (2015-2016)",
             "start_date": "2015-01-01",
             "end_date": "2016-12-31",
+            "classification": "primary",
         },
         {
             "_scraped_name": "22",
@@ -38,6 +41,7 @@ class DistrictOfColumbia(State):
             "name": "22nd Council Period (2017-2018)",
             "start_date": "2017-01-02",
             "end_date": "2018-12-31",
+            "classification": "primary",
         },
         {
             "_scraped_name": "23",
@@ -45,6 +49,7 @@ class DistrictOfColumbia(State):
             "name": "23rd Council Period (2019-2020)",
             "start_date": "2019-01-02",
             "end_date": "2020-12-31",
+            "classification": "primary",
         },
         {
             "_scraped_name": "24",
@@ -52,6 +57,7 @@ class DistrictOfColumbia(State):
             "name": "24th Council Period (2021-2022)",
             "start_date": "2021-01-02",
             "end_date": "2022-12-31",
+            "classification": "primary",
             "active": False,
         },
         {
@@ -60,6 +66,7 @@ class DistrictOfColumbia(State):
             "name": "25th Council Period (2023-2024)",
             "start_date": "2023-01-02",
             "end_date": "2024-12-31",
+            "classification": "primary",
             "active": False,
         },
         {
@@ -68,6 +75,7 @@ class DistrictOfColumbia(State):
             "name": "26th Council Period (2025-2026)",
             "start_date": "2025-01-02",
             "end_date": "2026-12-31",
+            "classification": "primary",
             "active": True,
         },
     ]
