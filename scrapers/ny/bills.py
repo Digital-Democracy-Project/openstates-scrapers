@@ -4,12 +4,16 @@ import lxml.html
 import pytz
 from collections import defaultdict
 
+from openstates.exceptions import EmptyScrape
 from openstates.scrape import Scraper, Bill, VoteEvent
 
 from .apiclient import OpenLegislationAPIClient
 from .actions import Categorizer
 
 eastern = pytz.timezone("US/Eastern")
+
+# OPEN-1185: how much further back than start= an incremental window reaches
+START_MARGIN = datetime.timedelta(hours=6)
 
 
 class NYBillScraper(Scraper):
@@ -599,14 +603,38 @@ class NYBillScraper(Scraper):
     # NEW_YORK_API_KEY=key os-update ny bills --scrape bill_no=S155
     # or
     # NEW_YORK_API_KEY=key os-update ny bills --scrape window=5d1h
-    def scrape(self, session=None, bill_no=None, window=None):
+    #
+    # OPEN-1185: the runners append start=<watermark> (UTC, one hour back) on every run after the
+    # first; it becomes the same window, widened by START_MARGIN (the API's own time zone for the
+    # naive from/to times is not verified, and re-reading a bill is harmless).
+    def scrape(self, session=None, bill_no=None, window=None, start=None):
         self.api_client = OpenLegislationAPIClient(self)
         self.term_start_year = session.split("-")[0]
 
+        if start and not window and not bill_no:
+            window = self.window_from_start(start)
+
+        found = 0
         for bill in self._generate_bills(session, window):
             if bill_no:
                 if bill["basePrintNo"] == bill_no.upper():
                     yield from self._scrape_bill(session, bill)
                     return
             else:
+                found += 1
                 yield from self._scrape_bill(session, bill)
+        # no bill updated in the window is a real answer for do_scrape(), not a broken scrape
+        if window and not bill_no and not found:
+            self.info("NY OPEN-1185: no bill updated in the last %s", window)
+            raise EmptyScrape
+
+    def window_from_start(self, start):
+        """A window string ("93600s") reaching back to start= plus START_MARGIN; None (a full walk,
+        with a warning) when start= is not a date."""
+        try:
+            began = datetime.datetime.strptime(start[:19], "%Y-%m-%dT%H:%M:%S")
+        except ValueError:
+            self.warning("NY OPEN-1185: invalid start=%r, doing a full walk", start)
+            return None
+        seconds = (datetime.datetime.utcnow() - began + START_MARGIN).total_seconds()
+        return "%ds" % max(int(seconds), 1)
