@@ -66,7 +66,13 @@ class Alaska(State):
             "identifier": "34",
             "name": "34th Legislature (2025-2026)",
             "start_date": "2025-01-21",
-            "end_date": "2025-05-21",
+            # OPEN-1156: PLACEHOLDER end, not an official date (the end of the Legislature's second year, the label's
+            # "-2026"). The stored 2025-05-21 was the end of the first year only: the saved sample has votes to
+            # 2026-06-19 and actions to 2026-09-30, the second regular session convened 2026-01-20 (akleg.gov 2026 session
+            # calendar, prod note 8e7d134), and four special sessions of 2026 are listed. The legislature's own last
+            # adjournment is not read yet. The importer reads this end to match members, so a placeholder is chosen wide
+            # rather than short; the official date replaces it when a source gives it (which may be earlier).
+            "end_date": "2026-12-31",
             "active": True,
         },
     ]
