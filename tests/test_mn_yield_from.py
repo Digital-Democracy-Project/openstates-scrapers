@@ -42,6 +42,7 @@ def test_scrape_yields_objects_not_generators():
 def test_testing_branch_yields_objects_not_generators():
     scraper = _scraper()
     scraper.testing = True
+    scraper.debug = mock.Mock()
     scraper.testing_bills = ["SR83"]
     out = list(scraper.scrape(session="2025-2026", chamber="upper"))
     assert [o._type for o in out] == ["vote_event", "bill"]
