@@ -109,8 +109,10 @@ class WIBillScraper(Scraper):
         site_id = SESSION_SITE_IDS.get(session, "reg")
         chamber_slug = {"upper": "sen", "lower": "asm"}[chamber]
 
-        if session not in self.subjects:
-            self.subjects[session] = self.scrape_subjects(year, site_id)
+        # OPEN-1111 (Ramon, 2026-12-01: "let's try without the subject tags"): the subject index is not walked. Its pages
+        # (259 requests of the first 265 in the Mac test run) used up the site's budget of about 260 requests a run before
+        # the first bill's votes were read, so no Wisconsin bill carries subject tags. scrape_subjects stays as upstream
+        # has it (OPEN-1180, upstream #5930/#6040) for a later run that can afford it.
 
         types = ("bill", "joint_resolution", "resolution")
 
@@ -158,7 +160,6 @@ class WIBillScraper(Scraper):
                 chamber=chamber,
                 classification=bill_type,
             )
-            bill.subject = list(set(self.subjects[session][bill_id]))
             yield from self.scrape_bill_history(bill, bill_url, chamber)
 
             yield bill
