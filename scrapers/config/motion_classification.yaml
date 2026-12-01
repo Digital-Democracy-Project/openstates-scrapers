@@ -849,3 +849,23 @@ jurisdictions:
     passage:
       - '^(bill|repass|concur|adopt|adopt ccr)$'   # the floor codes above (the scraper drops "passage" from a committee row)
     default: null                                  # an unseen text stays unclassified, never passage
+
+  # OPEN-1145 (Alaska, gate E). The motion text is the bill's action line from the journal ("(H) PASSED Y35 N2 E3 #702";
+  # the scraper appends the journal entry number, and an amendment line carries a line break and spaces before it). Rules
+  # written from every distinct text in the 100-bill probe sample (dev-probe-ak-20261201-v110-100: 327 roll calls, 325
+  # distinct texts; tests/fixtures/ak_open1145/motion_texts.json, counts only). Passage (Ramon's final-vote rule): a
+  # chamber's third-reading vote ("(H) PASSED", "(S) PASSED", with the vote that "PASSED ON RECONSIDERATION" repeats), a
+  # vote on the other chamber's amendments ("CONCUR AM OF (S)", and its lost form "FAILED CONCUR (S) AM") and a
+  # conference report's adoption ("CC REPORT ADOPTED"); lost votes count as passage as elsewhere (the result says so).
+  # Not passage: every amendment line ("AM NO 3 FAILED", "AM NO 7 ADOPTED", "AM 5 TO AM 2"), "EFFECTIVE DATE(S) ADOPTED /
+  # FAILED" (the vote on the bill's effective-date clause, taken after the passage vote), "CBRF SECTION(S)" (a section of
+  # a budget bill), "RESCIND ACTION", the "RECON SAME DAY" reconsideration motions, discharge, withdraw, adjourn, point of
+  # order, divide-the-question and deadline lines. Left unclassified on purpose: "GOVERNOR VETO OVERRIDDEN / SUSTAINED"
+  # (5 of 327): the text does not say whether the override is of a whole bill or of a line item, and only a whole bill
+  # counts (Ramon, OPEN-677).
+  ak:
+    passage:
+      - '^\([hs]\) passed\b'               # PASSED, PASSED ON RECONSIDERATION (the chamber's vote on the bill)
+      - '^\([hs]\) (failed )?concur\b'     # CONCUR AM OF (S) and FAILED CONCUR (S) AM: the vote on the other chamber's amendments
+      - '^\([hs]\) cc report adopted'      # the chamber adopting a conference committee report
+    default: null                           # an unseen text stays unclassified, never passage
