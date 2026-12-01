@@ -276,3 +276,51 @@ def test_anchors_after_several_page_headers_still_point_at_their_own_roll_call()
         ["AM4"],
     ]
     assert calls[1]["voters"]["yes"] == ["Carter", "Clark", "Cole"]
+
+
+# ── tight anchors: the anchor right before its YEAS line, with page headers before it (Review Tickets, OPEN-986 comment 25895) ──
+
+
+def tight(n, names, header_before=0, anchor="AM"):
+    # "<a name=AMn></a>" directly followed by the roll call, optionally behind page headers
+    heads = "\n".join(
+        page_header("2025-03-10", f"03{19 + i}") for i in range(header_before)
+    )
+    return (
+        heads
+        + f"<a name={anchor}{n}></a><B>YEAS: 1 NAYS: 1 EXCUSED: 0 ABSENT: 0 </B>\n"
+        + f"Yeas: {names[0]}\nNays: {names[1]} The amendment failed."
+    )
+
+
+def named(calls):
+    return [[a for a in c["anchors"] if a.startswith("AM")] for c in calls]
+
+
+def test_a_tight_anchor_after_a_page_header_stays_on_its_own_roll_call():
+    body = page(
+        tight(1, ("Adams", "Baker"), header_before=1), tight(2, ("Carter", "Davis"))
+    )
+    assert named(parse_journal_roll_calls(body)) == [["AM1"], ["AM2"]]
+
+
+@pytest.mark.parametrize("before_first", [0, 1, 2, 3])
+@pytest.mark.parametrize("between", [0, 1, 2, 3])
+def test_a_tight_anchor_is_right_however_many_headers_precede_it(before_first, between):
+    body = page(
+        tight(1, ("Adams", "Baker"), header_before=before_first),
+        tight(2, ("Carter", "Davis"), header_before=between),
+        tight(3, ("Evans", "Foster"), header_before=between),
+    )
+    calls = parse_journal_roll_calls(body)
+    assert named(calls) == [["AM1"], ["AM2"], ["AM3"]]
+    assert [c["voters"]["yes"] for c in calls] == [["Adams"], ["Carter"], ["Evans"]]
+
+
+def test_an_anchor_that_has_text_of_its_own_sits_where_it_opens():
+    body = page(
+        "Amendment <a name=AM1>No. 1</a> was offered. <a name=AM2><span>No. 2</span></a> too.\n"
+        "<B>YEAS: 1 NAYS: 1 EXCUSED: 0 ABSENT: 0 </B>\nYeas: Adams\nNays: Baker The amendment failed."
+    )
+    text, anchors = ak._flatten(body)
+    assert dict(anchors) == {"AM1": text.index("No. 1"), "AM2": text.index("No. 2")}

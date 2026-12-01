@@ -31,45 +31,41 @@ LAST_NAME = re.compile(
 )
 # A page break inside a list (OPEN-986 follow-up, the 100-bill sample): the journal prints the page header "2025-03-10  House Journal  Page 0319"
 # in the middle of the running text, between two names or inside one ("St." and "Clair"). It is not part of any name.
-JOURNAL_PAGE_HEADER = re.compile(
-    r"\d{4}-\d{2}-\d{2}\s+(?:House|Senate)\s+Journal\s+Page\s+\d+"
-)
 ANCHOR_MARK = "\u2063"  # an invisible separator that cannot occur in the journal's text
+# the header may have a named anchor inside it (`House Journal <a name='1017'></a>Page 1017`), which shows up as a mark
+JOURNAL_PAGE_HEADER = re.compile(
+    r"\d{4}-\d{2}-\d{2}[\s\u2063]+(?:House|Senate)[\s\u2063]+Journal[\s\u2063]+Page[\s\u2063]+\d+"
+)
 
 
 def _flatten(html):
     """(text, [(anchor name, offset in text)]) of a journal page: its text on one line with the page headers taken out, and where each named
-    anchor (`<a name=AM1></a>`) sits in it."""
+    anchor (`<a name=AM1></a>`) sits in it. The anchors stay in the text as marks through the header removal and the whitespace collapse, and
+    their offsets are read from the finished string, so nothing that is removed or collapsed can move them."""
     root = lxml.html.fromstring(html)
+    names = []
     for element in root.iter("a"):
         name = element.get("name") or element.get("id")
         if name:
-            element.text = (element.text or "") + f" {ANCHOR_MARK}{name}{ANCHOR_MARK} "
-    parts, anchors = [], []
-    for i, piece in enumerate(" ".join(root.text_content().split()).split(ANCHOR_MARK)):
-        if i % 2:  # an anchor's name
-            anchors.append((piece, len(" ".join(parts)) + (1 if parts else 0)))
-        elif piece.strip():
-            parts.append(" ".join(piece.split()))
-    text = " ".join(parts)
-    # take the page headers out, each replaced by one space, and move the anchors behind them back by what was removed
-    removed, cleaned, last = [], [], 0
-    for match in JOURNAL_PAGE_HEADER.finditer(text):
-        cleaned.append(text[last : match.start()])
-        removed.append((match.start(), match.end()))
-        last = match.end()
-    cleaned.append(text[last:])
-    text = " ".join(" ".join("".join(c for c in cleaned).split()).split())
-    shifted = []
-    for name, offset in anchors:
-        moved = 0
-        for start, end in removed:
-            if offset >= end:
-                moved += end - start
-            elif offset > start:
-                moved += offset - start
-        shifted.append((name, max(0, offset - moved)))
-    return text, shifted
+            names.append(name)
+            # the mark goes at the start of the anchor, where it opens
+            element.text = ANCHOR_MARK + (element.text or "")
+    # the marks come out of text_content() in document order, so the n-th mark is the n-th name (an anchor with no text of its own too)
+    marked = root.text_content()
+    # a header is taken out, replaced by one space; an anchor inside it is kept (as a mark) so the count of marks stays that of the names
+    marked = JOURNAL_PAGE_HEADER.sub(
+        lambda m: " " + ANCHOR_MARK * m.group(0).count(ANCHOR_MARK) + " ", marked
+    )
+    marked = " ".join(marked.split())
+    text, anchors = [], []
+    for char in marked:
+        if char == ANCHOR_MARK:
+            anchors.append((names[len(anchors)], len(text)))
+        elif char == " " and (not text or text[-1] == " "):
+            continue  # a mark that sat between two spaces must not leave two
+        else:
+            text.append(char)
+    return "".join(text), anchors
 
 
 def parse_journal_roll_calls(html):
