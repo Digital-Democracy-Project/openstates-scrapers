@@ -870,6 +870,18 @@ jurisdictions:
       - '^\([hs]\) cc report adopted'      # the chamber adopting a conference committee report
     default: null                           # an unseen text stays unclassified, never passage
 
+  # OPEN-1150 (South Carolina, gate E). The scraper labelled every vote-history row "passage". The vote table's Motion
+  # cell is the only wording seen: the production agent's read of two saved pages (S 1162 House 114-0 "Passage of Bill",
+  # S 1151 Senate 44-1 "2nd Reading", 2026-05, note 62eac95). "Passage of Bill" is the vote on the bill; "2nd Reading" is the
+  # debate stage before the third-reading vote and is not passage (Utah precedent). Every other wording is unseen and
+  # stays as the scraper labelled it (default: passage) until a vote-rich sample is read.
+  sc:
+    not_passage:
+      - '^2nd reading$'
+    passage:
+      - '^passage of bill$'
+    default: passage                                           # an unseen wording stays as the scraper labelled it
+
   # OPEN-1149 (Ohio, gate E). The motion text is the API action's description of a vote-bearing action. Written from every
   # vote in the 100-bill probe sample (dev-probe-oh-20261201-v110-100: 65 roll calls; prod note d03007b, counts only):
   # "Passed" (30, the chamber's vote on the bill), "Reported" (31, a committee's report: 25 flagged by the API as a
