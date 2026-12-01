@@ -3,6 +3,7 @@ import datetime
 
 import lxml.html
 
+from classify_motion import classify_motion
 from openstates.scrape import Scraper, Bill, VoteEvent
 from . import actions
 
@@ -404,7 +405,7 @@ class AKBillScraper(Scraper):
             chamber=act_chamber,
             motion_text=action + " #" + journal_entry_number,
             result=result,
-            classification="passage",
+            classification=classify_motion("ak", action),
         )
 
         vote.set_count("yes", yes)
