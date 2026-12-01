@@ -167,7 +167,9 @@ class MNBillScraper(Scraper, LXMLMixin):
                         self.search_session(session)[0],
                         b,
                     )
-                    yield self.get_bill_info(chamber, session, bill_url, version_url)
+                    yield from self.get_bill_info(
+                        chamber, session, bill_url, version_url
+                    )
                 return
             else:
                 # Find list of all bills
@@ -186,7 +188,7 @@ class MNBillScraper(Scraper, LXMLMixin):
 
                 # Get each bill
                 for b in bills:
-                    yield self.get_bill_info(
+                    yield from self.get_bill_info(
                         chamber, session, b["bill_url"], b["version_url"]
                     )
 
