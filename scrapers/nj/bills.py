@@ -11,6 +11,7 @@ from datetime import datetime
 import scrapelib
 from openstates.scrape import Scraper, Bill, VoteEvent
 
+from classify_motion import classify_motion
 from .utils import MDBMixin
 
 TIMEZONE = pytz.timezone("US/Eastern")
@@ -468,7 +469,9 @@ class NJBillScraper(Scraper, MDBMixin):
                                 start_date=TIMEZONE.localize(date),
                                 chamber=chamber,
                                 motion_text=action,
-                                classification="passage",
+                                classification=classify_motion(
+                                    "nj", action
+                                ),  # OPEN-1175
                                 result=None,
                                 bill=bill_dict[bill_id],
                             )

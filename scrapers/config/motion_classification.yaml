@@ -882,6 +882,30 @@ jurisdictions:
       - '^passage of bill$'
     default: passage                                           # an unseen wording stays as the scraper labelled it
 
+  # OPEN-1175 (New Jersey, gate E). The scraper labelled every vote "passage". The motion text is the Action column of the
+  # chamber roll-call zips (A2026, S2026, 2026-12-01: 3RDG FINAL PASSAGE 30,080 rows, CONCUR IN SA 1,440, CONCUR ASMB AMEND
+  # 440, MOTION TAB MOTION 1,040, AMEND 280, TABLE MOTION 200, RECONSIDER 200, ADOPT GR 40) or, for a committee roll call,
+  # the readable text of _com_vote_motions in nj/bills.py. Passage: the third-reading final vote, and the vote on the
+  # other chamber's amendments (CONCUR IN SA, CONCUR ASMB AMEND) and on the Governor's recommendations (ADOPT GR), each a
+  # vote that can be the last one on the bill (pa OPEN-617, la OPEN-583; a final roll call that follows replaces it, Ramon
+  # 2026-11-20). Not passage: amending, tabling, reconsidering. A committee's report out is committee-passage, "without
+  # recommendation" too; "Not reported" is not. Concurrence, ADOPT GR and "without recommendation" are FOR RAMON.
+  # An unseen text stays unclassified, never passage.
+  nj:
+    not_passage:
+      - '^amend$'
+      - '^(motion )?tab(le)?( motion)?$'
+      - '^reconsider$'
+      - '^not rep'
+    committee_passage:
+      - '^reported\b'
+    passage:
+      - '^3rdg final passage$'
+      - '^concur (in sa|asmb amend)$'
+      - '^adopt gr$'
+      - '^override$'
+    default: null
+
   # OPEN-1149 (Ohio, gate E). The motion text is the API action's description of a vote-bearing action. Written from every
   # vote in the 100-bill probe sample (dev-probe-oh-20261201-v110-100: 65 roll calls; prod note d03007b, counts only):
   # "Passed" (30, the chamber's vote on the bill), "Reported" (31, a committee's report: 25 flagged by the API as a
