@@ -924,3 +924,25 @@ jurisdictions:
       - '^concurred in (senate|house) amendments$'             # the vote on the other chamber's amendments
     default: passage                                           # an unseen wording stays as the scraper labelled it
 
+  # OPEN-1162 (California, gate E). The scraper tested the raw text for "Third Reading" / "3rd Reading" (passage) and
+  # for "Do Pass" with a capital P (passage), everything else []. Real committee texts are written "Do pass ..." in lower
+  # case, so the second test never matched: the stored labels were right by accident and would break if the legislature
+  # ever capitalised it. Written from every vote of the v112 probe (dev-probe-ca-20261201-v112: 47 vote events, 28
+  # distinct texts, 33 Senate and 14 Assembly; prod note 8278ffc, counts only). Ramon, 2026-12-01 14:59 EST, "No
+  # (recommended)": a concurrence vote ("Unfinished Business ... Concurrence", the house accepting the other house's
+  # amendments) does NOT count as passage; only the floor third-reading vote of each house does (his 2026-11-20
+  # final-vote rule). A failed third reading is still a passage vote (result carries pass or fail). The texts are
+  # matched in lower case, by class of wording, never by a bill number or a member's name: a floor row reads "3rd
+  # Reading", "3rd Reading (Urgency Clause)", "3rd Reading SB100 B. & F.R." (Senate) or "SB 1000 Becker Third Reading
+  # Urgency By Wicks" (Assembly). Committee rows ("Do pass ...", "Placed on suspense file") and the Senate consent-calendar
+  # and reconsideration rows are not passage. Unseen wordings stay unlabelled (default null).
+  ca:
+    not_passage:
+      - '\bconcur(s|red|ring|rence)?\b'                      # "Unfinished Business ... Concurrence": the other house's amendments, not the vote on the bill
+      - '^do pass\b'                        # committee report: "Do pass", "Do pass as amended", "Do pass, but first be re-referred ..."
+      - '^placed on suspense file'          # Appropriations committee, not a vote on the bill
+      - '^consent calendar'                 # "Consent Calendar 2nd": the Senate consent-calendar vote, a second-day calendar item
+      - '^reconsideration'                  # a reconsideration motion
+    passage:
+      - '\b(third|3rd) reading\b'            # the floor vote of either house, with or without "(Urgency Clause)" or a bill-number prefix
+    default: null

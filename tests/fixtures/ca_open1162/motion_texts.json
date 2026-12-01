@@ -1,0 +1,186 @@
+[
+ {
+  "motion_text": "Placed on suspense file",
+  "chamber": "upper",
+  "stored": [],
+  "events": 7
+ },
+ {
+  "motion_text": "Do pass, but first be re-referred to the Committee on [Appropriations]",
+  "chamber": "upper",
+  "stored": [],
+  "events": 5
+ },
+ {
+  "motion_text": "Do pass and be re-referred to the Committee on [Appropriations]",
+  "chamber": "lower",
+  "stored": [],
+  "events": 4
+ },
+ {
+  "motion_text": "3rd Reading",
+  "chamber": "upper",
+  "stored": [
+   "passage"
+  ],
+  "events": 2
+ },
+ {
+  "motion_text": "Do pass",
+  "chamber": "upper",
+  "stored": [],
+  "events": 2
+ },
+ {
+  "motion_text": "Do pass as amended",
+  "chamber": "upper",
+  "stored": [],
+  "events": 2
+ },
+ {
+  "motion_text": "Do pass as amended, but first amend, and re-refer to the Committee on [Appropriations]",
+  "chamber": "upper",
+  "stored": [],
+  "events": 2
+ },
+ {
+  "motion_text": "Do pass as amended.",
+  "chamber": "lower",
+  "stored": [],
+  "events": 2
+ },
+ {
+  "motion_text": "Do pass.",
+  "chamber": "lower",
+  "stored": [],
+  "events": 2
+ },
+ {
+  "motion_text": "3rd Reading (Urgency Clause)",
+  "chamber": "upper",
+  "stored": [
+   "passage"
+  ],
+  "events": 1
+ },
+ {
+  "motion_text": "3rd Reading SB100 B. & F.R.",
+  "chamber": "upper",
+  "stored": [
+   "passage"
+  ],
+  "events": 1
+ },
+ {
+  "motion_text": "3rd Reading SB1002 Niello et al.",
+  "chamber": "upper",
+  "stored": [
+   "passage"
+  ],
+  "events": 1
+ },
+ {
+  "motion_text": "3rd Reading SB1004 Wiener et al.",
+  "chamber": "upper",
+  "stored": [
+   "passage"
+  ],
+  "events": 1
+ },
+ {
+  "motion_text": "Consent Calendar 2nd",
+  "chamber": "upper",
+  "stored": [],
+  "events": 1
+ },
+ {
+  "motion_text": "Do pass and be ordered to the Consent Calendar",
+  "chamber": "upper",
+  "stored": [],
+  "events": 1
+ },
+ {
+  "motion_text": "Do pass and be re-referred to the Committee on [Housing and Community Development]",
+  "chamber": "lower",
+  "stored": [],
+  "events": 1
+ },
+ {
+  "motion_text": "Do pass as amended and be re-referred to the Committee on [Appropriations]",
+  "chamber": "lower",
+  "stored": [],
+  "events": 1
+ },
+ {
+  "motion_text": "Do pass, but first be re-referred to the Committee on [Appropriations] with the recommendation: To Consent Calendar",
+  "chamber": "upper",
+  "stored": [],
+  "events": 1
+ },
+ {
+  "motion_text": "Do pass, but first be re-referred to the Committee on [Housing]",
+  "chamber": "upper",
+  "stored": [],
+  "events": 1
+ },
+ {
+  "motion_text": "Do pass, but first be re-referred to the Committee on [Military and Veterans Affairs]",
+  "chamber": "upper",
+  "stored": [],
+  "events": 1
+ },
+ {
+  "motion_text": "Do pass, but first be re-referred to the Committee on [Public Safety]",
+  "chamber": "upper",
+  "stored": [],
+  "events": 1
+ },
+ {
+  "motion_text": "Reconsideration.",
+  "chamber": "lower",
+  "stored": [],
+  "events": 1
+ },
+ {
+  "motion_text": "SB 1000 Becker Third Reading Urgency By Wicks",
+  "chamber": "lower",
+  "stored": [
+   "passage"
+  ],
+  "events": 1
+ },
+ {
+  "motion_text": "SB 1004 Wiener Senate Third Reading By Schultz",
+  "chamber": "lower",
+  "stored": [
+   "passage"
+  ],
+  "events": 1
+ },
+ {
+  "motion_text": "SB 1005 Caballero Third Reading Urgency By Ward",
+  "chamber": "lower",
+  "stored": [
+   "passage"
+  ],
+  "events": 1
+ },
+ {
+  "motion_text": "Unfinished Business SB1000 Becker Urgency Clause Concurrence",
+  "chamber": "upper",
+  "stored": [],
+  "events": 1
+ },
+ {
+  "motion_text": "Unfinished Business SB1004 Wiener et al. Concurrence",
+  "chamber": "upper",
+  "stored": [],
+  "events": 1
+ },
+ {
+  "motion_text": "Unfinished Business SB1005 Caballero et al. Urgency Clause Concurrence",
+  "chamber": "upper",
+  "stored": [],
+  "events": 1
+ }
+]
