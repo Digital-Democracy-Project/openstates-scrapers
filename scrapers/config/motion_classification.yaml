@@ -819,6 +819,7 @@ jurisdictions:
       committee_passage:
         - '^(?!(senate|house of representatives): ).+: (do pass|conference committee report adopted$)'   # any location but the whole chamber (a conference committee's own vote, location "3 A", is skipped by the scraper before this runs)
     passage:
+      - '^do pass'                               # "Do Pass", "Do Pass Amended" on the floor (the location rule above took the committees)
       - '^conference committee report adopted$'  # OPEN-1003: the whole House or Senate adopting a conference report (the last vote on the bill; as va, nc, me, md)
     default: null                                # anything not seen stays unclassified, never passage
 
