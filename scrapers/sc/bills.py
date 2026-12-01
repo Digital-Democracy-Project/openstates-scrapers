@@ -413,7 +413,14 @@ class SCBillScraper(Scraper):
         doc = lxml.html.fromstring(page)
         doc.make_links_absolute(bill_detail_url)
 
-        bill_div = doc.xpath('//div[@style="margin:0 0 40px 0;"]')[0]
+        # OPEN-1146: a detail page without the bill's div (an error page that is not the "INVALID BILL NUMBER" one, a layout
+        # this reader does not know) is skipped with the URL named, like the invalid-bill page above, not a crash of the
+        # whole run: the v110 vote-rich probe died on one such page and sampled no bill at all.
+        bill_divs = doc.xpath('//div[@style="margin:0 0 40px 0;"]')
+        if not bill_divs:
+            self.warning("no bill div on %s: bill %s skipped", bill_detail_url, bill_id)
+            return
+        bill_div = bill_divs[0]
 
         bill_type = bill_div.xpath("span/text()")[0]
 
