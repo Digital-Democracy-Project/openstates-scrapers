@@ -198,10 +198,13 @@ class Illinois(State):
         # OPEN-1138: the General Assembly folders of the repository's `Legislation/` listing (the API call that got ilga.gov's 403 is
         # gone). A folder we declare is named as we declare it; one we do not (a new General Assembly) gets a plain "<n>th General
         # Assembly" label, which the sessions check reports as a new session.
+        # OPEN-1160: ...but only once the folder holds bill-status files. The legislature creates the next General Assembly's folder
+        # before any bill is filed (the empty 105th, convening 2027), and an empty folder is not a session yet. Only undeclared folders
+        # are looked into (one listing each); a 404 there is an empty folder, any other failure stops the run.
         useragent = os.getenv("USER_AGENT", "openstates")
+        headers = {"User-Agent": useragent}
         response = checked_requests.get(
-            f"{repository.REPOSITORY}/Legislation/",
-            headers={"User-Agent": useragent},
+            f"{repository.REPOSITORY}/Legislation/", headers=headers
         )
         response.raise_for_status()
         declared = {
@@ -209,7 +212,17 @@ class Illinois(State):
             for s in self.legislative_sessions
             if "_scraped_name" in s and repository.ga_number(s["identifier"])
         }
-        return [
-            declared.get(n, f"{repository.ordinal(n)} General Assembly")
-            for n in repository.general_assembly_folders(response.text)
-        ]
+        labels = []
+        for n in repository.general_assembly_folders(response.text):
+            if n in declared:
+                labels.append(declared[n])
+                continue
+            folder = checked_requests.get(
+                f"{repository.REPOSITORY}/Legislation/{n}/BillStatus/XML/",
+                headers=headers,
+            )
+            if folder.status_code != 404:
+                folder.raise_for_status()
+                if repository.bill_files(folder.text, n):
+                    labels.append(f"{repository.ordinal(n)} General Assembly")
+        return labels
