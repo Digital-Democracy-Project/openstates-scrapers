@@ -869,3 +869,22 @@ jurisdictions:
       - '^\([hs]\) (failed )?concur\b'     # CONCUR AM OF (S) and FAILED CONCUR (S) AM: the vote on the other chamber's amendments
       - '^\([hs]\) cc report adopted'      # the chamber adopting a conference committee report
     default: null                           # an unseen text stays unclassified, never passage
+
+  # OPEN-1149 (Ohio, gate E). The motion text is the API action's description of a vote-bearing action. Written from every
+  # vote in the 100-bill probe sample (dev-probe-oh-20261201-v110-100: 65 roll calls; prod note d03007b, counts only):
+  # "Passed" (30, the chamber's vote on the bill), "Reported" (31, a committee's report: 25 flagged by the API as a
+  # committee vote, 6 also as amended) and "Concurred in Senate amendments" (4, 81-95 yes, the vote on the other chamber's
+  # amendments: counts as passage, Ramon's final-vote rule, as ks and co). No wording in these 65 is a vote that is not
+  # final or committee, so nothing is excluded. The scraper keeps the API's committee and amended flags first (they tell a
+  # committee's amendment report from its plain report, which the text cannot); this block labels the rest.
+  # "Concurred in House amendments" (the Senate bills' form) is NOT in the sample: written by symmetry, same rule.
+  # default: passage keeps every wording not yet seen as it was (passage), so this block changes no stored label; add a
+  # not_passage line when a non-final wording (a reconsideration, a veto vote) is read.
+  oh:
+    committee_passage:
+      - '^reported$'                                           # a committee's report (31 of 31 carry the committee flag)
+    passage:
+      - '^passed$'                                             # the chamber's vote on the bill
+      - '^concurred in (senate|house) amendments$'             # the vote on the other chamber's amendments
+    default: passage                                           # an unseen wording stays as the scraper labelled it
+
