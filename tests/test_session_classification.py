@@ -19,6 +19,12 @@ read on 2026-11-17:
   special session, so every session in the scraper's list is regular; the page does not say
   whether a special session is held inside a Legislature, and does not give dates (the scraper's
   are upstream's, not checked here).
+* California (OPEN-1161, no live read: the classifications are the scraper's own list, whose
+  names read "YYYY-YYYY Regular Session" and "YYYY-YYYY, Nth Special Session"; get_session_list
+  matches the two-year "_scraped_name"s against the session menu on leginfo.ca.gov/bilinfo.html):
+  every regular entry is primary and the forty special sessions below are special, each with its
+  own identifier ("YYYYYYYY Special Session N"). The 2027-2028 entry is switched off, with dates
+  from California's own pattern, not read from the legislature's page.
 * Colorado (OPEN-1065, read from the scraper's own list on 2026-11-30, no request to the
   legislature): get_session_list reads the session filter on leg.colorado.gov/bills/bill-search,
   and each entry's "_scraped_name" is that label. The labels are "<Year> Regular Session",
@@ -178,6 +184,48 @@ import pytest
 SCRAPERS = os.path.join(os.path.dirname(__file__), "..", "scrapers")
 
 SPECIAL = {
+    "ca": {
+        "19891990 Special Session 1",
+        "19911992 Special Session 1",
+        "19911992 Special Session 2",
+        "19931994 Special Session 1",
+        "19951996 Special Session 1",
+        "19951996 Special Session 2",
+        "19951996 Special Session 3",
+        "19951996 Special Session 4",
+        "19971998 Special Session 1",
+        "19992000 Special Session 1",
+        "20012002 Special Session 1",
+        "20012002 Special Session 2",
+        "20012002 Special Session 3",
+        "20032004 Special Session 1",
+        "20032004 Special Session 2",
+        "20032004 Special Session 3",
+        "20032004 Special Session 4",
+        "20032004 Special Session 5",
+        "20052006 Special Session 1",
+        "20052006 Special Session 2",
+        "20072008 Special Session 1",
+        "20072008 Special Session 2",
+        "20072008 Special Session 3",
+        "20072008 Special Session 4",
+        "20092010 Special Session 1",
+        "20092010 Special Session 2",
+        "20092010 Special Session 3",
+        "20092010 Special Session 4",
+        "20092010 Special Session 5",
+        "20092010 Special Session 6",
+        "20092010 Special Session 7",
+        "20092010 Special Session 8",
+        "20112012 Special Session 1",
+        "20132014 Special Session 1",
+        "20132014 Special Session 2",
+        "20152016 Special Session 1",
+        "20152016 Special Session 2",
+        "20232024 Special Session 1",
+        "20232024 Special Session 2",
+        "20252026 Special Session 1",
+    },
     "ga": {"2011_ss", "2018_ss", "2020_ss", "2021_ss", "2023_ss", "2026_ss"},
     "hi": {
         "2011 Special Session",

@@ -442,6 +442,18 @@ class California(State):
             "end_date": "2024-12-02",
             "active": False,
         },
+        {
+            # OPEN-1161: the next regular session, switched off until it convenes and the data shows it.
+            # Dates follow California's own pattern (convenes the first Monday of December, as
+            # 2024-12-02; ends November 30 of the next even year); not read from the legislature's page.
+            "_scraped_name": "2027-2028",
+            "classification": "primary",
+            "identifier": "20272028",
+            "name": "2027-2028 Regular Session",
+            "start_date": "2026-12-07",
+            "end_date": "2028-11-30",
+            "active": False,
+        },
     ]
     ignored_scraped_sessions = [
         "2013-2014",
