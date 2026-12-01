@@ -109,6 +109,11 @@ read on 2026-11-17:
   per odd year, which get_session_list reads from the Senate open-legislation API), and no entry
   is a special session, so all nine are regular. None had a classification before. Its 2027-2028
   entry is not in the scraper's list; not confirmed whether one is expected.
+* Connecticut (OPEN-1159, no live read: the scraper's own list, 2011 to 2026, each named "<year>
+  Regular Session"): no entry is a special session, so all sixteen are regular. None had a
+  classification before. Connecticut has held special sessions in some years that this list does
+  not carry; they were NOT checked (the legislature's own list cannot be read from here), so a
+  missing special session is not ruled out.
 * Oklahoma (OPEN-727, read 2026-11-21): the session menu on webapps.oklegislature.gov
   (WebApplication3/WebForm1.aspx, the page get_session_list reads) names each session "Regular
   Session" or "... Special Session"; the twelve special ones are below, every other is regular.
@@ -336,6 +341,7 @@ SPECIAL = {
         "2026S1",
     },
     "ny": set(),
+    "ct": set(),
     "ri": set(),
     "oh": {"135S1"},
     "sc": set(),
