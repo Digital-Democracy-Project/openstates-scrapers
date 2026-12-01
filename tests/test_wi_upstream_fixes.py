@@ -270,3 +270,17 @@ def test_without_a_speaker_header_the_row_keeps_its_title(monkeypatch):
     got = roll(monkeypatch, house_page(speaker_header=""))
 
     assert ("yes", "SPEAKER") in got
+
+
+# ── #5979: an event field is read to its closing quote ───────────────────────────────────────────────────────────────
+
+
+def test_an_event_title_is_not_cut_at_an_apostrophe():
+    from wi.events import WIEventScraper
+
+    s = WIEventScraper.__new__(WIEventScraper)
+    row = "title: \"Speaker's Task Force on Roads\", place: 'Room 328'"
+
+    assert s.extract_field(row, "title") == "Speaker's Task Force on Roads"
+    assert s.extract_field(row, "place") == "Room 328"
+    assert s.extract_field(row, "missing") is None
