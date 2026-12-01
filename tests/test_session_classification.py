@@ -625,7 +625,7 @@ def test_in_classification_follows_the_scraped_label():
     # OPEN-1086: the label the scraper reads from Indiana's own sessions list ("First/Second Regular Session ...",
     # "Special Session ...") decides, not the identifier. An unrecognised label fails so new wording is looked at.
     sessions = _sessions("in")
-    assert len(sessions) == 20
+    assert len(sessions) == 21
     for s in sessions:
         label = s["_scraped_name"]
         if label.startswith("Special Session"):

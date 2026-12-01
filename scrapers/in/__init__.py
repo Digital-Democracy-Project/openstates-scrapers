@@ -1,10 +1,21 @@
 import os
+from datetime import date
+
 from utils import checked_requests
 from openstates.scrape import State
 from .bills import INBillScraper
 from .events import INEventScraper
 
 settings = dict(SCRAPELIB_TIMEOUT=600)
+
+# The Indiana API lists "First Regular Session 125th General Assembly (2027)" (the v110 probe, prod read 5417ca9), which the scraper did not know,
+# so check_session_list() failed gate A and the probe ran gate D with no session ("Invalid Year ... got None"). As with Maryland's and Arkansas's 2027,
+# 2027 becomes the active session on its start date and 2026 stops being active then; until then 2026 stays the only active one.
+# UNCONFIRMED dates, no page we hold gives them: the end is the long session's statutory last day, April 29 (the 2023 and 2025 entries end on it); the start is
+# a placeholder, the first Monday of January: the real convening date is not derived here, and a start that is too early only turns 2027 on early (2026's
+# session ended 2026-04-29) while one that is too late would leave the real session inactive. Replace both from the General Assembly's 2027 calendar.
+SESSION_2027_START = "2027-01-04"
+SESSION_2027_STARTED = date.today() >= date.fromisoformat(SESSION_2027_START)
 
 
 class Indiana(State):
@@ -178,7 +189,17 @@ class Indiana(State):
             # TODO correct dates
             "start_date": "2026-01-09",
             "end_date": "2026-04-29",
-            "active": True,
+            "active": not SESSION_2027_STARTED,
+        },
+        {
+            "_scraped_name": "First Regular Session 125th General Assembly (2027)",
+            "classification": "primary",
+            "identifier": "2027",
+            "name": "2027 Regular Session",
+            # UNCONFIRMED start and end (see SESSION_2027_START above)
+            "start_date": SESSION_2027_START,
+            "end_date": "2027-04-29",
+            "active": SESSION_2027_STARTED,
         },
     ]
     ignored_scraped_sessions = [
