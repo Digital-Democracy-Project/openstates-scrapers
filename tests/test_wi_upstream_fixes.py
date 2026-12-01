@@ -83,21 +83,38 @@ def test_the_subject_index_matches_the_upper_case_REG_links(monkeypatch):
     assert "SB1" not in subjects
 
 
-def test_subjects_are_kept_for_each_session(monkeypatch):
-    s = make(monkeypatch)
-    s.scrape_subjects = lambda year, site_id: {f"{year}-{site_id}": ["x"]}
-    s.scrape_bill_list = lambda chamber, session, url: iter(())
-
-    list(s.scrape_chamber("upper", "2025"))
-    list(
-        s.scrape_chamber("lower", "2025")
-    )  # the second chamber of a session does not read the index again
-    list(s.scrape_chamber("upper", "2026S1"))
-
-    assert s.subjects == {
-        "2025": {"2025-reg": ["x"]},
-        "2026S1": {"2025-my6": ["x"]},
+def test_the_subject_index_is_not_walked_and_no_bill_carries_subjects(monkeypatch):
+    # OPEN-1111: the walk's 259 requests used up the run's budget before any bill's votes; Ramon chose no subject tags
+    pages = {
+        f"{BASE}/2025/proposals/reg/sen/bill": (
+            '<html><ul class="infoLinks"><li><div class="row-fluid">'
+            f'<div class="span3"><a href="{BASE}/2025/proposals/reg/sen/bill/sb1">SB 1</a></div>'
+            '<div class="span6"> - Relating to: roads</div></div></li></ul></html>'
+        ),
+        f"{BASE}/2025/proposals/reg/sen/joint_resolution": "<html></html>",
+        f"{BASE}/2025/proposals/reg/sen/resolution": "<html></html>",
+        f"{BASE}/2025/proposals/reg/sen/bill/sb1": history_page(
+            ("01/14/2025", "Sen.", "Read first time and referred to Committee on Roads")
+        ),
     }
+    s = make(monkeypatch, pages)
+    requested = []
+    real = scrapelib.Scraper.get
+
+    def spy(self, url, *a, **k):
+        requested.append(url)
+        return real(self, url, *a, **k)
+
+    monkeypatch.setattr(scrapelib.Scraper, "get", spy)
+    s.scrape_bill_history = lambda bill, url, chamber: iter(
+        ()
+    )  # the bill page is not what is tested
+
+    bills = [o for o in s.scrape_chamber("upper", "2025") if isinstance(o, Bill)]
+
+    assert [b.identifier for b in bills] == ["SB1"]
+    assert bills[0].subject == []
+    assert not [u for u in requested if "subject_index" in u]
 
 
 # ── #5930: an adopted amendment is not a passage ─────────────────────────────────────────────────────────────────────
