@@ -39,7 +39,10 @@ def votes(monkeypatch, bills_json=None):
             return _Response(b"<html><body><h1>Senator A Member</h1></body></html>")
         return _Response(open(os.path.join(FIXTURES, url.rsplit("/", 1)[-1]), "rb").read())
 
-    monkeypatch.setattr(nd_bills.requests, "get", fake_get)
+    # OPEN-1199: the page read; tests/test_nd_recorded_layer.py pins how it is made
+    monkeypatch.setattr(
+        nd_bills, "fetch_page", lambda scraper, url: fake_get(url).content
+    )
     bill_list = nd_bills.BillList(
         {"session": "69", "assembly": "69-2025", "site_session_id": "202501"}
     )
