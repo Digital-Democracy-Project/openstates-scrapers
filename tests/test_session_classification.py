@@ -781,3 +781,27 @@ def test_in_classification_follows_the_scraped_label():
             ), label
             special = False
         assert s["classification"] == ("special" if special else "primary"), label
+
+
+# OPEN-983 (Kansas): each special session's own dates, from sources that are not the legislature's blocked
+# site (read 2026-12-02, no request to kslegislature.gov): 2020 Special Session convened 2020-06-03 and
+# adjourned sine die 2020-06-04 (Secretary of State's "2020 Session Laws & Special Session" and the chambers'
+# daily journals of 2020-06-03 and 2020-06-04); 2021 Special Session commenced and adjourned 2021-11-22
+# (Kansas Legislative Research Department, "2021 Summary Final special session"). The list had 2020S1
+# starting in 2019 and 2021S1 ending the day before it started. The regular sessions' own dates are
+# upstream's and not checked here (2015-2016 starts 2013-01-14, a copy of the previous session's). Kansas
+# sits a special session inside the legislature's own two-year session (2021S1 is inside 2021-2022), so the no-regular-covers-special test above does not apply to it.
+KS_SPECIAL_DATES = {
+    "2020S1": ("2020-06-03", "2020-06-04"),
+    "2021S1": ("2021-11-22", "2021-11-22"),
+}
+
+
+def test_ks_special_sessions_have_their_own_sourced_dates():
+    got = {s["identifier"]: (s["start_date"], s["end_date"]) for s in _sessions("ks")}
+    assert {i: got[i] for i in KS_SPECIAL_DATES} == KS_SPECIAL_DATES
+
+
+def test_ks_every_session_starts_on_or_before_it_ends():
+    for s in _sessions("ks"):
+        assert s["start_date"] <= s["end_date"], s["identifier"]
