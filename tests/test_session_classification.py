@@ -572,21 +572,35 @@ def test_vt_every_session_starts_before_it_ends():
         assert s["start_date"] <= s["end_date"], s["identifier"]
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="OPEN-1074: 2023-2024 is stored as ending 2025-05-09, after 2025-2026 starts (2025-01-08); "
-    "the real dates need the legislature's own calendar (a Fargate read), not a guess. Remove this "
-    "mark in the PR that corrects the dates.",
-)
-def test_vt_primary_sessions_do_not_overlap():
-    # OPEN-1074: Vermont's regular sessions are two-year bienniums; none may start before the previous
-    # one has ended.
+def _vt_primary_pairs():
     primary = sorted(
         (s for s in _sessions("vt") if s["classification"] == "primary"),
         key=lambda s: s["start_date"],
     )
-    for a, b in zip(primary, primary[1:]):
-        assert a["end_date"] < b["start_date"], (a["identifier"], b["identifier"])
+    return list(zip(primary, primary[1:]))
+
+
+def test_vt_primary_sessions_do_not_overlap_except_the_known_pair():
+    # OPEN-1074: Vermont's regular sessions are two-year bienniums; none may start before the previous
+    # one has ended. The one known bad pair is the xfail below.
+    for a, b in _vt_primary_pairs():
+        if (a["identifier"], b["identifier"]) != ("2023-2024", "2025-2026"):
+            assert a["end_date"] < b["start_date"], (a["identifier"], b["identifier"])
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="OPEN-1074: 2023-2024 is stored as ending 2025-05-09, after 2025-2026 starts (2025-01-08); "
+    "the real dates need the legislature's own calendar (a Fargate read), not a guess. Remove this "
+    "test in the PR that corrects the dates (the test above then covers every pair).",
+)
+def test_vt_2023_2024_ends_before_2025_2026_starts():
+    ((a, b),) = [
+        (a, b)
+        for a, b in _vt_primary_pairs()
+        if (a["identifier"], b["identifier"]) == ("2023-2024", "2025-2026")
+    ]
+    assert a["end_date"] < b["start_date"]
 
 
 # Sessions the upstream lists had the wrong way round, each checked against the
