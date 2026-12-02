@@ -380,11 +380,22 @@ class WIBillScraper(Scraper):
 
         return v
 
+    def vote_page_missing(self, url, exc):
+        """OPEN-1189: only a page the site says is not there (404) is a roll call without names. Any other refusal
+        (429 after scrapelib's retries, a 5xx) is raised, so a rate limit is not stored as a vote with no voters."""
+        status = getattr(getattr(exc, "response", None), "status_code", None)
+        if status != 404:
+            raise ValueError(
+                "Vote page %s was refused (HTTP %s), not stored without its names"
+                % (url, status)
+            ) from exc
+        self.warning("No Votes found for %s" % url)
+
     def add_senate_votes(self, vote, url):
         try:
             html = self.get(url).text
-        except scrapelib.HTTPError:
-            self.warning("No Senate Votes found for %s" % url)
+        except scrapelib.HTTPError as exc:
+            self.vote_page_missing(url, exc)
             return
 
         doc = lxml.html.fromstring(html)
@@ -422,8 +433,8 @@ class WIBillScraper(Scraper):
     def add_house_votes(self, vote, url):
         try:
             html = self.get(url).content
-        except scrapelib.HTTPError:
-            self.warning("No House Votes found for %s" % url)
+        except scrapelib.HTTPError as exc:
+            self.vote_page_missing(url, exc)
             return
 
         doc = lxml.html.fromstring(html)
