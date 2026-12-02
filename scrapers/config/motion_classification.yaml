@@ -283,6 +283,24 @@ jurisdictions:
     yes_is_against:
       - "^motion to not adopt conference committee report"
 
+  # OPEN-1073 (Vermont, gate E). Every roll call on a bill's action list (an action with a VoteHeaderID) is a VoteEvent
+  # whose motion is the action's FullStatus, "<what happened> Passed|Failed -- Needed N of M to Pass -- Yeas = x, Nays
+  # = y" (vt/bills.py); the vt scraper used to label every one passage. Saved samples read 2026-12-01 (the 11-30 v107
+  # probe, 5 roll calls on 100 bills, and the v110 probe, 1 roll call; too few to list the whole vocabulary):
+  #   "Which was agreed to / disagreed to on a Roll Call ..."  the vote on the action just before it; in the one case whose
+  #       neighbours were saved (H 2, 2025-03-12) that is "Rep. Maguire of Rutland City moved to amend the report of the
+  #       Committee on Judiciary": an amendment vote, failed 55-86. The text names no bill step, so it is never passage.
+  #   "Proposal of amendment agreed to on roll call, requested by Senator ..."  adopting the committee's proposal of
+  #       amendment on the floor, not the vote on the bill.
+  # Everything else stays as it was (passage), because no other wording was in the samples: "Read 3rd time & passed ...",
+  # a veto override ("Governor overridden", "Veto of the Governor sustained") and a concurrence in a proposal of amendment
+  # are not yet seen as roll calls with their text; each is listed in the PR as "needs more samples".
+  vt:
+    not_passage:
+      - "^which was (dis)?agreed to on a roll call"
+      - "^proposal of amendment\\b"
+    default: passage
+
   # OPEN-689 (Kentucky, gate E). The motion text is the motion line of one page of a bill's vote_history.pdf
   # (apps.legislature.ky.gov/record/<session>/<bill>/vote_history.pdf), with the amendment the page's roll-call line
   # names added by the ky scraper on a House page ("Adopt HFA 8"; scrape_votes() in ky/bills.py). Rules written from
