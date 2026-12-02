@@ -20,6 +20,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scrapers"))
 from vt.bills import VTBillScraper  # noqa: E402
 
 DISAGREED = "Which was disagreed to on a Roll Call Failed -- Needed 71 of 141 to Pass -- Yeas = 55, Nays = 86"
+# shaped like the saved v107 text, with the "agreed" form (the probe report names both forms; its numbers are not kept)
+AGREED = "Which was agreed to on a Roll Call Passed -- Needed 71 of 141 to Pass -- Yeas = 100, Nays = 41"
 PROPOSAL = (
     "Proposal of amendment agreed to on roll call, requested by Senator Collamore, "
     "Passed -- Needed 15 of 30 to Pass -- Yeas = 17, Nays = 13"
@@ -75,7 +77,7 @@ def scrape_votes(full_status, chamber_code="H"):
     ]
 
 
-@pytest.mark.parametrize("text", [DISAGREED, PROPOSAL])
+@pytest.mark.parametrize("text", [DISAGREED, AGREED, PROPOSAL])
 def test_amendment_roll_calls_are_not_passage(text):
     (vote,) = scrape_votes(text)
     assert vote.motion_text == text
