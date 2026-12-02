@@ -29,6 +29,11 @@ TIMEZONE = pytz.timezone("US/Central")
 # are ESTIMATES (the window is not measured); a probe at this plan, stopped at the first 429, is what settles them.
 PAUSE_EVERY_REQUESTS = 50
 PAUSE_SECONDS = 60
+# OPEN-1191: the site's vote pages (/document/votes/..., a 302 to /<year>/related/votes/...) answered 429 on the first try in three
+# cloud runs with requests 1 to 2 s apart, and 200 in two runs that fetched them 8 to 10 s apart (prod notes 967e6fb, ca7bfb6): the
+# spacing between vote pages matters, not the total. Each vote page waits until this many seconds have passed since the previous one
+# began; bill and index pages keep the state's 30 a minute. The 10 is the largest gap seen to work, an ESTIMATE, not the site's number.
+VOTE_PAGE_GAP_SECONDS = 10
 
 
 class WIBillScraper(Scraper):
@@ -36,6 +41,8 @@ class WIBillScraper(Scraper):
     categorizer = Categorizer()
     _requests_made = 0
     _sleep = staticmethod(time.sleep)  # the tests hand in a recorder
+    _clock = staticmethod(time.monotonic)  # and a clock
+    _last_vote_page = None
 
     def get(self, *args, **kwargs):
         """Every page of this scraper goes through here: a long pause after each PAUSE_EVERY_REQUESTS (OPEN-1111)."""
@@ -43,6 +50,15 @@ class WIBillScraper(Scraper):
             self._sleep(PAUSE_SECONDS)
         self._requests_made += 1
         return super().get(*args, **kwargs)
+
+    def get_vote_page(self, url):
+        """A vote page waits until VOTE_PAGE_GAP_SECONDS have passed since the previous vote page began (OPEN-1191)."""
+        if self._last_vote_page is not None:
+            wait = VOTE_PAGE_GAP_SECONDS - (self._clock() - self._last_vote_page)
+            if wait > 0:
+                self._sleep(wait)
+        self._last_vote_page = self._clock()
+        return self.get(url)
 
     def scrape_subjects(self, year, site_id):
         subjects = defaultdict(list)
@@ -393,7 +409,7 @@ class WIBillScraper(Scraper):
 
     def add_senate_votes(self, vote, url):
         try:
-            html = self.get(url).text
+            html = self.get_vote_page(url).text
         except scrapelib.HTTPError as exc:
             self.vote_page_missing(url, exc)
             return
@@ -432,7 +448,7 @@ class WIBillScraper(Scraper):
 
     def add_house_votes(self, vote, url):
         try:
-            html = self.get(url).content
+            html = self.get_vote_page(url).content
         except scrapelib.HTTPError as exc:
             self.vote_page_missing(url, exc)
             return
