@@ -1,0 +1,103 @@
+"""OPEN-1175: New Jersey roll calls are labelled by the real Action text, not all "passage".
+
+The action strings are every distinct value in the legislature's 2026 chamber roll-call files (A2026, S2026, read 2026-12-01).
+Committee texts are the values of _com_vote_motions in nj/bills.py. The zips are rebuilt in memory; nothing touches the network.
+"""
+import os
+import sys
+
+import pytest
+import scrapelib
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scrapers"))
+
+from classify_motion import classify_motion  # noqa: E402
+from nj import NewJersey  # noqa: E402
+from nj.bills import NJBillScraper  # noqa: E402
+from test_nj_bill_order import _db_zip, _vote_zip  # noqa: E402
+
+REAL_ACTIONS = {
+    "3RDG FINAL PASSAGE": ["passage"],
+    "CONCUR IN SA": ["passage"],  # for Ramon
+    "CONCUR ASMB AMEND": ["passage"],  # for Ramon
+    "ADOPT GR": ["passage"],  # for Ramon
+    "MOTION TAB MOTION": [],
+    "TABLE MOTION": [],
+    "AMEND": [],
+    "RECONSIDER": [],
+}
+
+
+@pytest.mark.parametrize("action,expected", list(REAL_ACTIONS.items()))
+def test_real_chamber_actions(action, expected):
+    assert classify_motion("nj", action) == expected
+
+
+def test_override_is_passage():
+    # not in the 2026 files; the scraper itself special-cases the text "OVERRIDE" (nj/bills.py, 54 / 27 vote thresholds)
+    assert classify_motion("nj", "OVERRIDE") == ["passage"]
+
+
+def test_unseen_chamber_action_is_never_passage():
+    assert classify_motion("nj", "SOMETHING NEW") == []
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("Reported favorably out of committee", ["committee-passage"]),
+        ("Reported out of Senate committee with amendments", ["committee-passage"]),
+        ("Reported out of Assembly committee as a substitute", ["committee-passage"]),
+        ("Reported without recommendation", ["committee-passage"]),  # for Ramon
+        (
+            "Reported without recommendation out of Senate committee with amendments",
+            ["committee-passage"],
+        ),
+        ("Not reported out of Assembly Committee with Amendments", []),
+        ("Not reported out of Assembly Committee with Substitutes", []),
+    ],
+)
+def test_committee_vote_texts(text, expected):
+    assert classify_motion("nj", text) == expected
+
+
+def test_every_committee_text_in_the_scraper_is_classified_not_passage():
+    for text in NJBillScraper._com_vote_motions.values():
+        assert classify_motion("nj", text) in (["committee-passage"], [])
+
+
+def test_scraper_labels_each_vote_event_by_its_action(tmp_path):
+    """One roll call per real action, through scrape_bills: no vote event but the final-passage-type ones is 'passage'."""
+    actions = list(REAL_ACTIONS)
+    scr = NJBillScraper(NewJersey(), str(tmp_path / "out"), strict_validation=False)
+    os.makedirs(scr.datadir, exist_ok=True)
+    scr.zipfile = _db_zip(len(actions))
+    scr.initialize_committees(2026)
+
+    def urlretrieve(url, *a, **kw):
+        if url.endswith("/A2026.zip"):
+            path = tmp_path / "A2026.zip"
+            _vote_zip(path, "A2026", range(1, len(actions) + 1), 3)
+            # rewrite the Action column: bill n gets the n-th real action
+            import io
+            import zipfile
+
+            lines = zipfile.ZipFile(path).read("A2026.txt").decode().splitlines()
+            out = [lines[0]]
+            for line in lines[1:]:
+                cells = line.split(",")
+                n = int(cells[0][1:])
+                cells[3] = actions[n - 1]
+                out.append(",".join(cells))
+            with zipfile.ZipFile(path, "w") as z:
+                z.writestr("A2026.txt", "\n".join(out) + "\n")
+            return str(path), None
+        raise scrapelib.HTTPError(
+            type("R", (), {"status_code": 404, "url": url, "text": ""})()
+        )
+
+    scr.urlretrieve = urlretrieve
+    votes = [o for o in scr.scrape_bills("222", 2026) if o._type == "vote_event"]
+    assert len(votes) == len(actions)
+    for v in votes:
+        assert v.motion_classification == REAL_ACTIONS[v.motion_text], v.motion_text

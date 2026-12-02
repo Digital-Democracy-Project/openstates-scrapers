@@ -2,12 +2,16 @@
 import os
 from utils import checked_requests
 from openstates.scrape import State
-from .bills import IlBillScraper
-from .events import IlEventScraper
+from . import repository
+from .repository_bills import IlRepositoryBillScraper
 
 
 class Illinois(State):
-    scrapers = {"bills": IlBillScraper, "events": IlEventScraper}
+    # OPEN-1138: ilga.gov blocks automated clients on purpose and names its public file repository (ftp.ilga.gov) as the route, so
+    # bills are read from there only. The committee-hearing scraper (events.py) read ilga.gov pages and is NOT run any more: the
+    # repository carries no hearings that we know of (OPEN-1135). The old ilga.gov bill reader (bills.py) stays in the tree until the
+    # repository reader has passed on byte-exact saved files; nothing runs it.
+    scrapers = {"bills": IlRepositoryBillScraper}
     legislative_sessions = [
         {
             "name": "90th Regular Session",
@@ -114,7 +118,6 @@ class Illinois(State):
             "name": "100th Special Session",
             "identifier": "100th-special",
             "classification": "special",
-            "_scraped_name": "100th General Assembly (2017-2018)",
             "start_date": "2017-06-21",
             "end_date": "2017-06-21",
         },
@@ -122,6 +125,7 @@ class Illinois(State):
             "name": "100th Regular Session",
             "identifier": "100th",
             "classification": "primary",
+            "_scraped_name": "100th General Assembly (2017-2018)",
             "start_date": "2017-01-11",
             "end_date": "2019-01-18",
         },
@@ -191,15 +195,34 @@ class Illinois(State):
     ]
 
     def get_session_list(self):
-        # User-agent "openstates.org" and "python-requests/2.32.3" are blocked as of 10/6/26
+        # OPEN-1138: the General Assembly folders of the repository's `Legislation/` listing (the API call that got ilga.gov's 403 is
+        # gone). A folder we declare is named as we declare it; one we do not (a new General Assembly) gets a plain "<n>th General
+        # Assembly" label, which the sessions check reports as a new session.
+        # OPEN-1160: ...but only once the folder holds bill-status files. The legislature creates the next General Assembly's folder
+        # before any bill is filed (the empty 105th, convening 2027), and an empty folder is not a session yet. Only undeclared folders
+        # are looked into (one listing each); a 404 there is an empty folder, any other failure stops the run.
         useragent = os.getenv("USER_AGENT", "openstates")
         headers = {"User-Agent": useragent}
         response = checked_requests.get(
-            "https://ilga.gov/API/Legislation/GetGeneralAssemblies",
-            headers=headers,
+            f"{repository.REPOSITORY}/Legislation/", headers=headers
         )
-
         response.raise_for_status()
-        session_list = [ga["gaLabel"] for ga in response.json()]
-
-        return session_list
+        declared = {
+            repository.ga_number(s["identifier"]): s["_scraped_name"]
+            for s in self.legislative_sessions
+            if "_scraped_name" in s and repository.ga_number(s["identifier"])
+        }
+        labels = []
+        for n in repository.general_assembly_folders(response.text):
+            if n in declared:
+                labels.append(declared[n])
+                continue
+            folder = checked_requests.get(
+                f"{repository.REPOSITORY}/Legislation/{n}/BillStatus/XML/",
+                headers=headers,
+            )
+            if folder.status_code != 404:
+                folder.raise_for_status()
+                if repository.bill_files(folder.text, n):
+                    labels.append(f"{repository.ordinal(n)} General Assembly")
+        return labels

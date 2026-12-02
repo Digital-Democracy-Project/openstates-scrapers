@@ -8,12 +8,22 @@ from .events import AREventScraper
 # OPEN-1032: arkleg.state.ar.us/Bills/Search (the page get_session_list reads) lists "Regular
 # Session, 2027" (the probe of 2026-11-30 reported it); the scraper did not know it, so
 # check_session_list() raised and the dry scrape found no session. As with South Dakota's 2027
-# (OPEN-1016), 2027 becomes the active session on its start date and the 2026 First Extraordinary
-# Session stops being active then; until then it stays the only active one.
-# UNCONFIRMED dates: no page we hold gives them. The start is the second Monday of January, the
-# day the regular sessions of 2023 (01-09) and 2025 (01-13) opened. The end is a placeholder, the
-# later of the last two regular sessions' ends (2023-05-01; 2025-04-11); the 2027 session's own
-# calendar on arkleg.state.ar.us (not read, no live request was made) would confirm both.
+# (OPEN-1016), the 2026 First Extraordinary Session stops being active when 2027 starts.
+# OPEN-1114 (prod probe report f65bd8d, 2026-11-30; OPEN-659's pre-filing rule as Nevada's 84th and
+# Washington's 2027-2028, OPEN-853): the bill listing the scraper reads (LegislativeMeasures.txt)
+# already carries rows tagged 2027R (pre-filed 2027 bills), so 2027 is active now. Until then only
+# 2026S1 was active and the scraper skipped every row ("Skipping row in session 2027R because it
+# does not match 2026S1"), so the dry scrape wrote zero objects. 2026S1 stays active beside 2027
+# until 2027 starts, then drops (as OPEN-1032 set). The pre-filing start is not a date in code: the
+# evidence is the rows themselves.
+# Dates (prod read of the legislature's pages, ddp-open-states 3fdfeab, 2026-11-30): the start 2027-01-11
+# is CONFIRMED by arkleg.state.ar.us (front page and the Important Dates PDF). The legislature's pages
+# give NO end date: 2027-05-31 is an UNCONFIRMED placeholder, chosen later than every ordinary regular
+# session end in this list (latest 2013-05-17; 2021 recessed to 2021-10-15) because a late end only
+# widens matching. The flip above reads only the start; core's importer still uses the end for
+# legislator matching and session placement, so replace it when the legislature publishes the real end.
+# Pre-filing opens 2026-11-16 or when the results are certified (same read); the rows themselves are
+# the evidence, not a date in code.
 SESSION_2027_START = "2027-01-11"
 SESSION_2027_STARTED = date.today() >= date.fromisoformat(SESSION_2027_START)
 
@@ -34,7 +44,7 @@ class Arkansas(State):
         },
         {
             "_scraped_name": "Fiscal Session, 2012",
-            "classification": "special",
+            "classification": "primary",
             "end_date": "2012-03-09",
             "identifier": "2012F",
             "name": "2012 Fiscal Session",
@@ -66,7 +76,7 @@ class Arkansas(State):
         },
         {
             "_scraped_name": "Fiscal Session, 2014",
-            "classification": "special",
+            "classification": "primary",
             "end_date": "2014-03-19",
             "identifier": "2014F",
             "name": "2014 Fiscal Session",
@@ -98,7 +108,7 @@ class Arkansas(State):
         },
         {
             "_scraped_name": "Fiscal Session, 2016",
-            "classification": "special",
+            "classification": "primary",
             "end_date": "2016-05-09",
             "identifier": "2016F",
             "name": "2016 Fiscal Session",
@@ -138,7 +148,7 @@ class Arkansas(State):
         },
         {
             "_scraped_name": "Fiscal Session, 2018",
-            "classification": "special",
+            "classification": "primary",
             "end_date": "2018-03-12",
             "identifier": "2018F",
             "name": "2018 Fiscal Session",
@@ -170,7 +180,7 @@ class Arkansas(State):
         },
         {
             "_scraped_name": "Fiscal Session, 2020",
-            "classification": "special",
+            "classification": "primary",
             "identifier": "2020F",
             "name": "2020 Fiscal Session",
             "start_date": "2020-04-08",
@@ -289,10 +299,10 @@ class Arkansas(State):
             "classification": "primary",
             "identifier": "2027",
             "name": "2027 Regular Session",
-            # UNCONFIRMED start and end (see SESSION_2027_START above)
+            # start confirmed; end an UNCONFIRMED placeholder (see the dates note above SESSION_2027_START)
             "start_date": SESSION_2027_START,
-            "end_date": "2027-05-01",
-            "active": SESSION_2027_STARTED,
+            "end_date": "2027-05-31",
+            "active": True,
         },
     ]
     ignored_scraped_sessions = [

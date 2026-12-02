@@ -13,6 +13,12 @@ import scrapelib
 from classify_motion import classify_motion
 from .actions import Categorizer
 
+# OPEN-1118: a bill link with an empty id is skipped with a warning (OPEN-1117). Past this
+# share of the bills read, the run fails loudly at the end: one odd link in a few dozen is
+# noise, more than one in ten means the site's layout changed and a "successful" run would
+# be missing bills.
+MAX_SKIPPED_BILL_SHARE = 0.10
+
 
 def vote_classification(motion):
     """What a roll call decides. Passage from the wv block of config/motion_classification.yaml (OPEN-1063);
@@ -64,15 +70,53 @@ class WVBillScraper(Scraper):
             session_type = "RS"
         return (year, session_type)
 
-    def scrape(self, chamber=None, session=None):
-        self.senate_president = next(
-            s.get("extras", {}).get("senate_president")
-            for s in self.jurisdiction.legislative_sessions
-            if s["identifier"] == session
+    def _senate_president(self, session):
+        # A bare next() here raised StopIteration when the session was not in
+        # the jurisdiction's list; inside the scrape() generator that becomes
+        # RuntimeError (PEP 479) and kills the run. The name is only used to
+        # label 3-column Senate votes, so an unknown session just has none.
+        for s in self.jurisdiction.legislative_sessions:
+            if s["identifier"] == session:
+                return s.get("extras", {}).get("senate_president")
+        self.warning(
+            "Session %s is not in the jurisdiction's session list; "
+            "no senate president name will be applied to votes" % session
         )
+        return None
+
+    # Bills read and bills skipped for an empty id; reset at the start of every
+    # scrape(). A skipped bill is the only way a read bill gives no output, so
+    # "everything skipped" is already the over-the-limit case (100%).
+    bills_read = 0
+    bills_skipped = 0
+
+    def scrape(self, chamber=None, session=None):
+        self.bills_read = 0
+        self.bills_skipped = 0
+        self.senate_president = self._senate_president(session)
         chambers = [chamber] if chamber is not None else ["upper", "lower"]
         for chamber in chambers:
             yield from self.scrape_chamber(chamber, session)
+        # After the loops, so every bill that was read has already been yielded.
+        self.check_skipped_bills()
+
+    def check_skipped_bills(self):
+        """Fail loudly when too large a share of the bill links was skipped."""
+        if self.bills_skipped:
+            self.warning(
+                f"WV skipped {self.bills_skipped} of {self.bills_read} bills "
+                "with an empty id"
+            )
+        if not self.bills_read:
+            return
+        share = self.bills_skipped / self.bills_read
+        if share > MAX_SKIPPED_BILL_SHARE:
+            raise RuntimeError(
+                f"WV skipped {self.bills_skipped} of {self.bills_read} bills "
+                f"({share:.0%}), over the {MAX_SKIPPED_BILL_SHARE:.0%} limit: the "
+                "wvlegislature.gov page layout has probably changed. The bills that "
+                "were read are still written, but this run is not complete."
+            )
 
     def scrape_chamber(self, chamber, session):
         if chamber == "lower":
@@ -149,11 +193,16 @@ class WVBillScraper(Scraper):
         strip_sponsors=re.compile(r"\s*\(.{,50}\)\s*").sub,
     ):
 
+        self.bills_read += 1
         html = self.get(url).text
 
         page = lxml.html.fromstring(html)
         page.make_links_absolute(url)
 
+        if not bill_id.split():
+            self.bills_skipped += 1
+            self.warning("Empty bill id on %s, skipping" % url)
+            return
         bill_type = self.bill_types[bill_id.split()[0][1:]]
 
         bill = Bill(
@@ -508,7 +557,11 @@ class WVBillScraper(Scraper):
             '//a[contains(@class,"billbundle") and contains(text(),"adopted")]'
         ):
             version_name = row.xpath("string(.)").strip()
-            version_url = row.xpath("@href")[0]
+            hrefs = row.xpath("@href")
+            if not hrefs:
+                self.warning("Amendment link without an href on %s" % bill.identifier)
+                continue
+            version_url = hrefs[0]
             version_url = version_url.replace(" ", "%20")
             bill.add_version_link(
                 version_name, version_url, media_type="text/html", on_duplicate="ignore"

@@ -5,6 +5,7 @@ import re
 
 import lxml.html
 
+from openstates.exceptions import EmptyScrape
 from openstates.scrape import Scraper, Bill, VoteEvent
 from .actions import Categorizer
 import scrapelib
@@ -125,12 +126,47 @@ class WYBillScraper(Scraper, LXMLMixin):
     chamber_abbrev_map = {"H": "lower", "S": "upper"}
     is_special = False
 
-    def scrape(self, chamber=None, session=None):
+    # OPEN-1188: the runners append start=<watermark> on every run after the first. The bill list this scraper already
+    # reads gives each bill's lastActionDate (a day, no time), so a run given start= reads only the bills whose last
+    # action is on or after the day before start= (the day before, because start= is UTC and the list's days are not).
+    def scrape(self, chamber=None, session=None, start=None):
         chambers = [chamber] if chamber is not None else ["upper", "lower"]
+        cutoff = self.start_cutoff(start)
+        counts = {"listed": 0, "selected": 0}
         for chamber in chambers:
-            yield from self.scrape_chamber(chamber, session)
+            yield from self.scrape_chamber(chamber, session, cutoff, counts)
+        # nothing changed since the watermark is a real answer, not a broken scrape
+        if cutoff and counts["listed"] and not counts["selected"]:
+            self.info("WY OPEN-1188: no bill has a last action since %s", cutoff)
+            raise EmptyScrape
 
-    def scrape_chamber(self, chamber, session):
+    def start_cutoff(self, start):
+        """The first day whose bills an incremental run reads, or None (a full walk) without start= or when it
+        is not a date."""
+        if not start:
+            return None
+        try:
+            return datetime.datetime.strptime(
+                start[:19], "%Y-%m-%dT%H:%M:%S"
+            ).date() - datetime.timedelta(days=1)
+        except ValueError:
+            self.warning("WY OPEN-1188: invalid start=%r, doing a full walk", start)
+            return None
+
+    @staticmethod
+    def changed_since(bill_json, cutoff):
+        """False only for a bill whose lastActionDate is a day before `cutoff`; a bill with no (or an unreadable)
+        date is read, as a bill we cannot place in time must not be skipped."""
+        try:
+            last = datetime.datetime.strptime(
+                bill_json["lastActionDate"][:10], "%Y-%m-%d"
+            ).date()
+        except (KeyError, TypeError, ValueError):
+            return True
+        return last >= cutoff
+
+    def scrape_chamber(self, chamber, session, cutoff=None, counts=None):
+        counts = {"listed": 0, "selected": 0} if counts is None else counts
         chamber_abbrev = {"upper": "S", "lower": "H"}[chamber]
 
         # pull the current session's details to tell if it's a special
@@ -159,6 +195,10 @@ class WYBillScraper(Scraper, LXMLMixin):
 
         for bill_json in bill_list:
             if bill_json["billType"][0] == chamber_abbrev:
+                counts["listed"] += 1
+                if cutoff and not self.changed_since(bill_json, cutoff):
+                    continue
+                counts["selected"] += 1
                 yield from self.scrape_bill(bill_json["billNum"], session)
 
     def scrape_bill(self, bill_num, session):

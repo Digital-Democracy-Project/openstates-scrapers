@@ -3,6 +3,7 @@ import datetime as dt
 from collections import defaultdict
 
 import pytz
+import requests
 
 import lxml.html
 
@@ -50,6 +51,18 @@ extended_type_map = {
     "PET": "petition,",
 }
 
+# OPEN-1040: a per-bill page that answers 403 or drops the connection (prod probe 11-30, lsr=1166)
+# costs that bill, not the run. Past this share of skipped bills the run fails loudly.
+# 10% is the line: one bad page in a few dozen is the site's noise, more than one in ten
+# means the site is refusing us (a block), and a "successful" run would be missing bills.
+MAX_SKIPPED_BILL_SHARE = 0.10
+
+# OPEN-1116: the shared client retries each failing request 3 times (10, 20, 40 s: about 70 s),
+# so a site that refuses everything after its first 403 would take ~70 s per bill over 1,000+
+# bills and the task would time out before the end-of-run check above is ever reached.
+# This many skipped bills IN A ROW (a bill that succeeds resets the count) stops the run at once.
+MAX_CONSECUTIVE_SKIPPED_BILLS = 5
+
 VERSION_URL = "https://gc.nh.gov/legislation/%s/%s.html"
 AMENDMENT_URL = "https://gc.nh.gov/legislation/amendments/%s.html"
 
@@ -78,9 +91,65 @@ class NHBillScraper(Scraper):
         if time_est.hour > 6 and time_est.hour < 21:
             self.warning("NH bans scraping between 6am and 9pm. This may fail.")
 
+        self.bill_fetch_attempts = 0
+        self.skipped_bills = []
+        self.consecutive_skips = 0
+        self.last_skip_error = None
+        self.abort_error = None
+
         chambers = [chamber] if chamber else ["upper", "lower"]
         for chamber in chambers:
-            yield from self.scrape_chamber(chamber, session, scrape_from_web)
+            try:
+                yield from self.scrape_chamber(chamber, session, scrape_from_web)
+            except Exception as e:
+                # the bulk-file steps after the abort are not per-bill, but if the site is
+                # refusing us one of them can fail too: the clear abort error must win
+                if self.abort_error:
+                    raise self.abort_error from e
+                raise
+            # the bills read before the abort were yielded just above; now stop
+            if self.abort_error:
+                raise self.abort_error
+
+        self.check_skipped_bills()
+
+    def skip_bill(self, bill_id, error):
+        """Log the bill id and count it; the caller drops the bill and goes on."""
+        self.skipped_bills.append(bill_id)
+        self.consecutive_skips += 1
+        self.last_skip_error = error
+        self.warning(f"Skipping bill {bill_id}: its page fetch failed: {error!r}")
+        if self.consecutive_skips >= MAX_CONSECUTIVE_SKIPPED_BILLS:
+            last = self.skipped_bills[-MAX_CONSECUTIVE_SKIPPED_BILLS:]
+            self.abort_error = RuntimeError(
+                f"NH stopped after {self.consecutive_skips} bills in a row were skipped "
+                f"({', '.join(last)}); {len(self.skipped_bills)} skipped of "
+                f"{self.bill_fetch_attempts} fetched so far. Last error: "
+                f"{self.last_skip_error!r}. gc.nh.gov is refusing or dropping our requests; "
+                "the remaining bills were not requested. The bills that were read are still "
+                "written, but this run is not complete."
+            )
+
+    def bill_fetch_ok(self):
+        """A bill's page came back: the run of consecutive skips is over."""
+        self.consecutive_skips = 0
+
+    def check_skipped_bills(self):
+        """Report the count; fail loudly if too large a share of bills was skipped."""
+        if not self.skipped_bills:
+            return
+        share = len(self.skipped_bills) / max(self.bill_fetch_attempts, 1)
+        self.warning(
+            f"NH skipped {len(self.skipped_bills)} of {self.bill_fetch_attempts} bills "
+            f"({share:.0%}) after a failed page fetch: {', '.join(self.skipped_bills)}"
+        )
+        if share > MAX_SKIPPED_BILL_SHARE:
+            raise RuntimeError(
+                f"NH skipped {len(self.skipped_bills)} of {self.bill_fetch_attempts} bills "
+                f"({share:.0%}), over the {MAX_SKIPPED_BILL_SHARE:.0%} limit: gc.nh.gov is "
+                "refusing or dropping our requests. The bills that were read are still "
+                "written, but this run is not complete."
+            )
 
     def get_bill_page(self, version_id):
         """
@@ -284,7 +353,16 @@ class NHBillScraper(Scraper):
             if lsr not in self.versions_by_lsr:
                 # Try to get the bill versions from the bill page
                 # since no version was found in the bulk data (for unknown reason)
-                self.scrape_versions_from_docket(bills[lsr], lsr, session)
+                self.bill_fetch_attempts += 1
+                try:
+                    self.scrape_versions_from_docket(bills[lsr], lsr, session)
+                except requests.exceptions.RequestException as e:
+                    self.skip_bill(bill_id, e)
+                    del bills[lsr]
+                    if self.abort_error:
+                        break
+                    continue
+                self.bill_fetch_ok()
 
             if lsr in self.versions_by_lsr:
                 version_id = self.versions_by_lsr[lsr]
@@ -468,24 +546,21 @@ class NHBillScraper(Scraper):
                     # The bulk-data legislators.txt was removed from NH's
                     # /dynamicdatadump/ index in 2026, so the per-bill HTML
                     # page is currently the only reliable sponsor source.
-                    if lsr in self.versions_by_lsr:
-                        version_id = self.versions_by_lsr[lsr]
-                        self.add_source(self.bills[lsr], version_id)
-                        bill_page = self.get_bill_page(version_id)
-                        self.scrape_versions_from_web_2026(self.bills[lsr], bill_page)
-                        self.scrape_sponsors_from_bill_page(self.bills[lsr], bill_page)
+                    self.bill_fetch_attempts += 1
+                    try:
+                        self.enrich_bill(lsr, bill_id, session)
+                    except requests.exceptions.RequestException as e:
+                        # a 403 or a dropped connection on this bill's page (the shared
+                        # client has already retried): drop the bill so the vote, sponsor
+                        # and action loops below pass over it, and go on
+                        self.skip_bill(bill_id, e)
+                        del self.bills[lsr]
+                        self.bills_by_id.pop(bill_id, None)
+                        if self.abort_error:
+                            # stop asking: the bills read so far are yielded below
+                            break
                     else:
-                        self.warning(
-                            f"Missing version_id for {bill_id}, can't build bill page"
-                        )
-                        self.bills[lsr].add_source(
-                            "https://gc.nh.gov/bill_Status/advanced.aspx"
-                        )
-                        # Bill's LSR is missing from the bulk-data dump (e.g. a
-                        # carryover bill from a prior session year) — fall back
-                        # to the docket page, which can be queried by LSR + session
-                        # year directly, to still capture version/document links.
-                        self.scrape_versions_from_docket(self.bills[lsr], lsr, session)
+                        self.bill_fetch_ok()
 
         # load legislators
         self.legislators = {}
@@ -609,6 +684,22 @@ class NHBillScraper(Scraper):
         # save all bills
         for bill in self.bills:
             yield self.bills[bill]
+
+    def enrich_bill(self, lsr, bill_id, session):
+        if lsr in self.versions_by_lsr:
+            version_id = self.versions_by_lsr[lsr]
+            self.add_source(self.bills[lsr], version_id)
+            bill_page = self.get_bill_page(version_id)
+            self.scrape_versions_from_web_2026(self.bills[lsr], bill_page)
+            self.scrape_sponsors_from_bill_page(self.bills[lsr], bill_page)
+        else:
+            self.warning(f"Missing version_id for {bill_id}, can't build bill page")
+            self.bills[lsr].add_source("https://gc.nh.gov/bill_Status/advanced.aspx")
+            # Bill's LSR is missing from the bulk-data dump (e.g. a
+            # carryover bill from a prior session year) — fall back
+            # to the docket page, which can be queried by LSR + session
+            # year directly, to still capture version/document links.
+            self.scrape_versions_from_docket(self.bills[lsr], lsr, session)
 
     def add_source(self, bill: Bill, id: str):
         bill_url = f"https://gc.nh.gov/bill_Status/billinfo.aspx?id={id}&inflect=2"

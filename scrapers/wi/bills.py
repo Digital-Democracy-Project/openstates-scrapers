@@ -1,4 +1,5 @@
 import re
+import time
 import pytz
 import datetime
 from collections import defaultdict
@@ -21,12 +22,46 @@ motion_classifiers = {
 
 TIMEZONE = pytz.timezone("US/Central")
 
+# OPEN-1111: docs.legis.wisconsin.gov answered HTTP 429 after about 260 requests in a few minutes, at the 30 a minute of
+# OPEN-1035 too (prod report f65bd8d: first 429 after 264 requests, 4 min 10 s), so the limit looks like a total in a
+# window, not only a rate. Ramon chose fewer requests plus longer pauses: the per-bill fiscal-estimate pages are no longer
+# fetched (see scrape_bill_history), and every PAUSE_EVERY_REQUESTS requests the scraper waits PAUSE_SECONDS. Both numbers
+# are ESTIMATES (the window is not measured); a probe at this plan, stopped at the first 429, is what settles them.
+PAUSE_EVERY_REQUESTS = 50
+PAUSE_SECONDS = 60
+# OPEN-1191: the site's vote pages (/document/votes/..., a 302 to /<year>/related/votes/...) answered 429 on the first try in three
+# cloud runs with requests 1 to 2 s apart, and 200 in two runs that fetched them 8 to 10 s apart (prod notes 967e6fb, ca7bfb6): the
+# spacing between vote pages matters, not the total. Each vote page waits until this many seconds have passed since the previous one
+# began; bill and index pages keep the state's 30 a minute. The 10 is the largest gap seen to work, an ESTIMATE, not the site's number.
+VOTE_PAGE_GAP_SECONDS = 10
+
 
 class WIBillScraper(Scraper):
-    subjects = defaultdict(list)
+    subjects = {}
     categorizer = Categorizer()
+    _requests_made = 0
+    _sleep = staticmethod(time.sleep)  # the tests hand in a recorder
+    _clock = staticmethod(time.monotonic)  # and a clock
+    _last_vote_page = None
+
+    def get(self, *args, **kwargs):
+        """Every page of this scraper goes through here: a long pause after each PAUSE_EVERY_REQUESTS (OPEN-1111)."""
+        if self._requests_made and self._requests_made % PAUSE_EVERY_REQUESTS == 0:
+            self._sleep(PAUSE_SECONDS)
+        self._requests_made += 1
+        return super().get(*args, **kwargs)
+
+    def get_vote_page(self, url):
+        """A vote page waits until VOTE_PAGE_GAP_SECONDS have passed since the previous vote page began (OPEN-1191)."""
+        if self._last_vote_page is not None:
+            wait = VOTE_PAGE_GAP_SECONDS - (self._clock() - self._last_vote_page)
+            if wait > 0:
+                self._sleep(wait)
+        self._last_vote_page = self._clock()
+        return self.get(url)
 
     def scrape_subjects(self, year, site_id):
+        subjects = defaultdict(list)
         last_url = None
         next_url = (
             f"https://docs.legis.wisconsin.gov/{year}/related/subject_index/index"
@@ -47,31 +82,36 @@ class WIBillScraper(Scraper):
             # get the 'Down' url
             next_url = doc.xpath('//a[text()="Down"]/@href')[0]
 
-            # slug is upper case in links for special sessions
-            if site_id != "reg":
-                site_id = site_id.upper()
-            a_path = "/document/session/%s/%s/" % (year, site_id)
+            # slug is upper case in links, including "REG"
+            a_path = "/document/session/%s/%s/" % (year, site_id.upper())
 
             # find all bill links to bills in this session
             for bill_a in doc.xpath('//a[contains(@href, "%s")]' % a_path):
                 bill_id = bill_a.text_content().split()[-1]
 
-                # subject is in the immediately preceding span
+                # subject is the first text of the nearest preceding subject div
                 preceding_subject = bill_a.xpath(
-                    './preceding::div[contains(@class,"qsSubject")]/text()'
+                    './preceding::div[contains(@class,"qsSubject")][1]/text()'
                 )
                 # there wasn't a subject get the one from end of the prior page
                 if not preceding_subject:
-                    preceding_subject = last_subject[0]
+                    preceding_subject = last_subject
                 else:
-                    preceding_subject = preceding_subject[-1]
-                preceding_subject = preceding_subject.replace("\xe2\x80\x94", "")
-                self.subjects[bill_id].append(preceding_subject)
+                    preceding_subject = preceding_subject[0]
+                # "Road, see also <links>" still lists its own bills under "Road"
+                preceding_subject = re.sub(
+                    r",\s*see\b.*$", "", preceding_subject.strip()
+                )
+                subjects[bill_id].append(preceding_subject)
 
             # last subject on the page, in case we get a bill_id on next page
-            last_subject_div = doc.xpath('//div[contains(@class,"qsSubject")]/text()')
+            last_subject_div = doc.xpath(
+                '(//div[contains(@class,"qsSubject")])[last()]/text()'
+            )
             if last_subject_div:
                 last_subject = last_subject_div[0]
+
+        return subjects
 
     def scrape(self, chamber=None, session=None):
         chambers = [chamber] if chamber is not None else ["upper", "lower"]
@@ -85,8 +125,10 @@ class WIBillScraper(Scraper):
         site_id = SESSION_SITE_IDS.get(session, "reg")
         chamber_slug = {"upper": "sen", "lower": "asm"}[chamber]
 
-        if not self.subjects:
-            self.scrape_subjects(year, site_id)
+        # OPEN-1111 (Ramon, 2026-12-01: "let's try without the subject tags"): the subject index is not walked. Its pages
+        # (259 requests of the first 265 in the Mac test run) used up the site's budget of about 260 requests a run before
+        # the first bill's votes were read, so no Wisconsin bill carries subject tags. scrape_subjects stays as upstream
+        # has it (OPEN-1180, upstream #5930/#6040) for a later run that can afford it.
 
         types = ("bill", "joint_resolution", "resolution")
 
@@ -134,7 +176,6 @@ class WIBillScraper(Scraper):
                 chamber=chamber,
                 classification=bill_type,
             )
-            bill.subject = list(set(self.subjects[bill_id]))
             yield from self.scrape_bill_history(bill, bill_url, chamber)
 
             yield bill
@@ -179,10 +220,11 @@ class WIBillScraper(Scraper):
 
             elif a.text in (
                 "Amendments",
-                "Fiscal Estimates",
-                "Fiscal Estimates and Reports",
                 "Record of Committee Proceedings",
             ):
+                # OPEN-1111: the "Fiscal Estimates" pages (/related/fe/<bill>, where the first 429 came) are not fetched
+                # any more: one request fewer per bill with one. They fall to the last branch below, which keeps the
+                # page itself as the bill's document link instead of one link per fiscal-estimate file.
                 extra_doc_url = a.get("href")
                 extra_doc = lxml.html.fromstring(self.get(extra_doc_url).text)
                 extra_doc.make_links_absolute(extra_doc_url)
@@ -209,22 +251,19 @@ class WIBillScraper(Scraper):
             attrs = self.categorizer.categorize(action)
             atype = attrs["classification"]
 
-            kwargs = {}
-            if "referral-committee" in (atype or ""):
-                kwargs["related_entities"] = [
-                    {
-                        "entity_type": "committee",
-                        "name": re.sub(
-                            "R(ead (first time )?and r)?eferred to committee",
-                            "",
-                            action,
-                        ),
-                    }
-                ]
-
-            bill.add_action(
+            act = bill.add_action(
                 action, TIMEZONE.localize(date), chamber=actor, classification=atype
             )
+            committee = re.search(
+                r"referred to (joint (?:survey )?)?committee on (.+?)( pursuant to .*)?$",
+                action,
+                re.I,
+            )
+            if committee:
+                joint, name, _ = committee.groups()
+                if joint:
+                    name = f"{joint.title()}Committee on {name}"
+                act.add_related_entity(name, "organization")
 
             # Amendment links, only on passage
             if atype is not None and "amendment-passage" in atype:
@@ -235,11 +274,14 @@ class WIBillScraper(Scraper):
                     amd_link = amd_link_elems[0]
                     version_name = amd_link.text_content()
                     version_url = amd_link.get("href")
+                    # substitute amendments are full bill text
+                    classification = "" if "Substitute" in version_name else "amendment"
                     bill.add_version_link(
                         version_name,
                         version_url,
                         media_type="text/html",
                         on_duplicate="ignore",
+                        classification=classification,
                     )
                     pdf_url = "{}.pdf".format(version_url)
                     bill.add_version_link(
@@ -247,6 +289,7 @@ class WIBillScraper(Scraper):
                         pdf_url,
                         media_type="application/pdf",
                         on_duplicate="ignore",
+                        classification=classification,
                     )
 
             # if this is a vote, add a Vote to the bill
@@ -268,8 +311,8 @@ class WIBillScraper(Scraper):
 
         for line in lines:
             match = re.match(
-                "(Introduced|Cosponsored) by (?:joint )?(Senator|Representative|committee|Joint Legislative Council|Law Revision Committee)s?(.*)",  # noqa
-                line,
+                "(Introduced|[Cc]osponsored) by (?:joint )?(Senator|Representative|committee|Joint Legislative Council|Law Revision Committee)s?(.*)",  # noqa
+                line.strip(),
             )
             if not match:
                 # So far, the only one that doesn't match is
@@ -289,7 +332,7 @@ class WIBillScraper(Scraper):
 
             if type == "Introduced":
                 sponsor_type = "primary"
-            elif type == "Cosponsored":
+            else:
                 sponsor_type = "cosponsor"
 
             entity_type = "person"
@@ -353,11 +396,22 @@ class WIBillScraper(Scraper):
 
         return v
 
+    def vote_page_missing(self, url, exc):
+        """OPEN-1189: only a page the site says is not there (404) is a roll call without names. Any other refusal
+        (429 after scrapelib's retries, a 5xx) is raised, so a rate limit is not stored as a vote with no voters."""
+        status = getattr(getattr(exc, "response", None), "status_code", None)
+        if status != 404:
+            raise ValueError(
+                "Vote page %s was refused (HTTP %s), not stored without its names"
+                % (url, status)
+            ) from exc
+        self.warning("No Votes found for %s" % url)
+
     def add_senate_votes(self, vote, url):
         try:
-            html = self.get(url).text
-        except scrapelib.HTTPError:
-            self.warning("No Senate Votes found for %s" % url)
+            html = self.get_vote_page(url).text
+        except scrapelib.HTTPError as exc:
+            self.vote_page_missing(url, exc)
             return
 
         doc = lxml.html.fromstring(html)
@@ -394,9 +448,9 @@ class WIBillScraper(Scraper):
 
     def add_house_votes(self, vote, url):
         try:
-            html = self.get(url).content
-        except scrapelib.HTTPError:
-            self.warning("No House Votes found for %s" % url)
+            html = self.get_vote_page(url).content
+        except scrapelib.HTTPError as exc:
+            self.vote_page_missing(url, exc)
             return
 
         doc = lxml.html.fromstring(html)
@@ -412,11 +466,16 @@ class WIBillScraper(Scraper):
         vote.set_count("no", int(vote_counts[0][1]))
         vote.set_count("not voting", int(vote_counts[0][2]))
 
+        # the roll lists the Speaker as "SPEAKER"; the header names them ("Speaker Vos")
+        speaker = doc.xpath('string(//strong[starts-with(., "Speaker ")])')[8:]
+
         yes_names_count = 0
         no_names_count = 0
 
         for td in doc.xpath("//tbody/tr/td[4]"):
             name = td.text_content()
+            if name == "SPEAKER" and speaker:
+                name = speaker.upper()
             for vote_td in td.xpath("./preceding-sibling::td"):
                 if vote_td.text_content() == "Y":
                     vote.vote("yes", name)

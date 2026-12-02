@@ -1,0 +1,137 @@
+"""OPEN-1162: California's roll calls are labelled by the "ca" block of scrapers/config/motion_classification.yaml.
+
+tests/fixtures/ca_open1162/motion_texts.json is the prod agent's read of the v112 probe (dev-probe-ca-20261201-v112: 47 vote
+events, 28 distinct texts, 2026-12-01; note 8278ffc): each motion text as stored, chamber, the label the scraper stored
+before this change and the number of roll calls. Counts only. Ramon, 2026-12-01: a concurrence vote is not passage; only
+the floor third-reading vote of each house is.
+"""
+import json
+import os
+import re
+import sys
+
+import pytest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scrapers"))
+
+from classify_motion import _config, classify_motion  # noqa: E402
+
+HERE = os.path.dirname(__file__)
+with open(os.path.join(HERE, "fixtures", "ca_open1162", "motion_texts.json")) as fh:
+    SAMPLE = json.load(fh)
+
+
+def is_floor_third_reading(text):
+    """What the legislature's words say, written independently of the rule: the floor's third-reading vote."""
+    t = text.lower()
+    return bool(re.search(r"\b(third|3rd) reading\b", t)) and "concurrence" not in t
+
+
+def test_the_sample_is_the_probe_read():
+    assert len(SAMPLE) == 28
+    assert sum(r["events"] for r in SAMPLE) == 47
+
+
+@pytest.mark.parametrize("row", SAMPLE, ids=[r["motion_text"][:60] for r in SAMPLE])
+def test_every_real_text_gets_the_label_its_words_call_for(row):
+    expected = ["passage"] if is_floor_third_reading(row["motion_text"]) else []
+    assert classify_motion("ca", row["motion_text"]) == expected
+
+
+def test_no_committee_do_pass_is_labelled_passage():
+    rows = [r for r in SAMPLE if r["motion_text"].lower().startswith("do pass")]
+    assert len(rows) == 14
+    assert all(classify_motion("ca", r["motion_text"]) == [] for r in rows)
+
+
+def test_each_third_reading_vote_of_each_house_is_passage():
+    rows = [
+        r
+        for r in SAMPLE
+        if "reading" in r["motion_text"].lower()
+        and "concurrence" not in r["motion_text"].lower()
+    ]
+    assert {r["chamber"] for r in rows} == {"upper", "lower"}
+    assert len(rows) == 8 and all(
+        classify_motion("ca", r["motion_text"]) == ["passage"] for r in rows
+    )
+
+
+def test_concurrence_is_not_passage():
+    rows = [r for r in SAMPLE if "concurrence" in r["motion_text"].lower()]
+    assert len(rows) == 3
+    assert all(classify_motion("ca", r["motion_text"]) == [] for r in rows)
+    # even when the wording carries a reading (a concurrence is the other house's amendments, never the vote on the bill)
+    assert (
+        classify_motion(
+            "ca",
+            "Unfinished Business SB1 Third Reading Concurrence in Senate Amendments",
+        )
+        == []
+    )
+    assert classify_motion("ca", "Concurrence in Assembly Amendments") == []
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "DO PASS",
+        "Do Pass as amended",
+        "do pass.",
+        "Do Pass, but first be re-referred to the Committee on [X]",
+    ],
+)
+def test_do_pass_is_not_passage_whatever_its_case(text):
+    assert classify_motion("ca", text) == []
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "3rd Reading",
+        "3RD READING",
+        "Third Reading",
+        "AB 12 Smith Third Reading By Jones",
+        "3rd Reading (Urgency Clause)",
+    ],
+)
+def test_third_reading_is_passage_whatever_its_case_or_prefix(text):
+    assert classify_motion("ca", text) == ["passage"]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "",
+        "Be ordered to second reading",
+        "Consent Calendar 2nd",
+        "Reconsideration.",
+        "Placed on suspense file",
+        "Some wording not yet seen",
+    ],
+)
+def test_other_and_unseen_wordings_stay_unlabelled(text):
+    assert classify_motion("ca", text) == []
+
+
+def test_the_scraper_uses_the_rules_and_keeps_no_text_test_of_its_own():
+    src = open(os.path.join(HERE, "..", "scrapers", "ca", "bills.py")).read()
+    assert src.count('classify_motion("ca", motion)') == 2
+    assert '"Do Pass" in motion' not in src
+    assert '"Third Reading" in motion' not in src
+
+
+def test_each_excluded_text_is_excluded_by_a_named_rule_not_by_chance():
+    """The reason, not only the empty label: every non-passage sample text matches a not_passage line of the block."""
+    patterns = _config["jurisdictions"]["ca"]["not_passage"]
+    for row in SAMPLE:
+        if is_floor_third_reading(row["motion_text"]):
+            continue
+        t = row["motion_text"].lower()
+        assert any(re.search(p, t) for p in patterns), row["motion_text"]
+
+
+def test_a_concurrent_resolution_is_not_taken_for_a_concurrence_vote():
+    assert classify_motion("ca", "SCR 5 Smith Concurrent Resolution Third Reading") == [
+        "passage"
+    ]

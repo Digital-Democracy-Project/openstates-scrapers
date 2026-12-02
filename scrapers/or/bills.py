@@ -4,8 +4,9 @@ import re
 
 from dateutil import parser
 
+from openstates.exceptions import EmptyScrape
 from openstates.scrape import Scraper, Bill
-from .apiclient import OregonLegislatorODataClient
+from .apiclient import OregonLegislatorODataClient, changed_filter
 from .utils import index_legislators, get_timezone, url_fix, SESSION_KEYS
 
 logger = logging.getLogger("openstates")
@@ -65,15 +66,44 @@ class ORBillScraper(Scraper):
         (r".*Read\. .* Adopted.*", ["passage"]),
     )
 
-    def scrape(self, session=None):
+    # OPEN-1188: the runners append start=<watermark> on every run after the first. A run given it asks the API only for
+    # the measures with anything new since a day before it (the day before, because start= is UTC and the API's times are
+    # Oregon's); a run without it, or with a start= that is not a date, reads every measure as before. The votes come
+    # from the separate votes scraper, which the collector never hands start=.
+    def scrape(self, session=None, start=None):
         self.api_client = OregonLegislatorODataClient(self)
-        yield from self.scrape_bills(session)
+        yield from self.scrape_bills(session, self.start_cutoff(start))
 
-    def scrape_bills(self, session):
+    def start_cutoff(self, start):
+        """The time a changed-since run reaches back to, or None (a full walk) without start= or when it is not a
+        date."""
+        if not start:
+            return None
+        try:
+            return datetime.datetime.strptime(
+                start[:19], "%Y-%m-%dT%H:%M:%S"
+            ) - datetime.timedelta(days=1)
+        except ValueError:
+            self.warning("OR OPEN-1188: invalid start=%r, doing a full walk", start)
+            return None
+
+    def scrape_bills(self, session, cutoff=None):
         session_key = SESSION_KEYS[session]
-        measures_response = self.api_client.get(
-            "measures", page=500, session=session_key
-        )
+        if cutoff:
+            measures_response = self.api_client.get(
+                "measures_changed",
+                page=500,
+                session=session_key,
+                changed=changed_filter(cutoff),
+            )
+            # nothing new since the watermark is a real answer, not a broken scrape
+            if not measures_response:
+                self.info("OR OPEN-1188: no measure changed since %s", cutoff)
+                raise EmptyScrape
+        else:
+            measures_response = self.api_client.get(
+                "measures", page=500, session=session_key
+            )
 
         legislators = index_legislators(self, session_key)
 

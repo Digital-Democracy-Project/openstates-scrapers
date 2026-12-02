@@ -3,6 +3,8 @@ import datetime
 
 import lxml.html
 
+from classify_motion import classify_motion
+from openstates.exceptions import EmptyScrape
 from openstates.scrape import Scraper, Bill, VoteEvent
 from . import actions
 
@@ -11,9 +13,137 @@ SPONSOR_CHAMBER_MAP = {
     "SENATOR": "upper",
 }
 
+# OPEN-986: the House and Senate journal pages the action lines link to name the voters. Each roll call is one bold
+# header, "YEAS: 23 NAYS: 17 EXCUSED: 0 ABSENT: 0", then running text "Yeas: Name, Name, ..." and "Nays: ..." (and
+# "Excused:" / "Absent:" when there are any): member LAST NAMES only, comma separated, wrapping across lines, and the
+# journal's narrative follows the last name with no separating tag. A page can hold several roll calls.
+ROLL_CALL_HEADER = re.compile(
+    r"YEAS:\s*(\d+)\s+NAYS:\s*(\d+)\s+EXCUSED:\s*(\d+)\s+ABSENT:\s*(\d+)"
+)
+ROLL_CALL_LABELS = (
+    ("Yeas", "yes"),
+    ("Nays", "no"),
+    ("Excused", "excused"),
+    ("Absent", "absent"),
+)
+# the first word of the text after the last name of a roll call is narrative, not part of the name; a particle
+# ("St. Clair", "Van Dyke") is part of the name
+LAST_NAME = re.compile(
+    r"^(?:(?:St\.|Van|Von|De|Del|Di|Da|La|Le)\s+)?[A-Z][A-Za-z'\u2019.\-]*"
+)
+# A page break inside a list (OPEN-986 follow-up, the 100-bill sample): the journal prints the page header "2025-03-10  House Journal  Page 0319"
+# in the middle of the running text, between two names or inside one ("St." and "Clair"). It is not part of any name.
+ANCHOR_MARK = "\u2063"  # an invisible separator that cannot occur in the journal's text
+# the header may have a named anchor inside it (`House Journal <a name='1017'></a>Page 1017`), which shows up as a mark
+JOURNAL_PAGE_HEADER = re.compile(
+    r"\d{4}-\d{2}-\d{2}[\s\u2063]+(?:House|Senate)[\s\u2063]+Journal[\s\u2063]+Page[\s\u2063]+\d+"
+)
+
+
+def _flatten(html):
+    """(text, [(anchor name, offset in text)]) of a journal page: its text on one line with the page headers taken out, and where each named
+    anchor (`<a name=AM1></a>`) sits in it. The anchors stay in the text as marks through the header removal and the whitespace collapse, and
+    their offsets are read from the finished string, so nothing that is removed or collapsed can move them."""
+    root = lxml.html.fromstring(html)
+    names = []
+    for element in root.iter("a"):
+        name = element.get("name") or element.get("id")
+        if name:
+            names.append(name)
+            # the mark goes at the start of the anchor, where it opens
+            element.text = ANCHOR_MARK + (element.text or "")
+    # the marks come out of text_content() in document order, so the n-th mark is the n-th name (an anchor with no text of its own too)
+    marked = root.text_content()
+    # a header is taken out, replaced by one space; an anchor inside it is kept (as a mark) so the count of marks stays that of the names
+    marked = JOURNAL_PAGE_HEADER.sub(
+        lambda m: " " + ANCHOR_MARK * m.group(0).count(ANCHOR_MARK) + " ", marked
+    )
+    marked = " ".join(marked.split())
+    text, anchors = [], []
+    for char in marked:
+        if char == ANCHOR_MARK:
+            anchors.append((names[len(anchors)], len(text)))
+        elif char == " " and (not text or text[-1] == " "):
+            continue  # a mark that sat between two spaces must not leave two
+        else:
+            text.append(char)
+    return "".join(text), anchors
+
+
+def parse_journal_roll_calls(html):
+    """Every roll call on a journal page, in page order: {"counts": {yes, no, excused, absent}, "voters": {option:
+    [last name, ...]} or None, "anchors": [names of the page's named anchors whose first roll call after them is this one]}.
+    `voters` is None when the names found do not add up to the header's numbers (a reader that guessed would put wrong names on a
+    legislator's record), so the caller keeps the counts only."""
+    text, anchors = _flatten(html)
+    headers = list(ROLL_CALL_HEADER.finditer(text))
+    calls = []
+    for i, header in enumerate(headers):
+        counts = dict(
+            zip(("yes", "no", "excused", "absent"), (int(n) for n in header.groups()))
+        )
+        end = headers[i + 1].start() if i + 1 < len(headers) else len(text)
+        calls.append(
+            {
+                "counts": counts,
+                "voters": _read_roll_call_names(text[header.end() : end], counts),
+                "anchors": [],
+            }
+        )
+    for name, offset in anchors:
+        for call, header in zip(calls, headers):
+            if header.start() >= offset:  # the first roll call at or after the anchor
+                call["anchors"].append(name)
+                break
+    return calls
+
+
+def _read_roll_call_names(segment, counts):
+    """The names after one header, or None when they do not match its numbers. The list of the last non-empty
+    option runs straight into the journal's narrative, so only the first `count` entries are taken and the last
+    is cut to its leading name."""
+    found = []  # (option, start of its label, end of its label)
+    position = 0
+    for label, option in ROLL_CALL_LABELS:
+        at = segment.find(label + ":", position)
+        if at < 0:
+            if counts[option]:
+                return None  # a list the header says is not empty is missing
+            continue
+        found.append((option, at, at + len(label) + 1))
+        position = at + len(label) + 1
+    last_with_names = max(
+        (i for i, (option, _, _) in enumerate(found) if counts[option]), default=None
+    )
+    voters = {}
+    for i, (option, _, name_start) in enumerate(found):
+        stop = found[i + 1][1] if i + 1 < len(found) else len(segment)
+        entries = [e.strip() for e in segment[name_start:stop].split(",") if e.strip()]
+        wanted = counts[option]
+        if i == last_with_names:
+            entries = entries[:wanted]
+            if entries:
+                match = LAST_NAME.match(entries[-1])
+                entries[-1] = match.group(0) if match else ""
+        elif i > (last_with_names if last_with_names is not None else -1):
+            entries = []  # only narrative follows the last list that has names
+        if len(entries) != wanted or not all(entries):
+            return None
+        voters[option] = entries
+    return voters
+
 
 class AKBillScraper(Scraper):
-    def scrape(self, chamber=None, session=None):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # journal page URL -> its roll calls, read once however many votes link to it
+        self._journal_pages = {}
+
+    # OPEN-1188: the runners append start=<watermark> on every run after the first. The bill list this scraper already
+    # reads gives each bill's Status Date (a day, MM/DD/YYYY), so a run given start= reads only the bills whose status
+    # date is on or after the day before start= (the day before, because start= is UTC and the list's days are not).
+    def scrape(self, chamber=None, session=None, start=None):
+        cutoff = self.start_cutoff(start)
         bill_types = {
             "B": "bill",
             "R": "resolution",
@@ -45,7 +175,12 @@ class AKBillScraper(Scraper):
                 )  # Search for the content between the last set of brackets
                 conference_committee_bills_list.append(bill_id)
 
+        listed = selected = 0
         for bill_link in doc.xpath("//tr//td[1]//nobr[1]//a[1]"):
+            listed += 1
+            if cutoff and not self.changed_since(bill_link, cutoff):
+                continue
+            selected += 1
             bill_abbr = bill_link.text
             if " " in bill_abbr:
                 bill_abbr = bill_abbr.split(" ")[0]
@@ -69,6 +204,37 @@ class AKBillScraper(Scraper):
             yield from self.scrape_bill(
                 chamber, session, bill_id, bill_type, bill_url, conference_committee
             )
+
+        # nothing changed since the watermark is a real answer, not a broken scrape
+        if cutoff and listed and not selected:
+            self.info("AK OPEN-1188: no bill has a status date since %s", cutoff)
+            raise EmptyScrape
+
+    def start_cutoff(self, start):
+        """The first day whose bills an incremental run reads, or None (a full walk) without start= or when it
+        is not a date."""
+        if not start:
+            return None
+        try:
+            return datetime.datetime.strptime(
+                start[:19], "%Y-%m-%dT%H:%M:%S"
+            ).date() - datetime.timedelta(days=1)
+        except ValueError:
+            self.warning("AK OPEN-1188: invalid start=%r, doing a full walk", start)
+            return None
+
+    @staticmethod
+    def changed_since(bill_link, cutoff):
+        """False only for a bill whose row's Status Date is a day before `cutoff`; a row with no (or an
+        unreadable) date is read, as a bill we cannot place in time must not be skipped."""
+        cells = bill_link.xpath("ancestor::tr[1]/td[contains(@class, 'col05')]")
+        try:
+            day = datetime.datetime.strptime(
+                cells[0].text_content().strip(), "%m/%d/%Y"
+            ).date()
+        except (IndexError, ValueError):
+            return True
+        return day >= cutoff
 
     def scrape_bill(
         self, chamber, session, bill_id, bill_type, url, conference_committee
@@ -252,9 +418,7 @@ class AKBillScraper(Scraper):
     def parse_vote(
         self, bill, journal_entry_number, action, act_chamber, act_date, url
     ):
-        # html = self.get(url).text
-        # doc = lxml.html.fromstring(html)
-        yes = no = other = 0
+        yes = no = excused = absent = 0
         result = ""
         vote_counts = action.split()
         for vote_count in vote_counts:
@@ -263,8 +427,11 @@ class AKBillScraper(Scraper):
                     yes = int(vote_count[1:])
                 elif "N" in vote_count:
                     no = int(vote_count[1:])
-                elif "E" in vote_count or "A" in vote_count:
-                    other += int(vote_count[1:])
+                elif "E" in vote_count:
+                    excused += int(vote_count[1:])
+                elif "A" in vote_count:
+                    absent += int(vote_count[1:])
+        other = excused + absent
 
         if "PASSED" in action:
             result = "pass"
@@ -279,7 +446,7 @@ class AKBillScraper(Scraper):
             chamber=act_chamber,
             motion_text=action + " #" + journal_entry_number,
             result=result,
-            classification="passage",
+            classification=classify_motion("ak", action),
         )
 
         vote.set_count("yes", yes)
@@ -287,4 +454,62 @@ class AKBillScraper(Scraper):
         vote.set_count("other", other)
         vote.add_source(url)
 
+        # OPEN-986: the journal page the action links to names the voters (last names only)
+        # Excused and absent members are recorded as "other", the one option the counts above use, so the named
+        # voters add up to the counts per option.
+        voters = self.journal_voters(url, yes, no, excused, absent)
+        if voters:
+            for option, names in voters.items():
+                for name in names:
+                    vote.vote(option if option in ("yes", "no") else "other", name)
+
         yield vote
+
+    def journal_voters(self, url, yes, no, excused, absent):
+        """{option: [last name, ...]} for the roll call on the journal page `url` whose numbers are this
+        action's, or None (the vote then keeps its counts only). Never raises: a page that cannot be read, has no
+        matching roll call, or whose names do not add up to its header is a warning, not a failed bill."""
+        page_url, _, fragment = url.partition(
+            "#"
+        )  # one GET per page however many actions point at it
+        try:
+            if page_url not in self._journal_pages:
+                self._journal_pages[page_url] = parse_journal_roll_calls(
+                    self.get(page_url).text
+                )
+            calls = self._journal_pages[page_url]
+        except Exception as e:  # a refused page (Cloudflare 52x), a timeout, markup lxml cannot read
+            self.warning("no journal page for the vote at %s: %s", url, e)
+            return None
+        wanted = {"yes": yes, "no": no, "excused": excused, "absent": absent}
+        matching = [call for call in calls if call["counts"] == wanted]
+        # A named anchor in the action's address ("#AM1": an amendment, offered at the anchor and voted on at the roll call after it) says
+        # which roll call it is, even when other roll calls on the page have the same tally. A number ("#1046") is the page's own anchor,
+        # which says nothing about which roll call: not used.
+        anchored = [
+            c
+            for c in calls
+            if fragment and not fragment.isdigit() and fragment in c["anchors"]
+        ]
+        if len(anchored) == 1:
+            matching = [c for c in anchored if c["counts"] == wanted]
+        if not matching:
+            self.warning(
+                "no roll call with the numbers %s on the journal page %s", wanted, url
+            )
+            return None
+        # Two roll calls with the same tally on one page cannot be told apart from the page, so the names of one
+        # would be a guess: unless both name the same voters, the vote keeps its counts only.
+        if any(call["voters"] != matching[0]["voters"] for call in matching):
+            self.warning(
+                "%s roll calls with the numbers %s on the journal page %s: not told apart",
+                len(matching),
+                wanted,
+                url,
+            )
+            return None
+        if matching[0]["voters"] is None:
+            self.warning(
+                "journal roll call at %s: names do not match the header %s", url, wanted
+            )
+        return matching[0]["voters"]

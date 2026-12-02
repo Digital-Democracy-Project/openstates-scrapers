@@ -10,6 +10,7 @@ from openstates.scrape import Scraper, Bill, VoteEvent
 from openstates.utils import convert_pdf
 import lxml.html
 import urllib
+from classify_motion import classify_motion
 
 # Workaround to prevent chunking error (thanks @showerst)
 #
@@ -63,6 +64,25 @@ def split_columns(pages):
                 name = line[start:end].strip()
                 if name:
                     yield name
+
+
+ACTION_CHAMBERS = {"Senate": "upper", "House": "lower", "": "legislature"}
+
+
+def action_chamber(cell_text, warn=None):
+    """
+    Map the chamber cell of a bill-history row to upper/lower/legislature.
+    The state writes the cell with surrounding spaces (" Senate "), so the text is
+    stripped (str.strip also drops nbsp and tabs) before the lookup. An empty cell is the
+    legislature; any other text is reported through warn and also becomes the
+    legislature rather than raising.
+    """
+    text = (cell_text or "").strip()
+    if text not in ACTION_CHAMBERS:
+        if warn:
+            warn("unknown action chamber %r, using legislature" % cell_text)
+        return "legislature"
+    return ACTION_CHAMBERS[text]
 
 
 def action_type(action):
@@ -285,10 +305,18 @@ class SCBillScraper(Scraper):
             others = int(nv.text) + int(exc.text) + int(abst.text) + int(pres.text)
             assert yeas + nays + others == int(total.text)
 
-            if result.text == "Passed":
+            # OPEN-1166: the motion and the result are read from the cell's whole text, whitespace folded. `.text` is
+            # None when the cell holds child markup and unstripped when it has spaces, which gave prod's v107 votes an
+            # empty motion and a 114-0 vote the result "fail" (anything but the bare text "Passed" was a fail). The real
+            # cell markup is the site's real one: the text sits in a <span> inside the cell (OPEN-1150, tests/fixtures/sc_open1150).
+            motion_text = " ".join(motion.text_content().split())
+            result_text = " ".join(result.text_content().split())
+            if result_text == "Passed":
                 passed = "pass"
             else:
                 passed = "fail"
+                if result_text != "Failed":
+                    self.warning("unknown vote result %r on %s", result_text, vurl)
 
             vote_link = vote.xpath("a")[0]
             if "[H]" in vote_link.text:
@@ -299,9 +327,9 @@ class SCBillScraper(Scraper):
             vote = VoteEvent(
                 chamber=chamber,  # 'upper' or 'lower'
                 start_date=timestamp.strftime("%Y-%m-%d"),  # 'YYYY-MM-DD' format
-                motion_text=motion.text,
+                motion_text=motion_text,
                 result=passed,
-                classification="passage",  # Can also be 'other'
+                classification=classify_motion("sc", motion_text),  # OPEN-1150
                 # Provide a Bill instance to link with the VoteEvent...
                 bill=bill,
             )
@@ -394,7 +422,14 @@ class SCBillScraper(Scraper):
         doc = lxml.html.fromstring(page)
         doc.make_links_absolute(bill_detail_url)
 
-        bill_div = doc.xpath('//div[@style="margin:0 0 40px 0;"]')[0]
+        # OPEN-1146: a detail page without the bill's div (an error page that is not the "INVALID BILL NUMBER" one, a layout
+        # this reader does not know) is skipped with the URL named, like the invalid-bill page above, not a crash of the
+        # whole run: the v110 vote-rich probe died on one such page and sampled no bill at all.
+        bill_divs = doc.xpath('//div[@style="margin:0 0 40px 0;"]')
+        if not bill_divs:
+            self.warning("no bill div on %s: bill %s skipped", bill_detail_url, bill_id)
+            return
+        bill_div = bill_divs[0]
 
         bill_type = bill_div.xpath("span/text()")[0]
 
@@ -493,9 +528,7 @@ class SCBillScraper(Scraper):
             date_td, chamber_td, action_td = row.xpath("td")
 
             date = datetime.datetime.strptime(date_td.text, "%m/%d/%y")
-            action_chamber = {"Senate": "upper", "House": "lower", None: "legislature"}[
-                chamber_td.text
-            ]
+            chamber_of_action = action_chamber(chamber_td.text, self.warning)
 
             action = action_td.text_content()
             action = action.split("(House Journal")[0]
@@ -506,7 +539,7 @@ class SCBillScraper(Scraper):
             bill.add_action(
                 description=action,  # Action description, from the state
                 date=date.strftime("%Y-%m-%d"),  # `YYYY-MM-DD` format
-                chamber=action_chamber,  # 'upper' or 'lower'
+                chamber=chamber_of_action,  # 'upper' or 'lower'
                 classification=atype,  # Options explained in the next section
             )
 

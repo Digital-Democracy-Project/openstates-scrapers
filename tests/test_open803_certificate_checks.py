@@ -139,7 +139,7 @@ CONVERTED = [
     ("dc/__init__.py", "get_session_list", 1),
     ("de/__init__.py", "get_session_list", 1),
     ("hi/__init__.py", "get_session_list", 1),
-    ("il/__init__.py", "get_session_list", 1),
+    ("il/__init__.py", "get_session_list", 2),
     ("in/__init__.py", "get_session_list", 1),
     ("in/apiclient.py", "get_session_no", 1),
     ("in/apiclient.py", "get_document_url", 1),

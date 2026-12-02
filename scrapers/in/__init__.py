@@ -1,10 +1,21 @@
 import os
+from datetime import date
+
 from utils import checked_requests
 from openstates.scrape import State
 from .bills import INBillScraper
 from .events import INEventScraper
 
 settings = dict(SCRAPELIB_TIMEOUT=600)
+
+# The Indiana API lists "First Regular Session 125th General Assembly (2027)" (the v110 probe, prod read 5417ca9), which the scraper did not know,
+# so check_session_list() failed gate A and the probe ran gate D with no session ("Invalid Year ... got None"). As with Maryland's and Arkansas's 2027,
+# 2027 becomes the active session on its start date and 2026 stops being active then; until then 2026 stays the only active one.
+# UNCONFIRMED dates, no page we hold gives them: the end is the long session's statutory last day, April 29 (the 2023 and 2025 entries end on it); the start is
+# a placeholder, the first Monday of January: the real convening date is not derived here, and a start that is too early only turns 2027 on early (2026's
+# session ended 2026-04-29) while one that is too late would leave the real session inactive. Replace both from the General Assembly's 2027 calendar.
+SESSION_2027_START = "2027-01-04"
+SESSION_2027_STARTED = date.today() >= date.fromisoformat(SESSION_2027_START)
 
 
 class Indiana(State):
@@ -15,6 +26,7 @@ class Indiana(State):
     legislative_sessions = [
         {
             "_scraped_name": "First Regular Session 116th General Assembly (2009)",
+            "classification": "primary",
             "identifier": "2009",
             "name": "2009 Regular Session",
             "start_date": "2009-01-07",
@@ -22,6 +34,7 @@ class Indiana(State):
         },
         {
             "_scraped_name": "Second Regular Session 116th General Assembly (2010)",
+            "classification": "primary",
             "identifier": "2010",
             "name": "2010 Regular Session",
             "start_date": "2010-01-05",
@@ -29,6 +42,7 @@ class Indiana(State):
         },
         {
             "_scraped_name": "First Regular Session 117th General Assembly (2011)",
+            "classification": "primary",
             "identifier": "2011",
             "name": "2011 Regular Session",
             "start_date": "2011-01-05",
@@ -36,6 +50,7 @@ class Indiana(State):
         },
         {
             "_scraped_name": "Second Regular Session 117th General Assembly (2012)",
+            "classification": "primary",
             "identifier": "2012",
             "name": "2012 Regular Session",
             "start_date": "2012-01-04",
@@ -43,6 +58,7 @@ class Indiana(State):
         },
         {
             "_scraped_name": "First Regular Session 118th General Assembly (2013)",
+            "classification": "primary",
             "identifier": "2013",
             "name": "2013 Regular Session",
             "start_date": "2013-01-07",
@@ -50,6 +66,7 @@ class Indiana(State):
         },
         {
             "_scraped_name": "Second Regular Session 118th General Assembly (2014)",
+            "classification": "primary",
             "identifier": "2014",
             "name": "2014 Regular Session",
             "start_date": "2014-01-06",
@@ -57,6 +74,7 @@ class Indiana(State):
         },
         {
             "_scraped_name": "First Regular Session 119th General Assembly (2015)",
+            "classification": "primary",
             "identifier": "2015",
             "name": "2015 Regular Session",
             "start_date": "2015-01-06",
@@ -64,6 +82,7 @@ class Indiana(State):
         },
         {
             "_scraped_name": "Second Regular Session 119th General Assembly (2016)",
+            "classification": "primary",
             "identifier": "2016",
             "name": "2016 Regular Session",
             "start_date": "2016-01-05",
@@ -71,6 +90,7 @@ class Indiana(State):
         },
         {
             "_scraped_name": "First Regular Session 120th General Assembly (2017)",
+            "classification": "primary",
             "identifier": "2017",
             "name": "2017 Regular Session",
             "start_date": "2017-01-03",
@@ -78,6 +98,7 @@ class Indiana(State):
         },
         {
             "_scraped_name": "Second Regular Session 120th General Assembly (2018)",
+            "classification": "primary",
             "identifier": "2018",
             "name": "2018 Regular Session",
             "start_date": "2018-01-02",
@@ -85,6 +106,7 @@ class Indiana(State):
         },
         {
             "_scraped_name": "Special Session 120th General Assembly (2018)",
+            "classification": "special",
             "identifier": "2018ss1",
             "name": "2018 Special Session",
             "start_date": "2018-05-14",
@@ -92,6 +114,7 @@ class Indiana(State):
         },
         {
             "_scraped_name": "First Regular Session 121st General Assembly (2019)",
+            "classification": "primary",
             "identifier": "2019",
             "name": "2019 Regular Session",
             "start_date": "2019-01-03",
@@ -99,6 +122,7 @@ class Indiana(State):
         },
         {
             "_scraped_name": "Second Regular Session 121st General Assembly (2020)",
+            "classification": "primary",
             "identifier": "2020",
             "name": "2020 Regular Session",
             "start_date": "2020-01-06",
@@ -123,7 +147,7 @@ class Indiana(State):
         },
         {
             "_scraped_name": "Special Session 122nd General Assembly (2022)",
-            "classification": "primary",
+            "classification": "special",
             "identifier": "2022ss1",
             "name": "2022 Special Session",
             "start_date": "2022-07-25",
@@ -165,7 +189,17 @@ class Indiana(State):
             # TODO correct dates
             "start_date": "2026-01-09",
             "end_date": "2026-04-29",
-            "active": True,
+            "active": not SESSION_2027_STARTED,
+        },
+        {
+            "_scraped_name": "First Regular Session 125th General Assembly (2027)",
+            "classification": "primary",
+            "identifier": "2027",
+            "name": "2027 Regular Session",
+            # UNCONFIRMED start and end (see SESSION_2027_START above)
+            "start_date": SESSION_2027_START,
+            "end_date": "2027-04-29",
+            "active": SESSION_2027_STARTED,
         },
     ]
     ignored_scraped_sessions = [

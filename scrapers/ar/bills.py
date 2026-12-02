@@ -28,6 +28,7 @@ class ARBillScraper(Scraper):
     def scrape(self, chamber=None, session=None):
 
         self.slug = get_slug_for_session(session)
+        self.votes = []
 
         for i in self.jurisdiction.legislative_sessions:
             if i["identifier"] == session:
@@ -46,6 +47,10 @@ class ARBillScraper(Scraper):
 
         for bill_id, bill in self.bills.items():
             yield bill
+
+        # OPEN-1174: scrape_bill_page yields the votes linked from each bill page; they were
+        # being thrown away, so Arkansas never stored a vote.
+        yield from self.votes
 
     def scrape_bill(self, chamber, session):
         url = "LegislativeMeasures.txt"
@@ -100,9 +105,9 @@ class ARBillScraper(Scraper):
                 version_url = f"https://www.arkleg.state.ar.us/assembly/{year}/{self.slug}/Bills/{bill_url}.pdf"
             bill.add_version_link(bill_id, version_url, media_type="application/pdf")
 
-            # scrape_bill_page: this function is a generator so can't run this generator by simple call.
-            for _ in self.scrape_bill_page(bill):
-                pass
+            # scrape_bill_page is a generator: running it fills the bill and yields its votes,
+            # which are kept and yielded by scrape() after the bills (OPEN-1174).
+            self.votes.extend(self.scrape_bill_page(bill))
 
             self.bills[bill_id] = bill
 

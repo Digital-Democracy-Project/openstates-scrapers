@@ -232,8 +232,15 @@ class TNBillScraper(Scraper):
         #     .split("by")[-1]
         # )
 
-        sponsor = page.cssselect("div#udpBillInfo h2 small a")[0].text_content()
-        sponsor = sponsor.replace("*", "").strip()
+        # OPEN-1036: a bill page with no sponsor link raised IndexError and ended
+        # the whole run: warn and carry on without a sponsorship.
+        sponsor_links = page.cssselect("div#udpBillInfo h2 small a")
+        if sponsor_links:
+            sponsor = sponsor_links[0].text_content()
+            sponsor = sponsor.replace("*", "").strip()
+        else:
+            sponsor = ""
+            self.logger.warning("%s detail page has no sponsor link." % bill_id)
         if sponsor:
             bill.add_sponsorship(
                 sponsor, classification="primary", entity_type="person", primary=True
@@ -271,8 +278,11 @@ class TNBillScraper(Scraper):
             )
 
         # actions
-        atable = page.cssselect("table.action-table")[0]
-        actions_from_table(bill, atable)
+        atables = page.cssselect("table.action-table")
+        if atables:
+            actions_from_table(bill, atables[0])
+        else:
+            self.logger.warning("%s detail page has no action table." % bill_id)
 
         # votes
         yield from self.scrape_vote_events(bill, page, bill_url)
@@ -289,7 +299,17 @@ class TNBillScraper(Scraper):
         # roll call got a different motion_text from one scrape to the next.
         seen_motions = set()
         for chamber, element_id in chamber_labels:
-            raw_vote_data = page.xpath(f"//*[@id='{element_id}']")[0].text_content()
+            # OPEN-1115: a bill page without this vote panel raised IndexError
+            # and ended the whole run: warn, record no votes for the chamber
+            # and carry on (the bill is still yielded by scrape_bill).
+            panels = page.xpath(f"//*[@id='{element_id}']")
+            if not panels:
+                self.logger.warning(
+                    "%s detail page has no %s vote panel."
+                    % (bill.identifier, element_id)
+                )
+                continue
+            raw_vote_data = panels[0].text_content()
             votes = self.scrape_votes_for_chamber(
                 chamber, raw_vote_data, bill, link, seen_motions
             )

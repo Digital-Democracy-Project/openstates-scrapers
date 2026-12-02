@@ -1,6 +1,8 @@
+from openstates.exceptions import EmptyScrape
 from openstates.scrape import Scraper, Bill, VoteEvent
 from openstates.utils import convert_pdf
 from datetime import datetime
+from . import catchup
 from .utils import append_parens
 from .voter_names import add_voter
 import lxml.etree
@@ -95,19 +97,59 @@ class MSBillScraper(Scraper):
         ("Law W/out Governor's Signature", "became-law"),
     )
 
-    def scrape(self, chamber=None, session=None):
+    # OPEN-1187: the runners append start=<watermark> on every run after the first. A whole run (no chamber) given it
+    # reads only the measures the all-measures file shows new or changed since the last run's snapshot (catchup.py);
+    # a run without start=, without a usable snapshot, or for one chamber reads every measure as before.
+    def scrape(self, chamber=None, session=None, start=None):
         chambers = [chamber] if chamber else ["upper", "lower"]
-        for chamber in chambers:
-            yield from self.scrape_bills(chamber, session)
+        whole = chamber is None
+        previous = catchup.load(session) if start and whole else None
 
-    def scrape_bills(self, chamber_to_scrape, session):
+        listing = self.get_measure_list(session, previous)
+        if listing is None:
+            self.info("MS OPEN-1187: the all-measures file is unchanged (304)")
+            raise EmptyScrape
+        root, etag = listing
+        current = {
+            mr.xpath("string(MEASURE)").replace(" ", ""): catchup.fingerprint(mr)
+            for mr in root.xpath("//LASTACTION/MSRGROUP")
+        }
+        wanted = catchup.changed(previous, current) if previous else None
+        skipped = set()
+
+        for chamber in chambers:
+            yield from self.scrape_bills(chamber, session, root, wanted, skipped)
+
+        if whole:
+            # a measure whose page would not load is left out, so the next run reads it again
+            kept = {i: fp for i, fp in current.items() if i not in skipped}
+            catchup.save(session, etag, kept, complete=not skipped)
+            if wanted is not None and not wanted:
+                self.info("MS OPEN-1187: no measure changed since the last run")
+                raise EmptyScrape
+
+    def get_measure_list(self, session, previous):
+        """(the all-measures XML root, its ETag), or None when the file answers 304 to the ETag stored by a run that
+        read every measure it was asked to (an unread measure must be tried again whatever the file says)."""
         url = (
             "https://billstatus.ls.state.ms.us/%s/pdf/all_measures/allmsrs.xml"
             % session
         )
+        headers = {}
+        if previous and previous.get("etag") and previous.get("complete"):
+            headers["If-None-Match"] = previous["etag"]
+        page = self.get(url, **({"headers": headers} if headers else {}))
+        if getattr(page, "status_code", 200) == 304:
+            return None
+        etag = getattr(page, "headers", {}).get("ETag")
+        return lxml.etree.fromstring(page.content), etag
 
-        bill_dir_page = self.get(url)
-        root = lxml.etree.fromstring(bill_dir_page.content)
+    def scrape_bills(
+        self, chamber_to_scrape, session, root=None, wanted=None, skipped=None
+    ):
+        skipped = set() if skipped is None else skipped
+        if root is None:
+            root, _ = self.get_measure_list(session, None)
         for mr in root.xpath("//LASTACTION/MSRGROUP"):
             bill_id = mr.xpath("string(MEASURE)").replace(" ", "")
             if bill_id[0] == "S":
@@ -125,6 +167,8 @@ class MSBillScraper(Scraper):
             # just skip past bills that are of the wrong chamber
             if chamber != chamber_to_scrape:
                 continue
+            if wanted is not None and bill_id not in wanted:
+                continue
 
             link = mr.xpath("string(ACTIONLINK)").replace("..", "")
             main_doc = mr.xpath("string(MEASURELINK)").replace("../../../", "")
@@ -137,6 +181,7 @@ class MSBillScraper(Scraper):
                 details_page = self.get(bill_details_url)
             except scrapelib.HTTPError:
                 self.warning("Bill page not loading for {}; skipping".format(bill_id))
+                skipped.add(bill_id)
                 continue
 
             page = details_page.content

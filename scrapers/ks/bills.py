@@ -4,6 +4,7 @@ import lxml.html
 from openstates.scrape import Scraper, Bill
 
 BASE_URL = "https://www.kslegislature.gov"
+HEARING_ROW = re.compile(r"Hearing:\s")
 
 ACTION_CLASSIFIERS = [
     (r"Prefiled", "filing"),
@@ -235,6 +236,11 @@ class KSBillScraper(Scraper):
                 action = re.sub(r"\s+", " ", msg_els[0].text_content().strip())
 
                 date_tds = row.xpath('.//td[@data-label="Date"]/text()')
+                if not date_tds and HEARING_ROW.match(action):
+                    # OPEN-1147: a scheduled hearing, listed in the history with its date inside the text and no
+                    # Date cell. It is a calendar entry, not an action on the bill: the events scraper reads the
+                    # hearings calendar, and no dated history row anywhere reads "Hearing: ...".
+                    continue
                 if not date_tds:
                     self.logger.warning(
                         f"No date found for action row {action} for {bill}"

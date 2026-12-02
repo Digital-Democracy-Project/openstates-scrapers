@@ -298,6 +298,24 @@ jurisdictions:
     yes_is_against:
       - "^motion to not adopt conference committee report"
 
+  # OPEN-1073 (Vermont, gate E). Every roll call on a bill's action list (an action with a VoteHeaderID) is a VoteEvent
+  # whose motion is the action's FullStatus, "<what happened> Passed|Failed -- Needed N of M to Pass -- Yeas = x, Nays
+  # = y" (vt/bills.py); the vt scraper used to label every one passage. Saved samples read 2026-12-01 (the 11-30 v107
+  # probe, 5 roll calls on 100 bills, and the v110 probe, 1 roll call; too few to list the whole vocabulary):
+  #   "Which was agreed to / disagreed to on a Roll Call ..."  the vote on the action just before it; in the one case whose
+  #       neighbours were saved (H 2, 2025-03-12) that is "Rep. Maguire of Rutland City moved to amend the report of the
+  #       Committee on Judiciary": an amendment vote, failed 55-86. The text names no bill step, so it is never passage.
+  #   "Proposal of amendment agreed to on roll call, requested by Senator ..."  adopting the committee's proposal of
+  #       amendment on the floor, not the vote on the bill.
+  # Everything else stays as it was (passage), because no other wording was in the samples: "Read 3rd time & passed ...",
+  # a veto override ("Governor overridden", "Veto of the Governor sustained") and a concurrence in a proposal of amendment
+  # are not yet seen as roll calls with their text; each is listed in the PR as "needs more samples".
+  vt:
+    not_passage:
+      - "^which was (dis)?agreed to on a roll call"
+      - "^proposal of amendment\\b"
+    default: passage
+
   # OPEN-689 (Kentucky, gate E). The motion text is the motion line of one page of a bill's vote_history.pdf
   # (apps.legislature.ky.gov/record/<session>/<bill>/vote_history.pdf), with the amendment the page's roll-call line
   # names added by the ky scraper on a House page ("Adopt HFA 8"; scrape_votes() in ky/bills.py). Rules written from
@@ -864,3 +882,100 @@ jurisdictions:
     passage:
       - '^(bill|repass|concur|adopt|adopt ccr)$'   # the floor codes above (the scraper drops "passage" from a committee row)
     default: null                                  # an unseen text stays unclassified, never passage
+
+  # OPEN-1145 (Alaska, gate E). The motion text is the bill's action line from the journal ("(H) PASSED Y35 N2 E3 #702";
+  # the scraper appends the journal entry number, and an amendment line carries a line break and spaces before it). Rules
+  # written from every distinct text in the 100-bill probe sample (dev-probe-ak-20261201-v110-100: 327 roll calls, 325
+  # distinct texts; tests/fixtures/ak_open1145/motion_texts.json, counts only). Passage (Ramon's final-vote rule): a
+  # chamber's third-reading vote ("(H) PASSED", "(S) PASSED", with the vote that "PASSED ON RECONSIDERATION" repeats), a
+  # vote on the other chamber's amendments ("CONCUR AM OF (S)", and its lost form "FAILED CONCUR (S) AM") and a
+  # conference report's adoption ("CC REPORT ADOPTED"); lost votes count as passage as elsewhere (the result says so).
+  # Not passage: every amendment line ("AM NO 3 FAILED", "AM NO 7 ADOPTED", "AM 5 TO AM 2"), "EFFECTIVE DATE(S) ADOPTED /
+  # FAILED" (the vote on the bill's effective-date clause, taken after the passage vote), "CBRF SECTION(S)" (a section of
+  # a budget bill), "RESCIND ACTION", the "RECON SAME DAY" reconsideration motions, discharge, withdraw, adjourn, point of
+  # order, divide-the-question and deadline lines. Left unclassified on purpose: "GOVERNOR VETO OVERRIDDEN / SUSTAINED"
+  # (5 of 327): the text does not say whether the override is of a whole bill or of a line item, and only a whole bill
+  # counts (Ramon, OPEN-677).
+  ak:
+    passage:
+      - '^\([hs]\) passed\b'               # PASSED, PASSED ON RECONSIDERATION (the chamber's vote on the bill)
+      - '^\([hs]\) (failed )?concur\b'     # CONCUR AM OF (S) and FAILED CONCUR (S) AM: the vote on the other chamber's amendments
+      - '^\([hs]\) cc report adopted'      # the chamber adopting a conference committee report
+    default: null                           # an unseen text stays unclassified, never passage
+
+  # OPEN-1150 (South Carolina, gate E). The scraper labelled every vote-history row "passage". The vote table's Motion
+  # cell is the only wording seen: the production agent's read of two saved pages (S 1162 House 114-0 "Passage of Bill",
+  # S 1151 Senate 44-1 "2nd Reading", 2026-05, note 62eac95). "Passage of Bill" is the vote on the bill; "2nd Reading" is the
+  # debate stage before the third-reading vote and is not passage (Utah precedent). Every other wording is unseen and
+  # stays as the scraper labelled it (default: passage) until a vote-rich sample is read.
+  sc:
+    not_passage:
+      - '^2nd reading$'
+    passage:
+      - '^passage of bill$'
+    default: passage                                           # an unseen wording stays as the scraper labelled it
+
+  # OPEN-1175 (New Jersey, gate E). The scraper labelled every vote "passage". The motion text is the Action column of the
+  # chamber roll-call zips (A2026, S2026, 2026-12-01: 3RDG FINAL PASSAGE 30,080 rows, CONCUR IN SA 1,440, CONCUR ASMB AMEND
+  # 440, MOTION TAB MOTION 1,040, AMEND 280, TABLE MOTION 200, RECONSIDER 200, ADOPT GR 40) or, for a committee roll call,
+  # the readable text of _com_vote_motions in nj/bills.py. Passage: the third-reading final vote, and the vote on the
+  # other chamber's amendments (CONCUR IN SA, CONCUR ASMB AMEND) and on the Governor's recommendations (ADOPT GR), each a
+  # vote that can be the last one on the bill (pa OPEN-617, la OPEN-583; a final roll call that follows replaces it, Ramon
+  # 2026-11-20). Not passage: amending, tabling, reconsidering. A committee's report out is committee-passage, "without
+  # recommendation" too; "Not reported" is not. Concurrence, ADOPT GR and "without recommendation" are FOR RAMON.
+  # An unseen text stays unclassified, never passage.
+  nj:
+    not_passage:
+      - '^amend$'
+      - '^(motion )?tab(le)?( motion)?$'
+      - '^reconsider$'
+      - '^not rep'
+    committee_passage:
+      - '^reported\b'
+    passage:
+      - '^3rdg final passage$'
+      - '^concur (in sa|asmb amend)$'
+      - '^adopt gr$'
+      - '^override$'
+    default: null
+
+  # OPEN-1149 (Ohio, gate E). The motion text is the API action's description of a vote-bearing action. Written from every
+  # vote in the 100-bill probe sample (dev-probe-oh-20261201-v110-100: 65 roll calls; prod note d03007b, counts only):
+  # "Passed" (30, the chamber's vote on the bill), "Reported" (31, a committee's report: 25 flagged by the API as a
+  # committee vote, 6 also as amended) and "Concurred in Senate amendments" (4, 81-95 yes, the vote on the other chamber's
+  # amendments: counts as passage, Ramon's final-vote rule, as ks and co). No wording in these 65 is a vote that is not
+  # final or committee, so nothing is excluded. The scraper keeps the API's committee and amended flags first (they tell a
+  # committee's amendment report from its plain report, which the text cannot); this block labels the rest.
+  # "Concurred in House amendments" (the Senate bills' form) is NOT in the sample: written by symmetry, same rule.
+  # default: passage keeps every wording not yet seen as it was (passage), so this block changes no stored label; add a
+  # not_passage line when a non-final wording (a reconsideration, a veto vote) is read.
+  oh:
+    committee_passage:
+      - '^reported$'                                           # a committee's report (31 of 31 carry the committee flag)
+    passage:
+      - '^passed$'                                             # the chamber's vote on the bill
+      - '^concurred in (senate|house) amendments$'             # the vote on the other chamber's amendments
+    default: passage                                           # an unseen wording stays as the scraper labelled it
+
+  # OPEN-1162 (California, gate E). The scraper tested the raw text for "Third Reading" / "3rd Reading" (passage) and
+  # for "Do Pass" with a capital P (passage), everything else []. Real committee texts are written "Do pass ..." in lower
+  # case, so the second test never matched: the stored labels were right by accident and would break if the legislature
+  # ever capitalised it. Written from every vote of the v112 probe (dev-probe-ca-20261201-v112: 47 vote events, 28
+  # distinct texts, 33 Senate and 14 Assembly; prod note 8278ffc, counts only). Ramon, 2026-12-01 14:59 EST, "No
+  # (recommended)": a concurrence vote ("Unfinished Business ... Concurrence", the house accepting the other house's
+  # amendments) does NOT count as passage; only the floor third-reading vote of each house does (his 2026-11-20
+  # final-vote rule). A failed third reading is still a passage vote (result carries pass or fail). The texts are
+  # matched in lower case, by class of wording, never by a bill number or a member's name: a floor row reads "3rd
+  # Reading", "3rd Reading (Urgency Clause)", "3rd Reading SB100 B. & F.R." (Senate) or "SB 1000 Becker Third Reading
+  # Urgency By Wicks" (Assembly). Committee rows ("Do pass ...", "Placed on suspense file") and the Senate consent-calendar
+  # and reconsideration rows are not passage. Unseen wordings stay unlabelled (default null).
+  ca:
+    not_passage:
+      - '\bconcur(s|red|ring|rence)?\b'                      # "Unfinished Business ... Concurrence": the other house's amendments, not the vote on the bill
+      - '^do pass\b'                        # committee report: "Do pass", "Do pass as amended", "Do pass, but first be re-referred ..."
+      - '^placed on suspense file'          # Appropriations committee, not a vote on the bill
+      - '^consent calendar'                 # "Consent Calendar 2nd": the Senate consent-calendar vote, a second-day calendar item
+      - '^reconsideration'                  # a reconsideration motion
+    passage:
+      - '\b(third|3rd) reading\b'            # the floor vote of either house, with or without "(Urgency Clause)" or a bill-number prefix
+    default: null

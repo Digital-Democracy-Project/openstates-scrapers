@@ -1,8 +1,24 @@
+from datetime import date
+
 from utils import url_xpath
 from openstates.scrape import State
 from .bills import MDBillScraper
 from .events import MDEventScraper
 from .votes import MDVoteScraper
+
+
+# OPEN-1098: the 2027 session is scraped from its start date (the date-flip pattern of Arkansas, South
+# Dakota and the other 2027 entries). 2027-01-13 is DERIVED, not read from a calendar page: Md.
+# Constitution Art. III, Sec. 14 (the second Wednesday of January, 90 days; pinned by
+# tests/test_md_sessions.py), as the 2026 dates were; confirm from the legislature's 2027 calendar.
+# The 2026 session and 2026s1 are NOT switched off on that date (Ramon, 2026-11-30: "Keep 2026 on
+# until the veto window ends"): a veto override voted in January 2027 on a 2026 bill is recorded
+# against 2026 (votes.py scrape_special_session_overrides, OPEN-718). The legislature gives no page
+# dating the veto window (prod reads 2354ee9, 5daf4ab, 1be7170), so there is no off-switch date yet:
+# set a dated one here only from a legislature source. No pre-filing code exists for Maryland and
+# the site lists no 2027 bills before the start.
+SESSION_2027_START = "2027-01-13"
+SESSION_2027_STARTED = date.today() >= date.fromisoformat(SESSION_2027_START)
 
 
 class Maryland(State):
@@ -238,9 +254,9 @@ class Maryland(State):
             "classification": "primary",
             "identifier": "2027",
             "name": "2027 Regular Session",
-            "start_date": "2027-01-13",
+            "start_date": SESSION_2027_START,
             "end_date": "2027-04-12",
-            "active": False,
+            "active": SESSION_2027_STARTED,
         },
     ]
     ignored_scraped_sessions = [

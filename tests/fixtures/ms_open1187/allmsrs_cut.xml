@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<?xml-stylesheet type="text/xsl" href="../dtds_xslts/lastaction.xslt"?>
+ 
+<!DOCTYPE LASTACTION SYSTEM "../dtds_xslts/lastaction.dtd">
+ 
+<LASTACTION>
+	<FORMATSESSION>2026 Regular Session</FORMATSESSION>
+	<TITLELINE>Report of All Measures</TITLELINE>
+	<ITEMDESC>Report of All Measures</ITEMDESC>
+	<DATETIMELASTCHG>06/22/2026 at 10:56</DATETIMELASTCHG>
+	<MSRGROUP>
+		<MEASURE>HB   1</MEASURE>
+		<MEASURELINK>../../../documents/2026/pdf/HB/0001-0099/HB0001SG.pdf</MEASURELINK>
+		<SHORTTITLE>Third Chancery Court District; revise number of chancellors.</SHORTTITLE>
+		<AUTHOR>Horan</AUTHOR>
+		<AUTHORLINK>../House_authors/Horan.xml</AUTHORLINK>
+		<ACTION>03/17 Approved by Governor</ACTION>
+		<ACTIONLINK>../history/HB/HB0001.xml</ACTIONLINK>
+		<FLAGS>*  </FLAGS>
+	</MSRGROUP><MSRGROUP>
+		<MEASURE>HB   2</MEASURE>
+		<MEASURELINK>../../../documents/2026/pdf/HB/0001-0099/HB0002PS.pdf</MEASURELINK>
+		<SHORTTITLE>"Mississippi Educational Freedom Program Act of 2026"; establish to provide greater flexibility and opportunity for school choice.</SHORTTITLE>
+		<AUTHOR>White</AUTHOR>
+		<AUTHORLINK>../House_authors/White.xml</AUTHORLINK>
+		<ACTION>03/03 (S) Died In Committee</ACTION>
+		<ACTIONLINK>../history/HB/HB0002.xml</ACTIONLINK>
+		<FLAGS>*  </FLAGS>
+	</MSRGROUP><MSRGROUP>
+		<MEASURE>SB2001</MEASURE>
+		<MEASURELINK>../../../documents/2026/pdf/SB/2001-2099/SB2001PS.pdf</MEASURELINK>
+		<SHORTTITLE>School teachers, assistant teachers, and college faculty; raise pay of.</SHORTTITLE>
+		<AUTHOR>DeBar</AUTHOR>
+		<AUTHORLINK>../Senate_authors/DeBar.xml</AUTHORLINK>
+		<ACTION>03/03 (H) Died In Committee</ACTION>
+		<ACTIONLINK>../history/SB/SB2001.xml</ACTIONLINK>
+		<FLAGS>   </FLAGS>
+	</MSRGROUP>
+</LASTACTION>

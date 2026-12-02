@@ -1,0 +1,58 @@
+[
+ {
+  "identifier": "28",
+  "name": "28th Legislature (2013-2014)",
+  "start_date": "2013-01-15",
+  "end_date": "2014-04-20",
+  "active": null,
+  "classification": "primary"
+ },
+ {
+  "identifier": "29",
+  "name": "29th Legislature (2015-2016)",
+  "start_date": "2015-01-19",
+  "end_date": "2016-05-18",
+  "active": null,
+  "classification": "primary"
+ },
+ {
+  "identifier": "30",
+  "name": "30th Legislature (2017-2018)",
+  "start_date": "2017-01-16",
+  "end_date": "2018-05-13",
+  "active": null,
+  "classification": "primary"
+ },
+ {
+  "identifier": "31",
+  "name": "31st Legislature (2019-2020)",
+  "start_date": "2019-01-21",
+  "end_date": "2020-05-20",
+  "active": null,
+  "classification": "primary"
+ },
+ {
+  "identifier": "32",
+  "name": "32nd Legislature (2021-2022)",
+  "start_date": "2021-01-19",
+  "end_date": "2021-04-19",
+  "active": false,
+  "classification": "primary"
+ },
+ {
+  "identifier": "33",
+  "name": "33rd Legislature (2023-2024)",
+  "start_date": "2023-01-17",
+  "end_date": "2024-05-15",
+  "active": false,
+  "classification": "primary"
+ },
+ {
+  "identifier": "34",
+  "name": "34th Legislature (2025-2026)",
+  "start_date": "2025-01-21",
+  "end_date": "2025-05-21",
+  "active": true,
+  "classification": "primary"
+ }
+]

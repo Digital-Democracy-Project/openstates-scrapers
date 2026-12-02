@@ -15,6 +15,7 @@ import scrapelib
 
 from urllib import parse
 
+from openstates.exceptions import EmptyScrape
 from openstates.scrape import Scraper, Bill, VoteEvent as Vote
 from .actions import Categorizer
 from .sessions import listing_session, session_for_day
@@ -257,12 +258,49 @@ class OKBillScraper(Scraper):
             listing_session(self.jurisdiction.legislative_sessions, session)
         ]
 
-    def scrape(self, chamber=None, session=None, only_bills=None):
+    # OPEN-1188: the runners append start=<watermark> on every run after the first. The bill list this scraper already
+    # reads gives each measure's Date (the day of its last action, MM/DD/YYYY), so a run given start= reads only the
+    # bills dated on or after the day before start= (the day before, because start= is UTC and the list's days are not).
+    # The subject walk (one request per subject) still runs: a re-read bill needs its subjects.
+    def scrape(self, chamber=None, session=None, only_bills=None, start=None):
         chambers = [chamber] if chamber else ["upper", "lower"]
+        cutoff = self.start_cutoff(start)
+        counts = {"listed": 0, "selected": 0}
         for chamber in chambers:
-            yield from self.scrape_chamber(chamber, session, only_bills)
+            yield from self.scrape_chamber(chamber, session, only_bills, cutoff, counts)
+        # nothing changed since the watermark is a real answer, not a broken scrape
+        if cutoff and counts["listed"] and not counts["selected"]:
+            self.info("OK OPEN-1188: no bill is dated since %s", cutoff)
+            raise EmptyScrape
 
-    def scrape_chamber(self, chamber, session, only_bills):
+    def start_cutoff(self, start):
+        """The first day whose bills an incremental run reads, or None (a full walk) without start= or when it
+        is not a date."""
+        if not start:
+            return None
+        try:
+            return datetime.datetime.strptime(
+                start[:19], "%Y-%m-%dT%H:%M:%S"
+            ).date() - datetime.timedelta(days=1)
+        except ValueError:
+            self.warning("OK OPEN-1188: invalid start=%r, doing a full walk", start)
+            return None
+
+    @staticmethod
+    def changed_since(row, cutoff):
+        """False only for a list row whose Date (the fifth cell) is a day before `cutoff`; a row with no (or an
+        unreadable) date is read, as a bill we cannot place in time must not be skipped."""
+        cells = row.xpath("./td")
+        try:
+            day = datetime.datetime.strptime(
+                cells[4].text_content().strip(), "%m/%d/%Y"
+            ).date()
+        except (IndexError, ValueError):
+            return True
+        return day >= cutoff
+
+    def scrape_chamber(self, chamber, session, only_bills, cutoff=None, counts=None):
+        counts = {"listed": 0, "selected": 0} if counts is None else counts
         # start by building subject map
         self.scrape_subjects(chamber, session)
 
@@ -326,6 +364,10 @@ class OKBillScraper(Scraper):
             if only_bills is not None and bill_id not in only_bills:
                 self.warning("skipping bill we are not interested in %s" % bill_id)
                 continue
+            counts["listed"] += 1
+            if cutoff and not self.changed_since(row, cutoff):
+                continue
+            counts["selected"] += 1
             bill_nums.append(bill_num)
             yield from self.scrape_bill(chamber, session, bill_id, link.attrib["href"])
 

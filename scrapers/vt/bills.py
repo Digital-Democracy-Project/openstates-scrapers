@@ -4,6 +4,7 @@ import re
 
 import lxml.etree
 from openstates.scrape import Scraper, Bill, VoteEvent
+from classify_motion import classify_motion
 from . import actions
 from utils import LXMLMixin
 
@@ -368,7 +369,9 @@ class VTBillScraper(Scraper, LXMLMixin):
                     start_date=vote_start_date,
                     motion_text=motion_text,
                     result="pass" if did_pass else "fail",
-                    classification="passage",
+                    # the "vt" block of config/motion_classification.yaml (OPEN-1073); it used to be
+                    # "passage" for every roll call, amendment votes included
+                    classification=classify_motion("vt", motion_text),
                     legislative_session=session,
                 )
                 vote_to_add.add_source(roll_call_url)

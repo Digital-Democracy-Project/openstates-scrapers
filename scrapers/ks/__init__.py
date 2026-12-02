@@ -64,7 +64,7 @@ class Kansas(State):
             "classification": "special",
             "identifier": "2020S1",
             "name": "2020 Special Session",
-            "start_date": "2019-06-03",
+            "start_date": "2020-06-03",
             "end_date": "2020-06-04",
         },
         {
@@ -82,7 +82,7 @@ class Kansas(State):
             "identifier": "2021S1",
             "name": "2021 Special Session",
             "start_date": "2021-11-22",
-            "end_date": "2021-11-21",
+            "end_date": "2021-11-22",
             "active": False,
         },
         {

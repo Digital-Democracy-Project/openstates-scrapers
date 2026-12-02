@@ -11,6 +11,7 @@ from datetime import datetime
 import scrapelib
 from openstates.scrape import Scraper, Bill, VoteEvent
 
+from classify_motion import classify_motion
 from .utils import MDBMixin
 
 TIMEZONE = pytz.timezone("US/Eastern")
@@ -393,6 +394,8 @@ class NJBillScraper(Scraper, MDBMixin):
         ]
         # keep votes clean globally, a few votes show up in multiple files
         votes = {}
+        # vote_id -> bill_id, so each vote event can be yielded just before its bill
+        vote_bill_ids = {}
         # track (vote_id, leg) pairs already recorded so a legislator's vote
         # isn't re-appended if the same vote_id recurs in a later file
         recorded_votes = set()
@@ -466,11 +469,14 @@ class NJBillScraper(Scraper, MDBMixin):
                                 start_date=TIMEZONE.localize(date),
                                 chamber=chamber,
                                 motion_text=action,
-                                classification="passage",
+                                classification=classify_motion(
+                                    "nj", action
+                                ),  # OPEN-1175
                                 result=None,
                                 bill=bill_dict[bill_id],
                             )
                             votes[vote_id].dedupe_key = vote_id
+                            vote_bill_ids[vote_id] = bill_id
                         leg_key = (vote_id, leg)
                         if leg_key not in recorded_votes:
                             recorded_votes.add(leg_key)
@@ -484,7 +490,7 @@ class NJBillScraper(Scraper, MDBMixin):
             # remove temp file
             os.remove(s_vote_zip)
 
-        # Counts yes/no/other votes and saves overall vote
+        # Counts yes/no/other votes and sets each overall result
         for vote in votes.values():
             counts = collections.defaultdict(int)
             for count in vote.votes:
@@ -507,7 +513,6 @@ class NJBillScraper(Scraper, MDBMixin):
                 vote.result = "pass" if counts["yes"] > counts["no"] else "fail"
 
             vote.add_source("https://www.njleg.state.nj.us/downloads.asp")
-            yield vote
 
         # Actions
         bill_action_csv = self.to_csv("BILLHIST.TXT")
@@ -554,8 +559,16 @@ class NJBillScraper(Scraper, MDBMixin):
             else:
                 self.warning("invalid bill id in BillSubj: %s" % bill_id)
 
-        # save all bills at the end
-        for bill in bill_dict.values():
+        # Save all bills at the end, each one right after its own vote events (OPEN-1039).
+        # That is the order the probe's sample cap (verify-jurisdiction cap_scrape_output)
+        # expects: it holds objects until a bill arrives. Yielding every vote event first
+        # and every bill last filled a 100-object cap before the first bill, so the probe
+        # sampled nothing ("no objects returned").
+        votes_by_bill = collections.defaultdict(list)
+        for vote_id, vote in votes.items():
+            votes_by_bill[vote_bill_ids[vote_id]].append(vote)
+        for bill_id, bill in bill_dict.items():
             # add sources
             bill.add_source("https://pub.njleg.state.nj.us/leg-databases/")
+            yield from votes_by_bill.get(bill_id, [])
             yield bill

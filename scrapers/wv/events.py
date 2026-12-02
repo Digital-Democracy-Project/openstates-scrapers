@@ -8,6 +8,12 @@ from utils import LXMLMixin
 
 INTERIMS_URL = "http://www.wvlegislature.gov/committees/Interims/interims.cfm"
 
+# OPEN-1118: a meeting page (this year or later) missing its committee name, date, location or agenda
+# is skipped with a warning (OPEN-1117). Past this share of those pages, the run fails loudly
+# at the end: one odd page in a few dozen is noise, more than one in ten means the site's
+# layout changed and a "successful" run would be missing events.
+MAX_SKIPPED_PAGE_SHARE = 0.10
+
 
 class WVEventScraper(Scraper, LXMLMixin):
     _tz = pytz.timezone("US/Eastern")
@@ -17,7 +23,14 @@ class WVEventScraper(Scraper, LXMLMixin):
         re.IGNORECASE,
     )
 
+    # Meeting pages (this year or later) read, and how many of them the missing-part guards
+    # skipped; reset at the start of every scrape().
+    meeting_pages_read = 0
+    meeting_pages_skipped = 0
+
     def scrape(self):
+        self.meeting_pages_read = 0
+        self.meeting_pages_skipped = 0
         com_urls = [
             ("Senate", "http://www.wvlegislature.gov/committees/senate/main.cfm"),
             ("House", "http://www.wvlegislature.gov/committees/House/main.cfm"),
@@ -31,6 +44,27 @@ class WVEventScraper(Scraper, LXMLMixin):
         # committee schedule (e.g. the June 14-16 Canaan Valley meetings).
         # Scrape those schedule pages directly so those events are captured.
         yield from self.scrape_interim_schedules()
+
+        # After the loops, so every event that was read has already been yielded.
+        self.check_meeting_pages()
+
+    def check_meeting_pages(self):
+        """Fail loudly when too large a share of the meeting pages was skipped."""
+        if self.meeting_pages_skipped:
+            self.warning(
+                f"WV skipped {self.meeting_pages_skipped} of "
+                f"{self.meeting_pages_read} meeting pages with a missing part"
+            )
+        if not self.meeting_pages_read:
+            return
+        share = self.meeting_pages_skipped / self.meeting_pages_read
+        if share > MAX_SKIPPED_PAGE_SHARE:
+            raise RuntimeError(
+                f"WV skipped {self.meeting_pages_skipped} of {self.meeting_pages_read} "
+                f"meeting pages ({share:.0%}), over the {MAX_SKIPPED_PAGE_SHARE:.0%} limit: "
+                "the wvlegislature.gov page layout has probably changed. The events that "
+                "were read are still written, but this run is not complete."
+            )
 
     def scrape_committees(self, chamber, url):
         event_objects = set()
@@ -260,13 +294,29 @@ class WVEventScraper(Scraper, LXMLMixin):
             return
 
         if not page.xpath('//div[@id="wrapleftcol"]/h2'):
+            # OPEN-1119: no h2 means no date to read, so the page cannot be dated. It is not
+            # an Error page (checked above). Both callers only reach here for a page that is
+            # listed as this year or later (scrape_committee_page checks the list date of
+            # every row, and only opens the first-meeting path when an h2 exists), so a page
+            # like this is a current meeting that lost its h2: a read page that was skipped.
+            # Last year's meetings are never listed here, so early January stays quiet.
+            self.meeting_pages_read += 1
+            self.meeting_pages_skipped += 1
+            self.warning(f"Meeting page has no date heading (h2), skipping {url}")
             return
 
         # The committee name is in the h1 (e.g. "Senate Finance Committee - Agenda")
         # and the meeting date/time is in the h2 (e.g. "March 12, 2026, 3:00 PM").
-        com = page.xpath('//div[@id="wrapleftcol"]/h1[1]/text()')[0].strip()
-        com = re.sub(r"\s*-\s*Agenda\s*$", "", com).strip()
-        when = page.xpath('//div[@id="wrapleftcol"]/h2[1]/text()')[0].strip()
+        com_text = page.xpath('//div[@id="wrapleftcol"]/h1[1]/text()')
+        when_text = page.xpath('//div[@id="wrapleftcol"]/h2[1]/text()')
+        if not when_text:
+            # an h2 with no text: no date to read, so the page can't be told from a
+            # layout change; count it as a read page that was skipped
+            self.meeting_pages_read += 1
+            self.meeting_pages_skipped += 1
+            self.warning(f"Meeting page has no committee name or date, skipping {url}")
+            return
+        when = when_text[0].strip()
 
         if when == "test, test" or when == ",":
             # Ignore test page
@@ -305,14 +355,28 @@ class WVEventScraper(Scraper, LXMLMixin):
         if when.year < datetime.datetime.today().year:
             return
 
-        where = page.xpath(
+        # From here on the page is a real meeting dated this year or later (the scraper keeps
+        # those, future ones included): only these count as
+        # read, so Error pages, test pages, unparseable dates and last year's meetings
+        # (the only ones listed early in January) never count against the run.
+        self.meeting_pages_read += 1
+        if not com_text:
+            self.meeting_pages_skipped += 1
+            self.warning(f"Meeting page has no committee name, skipping {url}")
+            return
+        com = com_text[0].strip()
+        com = re.sub(r"\s*-\s*Agenda\s*$", "", com).strip()
+
+        where_text = page.xpath(
             '//div[@id="wrapleftcol"]/*[contains(text(), "Location")]/text()'
-        )[0].strip()
-        desc = (
-            page.xpath('//div[@id="wrapleftcol"]/blockquote[1]')[0]
-            .text_content()
-            .strip()
         )
+        blockquote = page.xpath('//div[@id="wrapleftcol"]/blockquote[1]')
+        if not where_text or not blockquote:
+            self.meeting_pages_skipped += 1
+            self.warning(f"Meeting page has no location or agenda, skipping {url}")
+            return
+        where = where_text[0].strip()
+        desc = blockquote[0].text_content().strip()
         event = Event(
             name=com,
             start_date=when,
