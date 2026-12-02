@@ -79,7 +79,10 @@ def scrape(identifier, assembly_file, monkeypatch):
         r.content = b"<html><body></body></html>"
         return r
 
-    monkeypatch.setattr(nd_bills.requests, "get", fake_get)
+    # OPEN-1199: the page read; tests/test_nd_recorded_layer.py pins how it is made
+    monkeypatch.setattr(
+        nd_bills, "fetch_page", lambda scraper, url: fake_get(url).content
+    )
     bill_list = nd_bills.BillList(
         {
             "session": identifier,
