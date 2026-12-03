@@ -1,3 +1,5 @@
+from datetime import date
+
 from openstates.scrape import State
 from utils import url_xpath
 
@@ -5,6 +7,16 @@ from .bills import AKBillScraper
 from .events import AKEventScraper
 
 settings = dict(SCRAPELIB_TIMEOUT=600)
+
+# OPEN-1218: the 35th Legislature (2027-2028) is added before akleg.gov lists it, so check_session_list() does not fail on it
+# (it failed Arizona, South Dakota, Arkansas and Texas the same way). The Legislature convenes on the third Tuesday of January: the
+# 32nd, 33rd and 34th opened on 2021-01-19, 2023-01-17 and 2025-01-21, each the third Tuesday, and the third Tuesday of January 2027
+# is the 19th. That is a pattern, NOT yet read from the legislature's 2027 calendar (https://akleg.gov/docs/pdf/CALENDS27.pdf, linked
+# from its home page; a saved-page read is requested): replace the start if the calendar says otherwise. The 35th becomes the active
+# session on its start date and the 34th stops being active then (the date-flip pattern of Texas, Indiana and Maryland); until then
+# the 34th stays the only active session, so Alaska's first scrape (2026-12-06) runs on it.
+SESSION_35_START = "2027-01-19"
+SESSION_35_STARTED = date.today() >= date.fromisoformat(SESSION_35_START)
 
 
 class Alaska(State):
@@ -79,7 +91,21 @@ class Alaska(State):
             # Journal https://www.akleg.gov/pdf/34/J/H2025-05-20.PDF, and Alaska Beacon / Anchorage Daily News reports of
             # 2025-05-20, 2026-05-20 and 2026-08-25; the full list is on OPEN-1156.
             "end_date": "2026-08-25",
-            "active": True,
+            "active": not SESSION_35_STARTED,
+        },
+        {
+            "_scraped_name": "35th Legislature (2027-2028)",
+            "classification": "primary",
+            "identifier": "35",
+            "name": "35th Legislature (2027-2028)",
+            # UNCONFIRMED start (see SESSION_35_START above).
+            "start_date": SESSION_35_START,
+            # UNCONFIRMED PLACEHOLDER end: the day before the 36th Legislature would convene (the third Tuesday of January 2029 is
+            # the 16th). Not the 121-day limit of the first regular session (2027-05-19): a Legislature's entry runs to the end of
+            # its second year, which is the mistake OPEN-1156 corrected for the 34th. Replace with the last adjournment of the
+            # 35th when it is known.
+            "end_date": "2029-01-15",
+            "active": SESSION_35_STARTED,
         },
     ]
     ignored_scraped_sessions = [
