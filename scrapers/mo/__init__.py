@@ -4,10 +4,12 @@ from .events import MOEventScraper
 from .votes import MOVoteScraper
 
 
-# OPEN-1266: the 2027 Regular Session. revisor.mo.gov/main/GAInfo.aspx (read 2026-12-03): "Session begins: 6 Jan 2027". END: a regular
-# session closes at midnight on 30 May (Mo. Const. art. III, sec. 20), the official close this list uses for every regular session
-# (Ramon's rule of 2026-11-22; see tests/test_mo_session_dates.py), so 2027-05-30, scheduled and not yet journal-confirmed. Upstream
-# openstates lists 2027-05-14, the floor deadline.
+# OPEN-1266: the 2027 Regular Session. revisor.mo.gov/main/GAInfo.aspx (read 2026-12-03): "Session begins: 6 Jan 2027". END: Missouri
+# Constitution Article III, section 20(a) (revisor.mo.gov OneSection, read 2026-12-03): "The general assembly shall adjourn at midnight on
+# May thirtieth ... unless it has adjourned prior thereto. All bills in either house remaining on the calendar after 6:00 p.m. on the
+# first Friday following the second Monday in May are tabled." So 2027-05-30 is the constitutional ADJOURNMENT (the official close this
+# list uses for every regular session: Ramon's rule of 2026-11-22, tests/test_mo_session_dates.py) and 2027-05-14 is the bill-tabling
+# (floor) deadline, which upstream openstates lists as the end. May 30 is the latest the session can run; it may adjourn earlier.
 
 
 class Missouri(State):

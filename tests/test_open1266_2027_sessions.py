@@ -77,3 +77,11 @@ def test_the_fixes_to_existing_dates():
         "2026-12-02",
         "special",
     )
+
+
+def test_the_mississippi_second_extraordinary_session_is_switched_on_with_a_provisional_end():
+    """MS 20262E is IN SESSION (first Daily Action Report 2026-12-02, read 2026-12-03), so like 20261E it is active; its
+    end 2026-12-03 is the last day with a report so far, PROVISIONAL until the session adjourns."""
+    (s,) = [s for s in _sessions("ms") if s["identifier"] == "20262E"]
+    assert s["active"] is True and s["classification"] == "special"
+    assert (s["start_date"], s["end_date"]) == ("2026-12-02", "2026-12-03")
