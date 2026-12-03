@@ -304,6 +304,8 @@ class MNBillScraper(Scraper, LXMLMixin):
                     break
 
         # Go through each row found
+        seen_urls = set()
+        duplicates = 0
         for row in total_rows:
             bill = {}
 
@@ -321,6 +323,13 @@ class MNBillScraper(Scraper, LXMLMixin):
                 BILL_DETAIL_URL_BASE, bill_details_link.get("href")
             )
 
+            # OPEN-1028: the number windows above share their end points (1-501, 501-1001, ...), so a bill on a
+            # boundary is listed twice. Walk each bill once: the strict import refuses a second copy of a bill.
+            if bill["bill_url"] in seen_urls:
+                duplicates += 1
+                continue
+            seen_urls.add(bill["bill_url"])
+
             # Version link sometimes goes to wrong place, forge it
             # strip leading zeroes from bill number, because that can cause 404s
             bill["version_url"] = VERSION_URL % (
@@ -335,6 +344,8 @@ class MNBillScraper(Scraper, LXMLMixin):
 
             bills.append(bill)
 
+        if duplicates:
+            self.logger.info(f"MN OPEN-1028: dropped {duplicates} bill(s) listed twice by overlapping number windows")
         return bills
 
     def get_bill_info(self, chamber, session, bill_detail_url, version_list_url):
