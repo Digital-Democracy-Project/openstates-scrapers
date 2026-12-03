@@ -224,3 +224,17 @@ def test_the_budget_bill_vote_on_sb_250_is_labelled_passage_through_the_scraper(
     assert vote.result == "pass"
     counted = {c["option"]: c["value"] for c in vote.counts}
     assert counted["yes"] == yes and counted["no"] == no
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "BUDGET BILL AMENDMENT",
+        "HFA BUDGET BILL 2-25",
+        "BUDGET BILL EFFECT FROM PASSAGE",
+        "THE BUDGET BILL",
+    ],
+)
+def test_the_budget_bill_rule_is_anchored_to_the_exact_text(text):
+    # a text that only CONTAINS "budget bill" is not the bill's passage vote (an amendment to it stays what it is)
+    assert "passage" not in vote_classification(text)
