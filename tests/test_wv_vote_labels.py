@@ -147,3 +147,13 @@ def test_scrape_house_vote_labels_the_vote_through_vote_classification(
     (vote,) = _run_scrape_house_vote(monkeypatch, tmp_path, motion)
     assert vote.motion_text == motion
     assert vote.motion_classification == expected
+
+
+def test_a_roll_call_with_a_blank_motion_line_is_never_labelled_passage(
+    monkeypatch, tmp_path
+):
+    # the scraper still stores the old default text "PASSAGE" for a blank motion line, but that default is not evidence
+    # of a passage vote: the label stays empty (an unknown motion is never passage)
+    (vote,) = _run_scrape_house_vote(monkeypatch, tmp_path, "")
+    assert vote.motion_text == "PASSAGE"
+    assert vote.motion_classification == []

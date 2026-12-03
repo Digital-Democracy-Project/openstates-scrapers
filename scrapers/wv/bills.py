@@ -325,6 +325,7 @@ class WVBillScraper(Scraper):
         vote_type = None
         votes = collections.defaultdict(list)
         date = None
+        blank_motion = False
 
         for idx, line in enumerate(lines):
             line = line.rstrip().decode("utf-8")
@@ -338,6 +339,8 @@ class WVBillScraper(Scraper):
             )
             if match:
                 motion = (lines[idx - 2].strip()).decode("utf-8")
+                # OPEN-1063: a blank motion line keeps its old stored text, but an unknown motion is never labelled passage
+                blank_motion = not motion
                 if not motion:
                     self.warning("No motion text found for vote")
                     motion = "PASSAGE"
@@ -390,7 +393,7 @@ class WVBillScraper(Scraper):
                 start_date=date.strftime("%Y-%m-%d"),
                 motion_text=motion,
                 result="pass" if passed else "fail",
-                classification=vote_classification(motion),
+                classification=[] if blank_motion else vote_classification(motion),
                 bill=bill,
             )
 
