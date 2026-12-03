@@ -10,6 +10,7 @@ from openstates.utils import convert_pdf
 from openstates.scrape import Scraper, Bill, VoteEvent
 import scrapelib
 
+from classify_motion import classify_motion
 from .actions import Categorizer
 
 # OPEN-1118: a bill link with an empty id is skipped with a warning (OPEN-1117). Past this
@@ -17,6 +18,18 @@ from .actions import Categorizer
 # noise, more than one in ten means the site's layout changed and a "successful" run would
 # be missing bills.
 MAX_SKIPPED_BILL_SHARE = 0.10
+
+
+def vote_classification(motion):
+    """What a roll call decides. Passage from the wv block of config/motion_classification.yaml (OPEN-1063);
+    a floor amendment vote (House "HFA ...", Senate "SFA ...") is labelled "amendment" (the YAML only decides
+    passage); anything else stays unlabelled."""
+    classification = classify_motion("wv", motion)
+    if classification:
+        return classification
+    if re.match(r"\s*[hs]fa\b", motion or "", re.I):
+        return ["amendment"]
+    return []
 
 
 class _Url(object):
@@ -312,6 +325,7 @@ class WVBillScraper(Scraper):
         vote_type = None
         votes = collections.defaultdict(list)
         date = None
+        blank_motion = False
 
         for idx, line in enumerate(lines):
             line = line.rstrip().decode("utf-8")
@@ -325,6 +339,8 @@ class WVBillScraper(Scraper):
             )
             if match:
                 motion = (lines[idx - 2].strip()).decode("utf-8")
+                # OPEN-1063: a blank motion line keeps its old stored text, but an unknown motion is never labelled passage
+                blank_motion = not motion
                 if not motion:
                     self.warning("No motion text found for vote")
                     motion = "PASSAGE"
@@ -377,7 +393,7 @@ class WVBillScraper(Scraper):
                 start_date=date.strftime("%Y-%m-%d"),
                 motion_text=motion,
                 result="pass" if passed else "fail",
-                classification="passage",
+                classification=[] if blank_motion else vote_classification(motion),
                 bill=bill,
             )
 
@@ -413,6 +429,8 @@ class WVBillScraper(Scraper):
             motion_text="Passage",
             # setting 'fail' for now.
             result="fail",
+            # OPEN-1063: a Senate roll call is only ever fetched from a "Passed Senate" action's link (scrape(),
+            # above), so it is the bill's passage vote by source; the PDF has no motion line to classify.
             classification="passage",
             bill=bill,
         )
