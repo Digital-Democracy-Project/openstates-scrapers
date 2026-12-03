@@ -12,10 +12,14 @@ from .events import DEEventScraper
 # election year to its end year (GA 153, 2025-2026, is "2024 - 2026"), so GA 154 sits in 2027-2028.
 # As with South Dakota's 2027 (OPEN-1016), GA 154 becomes the active session on its start date and
 # GA 153 stops being active then; until then 153 stays the only active one.
-# UNCONFIRMED dates: no page we hold gives them. The start is the second Tuesday of January, the
-# day GA 153 (2025-01-14) and 151 (2021-01-12) opened; the end is June 30 of the
-# second year, as GA 150 to 153 end. The 154th General Assembly's own calendar on legis.delaware.gov
-# (not read, no live request was made) would confirm both.
+# START CONFIRMED: the General Assembly's own 2027 Legislative Calendar
+# (https://legis.delaware.gov/docs/default-source/default-document-library/2027_Legislative_Calendar.pdf,
+# read 2026-12-03) marks Tue 2027-01-12 as the first Legislative Session day (then Jan 13 and 14), the
+# second Tuesday of January, as GA 153 (2025-01-14) and 151 (2021-01-12) opened. Upstream
+# openstates-scrapers already lists GA 154 with the same dates (PR #6065, 2026-11-10) but gives no source.
+# END NOT CONFIRMED: 2028-06-30 is the pattern (GA 150 to 153 end June 30 of the second year). The 2027
+# calendar covers only the first year (it ends with Wed 2027-06-30) and no 2028 calendar is published
+# yet; re-check this end date when it is posted (late 2027).
 GA154_START = "2027-01-12"
 GA154_STARTED = date.today() >= date.fromisoformat(GA154_START)
 
