@@ -266,11 +266,16 @@ class SDBillScraper(Scraper, LXMLMixin):
                 vote_link = (
                     f"https://sdlegislature.gov/api/Votes/{action['Vote']['VoteId']}"
                 )
-                if vote_link not in self.seen_votes:
+                # OPEN-1260: one roll call can be on several bills (the vote page lists them in "Bill": the House's
+                # 65-0 vote of 2026-01-29 is on HB 1126, SB 56 and SB 84), and each bill's own action log points at
+                # it. The page is read once per BILL, not once per run: a run-wide key gave the vote to whichever bill
+                # came first and the others kept no floor vote.
+                seen_key = (bill.identifier, vote_link)
+                if seen_key not in self.seen_votes:
                     yield from self.scrape_vote(
                         bill, date, vote_link, action["Amendment"]
                     )
-                    self.seen_votes.add(vote_link)
+                    self.seen_votes.add(seen_key)
                 if action_text != "Certified uncontested, placed on consent":
                     vote_action = (
                         f"YEAS {action['Vote']['Yeas']}, NAYS {action['Vote']['Nays']}"
@@ -438,8 +443,11 @@ class SDBillScraper(Scraper, LXMLMixin):
                 classification=vtype,
                 bill=bill,
             )
-            # differentiate nearly identical votes
+            # differentiate nearly identical votes. A roll call on several bills (OPEN-1260) is one vote event per
+            # bill, and the import finds an existing vote event by this key alone, so the bill goes into it then.
             vote.dedupe_key = url
+            if len(page.get("Bill") or []) > 1:
+                vote.dedupe_key = f"{url}#{bill.identifier}"
 
             vote.add_source(url)
             vote.set_count("yes", yes_count)

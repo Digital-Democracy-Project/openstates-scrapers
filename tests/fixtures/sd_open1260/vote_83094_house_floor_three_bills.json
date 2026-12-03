@@ -1,0 +1,111 @@
+{
+ "VoteId": 83094,
+ "SessionId": 71,
+ "PresidentVote": null,
+ "Bill": [
+  {
+   "BillId": 27046,
+   "BillNumberOnly": 1126,
+   "BillNumber": 1126,
+   "BillType": "HB",
+   "Title": "revise a provision related to driving under the influence."
+  },
+  {
+   "BillId": 26394,
+   "BillNumberOnly": 56,
+   "BillNumber": 56,
+   "BillType": "SB",
+   "Title": "require that agencies promulgating permanent rules publish the rules and associated rulemaking forms on a state website."
+  },
+  {
+   "BillId": 26424,
+   "BillNumberOnly": 84,
+   "BillNumber": 84,
+   "BillType": "SB",
+   "Title": "increase thresholds for the value of and eligibility for the partners in education scholarship."
+  }
+ ],
+ "RollCalls": [
+  {
+   "FirstName": "Bobbi",
+   "FormattedUniqueName": "Andera",
+   "LastName": "Andera",
+   "Picture": null,
+   "SessionMemberId": 4731,
+   "UniqueName": "Andera",
+   "Vote": 0,
+   "Vote1": "Yea",
+   "VoteVote": 1
+  },
+  {
+   "FirstName": "Amber",
+   "FormattedUniqueName": "Arlint",
+   "LastName": "Arlint",
+   "Picture": "arlint, amber rep-1967 rt.jpg",
+   "SessionMemberId": 4732,
+   "UniqueName": "Arlint",
+   "Vote": 1,
+   "Vote1": "Yea",
+   "VoteVote": 1
+  },
+  {
+   "FirstName": "Julie",
+   "FormattedUniqueName": "Auch",
+   "LastName": "Auch",
+   "Picture": "auch, julie rep-0696 rt.jpg",
+   "SessionMemberId": 4733,
+   "UniqueName": "Auch",
+   "Vote": 2,
+   "Vote1": "Yea",
+   "VoteVote": 1
+  },
+  {
+   "FirstName": "Aaron",
+   "FormattedUniqueName": "Aylward",
+   "LastName": "Aylward",
+   "Picture": "aylward, aaron rep-2745 full rt.jpg",
+   "SessionMemberId": 4734,
+   "UniqueName": "Aylward",
+   "Vote": 3,
+   "Vote1": "Yea",
+   "VoteVote": 1
+  },
+  {
+   "FirstName": "Jessica",
+   "FormattedUniqueName": "Bahmuller",
+   "LastName": "Bahmuller",
+   "Picture": "bahmuller, jessica  rep-9889 rt.jpg",
+   "SessionMemberId": 4735,
+   "UniqueName": "Bahmuller",
+   "Vote": 4,
+   "Vote1": "Yea",
+   "VoteVote": 1
+  },
+  {
+   "FirstName": "Jeff",
+   "FormattedUniqueName": "Bathke",
+   "LastName": "Bathke",
+   "Picture": null,
+   "SessionMemberId": 4736,
+   "UniqueName": "Bathke",
+   "Vote": 5,
+   "Vote1": "Excused",
+   "VoteVote": 3
+  }
+ ],
+ "Yeas": 65,
+ "Nays": 0,
+ "Excused": 5,
+ "Absent": 0,
+ "Present": 0,
+ "NotVoting": 0,
+ "actionLog": {
+  "ActionCommitteeId": 1266,
+  "ActionDate": "2026-01-29T13:00:00-06:00",
+  "ActionLogId": 475460,
+  "ConferenceCommitteeId": null,
+  "FullName": "House of Representatives",
+  "SessionId": 71,
+  "StatusText": "Do Pass"
+ }
+}

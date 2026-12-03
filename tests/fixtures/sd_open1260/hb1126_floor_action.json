@@ -1,0 +1,38 @@
+[
+ {
+  "ActionId": 191,
+  "DocumentId": 298993,
+  "StatusText": "Do Pass",
+  "Description": "Do Pass",
+  "JournalPage": 182,
+  "StartPageNumber": 0,
+  "ActionCommittee": {
+   "Name": "House of Representatives",
+   "FullName": "House of Representatives",
+   "Body": "H",
+   "FullBody": true,
+   "ActionCommitteeId": 1266
+  },
+  "AssignedCommittee": null,
+  "ConferenceCommittee": null,
+  "ActionDate": "2026-01-29T13:00:00-06:00",
+  "Result": "P",
+  "StatusAction": true,
+  "ShowPassed": true,
+  "ShowFailed": true,
+  "ShowCommitteeName": true,
+  "ShowAssignedCommittee": false,
+  "StatusSort": 291300.20042,
+  "ActionDate2": null,
+  "Vote": {
+   "VoteId": 83094,
+   "Yeas": 65,
+   "Nays": 0,
+   "Excused": 0,
+   "Absent": 0,
+   "Present": 0,
+   "PresidentVote": null
+  },
+  "Amendment": null
+ }
+]
