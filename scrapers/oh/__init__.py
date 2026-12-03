@@ -24,7 +24,7 @@ class Ohio(State):
             "classification": "primary",
             "identifier": "132",
             "name": "132st Legislature (2017-2018)",
-            "start_date": "2017-01-02",
+            "start_date": "2017-01-03",
             "end_date": "2018-12-31",
         },
         {
@@ -59,7 +59,7 @@ class Ohio(State):
             "classification": "primary",
             "identifier": "135",
             "name": "135th Legislature (2023-2024)",
-            "start_date": "2023-01-02",
+            "start_date": "2023-01-03",
             "end_date": "2024-12-31",
             "active": False,
         },
