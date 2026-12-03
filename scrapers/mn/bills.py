@@ -325,10 +325,12 @@ class MNBillScraper(Scraper, LXMLMixin):
 
             # OPEN-1028: the number windows above share their end points (1-501, 501-1001, ...), so a bill on a
             # boundary is listed twice. Walk each bill once: the strict import refuses a second copy of a bill.
-            if bill["bill_url"] in seen_urls:
+            # The key is the page and the bill number shown for it, so two different bills never collapse.
+            key = (bill["bill_url"], bill_details_link.text_content().strip())
+            if key in seen_urls:
                 duplicates += 1
                 continue
-            seen_urls.add(bill["bill_url"])
+            seen_urls.add(key)
 
             # Version link sometimes goes to wrong place, forge it
             # strip leading zeroes from bill number, because that can cause 404s
