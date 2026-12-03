@@ -4,6 +4,11 @@ from .events import LAEventScraper
 from .bills import LABillScraper
 
 
+# OPEN-1266: the 2027 Regular Session, legis.la.gov SessionInfo_27RS (read 2026-12-03): "convened on Monday, April 12, 2027" and
+# "Final Adjournment no later than 6:00 pm on Thursday, June 10, 2027" (unless extended under La. Const. Art. III, Section 2).
+# The end below is that final-adjournment limit.
+
+
 class Louisiana(State):
     scrapers = {
         "events": LAEventScraper,
@@ -305,6 +310,15 @@ class Louisiana(State):
             "start_date": "2026-03-09",
             "end_date": "2026-06-01",
             "active": True,
+        },
+        {
+            "_scraped_name": "2027 Regular Session",
+            "classification": "primary",
+            "identifier": "2027",
+            "name": "2027 Regular Session",
+            "start_date": "2027-04-12",
+            "end_date": "2027-06-10",  # final adjournment no later than 6:00 pm
+            "active": False,  # not started: switch on at the start date
         },
     ]
     ignored_scraped_sessions = [

@@ -5,6 +5,12 @@ from .bills import KYBillScraper
 from .events import KYEventScraper
 
 
+# OPEN-1266: the 2027 Regular Session. No official 2027 calendar was found (legislature.ky.gov's calendar page returned 404 on
+# 2026-12-03). Start: the General Assembly convenes Tuesday 2027-01-05 (secondary sources, consistent with the first Tuesday after the
+# first Monday in January). End: an odd-year session is 30 legislative days ending no later than March 30 (Kentucky Constitution
+# section 36), so 2027-03-30 is the last possible day, not a scheduled one. Replace both with the official calendar when it exists.
+
+
 class Kentucky(State):
     scrapers = {
         "bills": KYBillScraper,
@@ -201,6 +207,15 @@ class Kentucky(State):
             "start_date": "2026-01-06",
             "end_date": "2026-04-15",
             "active": True,
+        },
+        {
+            "_scraped_name": "2027 Regular Session",
+            "classification": "primary",
+            "identifier": "2027RS",
+            "name": "2027 Regular Session",
+            "start_date": "2027-01-05",
+            "end_date": "2027-03-30",  # constitutional last day (odd year), not a scheduled one
+            "active": False,  # not started: switch on at the start date
         },
     ]
     ignored_scraped_sessions = [

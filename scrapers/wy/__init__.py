@@ -3,6 +3,11 @@ from .bills import WYBillScraper
 from .events import WYEventScraper
 
 
+# OPEN-1266: the 2027 General Session. wyoleg.gov's session schedule (https://wyoleg.gov/docs/SessionSchedule.pdf, read 2026-12-03,
+# "tentative and subject to change"): Day 1 Tuesday 2027-01-12, session convenes at noon; the last planned day is Day 38, Wednesday
+# 2027-03-10, with two more legislative days available if necessary. Upstream openstates lists 2027-03-08 without a source.
+
+
 class Wyoming(State):
     scrapers = {
         "bills": WYBillScraper,
@@ -169,6 +174,15 @@ class Wyoming(State):
             "start_date": "2026-02-09",
             "end_date": "2026-03-11",
             "active": True,
+        },
+        {
+            "_scraped_name": "2027",
+            "classification": "primary",
+            "identifier": "2027",
+            "name": "2027 General Session",
+            "start_date": "2027-01-12",
+            "end_date": "2027-03-10",  # tentative planned last day (Day 38); two more days may be used
+            "active": False,  # not started: switch on at the start date
         },
     ]
     ignored_scraped_sessions = [

@@ -4,6 +4,12 @@ from .events import MOEventScraper
 from .votes import MOVoteScraper
 
 
+# OPEN-1266: the 2027 Regular Session. revisor.mo.gov/main/GAInfo.aspx (read 2026-12-03): "Session begins: 6 Jan 2027". END: a regular
+# session closes at midnight on 30 May (Mo. Const. art. III, sec. 20), the official close this list uses for every regular session
+# (Ramon's rule of 2026-11-22; see tests/test_mo_session_dates.py), so 2027-05-30, scheduled and not yet journal-confirmed. Upstream
+# openstates lists 2027-05-14, the floor deadline.
+
+
 class Missouri(State):
     scrapers = {
         "bills": MOBillScraper,
@@ -149,6 +155,15 @@ class Missouri(State):
             "start_date": "2026-01-07",
             "end_date": "2026-05-30",
             "active": True,
+        },
+        {
+            "_scraped_name": "2027 Regular Session",
+            "classification": "primary",
+            "identifier": "2027",
+            "name": "2027 Regular Session",
+            "start_date": "2027-01-06",
+            "end_date": "2027-05-30",  # the constitutional end, as above; upstream has the floor deadline 2027-05-14
+            "active": False,  # not started: switch on at the start date
         },
     ]
     ignored_scraped_sessions = [

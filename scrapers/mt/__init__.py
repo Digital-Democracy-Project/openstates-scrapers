@@ -102,7 +102,7 @@ class Montana(State):
             "identifier": "2025",
             "name": "2025 Regular Session",
             "start_date": "2025-01-06",
-            "end_date": "2025-05-03",
+            "end_date": "2025-04-30",  # OPEN-1266: the 69th Legislature ran "January 6, 2025, through April 30, 2025" (2025 Montana Legislative Review, archive.legmt.gov; was 05-03)
             "active": False,
             "extras": {"legislatureOrdinal": 69, "newAPIIdentifier": 2},
         },
@@ -112,7 +112,7 @@ class Montana(State):
             "identifier": "2027",
             "name": "2027 Regular Session",
             "start_date": "2027-01-04",
-            "end_date": "2027-04-30",
+            "end_date": "2027-05-03",  # OPEN-1266: legislative day 90 of the DRAFT 2027 calendar (Draft-12/16/2025, not yet adopted by leadership; archive.legmt.gov, read 2026-12-03); 04-30 was day 88. The outer bound; leadership may revise it
             "active": True,
             "extras": {"legislatureOrdinal": 70, "newAPIIdentifier": 3},
         },

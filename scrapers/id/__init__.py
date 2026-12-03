@@ -4,6 +4,12 @@ from utils import url_xpath
 from openstates.scrape import State
 
 
+# OPEN-1266: the 2027 session (69th Legislature, 1st Regular Session). Start: legislature.idaho.gov/sessioninfo lists it from
+# 2027-01-11 (Idaho Code 67-404: the Monday closest to January 9). END IS AN ESTIMATE: no official 2027 end date exists (the same
+# page shows a placeholder), the leaders' target is 2027-03-26 (Idaho Capital Sun, news), and 2027-04-02 is the 2026 session's end
+# carried forward (it is also upstream openstates' unsourced value). Read 2026-12-03; replace it when the legislature sets one.
+
+
 class Idaho(State):
     scrapers = {
         "bills": IDBillScraper,
@@ -171,6 +177,15 @@ class Idaho(State):
             "start_date": "2026-01-12",
             "end_date": "2026-04-02",
             "active": True,
+        },
+        {
+            "_scraped_name": "2027 Session",
+            "classification": "primary",
+            "identifier": "2027",
+            "name": "69th Legislature, 1st Regular Session (2027)",
+            "start_date": "2027-01-11",
+            "end_date": "2027-04-02",  # ESTIMATE: the 2026 end carried forward; leaders target 2027-03-26
+            "active": False,  # not started: switch on at the start date
         },
     ]
     ignored_scraped_sessions = [

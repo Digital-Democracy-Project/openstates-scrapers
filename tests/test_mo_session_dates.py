@@ -114,6 +114,10 @@ MO_JOURNAL_DATES = {
     # S RDay7005281892-1909 (May 28: adjourned sine die); H bills261 jrn072: "adjourned sine die
     # as of midnight, May 30, 2026"
     "2026": ("2026-01-07", "2026-05-30"),
+    # 2027 is SCHEDULED, not yet journal-confirmed (OPEN-1266): the Revisor's "Session begins: 6 Jan 2027"
+    # (revisor.mo.gov/main/GAInfo.aspx, read 2026-12-03) and the constitutional close of May 30; replace with the
+    # journals' dates after the session
+    "2027": ("2027-01-06", "2027-05-30"),
 }
 
 

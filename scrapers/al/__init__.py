@@ -3,6 +3,11 @@ from .bills import ALBillScraper
 from .events import ALEventScraper
 
 
+# OPEN-1266: the 2027 Regular Session. alaleg.gov (read 2026-12-03): "The 2027 Regular Session will convene on February 2, 2027". The
+# site states no last day. The end below is the LATEST possible one, computed: a session is at most 30 legislative days within 105
+# calendar days, and 105 calendar days counted from 2027-02-02 end on 2027-05-17. Replace it with the real last day.
+
+
 class Alabama(State):
     scrapers = {
         "bills": ALBillScraper,
@@ -62,6 +67,15 @@ class Alabama(State):
             "start_date": "2026-01-13",
             "end_date": "2026-04-02",
             "active": True,
+        },
+        {
+            "_scraped_name": "Regular Session 2027",
+            "classification": "primary",
+            "identifier": "2027rs",
+            "name": "2027 Regular Session",
+            "start_date": "2027-02-02",
+            "end_date": "2027-05-17",  # computed latest possible day (105 calendar days), not stated
+            "active": False,  # not started: switch on at the start date
         },
     ]
     ignored_scraped_sessions = []
