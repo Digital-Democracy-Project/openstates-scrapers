@@ -89,3 +89,61 @@ def test_of_the_210_real_probe_vote_events_only_the_two_passage_texts_stay_passa
         counts[label] = counts.get(label, 0) + n
     # before: 210 passage; now: PASSAGE 84 + Passage 68 passage, 10 floor amendments, 48 unlabelled (EFFECT, procedural, BUDGET BILL)
     assert counts == {"passage": 152, "amendment": 10, "unlabelled": 48}
+
+
+# ── the call site (Review Tickets, #362 review): scrape_house_vote must use vote_classification(), not a hard-coded label ──
+
+
+def _house_vote_pdf_text(motion):
+    """What convert_pdf gives for a House roll-call PDF (bytes, one line each): a date line, the motion line two lines above the
+    'Yeas: Nays: Absent:' line, and a 'PASSED' ending."""
+    lines = [
+        b"HOUSE OF DELEGATES",
+        b"3/11/2026",
+        motion.encode(),
+        b"",
+        b"    Yeas: 90 Nays: 8 Absent: 2   PASSED",
+        b"YEAS: 2",
+        b"Abbott   Baker",
+    ]
+    return b"\n".join(lines)
+
+
+def _run_scrape_house_vote(monkeypatch, tmp_path, motion):
+    import types
+
+    from openstates.scrape import Bill
+    from wv import bills as wv_bills
+
+    pdf = tmp_path / "vote.pdf"
+    pdf.write_bytes(b"%PDF stub")
+    monkeypatch.setattr(
+        wv_bills, "convert_pdf", lambda filename, mode: _house_vote_pdf_text(motion)
+    )
+    fake_self = types.SimpleNamespace(
+        urlretrieve=lambda url, timeout=0: (str(pdf), None),
+        warning=lambda *a, **k: None,
+    )
+    bill = Bill("HB 1", "2026", "A bill")
+    return list(
+        wv_bills.WVBillScraper.scrape_house_vote(
+            fake_self, bill, "https://example.org/votes/house/x.pdf"
+        )
+    )
+
+
+@pytest.mark.parametrize(
+    "motion,expected",
+    [
+        ("PASSAGE", ["passage"]),
+        ("HFA HORNBUCKLE 3-11", ["amendment"]),
+        ("EFFECT FROM PASSAGE", []),
+        ("PREVIOUS QUESTION", []),
+    ],
+)
+def test_scrape_house_vote_labels_the_vote_through_vote_classification(
+    monkeypatch, tmp_path, motion, expected
+):
+    (vote,) = _run_scrape_house_vote(monkeypatch, tmp_path, motion)
+    assert vote.motion_text == motion
+    assert vote.motion_classification == expected
