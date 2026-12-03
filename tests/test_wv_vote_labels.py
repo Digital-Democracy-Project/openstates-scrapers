@@ -53,3 +53,39 @@ def test_floor_amendment_class_is_amendment(text):
 )
 def test_unknown_text_gets_no_label(text):
     assert vote_classification(text) == []
+
+
+# OPEN-1063, 2026-12-03: the 15 distinct (motion text, chamber) rows of the real 500-bill West Virginia probe on image v128 (prod read
+# ops-handoff 371fc19: 500 bills, 210 vote events, every one stored "passage" before this change). (text, events in the sample, label now)
+PROBE_500 = [
+    ("PASSAGE", 84, ["passage"]),
+    ("Passage", 68, ["passage"]),  # the Senate scraper's fixed text
+    ("EFFECT FROM PASSAGE", 24, []),
+    ("EFFECT Jul 01, 2026", 10, []),
+    ("BUDGET BILL", 4, []),  # not judged: see the PR (needs the vote PDF)
+    ("DISPENSE 2ND REFERENCE", 2, []),
+    ("EFFECT Jan 01, 2027", 2, []),
+    ("HFA CRISS #1 2-25", 2, ["amendment"]),
+    ("HFA FLANIGAN & MASTERS 3-5 #1", 2, ["amendment"]),
+    ("HFA HORNBUCKLE 3-11", 2, ["amendment"]),
+    ("HFA HORNBUCKLE 3-12 #1", 2, ["amendment"]),
+    ("HFA HORST. ANDERS & DILLON 2-23 #2", 2, ["amendment"]),
+    ("POSTPONE ACTION 1 DAY", 2, []),
+    ("PREVIOUS QUESTION", 2, []),
+    ("SUSPEND RULE", 2, []),
+]
+
+
+@pytest.mark.parametrize("text,n,expected", PROBE_500)
+def test_each_real_probe_motion_text_gets_its_label(text, n, expected):
+    assert vote_classification(text) == expected
+
+
+def test_of_the_210_real_probe_vote_events_only_the_two_passage_texts_stay_passage():
+    assert sum(n for _, n, _ in PROBE_500) == 210
+    counts = {}
+    for text, n, _ in PROBE_500:
+        label = (vote_classification(text) or ["unlabelled"])[0]
+        counts[label] = counts.get(label, 0) + n
+    # before: 210 passage; now: PASSAGE 84 + Passage 68 passage, 10 floor amendments, 48 unlabelled (EFFECT, procedural, BUDGET BILL)
+    assert counts == {"passage": 152, "amendment": 10, "unlabelled": 48}
