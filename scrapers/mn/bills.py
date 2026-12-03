@@ -347,7 +347,9 @@ class MNBillScraper(Scraper, LXMLMixin):
             bills.append(bill)
 
         if duplicates:
-            self.logger.info(f"MN OPEN-1028: dropped {duplicates} bill(s) listed twice by overlapping number windows")
+            self.logger.info(
+                f"MN OPEN-1028: dropped {duplicates} bill(s) listed twice by overlapping number windows"
+            )
         return bills
 
     def get_bill_info(self, chamber, session, bill_detail_url, version_list_url):
