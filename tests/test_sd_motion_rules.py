@@ -91,9 +91,36 @@ def test_conference_report_variants_stay_unlabelled():
     assert classify_motion("sd", motion, bill_action=f"3 A: {motion}") == []
 
 
-def test_concurred_in_amendments_unchanged():
+def test_floor_concurred_in_amendments_is_passage():
+    # OPEN-1001 (Ramon 2026-12-02): the whole chamber's up-or-down vote (Senate 32-2) on the amended bill
     vote = label("vote_82490_senate_floor_concurred_in_amendments")
-    assert vote.motion_classification == ["amendment"]
+    assert vote.motion_classification == ["passage"]
+
+
+def test_house_floor_concurred_in_amendments_is_passage_through_the_scraper():
+    data = load("vote_82490_senate_floor_concurred_in_amendments")
+    data["actionLog"]["FullName"] = "House of Representatives"
+    votes, _ = run(data)
+    assert votes[0].motion_classification == ["passage"]
+
+
+def test_failed_floor_concurrence_is_still_passage():
+    # a lost final vote counts too (the 11-24 rule); the label does not read the result
+    m = "Concurred in amendments"
+    assert classify_motion("sd", m, bill_action=f"House of Representatives: {m}") == ["passage"]
+
+
+def test_concurred_in_amendments_outside_the_whole_chamber_is_not_passage():
+    # a committee (or any location other than the whole House or Senate) is not a final vote of all members
+    data = load("vote_82490_senate_floor_concurred_in_amendments")
+    data["actionLog"]["FullName"] = "Senate State Affairs"
+    votes, _ = run(data)
+    assert votes[0].motion_classification == ["amendment"]
+
+
+def test_motion_not_to_concur_or_other_wordings_stay_unlabelled():
+    for m in ("Not concurred in amendments", "Concurred in amendments as amended"):
+        assert classify_motion("sd", m, bill_action=f"Senate: {m}") == []
 
 
 @pytest.mark.parametrize(
