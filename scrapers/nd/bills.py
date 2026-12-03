@@ -6,7 +6,6 @@ import pytz
 from spatula import JsonPage
 from .actions import NDCategorizer
 import lxml.html
-import requests
 
 from classify_motion import classify_motion
 
@@ -16,6 +15,29 @@ from classify_motion import classify_motion
 OTHER_VOTE_KINDS = (
     (re.compile(r"^motion for consideration of amendments on ", re.I), "amendment"),
 )
+
+
+def fetch_page(scraper, url):
+    """OPEN-1199: one page of the site, read through the scraper's own client so the probe's recorded layer
+    (`--record-responses`, which wraps the scraper's `request`) sees it. The bill-actions pages (the roll calls)
+    and the member pages were read with a bare `requests.get`, so that layer saved no North Dakota roll-call page.
+
+    Read exactly as the bare call read it, so the pace and the pages do not change: one GET at full speed (the
+    state's 5 requests a minute and 6 retries of 30 s in `nd/__init__.py` were never applied to these pages),
+    and an error page is returned like any other (a missing member page, a 404, is read for its name below and
+    must not raise). The scraper's own settings are put back afterwards, even on an error."""
+    if scraper is None:
+        raise ValueError(
+            "fetch_page needs the scraper whose client reads the page (BillList(..., scraper=...))"
+        )
+    kept = (scraper.requests_per_minute, scraper.retry_attempts, scraper.raise_errors)
+    scraper.requests_per_minute = 0
+    scraper.retry_attempts = 0
+    scraper.raise_errors = False
+    try:
+        return scraper.get(url).content
+    finally:
+        scraper.requests_per_minute, scraper.retry_attempts, scraper.raise_errors = kept
 
 
 def vote_classification(motion):
@@ -110,9 +132,11 @@ class BillList(JsonPage):
 
     _tz = pytz.timezone("US/Central")
 
-    def __init__(self, input_data):
+    def __init__(self, input_data, scraper=None):
         super().__init__()
         self.input = input_data
+        # OPEN-1199: the scraper whose client reads the roll-call and member pages (see `fetch_page`)
+        self.scraper = scraper
         self.source = self.create_source_url()
 
     def create_source_url(self):
@@ -137,7 +161,7 @@ class BillList(JsonPage):
         if url in self.members_cache:
             return self.members_cache[url]
 
-        html_content = requests.get(url).content
+        html_content = fetch_page(self.scraper, url)
         doc = lxml.html.fromstring(html_content)
         doc.make_links_absolute(url)
 
@@ -270,7 +294,7 @@ class BillList(JsonPage):
                 .replace("bill-overview", "bill-actions")
             )
 
-            html_content = requests.get(action_url).content
+            html_content = fetch_page(self.scraper, action_url)
             doc = lxml.html.fromstring(html_content)
             doc.make_links_absolute(action_url)
             votes_list = doc.xpath(
@@ -413,6 +437,10 @@ class NDBillScraper(Scraper):
                 "session": session,
                 "assembly": assembly,
                 "site_session_id": site_session_id,
-            }
+            },
+            scraper=self,
         )
-        yield from bill_list.do_scrape()
+        # OPEN-1199: the list is read through this scraper too, so the recorded layer sees it. It was read by
+        # spatula's own client, which never retried (this scraper's 6 retries of 30 s would be new): one attempt.
+        self.retry_attempts = 0
+        yield from bill_list.do_scrape(scraper=self)

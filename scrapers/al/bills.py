@@ -414,6 +414,12 @@ class ALBillScraper(Scraper):
             # ALISON lists history rows newest first; they are read oldest first, so a day with
             # several actions ends on its last one and that becomes the latest action (OPEN-528)
             histories = data["histories"]["data"][::-1]
+            # ALISON's list is not always in date order: a row it re-dated or re-posted (HB 307's
+            # "Delivered to Governor" dated 04-09 after "Enrolled" on 04-10; HJR 4's and SJR 13's
+            # "Delivered to Governor" listed after "Enacted") sits out of place. Bill stages and
+            # the latest action read the stored order, so sort by day; the sort is stable, so a
+            # day's own order is kept (OPEN-1198)
+            histories.sort(key=lambda row: str(row["calendarDate"])[:10])
             self.scrape_actions(bill, histories, bill_row)
 
         for row in page["data"]["fiscalNotes"]["data"]:
