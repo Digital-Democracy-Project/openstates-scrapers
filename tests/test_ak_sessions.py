@@ -62,11 +62,16 @@ def test_the_34th_start_and_flags_are_unchanged():
         before["end_date"] == "2025-05-21"
     )  # the saved before-state is the one this ticket found
     assert now["start_date"] == before["start_date"] == "2025-01-21"
-    assert now["active"] is True and now["classification"] == "primary"
+    # OPEN-1218: the 34th stays active until the 35th starts (2027-01-19), then it is not
+    assert (
+        now["active"] is (not ak.SESSION_35_STARTED)
+        and now["classification"] == "primary"
+    )
 
 
 def test_every_other_session_is_exactly_as_it_was():
-    assert set(NOW) == set(BEFORE)
+    # OPEN-1218 adds the 35th Legislature (2027-2028); nothing else was added or removed
+    assert set(NOW) - {"35"} == set(BEFORE)
     for ident in BEFORE:
         if ident not in ("32", "34"):
             assert fields(NOW[ident]) == fields(BEFORE[ident]), ident
