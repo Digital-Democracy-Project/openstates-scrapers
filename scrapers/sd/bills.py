@@ -401,7 +401,14 @@ class SDBillScraper(Scraper, LXMLMixin):
             # config/motion_classification.yaml. It decides by location, so the location goes
             # in front of the motion as the second field (Virginia's mechanism).
             vtype = classify_motion("sd", motion, bill_action=f"{location}: {motion}")
-            if not vtype and motion == "Concurred in amendments":
+            if motion == "Concurred in amendments" and location.lower() not in (
+                "senate",
+                "house of representatives",
+            ):
+                # OPEN-1001: the concurrence counts as passage only as the whole chamber's vote
+                # on the bill; anywhere else it stays an amendment vote
+                vtype = "amendment"
+            elif not vtype and motion == "Concurred in amendments":
                 vtype = "amendment"
             # commenting out until we add these back to OS-core
             # elif motion == "Veto override":
