@@ -8,6 +8,8 @@ import collections
 import lxml.html
 from openstates.scrape import Scraper, VoteEvent
 
+from classify_motion import classify_motion
+
 
 SPELLED_OUT_BILL_REGEX = re.compile(
     # Section headings spell the bill type out, e.g.
@@ -190,9 +192,9 @@ def first_int(res):
 
 
 def identify_classification(motion_text: str, passed: bool) -> list[str]:
-    classifications = []
-    if passed is True:
-        classifications.append("passage")
+    # OPEN-1210: which motions are passage is the tx block of config/motion_classification.yaml, whether the vote
+    # passed or failed (a failed final passage is still the bill's vote); `passed` no longer decides the label.
+    classifications = list(classify_motion("tx", motion_text))
     if "third reading" in motion_text.lower():
         classifications.append("reading-3")
 

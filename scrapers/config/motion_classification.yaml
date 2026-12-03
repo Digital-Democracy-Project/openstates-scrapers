@@ -965,3 +965,35 @@ jurisdictions:
     passage:
       - '\b(third|3rd) reading\b'            # the floor vote of either house, with or without "(Urgency Clause)" or a bill-number prefix
     default: null
+
+  # OPEN-1210 (Texas, gate E). The tx scraper labelled a roll call "passage" whenever it passed and nothing otherwise, whatever
+  # the motion was (identify_classification), and a failed final passage got no label at all. Texas votes come only from the
+  # House and Senate journals (tx/votes.py). Written from the 20 vote events of the v129 probes (dev-probe-tx-20261203-v129-plain-
+  # house and -senate, the first journal days of 89R; prod note 6751a3e, counts and motion texts only; both runs gave the same 20).
+  # The distinct motion texts and what the scraper stored then:
+  #   "passage"                                     HB 4, SB 10, SB 8, SB 15: the bill's passage vote           stored passage  -> passage
+  #   "final passage"                               six SB bills: the third-reading vote                        stored passage  -> passage
+  #   "passage to engrossment"                      SB 10, SB 8: the second-reading vote in a local-calendar    stored passage  -> not passage
+  #                                                 pair ("passage to engrossment" then "final passage"); no names in the journal
+  #   "Senate Rule 7.18 and the Constitutional Rule requiring bills to be read on three several days ..."
+  #                                                 a motion to suspend the rules so the vote can be taken now  stored passage + reading-3 -> not passage
+  #   "instruct the Sergeant-at-Arms ... to send for all absentees"   a call of the house (HB 4, twice)       stored passage  -> not passage
+  #   "adoption of amendment"                       SB 15, failed 11-19                                         stored none     -> not passage
+  # Ramon's rule (2026-11-20, 2026-11-24 OPEN-714): the whole chamber's up-or-down vote on the bill counts; an amendment, a
+  # procedural motion and a rule suspension do not. The engrossment vote is a recommendation, not Ramon's call yet: it is left
+  # OUT of passage (the recommendation: the bill's final vote in each chamber is passage, the second-reading step before it is
+  # not) and is listed in the PR as his decision. A failed passage vote is still a passage vote (result carries pass or fail).
+  # Not seen in the samples, so left unlabelled (default null) and listed in the PR as "needs more samples": concurrence in the
+  # other chamber's amendments, adoption of a conference committee report, a veto override, a consent/local calendar vote.
+  # Matched in lower case by class of wording, never by a bill number or a member's name.
+  tx:
+    not_passage:
+      - 'engrossment'                                          # second reading: "passage to engrossment"
+      - 'three several days'                                   # suspension of the rule that bills are read on three days (Senate Rule 7.18 and the Constitutional Rule)
+      - '\bsuspend'                                            # any other suspension of rules
+      - 'sergeant-at-arms'                                     # a call of the house: send for absentees
+      - 'amendment'                                            # "adoption of amendment"
+    passage:
+      - '^passage$'                                            # the bill's passage vote
+      - '^final passage$'                                      # the third-reading vote
+    default: null                                              # anything not seen stays unclassified, never passage
