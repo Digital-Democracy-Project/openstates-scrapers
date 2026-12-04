@@ -7,6 +7,8 @@ from collections import defaultdict
 from openstates.exceptions import EmptyScrape
 from openstates.scrape import Scraper, Bill, VoteEvent
 
+from classify_motion import classify_motion
+
 from .apiclient import OpenLegislationAPIClient
 from .actions import Categorizer
 
@@ -116,7 +118,7 @@ class NYBillScraper(Scraper):
             chamber="upper",
             start_date=vote_datetime.strftime("%Y-%m-%d"),
             motion_text=motion,
-            classification="passage",
+            classification=classify_motion("ny", motion),
             result="fail",
             bill=bill,
         )
