@@ -1054,3 +1054,28 @@ jurisdictions:
     passage:
       - '^floor vote( - version: .+)?$'                        # "Floor Vote", "Floor Vote - Version: A"
     default: null
+
+  # OPEN-1145 (District of Columbia, gate E). The Council is one house, so there is no second chamber to pass a bill:
+  # the Council's own FINAL reading is the passage vote (a permanent act is read twice; the second, final reading
+  # passes it). Whether a one-house body's votes count as passage is Ramon's call in BROKER-477 (Nebraska's
+  # precedent). dc/bills.py takes the motion text from the LIMS action name and already hard-codes the reading labels
+  # in dc/actions.py (First Reading -> reading-1, Final/Third Reading -> reading-3); it now adds "passage" from this
+  # block on top and keeps the reading label (as ut stores passage plus reading-3). Measured (v112 probe, 10 bills,
+  # 11 vote events, all "legislature", all pass, all 13 yes; prod reply fee889b, 12-04): "Final Reading, CC" 5,
+  # "Final Reading" 2, "First Reading" 2, "First Reading, CC" 1, "Amendment in the Nature of a Substitute (Allen)" 1.
+  # Judgement calls: (1) a first reading is NOT passage (the bill still needs its final reading; Utah precedent: a
+  # standalone advancement is not passage; Nebraska counts advancement only because it has no second chamber and the
+  # final reading replaces it, OPEN-876, so this one is flagged for Ramon); (2) the ", CC" tail is not read: whatever it
+  # means (consent calendar or committee of the whole, the sample does not say) a final reading with it is still the
+  # Council's final vote, so "^final reading\b" matches both and the label is the same; (3) an amendment in the nature
+  # of a substitute is an amendment vote, not passage (left unlabelled, like Utah's amendment votes); (4) not seen, so
+  # not covered: "Second Reading" (the scraper maps it to reading-2), "Third Reading" and "3rd Reading" (the scraper
+  # maps them to reading-3, but no DC text like them was seen), emergency and temporary acts, resolutions' own
+  # wording, any failed vote. Re-measure every DC motion text on the replica after the first scrape. Anything else
+  # stays unlabelled.
+  dc:
+    not_passage:
+      - '\bamendment\b'                                       # "Amendment in the Nature of a Substitute (Allen)"
+    passage:
+      - '^final reading\b'                                      # "Final Reading", "Final Reading, CC"
+    default: null

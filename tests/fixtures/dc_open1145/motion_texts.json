@@ -1,0 +1,88 @@
+[
+ {
+  "motion_text": "Final Reading",
+  "result": "pass",
+  "yes": 13,
+  "stored_classification": [
+   "reading-3"
+  ]
+ },
+ {
+  "motion_text": "Final Reading, CC",
+  "result": "pass",
+  "yes": 13,
+  "stored_classification": [
+   "reading-3"
+  ]
+ },
+ {
+  "motion_text": "First Reading",
+  "result": "pass",
+  "yes": 13,
+  "stored_classification": [
+   "reading-1"
+  ]
+ },
+ {
+  "motion_text": "Final Reading, CC",
+  "result": "pass",
+  "yes": 12,
+  "stored_classification": [
+   "reading-3"
+  ]
+ },
+ {
+  "motion_text": "Final Reading, CC",
+  "result": "pass",
+  "yes": 13,
+  "stored_classification": [
+   "reading-3"
+  ]
+ },
+ {
+  "motion_text": "Final Reading, CC",
+  "result": "pass",
+  "yes": 13,
+  "stored_classification": [
+   "reading-3"
+  ]
+ },
+ {
+  "motion_text": "Amendment in the Nature of a Substitute (Allen)",
+  "result": "pass",
+  "yes": 13,
+  "stored_classification": []
+ },
+ {
+  "motion_text": "Final Reading",
+  "result": "pass",
+  "yes": 13,
+  "stored_classification": [
+   "reading-3"
+  ]
+ },
+ {
+  "motion_text": "First Reading",
+  "result": "pass",
+  "yes": 13,
+  "stored_classification": [
+   "reading-1"
+  ]
+ },
+ {
+  "motion_text": "First Reading, CC",
+  "result": "pass",
+  "yes": 13,
+  "stored_classification": [
+   "reading-1"
+  ]
+ },
+ {
+  "motion_text": "Final Reading, CC",
+  "result": "pass",
+  "yes": 13,
+  "stored_classification": [
+   "reading-3"
+  ]
+ }
+]

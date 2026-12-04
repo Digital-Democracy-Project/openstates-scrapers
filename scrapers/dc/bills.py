@@ -5,6 +5,9 @@ import requests
 from requests.packages.urllib3.exceptions import InsecureRequestWarning
 
 from openstates.scrape import Scraper, Bill, VoteEvent
+
+from classify_motion import classify_motion
+
 from .actions import Bill_Categorizer, Vote_Categorizer
 
 from utils.media import get_media_type
@@ -268,7 +271,18 @@ class DCBillScraper(Scraper):
                                         action_attr = self.vote_categorizer.categorize(
                                             action_name
                                         )
-                                        action_class = action_attr["classification"]
+                                        # OPEN-1145: the reading label the categorizer gives stays;
+                                        # the "dc" block of motion_classification.yaml adds "passage"
+                                        # to the Council's final reading (as ut stores passage plus
+                                        # reading-3)
+                                        action_class = list(
+                                            action_attr["classification"]
+                                        )
+                                        for label in reversed(
+                                            classify_motion("dc", action_name)
+                                        ):
+                                            if label not in action_class:
+                                                action_class.insert(0, label)
                                         v = VoteEvent(
                                             identifier=id_text,
                                             chamber=actor,
