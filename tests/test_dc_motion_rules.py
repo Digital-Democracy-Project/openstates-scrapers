@@ -43,7 +43,6 @@ def test_every_sample_text_is_decided_as_judged():
         ("Final Reading, CC", ["passage"]),
         ("Final Reading, CC ", ["passage"]),
         ("final reading", ["passage"]),
-        ("Third Reading", ["passage"]),
         # a first reading is not passage (judgement call 1)
         ("First Reading", []),
         ("First Reading, CC", []),
@@ -52,6 +51,8 @@ def test_every_sample_text_is_decided_as_judged():
         ("Final Reading of the Amendment in the Nature of a Substitute", []),
         # not seen in any sample: stays unlabelled, never passage
         ("Second Reading", []),
+        ("Third Reading", []),
+        ("3rd Reading", []),
         ("Emergency Reading", []),
         ("", []),
     ],

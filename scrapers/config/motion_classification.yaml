@@ -1069,12 +1069,13 @@ jurisdictions:
   # means (consent calendar or committee of the whole, the sample does not say) a final reading with it is still the
   # Council's final vote, so "^final reading\b" matches both and the label is the same; (3) an amendment in the nature
   # of a substitute is an amendment vote, not passage (left unlabelled, like Utah's amendment votes); (4) not seen, so
-  # not covered: "Second Reading" (the scraper maps it to reading-2), emergency and temporary acts, resolutions' own
+  # not covered: "Second Reading" (the scraper maps it to reading-2), "Third Reading" and "3rd Reading" (the scraper
+  # maps them to reading-3, but no DC text like them was seen), emergency and temporary acts, resolutions' own
   # wording, any failed vote. Re-measure every DC motion text on the replica after the first scrape. Anything else
   # stays unlabelled.
   dc:
     not_passage:
       - '\bamendment\b'                                       # "Amendment in the Nature of a Substitute (Allen)"
     passage:
-      - '^(final|third|3rd) reading\b'                        # "Final Reading", "Final Reading, CC"
+      - '^final reading\b'                                      # "Final Reading", "Final Reading, CC"
     default: null
