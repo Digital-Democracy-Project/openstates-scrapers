@@ -1013,3 +1013,22 @@ jurisdictions:
       - '^passage$'                                            # the bill's passage vote
       - '^final passage$'                                      # the third-reading vote
     default: null                                              # anything not seen stays unclassified, never passage
+
+  # OPEN-1252 (Delaware, gate E). The de scraper takes a roll call's motion text from the roll call PDF's header
+  # ("Motion:" / "Reason Taken:") and falls back to "Passage" when the header names none (scrape_vote_motion() in
+  # de/bills.py). Measured on the two 12-03 probes (v117 and v119, 100 bills each, identical rows; prod notes 895e584
+  # and b49fda7): 136 vote events with three distinct texts: "Passage" 134 (lower and upper, stored as passage),
+  # "motion to recess to read amendment - HB 445 w HA 1 and SA 3" 1 (lower, failed 15-26, stored unlabelled) and
+  # "Motion to Table HB 403" 1 (lower, passed 25-14, stored unlabelled). The scraper keeps three labels it sets
+  # before this runs (veto-override, amendment subject lines "HA 1 to HB 53", and a consent calendar), none in the
+  # probes. Passage words are carried over unchanged from the scraper's own earlier test (passage | adopt | revote
+  # | consent, e.g. "HCR 83 revote after reconsideration"): not in the probe rows, listed in the PR as needs more
+  # samples. A recess or a table is checked first so it never becomes passage on a word in its tail. Anything else
+  # stays unlabelled.
+  de:
+    not_passage:
+      - '^motion to (recess|table)\b'
+    passage:
+      - '^passage$'                                            # the default text, 134 of 136 events
+      - '(passage|adopt|revote|consent)'                       # the scraper's earlier rule, unchanged
+    default: null

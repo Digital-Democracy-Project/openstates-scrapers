@@ -10,6 +10,7 @@ from urllib.parse import urljoin
 
 import fitz
 from openstates.scrape import Scraper, Bill, VoteEvent
+from classify_motion import classify_motion
 from utils import LXMLMixin
 from .actions import Categorizer
 
@@ -526,10 +527,9 @@ class DEBillScraper(Scraper, LXMLMixin):
                 if re.search(r"veto override", text, re.I):
                     return text, ["veto-override"]
                 # "HCR 83 revote after reconsideration" is still passage,
-                # "motion to recess to read amendment" isn't
-                if re.search(r"passage|adopt|revote|consent", text, re.I):
-                    return text, ["passage"]
-                return text, []
+                # "motion to recess to read amendment" isn't (the "de" block
+                # of config/motion_classification.yaml, OPEN-1252)
+                return text, classify_motion("de", text)
             # followed by the list of bills on it
             if re.match(r"((House|Senate) )?Consent (Calendar|Agenda)", line):
                 return line, ["passage"]
