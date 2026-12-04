@@ -848,6 +848,10 @@ jurisdictions:
   # OPEN-1003 (Ramon's vote rule, 2026-11-24, OPEN-714): the whole House or Senate adopting a conference committee's
   # report is passage, as in va, nc, me and md. The same motion at a conference committee's own location ("3 A")
   # is a committee vote and goes to committee_passage above, never passage (the scraper skips it first, OPEN-989).
+  # OPEN-1292: the whole chamber adopting a resolution ("Adopt Resolution", "Adopt Resolution as amended", "Concurred in
+  # Resolution", "Concurred in Resolution as Amended") and the whole chamber's "Veto override" are passage (a full up-or-down
+  # roll call, Ramon's rule 2026-11-24, OPEN-714). A standing committee votes the same resolution wording (13 members; 5 of the
+  # 2026 events): those stay unlabelled, as before (the scraper, sd/bills.py, drops "passage" from a non-chamber location).
   sd:
     bill_action:
       committee_passage:
@@ -856,6 +860,8 @@ jurisdictions:
       - '^do pass'                               # "Do Pass", "Do Pass Amended" on the floor (the location rule above took the committees)
       - '^concurred in amendments$'              # OPEN-1001 (Ramon 2026-12-02): the whole chamber's final up-or-down vote on the bill after the other chamber amended it; the scraper keeps a non-chamber location out (below)
       - '^conference committee report adopted$'  # OPEN-1003: the whole House or Senate adopting a conference report (the last vote on the bill; as va, nc, me, md)
+      - '^(adopt|concurred in) resolution( as amended)?$'  # OPEN-1292: the whole chamber adopting a resolution (HCR, SCR, HR, SR; the originating chamber's "Adopt Resolution", the other chamber's "Concurred in Resolution"); the scraper keeps a committee's own vote unlabelled (below)
+      - '^veto override$'                        # OPEN-1292: the whole chamber's vote to override the governor's veto of a bill; a failed override counts too (the label does not read the result, 11-24 rule)
     default: null                                # anything not seen stays unclassified, never passage
 
   # OPEN-1019 (Colorado, gate E). Colorado's votes come from two lists on a bill page: the committee accordion
