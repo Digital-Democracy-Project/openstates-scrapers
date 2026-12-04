@@ -100,7 +100,12 @@ class Vermont(State):
             "identifier": "2023-2024",
             "name": "2023-2024 Regular Session",
             "start_date": "2023-01-04",
-            "end_date": "2025-05-09",
+            # OPEN-1074, read 2026-12-04 from the legislature's own journals: the House (hj240617.pdf,
+            # J.R.H. 12) and the Senate (sj240617.pdf, "Final Adjournment", 5:50 P.M.) both adjourned
+            # sine die on Monday 2024-06-17; no Senate journal exists for 06-18.
+            # https://legislature.vermont.gov/Documents/2024/Docs/JOURNAL/hj240617.pdf
+            # https://legislature.vermont.gov/Documents/2024/Docs/JOURNAL/sj240617.pdf
+            "end_date": "2024-06-17",
             "active": False,
         },
         {
@@ -109,7 +114,14 @@ class Vermont(State):
             "identifier": "2025-2026",
             "name": "2025-2026 Regular Session",
             "start_date": "2025-01-08",
-            "end_date": "2025-05-08",
+            # OPEN-1074, read 2026-12-04: J.R.S. 56 had both chambers adjourn sine die on May 29 or 30,
+            # 2026; the House Journal of Friday 2026-05-29 ("Final Adjournment") and the Senate Journal
+            # of the same day (5:52 P.M.) both record the sine die adjournment.
+            # https://legislature.vermont.gov/Documents/2026/Docs/JOURNAL/hj260529.pdf
+            # https://legislature.vermont.gov/Documents/2026/Docs/JOURNAL/sj260529.pdf
+            "end_date": "2026-05-29",
+            # Stays active: it is the latest session, a jurisdiction with no active session makes
+            # `os-update` fail ("No active sessions on vt"), and no 2027-2028 entry exists yet.
             "active": True,
         },
     ]
