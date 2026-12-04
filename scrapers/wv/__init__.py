@@ -280,6 +280,10 @@ class WestVirginia(State):
             "identifier": "2026",
             "name": "2026 Regular Session",
             "start_date": "2026-01-14",
+            # OPEN-996: both dates read 2026-12-03 on the legislature's own pages: the House journal of 2026-01-14
+            # (wvlegislature.gov/Bulletin_Board/2026/RS/h_journal/hdj2026-01-14-01.pdf, convened) and the
+            # legislature's blog post of 2026-03-14 "Senate updates on final day of 2026 legislative session",
+            # blog.wvlegislature.gov (Saturday, day 60); LegiScan lists the session "Adjourned Sine Die".
             "end_date": "2026-03-14",
             "active": True,
             "extras": {"senate_president": "SMITH"},
