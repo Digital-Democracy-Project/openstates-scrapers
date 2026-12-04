@@ -7,8 +7,8 @@ the dry scrape found no session.
 
 No saved copy of the page is in the repo. The menu used here is built from the names the scraper already
 knows (its legislative_sessions and ignored_scraped_sessions) plus the one name the probe reported; that is
-stated, not a saved page. The 90th's start and end dates are NOT confirmed by a page we hold (see
-scrapers/tx/__init__.py); the test pins the entry's shape, the session check and the dates' rule (second
+stated, not a saved page. The 90th's dates are the Legislative Reference Library's scheduled ones (OPEN-1288, see
+scrapers/tx/__init__.py, pinned in tests/test_session_classification.py); this test pins the entry's shape, the session check and the dates' rule (second
 Tuesday of January, 140 days, as the 88th and 89th ran), not a published calendar.
 
 The 88th's and 89th's regular sessions were labelled "regular", which is not one of core's two session
@@ -86,7 +86,7 @@ def test_the_90th_is_a_regular_entry_following_the_88th_and_89th():
     ) + timedelta(days=139)
     # OPEN-1034 changes no date of any other session
     assert (by_id["89R"]["start_date"], by_id["89R"]["end_date"]) == (
-        "2025-01-10",
+        "2025-01-14",
         "2025-06-02",
     )
     assert len({s["identifier"] for s in tx.Texas.legislative_sessions}) == len(

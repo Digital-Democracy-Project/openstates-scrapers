@@ -11,11 +11,14 @@ from .votes import TXVoteScraper
 # scrape found no session. As with South Dakota's 2027 (OPEN-1016), the 90th Legislature becomes the
 # active session on its start date and the 89th's 2nd Called Session stops being active then; until
 # then it stays the only active one.
-# UNCONFIRMED dates: no page we hold gives them. The Texas Constitution convenes a regular session on
-# the second Tuesday of January of an odd year (2027-01-12) and limits it to 140 days (through
-# 2027-05-31); the 88th (2023-01-10 to 2023-05-29) and 89th (2025-01-14 to 2025-06-02) ran exactly so,
-# though the list below carries 2025-01-10 as the 89th's start. The 90th's own calendar on
-# capitol.texas.gov (not read, no live request was made) would confirm both.
+# Dates (OPEN-1288): the Texas Legislative Reference Library's session pages, read 2026-12-04:
+# https://lrl.texas.gov/sessions/sessionYears.cfm and
+# https://lrl.texas.gov/sessions/sessionSnapshot.cfm?legSession=89-0 (also 89-1 and 89-2). The 89th
+# Regular ran 2025-01-14 to 2025-06-02, the 1st C.S. 2025-07-21 to 2025-08-15, the 2nd C.S.
+# 2025-08-15 to 2025-09-04; the 90th Regular is scheduled 2027-01-12 to 2027-05-31 (the Texas
+# Legislative Council's Dates of Interest PDF, tlc.texas.gov/docs/legref/Dates-of-Interest.pdf, also
+# gives 2027-01-12 as its first day). If the legislature adjourns sine die earlier, the real date
+# replaces the 90R end.
 SESSION_90R_START = "2027-01-12"
 SESSION_90R_STARTED = date.today() >= date.fromisoformat(SESSION_90R_START)
 
@@ -212,7 +215,7 @@ class Texas(State):
             "classification": "primary",
             "identifier": "89R",
             "name": "89th Legislature (2025)",
-            "start_date": "2025-01-10",
+            "start_date": "2025-01-14",
             "end_date": "2025-06-02",
             "active": False,
         },
@@ -230,8 +233,8 @@ class Texas(State):
             "classification": "special",
             "identifier": "892",
             "name": "89th Legislature, 2nd Called Session (2025)",
-            "start_date": "2025-08-18",
-            "end_date": "2025-09-18",  # Estimated
+            "start_date": "2025-08-15",
+            "end_date": "2025-09-04",
             "active": not SESSION_90R_STARTED,
         },
         {
@@ -239,7 +242,7 @@ class Texas(State):
             "classification": "primary",
             "identifier": "90R",
             "name": "90th Legislature (2027)",
-            # UNCONFIRMED start and end (see SESSION_90R_START above)
+            # scheduled start and end (see the LRL note above)
             "start_date": SESSION_90R_START,
             "end_date": "2027-05-31",
             "active": SESSION_90R_STARTED,
