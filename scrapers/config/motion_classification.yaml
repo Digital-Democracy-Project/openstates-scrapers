@@ -1038,3 +1038,19 @@ jurisdictions:
       - '^passage$'                                            # the default text, 134 of 136 events
       - '(passage|adopt|revote|consent)'                       # the scraper's earlier rule, unchanged
     default: null
+
+  # OPEN-1145 (New York, gate E). Only the Senate side is classified here. ny/bills.py _parse_senate_votes() builds the
+  # motion text itself from the open-legislation API: "Floor Vote" for a FLOOR vote or "<committee name> Vote" for a
+  # COMMITTEE vote, with " - Version: <letter>" added when the vote names a bill version (any other voteType raises).
+  # Measured (v110 probe, 3 bills, 5 Senate roll calls; prod note 12-01): "Floor Vote" 2, "Health Vote" 2,
+  # "Civil Service And Pensions Vote" 1. A floor vote is the third-reading vote on the bill: passage. A committee vote
+  # is the committee reporting the bill: committee-passage, never passage. Derived from the code, not measured: the
+  # "- Version:" suffix and other committee names. The Assembly side (scrape_assembly_votes) is NOT run through this
+  # block: its text is scraped from the Assembly page and no Assembly roll call has been seen, so it keeps its
+  # hard-coded "passage" until a sample shows the texts. Anything else stays unlabelled.
+  ny:
+    committee_passage:
+      - '^(?!floor vote)[^\n]+ vote( - version: .+)?$'         # "<committee name> Vote"; a floor vote is excluded first
+    passage:
+      - '^floor vote( - version: .+)?$'                        # "Floor Vote", "Floor Vote - Version: A"
+    default: null
