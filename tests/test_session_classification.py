@@ -812,3 +812,44 @@ def test_ks_special_sessions_have_their_own_sourced_dates():
 def test_ks_every_session_starts_on_or_before_it_ends():
     for s in _sessions("ks"):
         assert s["start_date"] <= s["end_date"], s["identifier"]
+
+
+# OPEN-1288 (Texas): the Legislative Reference Library's session table, read 2026-12-04
+# (lrl.texas.gov/sessions/sessionYears.cfm and sessionSnapshot.cfm?legSession=89-0, 89-1, 89-2). The 90th is
+# scheduled, not yet convened; its start is the SESSION_90R_START constant (the entry reads it by name).
+TX_LRL_DATES = {
+    "89R": ("2025-01-14", "2025-06-02"),
+    "891": ("2025-07-21", "2025-08-15"),
+    "892": ("2025-08-15", "2025-09-04"),
+    "90R": (None, "2027-05-31"),
+}
+
+
+def test_tx_recent_sessions_match_the_legislative_reference_library():
+    got = {s["identifier"]: (s["start_date"], s["end_date"]) for s in _sessions("tx")}
+    assert {i: got[i] for i in TX_LRL_DATES} == TX_LRL_DATES
+    with open(os.path.join(SCRAPERS, "tx", "__init__.py")) as f:
+        tree = ast.parse(f.read())
+    consts = {
+        t.id: n.value.value
+        for n in ast.walk(tree)
+        if isinstance(n, ast.Assign) and isinstance(n.value, ast.Constant)
+        for t in n.targets
+        if isinstance(t, ast.Name)
+    }
+    (entry,) = [
+        d
+        for n in ast.walk(tree)
+        if isinstance(n, ast.Dict)
+        for k, d in [(n, n)]
+        if any(
+            isinstance(kk, ast.Constant)
+            and kk.value == "identifier"
+            and isinstance(v, ast.Constant)
+            and v.value == "90R"
+            for kk, v in zip(n.keys, n.values)
+        )
+    ]
+    start = dict(zip([k.value for k in entry.keys], entry.values))["start_date"]
+    assert isinstance(start, ast.Name)
+    assert consts[start.id] == "2027-01-12"
