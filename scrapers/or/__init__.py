@@ -4,6 +4,15 @@ from .votes import ORVoteScraper
 from .events import OREventScraper
 
 
+# OPEN-1266: the 2027 Regular Session, from the Legislature's own 2027 Session Calendar
+# (https://www.oregon.gov/das/Docs/2027_Session_Calendar.pdf, read 2026-12-03; "Dates subject to the adoption of CR (2027 Regular
+# Session)", so the calendar is a draft until the rules are adopted): "Session Begins" Tuesday 2027-01-19; "Target Sine Die"
+# Thursday 2027-06-17 (the SCHEDULED end, draft); "Constitutional Sine Die" Sunday 2027-06-27. The end below is the constitutional LIMIT:
+# Oregon Constitution Article IV, section 10 (oregonlegislature.gov/bills_laws/Pages/OrConst.aspx, read 2026-12-03): "A session
+# beginning in an odd-numbered year may not exceed 160 calendar days in duration" (2027-01-19 plus 160 days ends 2027-06-27; the
+# same section has an extension provision, subsection (3), not read in full). Re-check when the rules resolution is adopted.
+
+
 class Oregon(State):
     scrapers = {
         "bills": ORBillScraper,
@@ -259,6 +268,15 @@ class Oregon(State):
             "start_date": "2026-02-02",
             "end_date": "2026-03-09",
             "active": True,
+        },
+        {
+            "_scraped_name": "2027 Regular Session",
+            "classification": "primary",
+            "identifier": "2027R1",
+            "name": "2027 Regular Session",
+            "start_date": "2027-01-19",
+            "end_date": "2027-06-27",  # constitutional sine die (target 2027-06-17)
+            "active": False,  # not started: switch on at the start date
         },
     ]
     ignored_scraped_sessions = [

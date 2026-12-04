@@ -84,6 +84,8 @@ LEGSTATS = [
     ("132R1", "primary", "2024-12-04", "2025-03-21"),
     ("132S1", "special", "2025-03-25", "2025-06-25"),
     ("132R2", "primary", "2026-01-07", "2026-04-29"),
+    # OPEN-1266: the 133rd convened 2026-12-02; statutory adjournment 2027-06-16 (legislature.maine.gov, read 2026-12-03)
+    ("133R1", "primary", "2026-12-02", "2027-06-16"),
 ]
 ORDINAL = {"R1": "First Regular", "R2": "Second Regular"}
 ORDINAL.update({"S1": "First Special", "S2": "Second Special"})
@@ -109,7 +111,9 @@ def test_sessions_are_the_legislatures_own():
 def test_each_session_is_named_and_numbered_as_maine_does(session):
     number, code = int(session["identifier"][:3]), session["identifier"][3:]
     assert session["extras"]["legislature"] == number
-    suffix = {121: "st", 122: "nd", 123: "rd", 131: "st", 132: "nd"}.get(number, "th")
+    suffix = {121: "st", 122: "nd", 123: "rd", 131: "st", 132: "nd", 133: "rd"}.get(
+        number, "th"
+    )
     assert session["name"] == f"{number}{suffix} Legislature, {ORDINAL[code]} Session"
     # the site's menu names the Legislature; every one is listed on a regular session
     if session["classification"] == "primary":

@@ -371,6 +371,18 @@ class Maine(State):
             "active": True,
             "extras": {"legislature": 132},
         },
+        # OPEN-1266: legislature.maine.gov (read 2026-12-03): "The First Regular Session of the 133rd Maine Legislature convenes December 2,
+        # 2026 at 10:00 AM." and "Statutory adjournment for the First Regular Session is June 16, 2027."
+        {
+            "_scraped_name": "133rd Legislature",
+            "classification": "primary",
+            "identifier": "133R1",
+            "name": "133rd Legislature, First Regular Session",
+            "start_date": "2026-12-02",
+            "end_date": "2027-06-16",  # statutory adjournment
+            "active": False,  # switch on when the LawMakerWeb LegSession menu lists "133rd Legislature" (not checked 2026-12-03)
+            "extras": {"legislature": 133},
+        },
     ]
     ignored_scraped_sessions = ["2001-2002"]
 

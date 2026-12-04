@@ -286,7 +286,7 @@ class Oklahoma(State):
             "classification": "primary",
             "identifier": "2027",
             "name": "2027 Regular Session",
-            "start_date": "2027-01-05",
+            "start_date": "2027-02-01",  # OPEN-1266: the regular session meets the first Monday in February (Okla. Const. art. V, sec. 26); 2027-01-05 is the organizational day. Constitution text not read directly on 2026-12-03 (search results only)
             "end_date": "2027-05-28",
             "active": False,
         },

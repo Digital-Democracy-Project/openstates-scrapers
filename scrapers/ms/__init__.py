@@ -333,6 +333,30 @@ class Mississippi(State):
             "end_date": "2026-07-17",
             "active": True,
         },
+        # OPEN-1266: the 2026 Second Extraordinary Session, still going on 2026-12-03 (billstatus.ls.state.ms.us/20262E, read
+        # 2026-12-03): its first Daily Action Report is 12/02/2026 (the House calendar of 12/03 is the "2nd CALENDAR DAY", the Senate's of
+        # 12/04 the "3rd"), and the last one with content is 12/03/2026. THE END IS PROVISIONAL: the last day with a report so far (the
+        # 20093E rule, OPEN-759: the last day the chambers met); replace it with the sine die when the session adjourns.
+        {
+            "_scraped_name": "2026 2nd Extraordinary Session",
+            "classification": "special",
+            "identifier": "20262E",
+            "name": "2026 Second Extraordinary Session",
+            "start_date": "2026-12-02",
+            "end_date": "2026-12-03",  # provisional: last day with a Daily Action Report on 2026-12-03
+            "active": True,
+        },
+        # OPEN-1266: the legislature's own 2027 timetable (billstatus.ls.state.ms.us/htms/timetable2027.pdf, read 2026-12-03 by
+        # Onboard New States): the regular session convenes Tuesday 2027-01-05 and "90th day Sun Apr 4 SINE DIE".
+        {
+            "_scraped_name": "2027 Regular Session",
+            "classification": "primary",
+            "identifier": "2027",
+            "name": "2027 Regular Session",
+            "start_date": "2027-01-05",
+            "end_date": "2027-04-04",  # sine die (the 90th day)
+            "active": False,  # not started: switch on at the start date
+        },
     ]
     ignored_scraped_sessions = [
         "2022 Extraordinary Session",

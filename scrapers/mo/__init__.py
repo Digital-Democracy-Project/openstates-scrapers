@@ -4,6 +4,14 @@ from .events import MOEventScraper
 from .votes import MOVoteScraper
 
 
+# OPEN-1266: the 2027 Regular Session. revisor.mo.gov/main/GAInfo.aspx (read 2026-12-03): "Session begins: 6 Jan 2027". END: Missouri
+# Constitution Article III, section 20(a) (revisor.mo.gov OneSection, read 2026-12-03): "The general assembly shall adjourn at midnight on
+# May thirtieth ... unless it has adjourned prior thereto. All bills in either house remaining on the calendar after 6:00 p.m. on the
+# first Friday following the second Monday in May are tabled." So 2027-05-30 is the constitutional ADJOURNMENT (the official close this
+# list uses for every regular session: Ramon's rule of 2026-11-22, tests/test_mo_session_dates.py) and 2027-05-14 is the bill-tabling
+# (floor) deadline, which upstream openstates lists as the end. May 30 is the latest the session can run; it may adjourn earlier.
+
+
 class Missouri(State):
     scrapers = {
         "bills": MOBillScraper,
@@ -149,6 +157,15 @@ class Missouri(State):
             "start_date": "2026-01-07",
             "end_date": "2026-05-30",
             "active": True,
+        },
+        {
+            "_scraped_name": "2027 Regular Session",
+            "classification": "primary",
+            "identifier": "2027",
+            "name": "2027 Regular Session",
+            "start_date": "2027-01-06",
+            "end_date": "2027-05-30",  # the constitutional end, as above; upstream has the floor deadline 2027-05-14
+            "active": False,  # not started: switch on at the start date
         },
     ]
     ignored_scraped_sessions = [

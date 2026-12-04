@@ -4,6 +4,13 @@ from .bills import NEBillScraper
 from .events import NEEventScraper
 
 
+# OPEN-1266: the 110th Legislature. The Legislature's TENTATIVE 2027 calendar
+# (https://nebraskalegislature.gov/FloorDocs/UniwebDocs/pdf/session/2027tentative_calendar.pdf, read 2026-12-03): Day 1 is Wednesday
+# 2027-01-06 and Day 90 is Friday 2027-06-04 (the last possible day of the first session, not a scheduled adjournment); the
+# speaker elected on 2027-01-06 publishes the official calendar. This identifier covers both years (as 109 does): the end below is
+# the FIRST session's Day 90 upper bound, and the second session's (2028) end replaces it when its calendar exists.
+
+
 class Nebraska(State):
     scrapers = {
         "bills": NEBillScraper,
@@ -102,6 +109,15 @@ class Nebraska(State):
             "end_date": "2026-04-19",
             "classification": "primary",
             "active": True,
+        },
+        {
+            "_scraped_name": "110th Legislature 1st and 2nd Sessions",
+            "identifier": "110",
+            "name": "110th Legislature (2027-2028)",
+            "start_date": "2027-01-06",
+            "end_date": "2027-06-04",  # tentative Day 90 of the first session: an upper bound
+            "classification": "primary",
+            "active": False,  # not started: switch on at the start date
         },
     ]
     ignored_scraped_sessions = [

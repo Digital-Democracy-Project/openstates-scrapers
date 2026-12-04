@@ -339,6 +339,7 @@ SPECIAL = {
         "20242E",
         "20251E",
         "20261E",
+        "20262E",
     },
     "mo": {"2019S1", "2020S1", "2020S2", "2021S1", "2022S1", "2025S1", "2025S2"},
     "mt": {"2017s1"},
@@ -681,7 +682,9 @@ OK_JOURNAL_DATES = {
     "2024S4": ("2024-06-12", "2024-07-15"),
     "2025": ("2025-01-07", "2025-05-30"),
     "2026": ("2026-02-02", "2026-05-14"),
-    "2027": ("2027-01-05", "2027-05-28"),
+    # OPEN-1266: the regular session meets the first Monday in February (Okla. Const. art. V, sec. 26); January 5 is the
+    # organizational day; the last Friday in May is the sine die limit
+    "2027": ("2027-02-01", "2027-05-28"),
 }
 
 
@@ -717,6 +720,10 @@ WY_LAST_WORKING_DAY = {
     "2024": "2024-03-08",
     "2025": "2025-03-06",
     "2026": "2026-03-11",
+    # OPEN-1266: 2027 is SCHEDULED, not yet a last working day: Day 38 of the legislature's own tentative schedule
+    # (wyoleg.gov/docs/SessionSchedule.pdf, read 2026-12-03; two more days are available); replace with the day both
+    # chambers last met after the session
+    "2027": "2027-03-10",
 }
 
 

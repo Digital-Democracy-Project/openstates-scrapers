@@ -60,7 +60,7 @@ class Ohio(State):
             "identifier": "135",
             "name": "135th Legislature (2023-2024)",
             "start_date": "2023-01-03",
-            "end_date": "2024-12-31",
+            "end_date": "2024-12-30",  # OPEN-1266: both chambers adjourned sine die 2024-12-30 (House Journal 207th day, Senate Journal 209th day, search-prod.lis.state.oh.us journals journal_h_20243012 and journal_s_20243012, read 2026-12-03); was the 12-31 convention
             "active": False,
         },
         {
@@ -69,7 +69,7 @@ class Ohio(State):
             "identifier": "136",
             "name": "136th Legislature (2025-2026)",
             "start_date": "2025-01-06",
-            "end_date": "2026-12-31",
+            "end_date": "2026-12-31",  # OPEN-1266: UPPER BOUND, not the sine die: the 136th has not adjourned (last scheduled floor day 2026-12-16, secondary source); set the sine die after the Dec 17-31 re-check
             "active": True,
         },
     ]
