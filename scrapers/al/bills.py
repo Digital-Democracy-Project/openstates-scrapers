@@ -1,5 +1,6 @@
 import pytz
 import json
+import time
 import lxml
 import re
 import dateutil
@@ -101,6 +102,10 @@ def version_dates(bill_row: dict, histories: list) -> dict:
 AL_COMPANION_LABEL = "Companion Bill"
 
 
+GQL_ATTEMPTS = 3
+GQL_RETRY_SECONDS = 5
+
+
 class ALBillScraper(Scraper):
     categorizer = Categorizer()
     chamber_map = {"Senate": "upper", "House": "lower"}
@@ -124,6 +129,29 @@ class ALBillScraper(Scraper):
         "Origin": "https://alison.legislature.state.al.us",
         "Referer": "https://alison.legislature.state.al.us/",
     }
+
+    def gql(self, json_data: dict, what: str) -> dict:
+        """POST a GraphQL request and return the parsed JSON body (OPEN-1291).
+
+        ALISON sometimes answers 200 with a body that is not JSON (an HTML page, an empty
+        body); the bare json.loads this replaces left only a JSONDecodeError in the log. On
+        such a body this logs the status, content type and first 500 characters, waits and
+        tries again, then fails naming the request (`what`)."""
+        for attempt in range(1, GQL_ATTEMPTS + 1):
+            response = self.post(self.gql_url, headers=self.gql_headers, json=json_data)
+            try:
+                return json.loads(response.content)
+            except ValueError:
+                body = response.content[:500]
+                self.warning(
+                    f"ALISON answered {what} with a body that is not JSON (attempt "
+                    f"{attempt} of {GQL_ATTEMPTS}): HTTP {response.status_code}, "
+                    f"content-type {response.headers.get('Content-Type')!r}, "
+                    f"first 500 bytes {body!r}"
+                )
+                if attempt == GQL_ATTEMPTS:
+                    raise
+                time.sleep(GQL_RETRY_SECONDS * attempt)
 
     def scrape(self, session):
         scraper_ids = self.jurisdiction.get_scraper_ids(session)
@@ -208,8 +236,10 @@ class ALBillScraper(Scraper):
             },
         }
 
-        page = requests.post(self.gql_url, headers=self.gql_headers, json=json_data)
-        page = json.loads(page.content)
+        page = self.gql(
+            json_data,
+            f"the bill list (type {bill_type}, offset {offset}, limit {limit})",
+        )
 
         if page["data"]["instruments"]["count"] < 1:
             return
@@ -405,8 +435,7 @@ class ALBillScraper(Scraper):
             },
         }
 
-        page = self.post(self.gql_url, headers=self.gql_headers, json=json_data)
-        page = json.loads(page.content)
+        page = self.gql(json_data, f"bill {bill.identifier}")
 
         data = page["data"]
         histories = []
@@ -643,8 +672,7 @@ class ALBillScraper(Scraper):
             },
         }
 
-        page = self.post(self.gql_url, headers=self.gql_headers, json=json_data)
-        page = json.loads(page.content)
+        page = self.gql(json_data, f"a roll call of bill {bill.identifier}")
 
         roll = (page.get("data") or {}).get("rollCallVotes")
         # occasionally there's a vote number, but no data for it
