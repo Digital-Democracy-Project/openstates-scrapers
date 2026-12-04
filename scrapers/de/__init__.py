@@ -17,9 +17,13 @@ from .events import DEEventScraper
 # read 2026-12-03) marks Tue 2027-01-12 as the first Legislative Session day (then Jan 13 and 14), the
 # second Tuesday of January, as GA 153 (2025-01-14) and 151 (2021-01-12) opened. Upstream
 # openstates-scrapers already lists GA 154 with the same dates (PR #6065, 2026-11-10) but gives no source.
-# END NOT CONFIRMED: 2028-06-30 is the pattern (GA 150 to 153 end June 30 of the second year). The 2027
-# calendar covers only the first year (it ends with Wed 2027-06-30) and no 2028 calendar is published
-# yet; re-check this end date when it is posted (late 2027).
+# END IS THE CONSTITUTIONAL LIMIT, NOT A SINE DIE: Delaware Constitution Art. II section 4 ("each session may
+# not extend beyond 5:00 p.m. on the last day of June", https://delcode.delaware.gov/constitution/constitution-03.shtml,
+# read 2026-12-03, text amended through 2025) gives 2028-06-30; GA 150 to 153 each ended on that day. The 2027
+# calendar covers only the first year (it ends with Wed 2027-06-30) and no 2028 calendar is published yet; a
+# real sine die (the last floor day) replaces it when one exists (OPEN-1264 end-date rule: sine die if sourced,
+# else last floor day, never a convention). OPEN-996, Ramon 2026-12-03: the lower chamber is "House of
+# Representatives" (manifest).
 GA154_START = "2027-01-12"
 GA154_STARTED = date.today() >= date.fromisoformat(GA154_START)
 
@@ -150,7 +154,7 @@ class Delaware(State):
             "classification": "primary",
             "identifier": "154",
             "name": "154th General Assembly (2027-2028)",
-            # UNCONFIRMED start and end (see GA154_START above)
+            # start confirmed, end is the constitutional limit (see GA154_START above)
             "start_date": GA154_START,
             "end_date": "2028-06-30",
             "active": GA154_STARTED,
