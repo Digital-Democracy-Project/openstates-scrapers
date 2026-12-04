@@ -103,7 +103,11 @@ class ARBillScraper(Scraper):
                 version_url = f"https://www.arkleg.state.ar.us/Bills/FTPDocument?path=%2FBills%2F{self.slug}%2FPublic%2F{bill_url}.pdf"
             else:
                 version_url = f"https://www.arkleg.state.ar.us/assembly/{year}/{self.slug}/Bills/{bill_url}.pdf"
-            bill.add_version_link(bill_id, version_url, media_type="application/pdf")
+            # OPEN-1289: the note was the bill id ("HB 1004"), which openstates-core note_stage()
+            # cannot read, so every Arkansas version had no stage. "Introduced" is the base text.
+            bill.add_version_link(
+                "Introduced", version_url, media_type="application/pdf"
+            )
 
             # scrape_bill_page is a generator: running it fills the bill and yields its votes,
             # which are kept and yielded by scrape() after the bills (OPEN-1174).
