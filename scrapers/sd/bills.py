@@ -415,9 +415,13 @@ class SDBillScraper(Scraper, LXMLMixin):
                 vtype = "amendment"
             elif not vtype and motion == "Concurred in amendments":
                 vtype = "amendment"
-            # commenting out until we add these back to OS-core
-            # elif motion == "Veto override":
-            #     vtype = "veto-override"
+            elif "passage" in (vtype or []) and location.lower() not in (
+                "senate",
+                "house of representatives",
+            ):
+                # OPEN-1292: resolution adoption and veto override are passage only as the whole
+                # chamber's vote; a committee's vote of the same wording stays unlabelled
+                vtype = []
 
             # SD sometimes records one roll call under two VoteIds (e.g. a motion
             # restated in the minutes after a failed substitute motion), so skip

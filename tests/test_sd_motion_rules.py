@@ -141,3 +141,70 @@ def test_rule_reads_location_not_a_name():
     assert classify_motion("sd", "Do Pass", bill_action="House Agriculture and Natural Resources: Do Pass") == ["committee-passage"]
     assert classify_motion("sd", "Do Pass", bill_action="Senate Appropriations: Do Pass") == ["committee-passage"]
     assert classify_motion("sd", "Tabled", bill_action="House Judiciary: Tabled") == []
+
+
+# OPEN-1292: whole-chamber resolution adoption and veto override are passage; a committee's own vote is not.
+# Fixtures are the live API's own pages, read 2026-12-04.
+@pytest.mark.parametrize(
+    "name",
+    [
+        "vote_82710_house_floor_adopt_resolution",  # House 60-5, "Adopt Resolution"
+        "vote_82942_senate_floor_concurred_in_resolution",  # Senate 31-2
+        "vote_83043_house_floor_adopt_resolution_as_amended",  # House 49-18
+        "vote_84268_house_floor_concurred_in_resolution_as_amended",  # House 61-4
+        "vote_82663_senate_floor_adopt_resolution_failed",  # Senate 16-17, lost: still passage
+        "vote_84853_house_floor_veto_override",  # House 36-27, HB 1138
+        "vote_84852_house_floor_veto_override_failed",  # House 32-32, HB 1077, sustained: still passage
+    ],
+)
+def test_floor_resolution_adoption_and_veto_override_are_passage(name):
+    assert label(name).motion_classification == ["passage"]
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "vote_83890_house_committee_adopt_resolution",  # House Agriculture and Natural Resources, 10-3
+        "vote_84136_house_committee_concurred_in_resolution",  # same committee, 13-0
+    ],
+)
+def test_committee_resolution_vote_is_not_passage(name):
+    assert label(name).motion_classification == []
+
+
+def test_resolution_and_veto_wordings_match_exactly():
+    for m in (
+        "Adopt Resolution",
+        "Adopt Resolution as amended",
+        "Concurred in Resolution",
+        "Concurred in Resolution as Amended",
+        "Veto override",
+    ):
+        assert classify_motion("sd", m, bill_action=f"Senate: {m}") == ["passage"]
+    for m in (
+        "Not concurred in Resolution",
+        "Adopt Resolution as amended, appoint committee",
+        "Veto override attempt",
+        "Veto sustained",
+    ):
+        assert classify_motion("sd", m, bill_action=f"Senate: {m}") == []
+
+
+def test_existing_sd_motions_unchanged():
+    chamber_motions = {
+        "Do Pass": ["passage"],
+        "Do Pass Amended": ["passage"],
+        "Concurred in amendments": ["passage"],
+        "Conference Committee Report adopted": ["passage"],
+        "Deferred to the 41st legislative day": [],
+        "Tabled": [],
+        "Motion to amend": [],
+        "Reconsidered": [],
+        "Placed on calendar pursuant to JR 6F-6": [],
+        "Referred to": [],
+    }
+    for m, want in chamber_motions.items():
+        assert classify_motion("sd", m, bill_action=f"Senate: {m}") == want
+    assert classify_motion("sd", "Do Pass", bill_action="House Judiciary: Do Pass") == [
+        "committee-passage"
+    ]
