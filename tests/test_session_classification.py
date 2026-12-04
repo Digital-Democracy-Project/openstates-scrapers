@@ -581,27 +581,19 @@ def _vt_primary_pairs():
     return list(zip(primary, primary[1:]))
 
 
-def test_vt_primary_sessions_do_not_overlap_except_the_known_pair():
+def test_vt_primary_sessions_do_not_overlap():
     # OPEN-1074: Vermont's regular sessions are two-year bienniums; none may start before the previous
-    # one has ended. The one known bad pair is the xfail below.
+    # one has ended.
     for a, b in _vt_primary_pairs():
-        if (a["identifier"], b["identifier"]) != ("2023-2024", "2025-2026"):
-            assert a["end_date"] < b["start_date"], (a["identifier"], b["identifier"])
+        assert a["end_date"] < b["start_date"], (a["identifier"], b["identifier"])
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="OPEN-1074: 2023-2024 is stored as ending 2025-05-09, after 2025-2026 starts (2025-01-08); "
-    "the real dates need the legislature's own calendar (a Fargate read), not a guess. Remove this "
-    "test in the PR that corrects the dates (the test above then covers every pair).",
-)
-def test_vt_2023_2024_ends_before_2025_2026_starts():
-    ((a, b),) = [
-        (a, b)
-        for a, b in _vt_primary_pairs()
-        if (a["identifier"], b["identifier"]) == ("2023-2024", "2025-2026")
-    ]
-    assert a["end_date"] < b["start_date"]
+def test_vt_biennium_end_dates_are_the_journals_sine_die_dates():
+    # OPEN-1074, read 2026-12-04: hj240617.pdf + sj240617.pdf (both chambers sine die 2024-06-17) and
+    # hj260529.pdf (House sine die 2026-05-29).
+    ends = {s["identifier"]: s["end_date"] for s in _sessions("vt")}
+    assert ends["2023-2024"] == "2024-06-17"
+    assert ends["2025-2026"] == "2026-05-29"
 
 
 # Sessions the upstream lists had the wrong way round, each checked against the
