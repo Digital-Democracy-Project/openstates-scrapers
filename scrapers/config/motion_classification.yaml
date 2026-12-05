@@ -862,7 +862,19 @@ jurisdictions:
       - '^conference committee report adopted$'  # OPEN-1003: the whole House or Senate adopting a conference report (the last vote on the bill; as va, nc, me, md)
       - '^(adopt|concurred in) resolution( as amended)?$'  # OPEN-1292: the whole chamber adopting a resolution (HCR, SCR, HR, SR; the originating chamber's "Adopt Resolution", the other chamber's "Concurred in Resolution"); the scraper keeps a committee's own vote unlabelled (below)
       - '^veto override$'                        # OPEN-1292: the whole chamber's vote to override the governor's veto of a bill; a failed override counts too (the label does not read the result, 11-24 rule)
+      - &sd_refusal '^(failed to concur, (appoint conference committee|no committee appointed)|conference committee report not adopted, no committee appointed)$'   # OPEN-1318: the whole chamber refusing the other chamber's amendments or a conference report: a vote on the bill with the direction reversed (yes_is_against below)
     default: null                                # anything not seen stays unclassified, never passage
+    # OPEN-1318 (Ramon, 2026-12-05, OPEN-987 pop-up: "Build a label for them"). Four whole-chamber votes of 2026 were left
+    # unlabelled: HB 1200 House 03-09 (59-10) and HB 1209 House 03-09 (62-7) "Failed to concur, appoint Conference Committee",
+    # HB 1323 House 03-10 (40-27) "Failed to concur, no committee appointed", HB 1209 Senate 03-11 (18-15) "Conference
+    # Committee report not adopted, no committee appointed" (vote pages 84701, 84703, 84772, 84804; each one's tally won: the
+    # motion is the refusal, so a YES refuses and the bill is stopped or sent to conference). Same as ks "Motion to not adopt
+    # Conference Committee Report" and nc "M11 Not Concur": passage (the chamber's last vote on the bill so far) with
+    # yes_is_against, so the broker turns each legislator's round (extras ddp_yes_is_against, set by sd/bills.py). Whole
+    # motion only: a suffixed variant is unseen text and stays unlabelled. A committee's vote of the same words (none seen)
+    # loses both the label and the mark in the scraper, as for resolutions.
+    yes_is_against:
+      - *sd_refusal
 
   # OPEN-1019 (Colorado, gate E). Colorado's votes come from two lists on a bill page: the committee accordion
   # (committee_meeting_hearing_items votes: "Refer House Bill 26-1033, as amended, to the Committee of the Whole.",
