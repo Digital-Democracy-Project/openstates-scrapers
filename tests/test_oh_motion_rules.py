@@ -82,12 +82,16 @@ def test_a_wording_not_yet_seen_stays_passage_as_before():
     assert classify_motion("oh", "Some new wording") == ["passage"]
 
 
-def test_the_api_flags_still_win_over_the_text():
-    # a committee's "Passed" and an amended "Passed" keep the flags' labels
+def test_the_committee_flag_still_wins_over_the_text():
+    # a committee's "Passed" keeps the committee label
     assert run("Passed", "Judiciary", False).motion_classification == [
         "committee-passage"
     ]
-    assert run("Passed", None, True).motion_classification == ["amendment"]
+
+
+def test_an_amended_floor_passed_vote_is_passage():
+    # OPEN-1313: the amended flag says the bill was amended, not that the vote was on an amendment
+    assert run("Passed", None, True).motion_classification == ["passage"]
 
 
 def test_the_one_label_that_changes_is_a_report_without_the_committee_flag():

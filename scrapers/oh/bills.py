@@ -256,10 +256,14 @@ class OHBillScraper(Scraper):
             classifications = []
             if action["cmte_name"]:
                 classifications.append("committee-passage")
-            if action["amended"]:
+            if action["amended"] and action["cmte_name"]:
+                # a committee report on an amended bill keeps both labels
                 classifications.append("amendment")
             if len(classifications) == 0:
-                # OPEN-1149: the rest are labelled from the wording by the oh block (default passage, as before)
+                # OPEN-1149: the rest are labelled from the wording by the oh block (default passage, as before).
+                # OPEN-1313: this includes a floor "Passed" vote on an amended bill; the API's amended flag
+                # says the bill was amended, not that the vote was on an amendment, and the old
+                # amendment-only label left the bill-chamber with no passage vote
                 classifications = classify_motion("oh", action["description"])
             if action["result"] in self.passing_results:
                 result = "pass"
