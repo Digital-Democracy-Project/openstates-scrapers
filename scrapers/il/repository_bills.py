@@ -2,7 +2,10 @@
 
 See repository.py for what the repository carries. This reader makes requests ONLY to the repository host; one directory listing
 (`Legislation/<GA>/BillStatus/XML/`) and one GET per bill-status file, at most about two a second, and it stops on the first refusal.
-Bill text versions, named voters, members and committees are other tickets (OPEN-1139, OPEN-1140, and the vote-record study).
+Bill text (OPEN-1314): one more directory listing per bill type read (`Legislation/<GA>/<HB|SB|HR|...>/`, fetched when the first bill of
+that type is built), from which each bill's printings become version links (introduced, engrossed, enrolled, amendments) and document
+links; the archive step reads the pages (core, OPEN-1139). Named voters, members and committees are other tickets (OPEN-1140, and the
+vote-record study).
 """
 import datetime
 
@@ -24,6 +27,9 @@ class IlRepositoryBillScraper(Scraper):
             0  # committee and procedural vote counts that were not recorded this run
         )
         self.repository = repo.REPOSITORY
+        self._text_listings = (
+            {}
+        )  # type folder URL -> parsed listing, or None when it could not be read (read once per run)
 
     def listing_url(self, ga):
         return f"{self.repository}/Legislation/{ga}/BillStatus/XML/"
@@ -71,7 +77,9 @@ class IlRepositoryBillScraper(Scraper):
             except ValueError as e:
                 self.warning("%s: %s: skipped", url, e)
                 continue
-            yield from self.build_bill(session, bill, url)
+            yield from self.build_bill(
+                session, bill, url, self.text_printings(ga, f["prefix"], f["number"])
+            )
         if self.not_recorded:
             self.info(
                 "%s: %s committee or procedural vote(s) carried counts and were not recorded",
@@ -79,7 +87,37 @@ class IlRepositoryBillScraper(Scraper):
                 self.not_recorded,
             )
 
-    def build_bill(self, session, parsed, url):
+    def text_printings(self, ga, prefix, number):
+        """The printings of one bill from its type folder's listing, [] when the bill has none or the folder cannot be read. A refusal
+        ends the run like any other request; any other HTTP error is a warning (the bill is still recorded), asked once per folder.
+        Other errors (a dropped connection) end the run, as they do for the bill-status files."""
+        listing_url = repo.text_listing_url(self.repository, ga, prefix)
+        if listing_url is None:
+            # a prefix the reader does not classify is skipped (and warned about) by build_bill; one it does classify must have a folder
+            if repo.CLASSIFICATION.get(prefix):
+                self.warning(
+                    "no text folder known for the prefix %s: no text links", prefix
+                )
+            return []
+        if listing_url not in self._text_listings:
+            try:
+                html = self.get(listing_url).text
+                self._text_listings[listing_url] = repo.parse_text_listing(html, ga)
+            except scrapelib.HTTPError as e:
+                status = getattr(e.response, "status_code", None)
+                if status in repo.STOP_STATUSES:
+                    raise
+                self.warning(
+                    "%s answered %s: no text links for this folder", listing_url, status
+                )
+                self._text_listings[listing_url] = None
+        folder = self._text_listings[listing_url]
+        return [
+            dict(p, url=listing_url + p["name"])
+            for p in (folder or {}).get((prefix.upper(), number), [])
+        ]
+
+    def build_bill(self, session, parsed, url, printings=()):
         classification = repo.CLASSIFICATION.get(parsed["prefix"])
         if classification is None:
             self.warning(
@@ -97,6 +135,12 @@ class IlRepositoryBillScraper(Scraper):
             classification=classification,
         )
         bill.add_source(url)
+        for printing in printings:
+            kind, note = repo.text_link(printing)
+            if kind == "version":
+                bill.add_version_link(note, printing["url"], media_type="text/html")
+            else:
+                bill.add_document_link(note, printing["url"], media_type="text/html")
         if parsed["synopsis"]:
             bill.add_abstract(parsed["synopsis"], note="synopsis")
         for name, kind in parsed["sponsors"]:
