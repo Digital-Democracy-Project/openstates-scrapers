@@ -5,6 +5,10 @@ from .events import NHEventScraper
 
 
 class NewHampshire(State):
+    # OPEN-1306: the legislature's own site is gc.nh.gov; the core metadata still says
+    # http://gencourt.state.nh.us, which now 301s there. The page probe only allows this host.
+    url = "https://gc.nh.gov"
+
     scrapers = {
         "bills": NHBillScraper,
         "events": NHEventScraper,
