@@ -256,6 +256,26 @@ def row(name, when="11/29/2026 11:20 PM", size="4567", folder=False):
     return f' {when} {kind} <A HREF="/Legislation/104/BillStatus/XML/{name}">{name}</A><br>'
 
 
+TEXT_DIR = os.path.join(os.path.dirname(__file__), "fixtures", "il_open1314")
+
+
+def text_fixture(name):
+    with open(os.path.join(TEXT_DIR, name), "rb") as f:
+        return f.read().decode("latin-1")
+
+
+def empty_folder():
+    return '<html><body><pre><A HREF="/Legislation/104/">[To Parent Directory]</A><br><br></pre></body></html>'
+
+
+# the real HB folder listing (rows of bills 1 to 100), the real small folders, and empty SB and HR folders
+TEXT_LISTINGS_DEFAULT = {
+    "HB": text_fixture("HB-listing-bills-1-to-100.html"),
+    "SB": empty_folder(),
+    "HR": empty_folder(),
+}
+
+
 def listing(*rows):
     return (
         '<html><body><pre><A HREF="/Legislation/104/BillStatus/">[To Parent Directory]</A><br><br>'
@@ -308,36 +328,48 @@ class Resp:
         self.content, self.text = content, text
 
 
+def raise_status(url, status):
+    response = type(
+        "R",
+        (),
+        {"status_code": status, "url": url, "text": "", "reason": "x", "headers": {}},
+    )()
+    raise scrapelib.HTTPError(response)
+
+
+def paths(urls):
+    """The requested URLs as paths under /Legislation/104/, e.g. 'BillStatus/XML/10400HB0001.xml' or 'HB/'."""
+    return [u.split("/Legislation/104/")[1] for u in urls]
+
+
 class Net:
     """The repository, as fakes: a listing and files; anything else answers 404; an optional status per file."""
 
-    def __init__(self, listing_html, files, statuses=None):
+    def __init__(self, listing_html, files, statuses=None, text_listings=None):
         self.listing_html, self.files, self.statuses, self.urls = (
             listing_html,
             files,
             statuses or {},
             [],
         )
+        # OPEN-1314: the type folders' listings, by folder name (the real HB one by default; the other folders are empty)
+        self.text_listings = (
+            TEXT_LISTINGS_DEFAULT if text_listings is None else text_listings
+        )
 
     def get(self, url, **kw):
         self.urls.append(url)
         if url.endswith("/BillStatus/XML/"):
             return Resp(text=self.listing_html)
+        folder = re.fullmatch(r".*/Legislation/104/([A-Z]+)/", url)
+        if folder:
+            if self.text_listings.get(folder.group(1)) is None:
+                raise_status(url, 404)
+            return Resp(text=self.text_listings[folder.group(1)])
         name = url.rsplit("/", 1)[1]
         status = self.statuses.get(name)
         if status or name not in self.files:
-            response = type(
-                "R",
-                (),
-                {
-                    "status_code": status or 404,
-                    "url": url,
-                    "text": "",
-                    "reason": "x",
-                    "headers": {},
-                },
-            )()
-            raise scrapelib.HTTPError(response)
+            raise_status(url, status or 404)
         return Resp(content=self.files[name])
 
 
@@ -380,15 +412,17 @@ def test_a_run_over_the_real_files_asks_only_the_repository_and_yields_every_bil
         REAL,
     )
     objects, scraper = run(net)
-    assert all(
-        u.startswith("https://ftp.ilga.gov/Legislation/104/BillStatus/XML/")
-        for u in net.urls
-    )
-    assert [u.rsplit("/", 1)[1] for u in net.urls] == [
-        "",
-        "10400HB0001.xml",
-        "10400SB2111.xml",
-        "10400HR0001.xml",
+    assert all(u.startswith("https://ftp.ilga.gov/Legislation/104/") for u in net.urls)
+    assert paths(
+        net.urls
+    ) == [  # OPEN-1314: each type folder's listing is read once, after the first bill of that type
+        "BillStatus/XML/",
+        "BillStatus/XML/10400HB0001.xml",
+        "HB/",
+        "BillStatus/XML/10400SB2111.xml",
+        "SB/",
+        "BillStatus/XML/10400HR0001.xml",
+        "HR/",
     ]
     bills = {o.identifier: o for o in objects if o._type == "bill"}
     assert {k: v.classification for k, v in bills.items()} == {
@@ -470,10 +504,11 @@ def test_the_run_stops_at_the_first_refusal_and_makes_no_further_request():
         )
         with pytest.raises(scrapelib.HTTPError):
             run(net)
-        assert [u.rsplit("/", 1)[1] for u in net.urls] == [
-            "",
-            "10400HB0001.xml",
-            "10400HB0002.xml",
+        assert paths(net.urls) == [
+            "BillStatus/XML/",
+            "BillStatus/XML/10400HB0001.xml",
+            "HB/",
+            "BillStatus/XML/10400HB0002.xml",
         ]
 
 
@@ -482,7 +517,8 @@ def test_a_missing_file_is_skipped_but_five_in_a_row_stop_the_run():
     net = Net(listing(*[row(n) for n in names]), {names[0]: REAL["10400HB0001.xml"]})
     with pytest.raises(scrapelib.HTTPError):
         run(net)
-    assert len(net.urls) == 1 + 1 + 5  # the listing, the one good file, then five 404s
+    # the listing, the one good file and its type folder, then five 404s
+    assert len(net.urls) == 1 + 1 + 1 + 5
     net = Net(
         listing(*[row(n) for n in names[:3]]),
         {names[0]: REAL["10400HB0001.xml"], names[2]: REAL["10400HB0001.xml"]},
@@ -534,7 +570,11 @@ def test_a_failed_vote_with_more_yeas_than_nays_is_recorded_as_failed():
 def test_a_chamber_argument_reads_only_that_chambers_files():
     net = Net(listing(row("10400HB0001.xml"), row("10400SB2111.xml")), REAL)
     run(net, chamber="upper")
-    assert [u.rsplit("/", 1)[1] for u in net.urls] == ["", "10400SB2111.xml"]
+    assert paths(net.urls) == [
+        "BillStatus/XML/",
+        "BillStatus/XML/10400SB2111.xml",
+        "SB/",
+    ]
 
 
 def test_the_start_marker_limits_the_files_read():
@@ -546,7 +586,11 @@ def test_the_start_marker_limits_the_files_read():
         REAL,
     )
     run(net, start="2026-11-29T12:00:00")
-    assert [u.rsplit("/", 1)[1] for u in net.urls] == ["", "10400SB2111.xml"]
+    assert paths(net.urls) == [
+        "BillStatus/XML/",
+        "BillStatus/XML/10400SB2111.xml",
+        "SB/",
+    ]
 
 
 def test_a_special_session_is_not_read_from_the_regular_session_files():
@@ -723,11 +767,15 @@ class LocalRepository:
                     self.send_header("Content-Length", "0")
                     self.end_headers()
                     return
-                body = (
-                    listing_html.encode("latin-1")
-                    if self.path.endswith("/BillStatus/XML/")
-                    else files.get(name)
-                )
+                folder = re.fullmatch(r"/Legislation/104/([A-Z]+)/", self.path)
+                if self.path.endswith("/BillStatus/XML/"):
+                    body = listing_html.encode("latin-1")
+                elif folder:
+                    body = TEXT_LISTINGS_DEFAULT.get(folder.group(1), "").encode(
+                        "latin-1"
+                    )
+                else:
+                    body = files.get(name)
                 if body is None:
                     self.send_response(404)
                     self.send_header("Content-Length", "0")
@@ -790,15 +838,15 @@ def test_a_real_run_with_the_real_client_reads_all_three_files_and_counts_the_un
     ]
     assert len([o for o in objects if o._type == "vote_event"]) == 4
     assert scraper.not_recorded == 9
-    assert [r.rsplit("/", 1)[1] for r in server.requests] == [
-        "",
-        "10400HB0001.xml",
-        "10400SB2111.xml",
-        "10400HR0001.xml",
+    assert [r.split("/Legislation/104/")[1] for r in server.requests] == [
+        "BillStatus/XML/",
+        "BillStatus/XML/10400HB0001.xml",
+        "HB/",
+        "BillStatus/XML/10400SB2111.xml",
+        "SB/",
+        "BillStatus/XML/10400HR0001.xml",
+        "HR/",
     ]
-    assert all(
-        r.startswith("/Legislation/104/BillStatus/XML/") for r in server.requests
-    )
 
 
 @pytest.mark.parametrize("status", [401, 403, 429, 503])
@@ -813,11 +861,12 @@ def test_a_refused_file_is_asked_exactly_once_by_the_real_client_and_ends_the_ru
         with pytest.raises(scrapelib.HTTPError):
             for obj in scraper.scrape(session="104th"):
                 got.append(obj)
-    names = [r.rsplit("/", 1)[1] for r in server.requests]
+    names = [r.split("/Legislation/104/")[1] for r in server.requests]
     assert names == [
-        "",
-        "10400HB0001.xml",
-        "10400SB2111.xml",
+        "BillStatus/XML/",
+        "BillStatus/XML/10400HB0001.xml",
+        "HB/",
+        "BillStatus/XML/10400SB2111.xml",
     ]  # the refused file once, the file after it never
     assert [o.identifier for o in got if o._type == "bill"] == ["HB 1"]
 
@@ -843,5 +892,241 @@ def test_the_real_client_spaces_its_requests_at_the_production_pace():
         started = time.monotonic()
         list(scraper.scrape(session="104th"))
         elapsed = time.monotonic() - started
-    # 4 requests (the listing and three files) at 120 a minute: three gaps of 0.5 s at least
-    assert elapsed >= 1.4
+    # 7 requests (the listing, three files and three type folders) at 120 a minute: six gaps of 0.5 s at least
+    assert elapsed >= 2.9
+
+
+# ── OPEN-1314: version links from the type folders' listings ───────────────────────────────────────────────────────────
+# Fixtures in fixtures/il_open1314/ are byte-exact reads of ftp.ilga.gov on 2026-12-05 (public data; plain GETs): the first 16,429 bytes of
+# Legislation/104/HB/ (every row of bills HB 1 to HB 100, in the listing's own order) and the whole HJR, HJRCA, SJR and SJRCA folders.
+TEXT_SHA256 = {
+    "HB-listing-bills-1-to-100.html": "b41094192278fa529a275ab8fa417f7a795658c13130849e44fe5e403af08168",
+    "HJR-listing.html": "a37d00ff927868350fc35b9c0912f949748271c8bf5a7eb642dc042d3fc94bb5",
+    "HJRCA-listing.html": "6733fe11a6691bc8a110da90bffd95798c938a5cc052f0944942c53573f28049",
+    "SJR-listing.html": "9e1caf6016703b985f59e6781c019119a73808a086b67a23ba10bb6ab89611fb",
+    "SJRCA-listing.html": "3f8e0e28143a7db54341a6c134cb0b9bed07858e626bd8d7505c3aa38f75f7c5",
+}
+BASE = "https://ftp.ilga.gov/Legislation/104/HB/"
+
+
+@pytest.mark.parametrize("name", TEXT_SHA256)
+def test_the_text_listing_fixtures_are_the_saved_pages_byte_for_byte(name):
+    with open(os.path.join(TEXT_DIR, name), "rb") as f:
+        assert hashlib.sha256(f.read()).hexdigest() == TEXT_SHA256[name]
+
+
+def test_the_real_hb_listing_gives_every_bill_its_introduced_text_and_the_printings_the_names_say():
+    raw = text_fixture("HB-listing-bills-1-to-100.html")
+    parsed = repo.parse_text_listing(raw, 104)
+    # the expectation comes from the raw file names by a different route (a regex over the bytes), not from the parser
+    names = re.findall(r'HREF="/Legislation/104/HB/(10400HB\d{4}[a-z0-9]*\.htm)"', raw)
+    assert len(names) == 154
+    assert sorted(n["name"] for p in parsed.values() for n in p) == sorted(names)
+    assert sorted(k[1] for k in parsed) == list(range(1, 101))
+    assert all(
+        p[0]["kind"] == "" for p in parsed.values()
+    )  # the earliest printing is the introduced text
+    assert sum(1 for p in parsed.values() if any(x["kind"] for x in p)) == 22
+
+
+def test_the_real_hb_22_has_six_printings_in_a_fixed_order_not_the_listings_file_times():
+    parsed = repo.parse_text_listing(
+        text_fixture("HB-listing-bills-1-to-100.html"), 104
+    )
+    assert [repo.text_link(p) for p in parsed[("HB", 22)]] == [
+        ("version", "Introduced"),
+        ("version", "House Amendment 001"),
+        ("version", "Senate Amendment 001"),
+        ("version", "Senate Amendment 002"),
+        ("version", "Engrossed"),
+        ("version", "Enrolled"),
+    ]
+    # the order does not follow the file times (the real HB 22 listing dates the Senate amendments after the engrossed text)
+    raw = text_fixture("HB-listing-bills-1-to-100.html")
+    assert re.search(r"4/9/2025\s+5:39 PM\s+\d+\s+<A[^>]*>10400HB0022eng\.htm", raw)
+    assert re.search(r"5/26/2025\s+2:27 PM\s+\d+\s+<A[^>]*>10400HB0022sam001\.htm", raw)
+
+
+def test_the_real_folders_hold_the_prefixes_the_folder_map_says():
+    for fixture_name, folder in (
+        ("HJR-listing.html", "HJR"),
+        ("HJRCA-listing.html", "HJRCA"),
+        ("SJR-listing.html", "SJR"),
+        ("SJRCA-listing.html", "SJRCA"),
+    ):
+        raw = text_fixture(fixture_name)
+        hrefs = re.findall(
+            r'HREF="/Legislation/104/([A-Z]+)/(10400[A-Z]+\d+\.htm)"', raw
+        )
+        assert hrefs and {h[0] for h in hrefs} == {folder}
+        for prefix in {re.match(r"10400([A-Z]+)", h[1]).group(1) for h in hrefs}:
+            assert repo.text_listing_url("https://x", 104, prefix) == (
+                f"https://x/Legislation/104/{folder}/"
+            )
+    assert repo.text_listing_url("https://x", 104, "EO") is None
+
+
+def test_governors_messages_and_veto_motions_are_documents_and_re_enrolled_is_a_version():
+    # (the file times below are the real ones; the order asserted is the fixed one, not the times)
+    # the rows are the real HB 2568 rows (and HB 111's governor's message) from the full listing read on 2026-12-05
+    rows = "".join(
+        f' {when} 1234 <A HREF="/Legislation/104/HB/{n}">{n}</A><br>'
+        for when, n in (
+            ("2/4/2025 10:01 PM", "10400HB2568.htm"),
+            ("10/14/2025 12:19 PM", "10400HB2568avm001.htm"),
+            ("8/8/2025 1:25 PM", "10400HB2568gms.htm"),
+            ("10/29/2025 12:09 PM", "10400HB2568ren.htm"),
+            ("5/31/2025 8:37 PM", "10400HB2568enr.htm"),
+        )
+    )
+    parsed = repo.parse_text_listing(rows, 104)
+    assert [repo.text_link(p) for p in parsed[("HB", 2568)]] == [
+        ("version", "Introduced"),
+        ("version", "Enrolled"),
+        ("version", "Re-Enrolled"),
+        ("document", "Governor's Message"),
+        ("document", "Amendatory Veto Motion 001"),
+    ]
+
+
+def test_other_sessions_and_unknown_file_kinds_are_not_read_as_printings():
+    rows = "".join(
+        f' 1/9/2025 4:07 PM 100 <A HREF="/Legislation/104/HB/{n}">{n}</A><br>'
+        for n in (
+            "10400HB0001.htm",
+            "10300HB0002.htm",
+            "10401HB0003.htm",
+            "10400HB0004zzz.htm",
+            "10400HB0005.pdf",
+        )
+    )
+    assert list(repo.parse_text_listing(rows, 104)) == [("HB", 1)]
+
+
+def test_hb_1_from_the_real_files_carries_its_introduced_text_as_a_version_link():
+    objects, _ = run(Net(listing(row("10400HB0001.xml")), REAL))
+    bill = [o for o in objects if o._type == "bill"][0]
+    assert [(v["note"], v["links"]) for v in bill.versions] == [
+        (
+            "Introduced",
+            [{"url": BASE + "10400HB0001.htm", "media_type": "text/html"}],
+        )
+    ]
+    assert bill.documents == []
+    bill.validate()
+
+
+def test_a_bill_with_amendments_and_a_final_text_gets_all_of_them_in_the_fixed_order():
+    xml = REAL["10400HB0001.xml"].replace(
+        b"Bill Status for HB 1 ", b"Bill Status for HB 22"
+    )
+    objects, _ = run(Net(listing(row("10400HB0022.xml")), {"10400HB0022.xml": xml}))
+    bill = [o for o in objects if o._type == "bill"][0]
+    assert [
+        (v["note"], v["links"][0]["url"].rsplit("/", 1)[1]) for v in bill.versions
+    ] == [
+        ("Introduced", "10400HB0022.htm"),
+        ("House Amendment 001", "10400HB0022ham001.htm"),
+        ("Senate Amendment 001", "10400HB0022sam001.htm"),
+        ("Senate Amendment 002", "10400HB0022sam002.htm"),
+        ("Engrossed", "10400HB0022eng.htm"),
+        ("Enrolled", "10400HB0022enr.htm"),
+    ]
+    bill.validate()
+
+
+def test_a_hundred_real_bills_all_get_text_links_and_only_inside_the_hb_folder():
+    scraper = construct()
+    scraper.get = Net("", {}).get
+    scraper.warning = lambda *a: None
+    with_links = 0
+    for number in range(1, 101):
+        printings = scraper.text_printings(104, "HB", number)
+        assert printings and printings[0]["url"] == f"{BASE}10400HB{number:04d}.htm"
+        assert all(p["url"].startswith(BASE) for p in printings)
+        with_links += 1
+    assert with_links == 100
+
+
+def test_each_type_folder_is_read_once_however_many_bills_it_holds():
+    names = [f"10400HB{n:04d}.xml" for n in range(1, 4)]
+    net = Net(
+        listing(*[row(n) for n in names]), {n: REAL["10400HB0001.xml"] for n in names}
+    )
+    run(net)
+    assert paths(net.urls).count("HB/") == 1
+
+
+@pytest.mark.parametrize("status", [401, 403, 429, 503])
+def test_a_refusal_on_a_type_folder_stops_the_run_like_any_other_request(status):
+    net = Net(
+        listing(row("10400HB0001.xml"), row("10400HB0002.xml")),
+        {n: REAL["10400HB0001.xml"] for n in ("10400HB0001.xml", "10400HB0002.xml")},
+    )
+    original = net.get
+
+    def get(url, **kw):
+        if url.endswith("/HB/"):
+            net.urls.append(url)
+            raise_status(url, status)
+        return original(url, **kw)
+
+    net.get = get
+    with pytest.raises(scrapelib.HTTPError):
+        run(net)
+    assert paths(net.urls) == [
+        "BillStatus/XML/",
+        "BillStatus/XML/10400HB0001.xml",
+        "HB/",
+    ]
+
+
+def test_a_folder_that_cannot_be_read_is_a_warning_and_the_bills_are_still_recorded():
+    net = Net(
+        listing(row("10400HB0001.xml"), row("10400HB0002.xml")),
+        {n: REAL["10400HB0001.xml"] for n in ("10400HB0001.xml", "10400HB0002.xml")},
+        text_listings={},  # every folder answers 404
+    )
+    objects, scraper = run(net)
+    bills = [o for o in objects if o._type == "bill"]
+    assert len(bills) == 2 and all(b.versions == [] for b in bills)
+    assert [w for w in scraper.warnings if "no text links" in w] == [
+        "https://ftp.ilga.gov/Legislation/104/HB/ answered 404: no text links for this folder"
+    ]
+    assert paths(net.urls).count("HB/") == 1  # asked once, not once per bill
+
+
+def test_a_real_run_with_the_real_client_asks_the_type_folder_and_stores_the_link():
+    with LocalRepository(FILES3, LISTING3) as server:
+        scraper = real_scraper(server.url)
+        objects = list(scraper.scrape(session="104th"))
+    hb1 = [o for o in objects if o._type == "bill" and o.identifier == "HB 1"][0]
+    assert [v["links"][0]["url"] for v in hb1.versions] == [
+        f"{server.url}/Legislation/104/HB/10400HB0001.htm"
+    ]
+
+
+def test_an_unclassified_prefix_makes_no_folder_request_and_no_extra_warning():
+    other = REAL["10400SB2111.xml"].replace(
+        b"Bill Status for SB 2111", b"Bill Status for EO 16"
+    )
+    net = Net(listing(row("10400EO0016.xml")), {"10400EO0016.xml": other})
+    objects, scraper = run(net)
+    assert objects == [] and paths(net.urls) == [
+        "BillStatus/XML/",
+        "BillStatus/XML/10400EO0016.xml",
+    ]
+    assert not any("text folder" in w for w in scraper.warnings)
+
+
+def test_every_note_the_reader_emits_is_placed_by_cores_stage_table_in_the_lifecycle_order():
+    # core ranks a version by its note, not by the order links were added; this pins that the notes we emit (the real HB 22's
+    # six printings) are ones it places, introduced before the amendments, before engrossed, before enrolled
+    from openstates.utils.version_ordering import note_stage
+
+    parsed = repo.parse_text_listing(
+        text_fixture("HB-listing-bills-1-to-100.html"), 104
+    )
+    notes = [repo.text_link(p)[1] for p in parsed[("HB", 22)]]
+    stages = [note_stage(n)[0] for n in notes]
+    assert stages == sorted(stages) and len(set(stages)) == 4

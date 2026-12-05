@@ -161,6 +161,91 @@ def bill_files(listing_html, ga, since=None):
     return sorted(files, key=key)
 
 
+# OPEN-1314: the bill TEXT is in the type folders next to BillStatus (`Legislation/<GA>/<folder>/`), one legacy `.htm` per printing, measured
+# on the real HB listing (8,803 files, 5,847 bills, 2026-12-05): `<GA>00<type><number>.htm` is the introduced text (every bill has one),
+# then `eng` (engrossed, 792), `enr` (enrolled, 484), `ren` (re-enrolled, 1), `ham###` / `sam###` (House / Senate amendment, 1,263 / 412),
+# `gms` (governor's message, 3) and `avm###` (amendatory veto motion, 1). The bill-status XML names none of them, so the listing is the
+# only record of which printings exist. The folder is not always the file prefix: HJ -> HJR, SJ -> SJR, HC -> HJRCA, SC -> SJRCA.
+TEXT_FOLDERS = {
+    "HB": "HB",
+    "SB": "SB",
+    "HR": "HR",
+    "SR": "SR",
+    "HJ": "HJR",
+    "SJ": "SJR",
+    "HC": "HJRCA",
+    "SC": "SJRCA",
+}
+TEXT_FILE_RE = re.compile(
+    r"(?P<ga>\d{3})(?P<suffix>\d{2})(?P<prefix>[A-Z]+)(?P<number>\d+)"
+    r"(?P<kind>eng|enr|ren|gms|ham\d+|sam\d+|avm\d+)?\.htm",
+    re.IGNORECASE,
+)
+_KIND_NAMES = {
+    "": "Introduced",
+    "eng": "Engrossed",
+    "enr": "Enrolled",
+    "ren": "Re-Enrolled",
+}
+_AMENDMENT_NAMES = {"ham": "House Amendment", "sam": "Senate Amendment"}
+# a printing of the bill itself is a version; the governor's message and an amendatory veto motion are documents about it
+_DOCUMENT_NAMES = {"gms": "Governor's Message", "avm": "Amendatory Veto Motion"}
+_KIND_RANK = {
+    "": 0,
+    "ham": 1,
+    "sam": 2,
+    "eng": 3,
+    "enr": 4,
+    "ren": 5,
+    "gms": 6,
+    "avm": 7,
+}
+
+
+def text_listing_url(repository, ga, prefix):
+    """The type folder of a bill-status file prefix (e.g. HJ -> .../Legislation/104/HJR/), or None for a prefix with no known folder."""
+    folder = TEXT_FOLDERS.get(prefix.upper())
+    return f"{repository}/Legislation/{ga}/{folder}/" if folder else None
+
+
+def parse_text_listing(html, ga):
+    """{(PREFIX, number): [{"name", "kind" ("", "eng", "ham001"...)}]} for the regular-session printings in a type folder's listing,
+    each bill's in a fixed order (introduced, House then Senate amendments, engrossed, enrolled, re-enrolled, then the documents). The
+    order is not a claim about which text is latest: core ranks a version by its note ("Introduced", "House Amendment 001",
+    "Engrossed"..., `version_ordering.note_stage`) and drops amendment papers from the lineage by their text (ddp_states/il.py), never by
+    the order the links were added; the listing's file times are mutable, so they are not read."""
+    found = {}
+    for row in parse_listing(html):
+        match = TEXT_FILE_RE.fullmatch(row["name"])
+        if (
+            row["is_dir"]
+            or not match
+            or int(match.group("ga")) != ga
+            or match.group("suffix") != "00"
+        ):
+            continue
+        kind = (match.group("kind") or "").lower()
+        key = (match.group("prefix").upper(), int(match.group("number")))
+        found.setdefault(key, []).append({"name": row["name"], "kind": kind})
+    for printings in found.values():
+        printings.sort(
+            key=lambda p: (_KIND_RANK[p["kind"].rstrip("0123456789")], p["kind"])
+        )
+    return found
+
+
+def text_link(printing):
+    """("version" | "document", note) for one printing from `parse_text_listing`."""
+    kind = printing["kind"]
+    letters = kind.rstrip("0123456789")
+    number = kind[len(letters) :]
+    if letters in _DOCUMENT_NAMES:
+        return "document", f"{_DOCUMENT_NAMES[letters]} {number}".strip()
+    if letters in _AMENDMENT_NAMES:
+        return "version", f"{_AMENDMENT_NAMES[letters]} {number}"
+    return "version", _KIND_NAMES[kind]
+
+
 def _text(element, tag):
     found = element.find(tag) if element is not None else None
     return " ".join("".join(found.itertext()).split()) if found is not None else ""
