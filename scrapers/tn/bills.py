@@ -3,6 +3,7 @@ import lxml.html
 import re
 
 from openstates.scrape import Bill, Scraper, VoteEvent
+from classify_motion import classify_motion
 from .actions import categorize_action
 
 
@@ -386,7 +387,7 @@ class TNBillScraper(Scraper):
                 vote = VoteEvent(
                     motion_text=motion,
                     start_date=vote_date.strftime("%Y-%m-%d") if vote_date else None,
-                    classification="passage",
+                    classification=classify_motion("tn", motion),
                     result="pass" if passed else "fail",
                     chamber=chamber,
                     bill=bill,

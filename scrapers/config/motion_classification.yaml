@@ -935,6 +935,26 @@ jurisdictions:
       - '^passage of bill$'
     default: passage                                           # an unseen wording stays as the scraper labelled it
 
+  # OPEN-1326 (Tennessee, gate E). The scraper labelled every roll call "passage" (102 of 102 in the v113 probe sample,
+  # dev-probe-tn-20261201-v113, 20 bills of the special session 114S1, prod read 28fc24d 2026-12-06): committee
+  # recommendations (about 30, "<Committee> ... Rec. for pass; ref to Calendar" and "... Recommended for passage, refer to
+  # ..."), amendment and tabling votes (about 20 or more: "FLOOR VOTE: REGULAR CALENDAR ... MOTION TO ADOPT AMENDMENT # n BY
+  # <name>", "FLOOR VOTE: Motion to Adopt <date> Passed", "LAY ON THE TABLE ...") and the floor vote on the bill itself (about
+  # 13: "FLOOR VOTE: ... PASSAGE ON THIRD CONSIDERATION", "FLOOR VOTE: Third Consideration <date> Passed", "... as Amended
+  # Third Consideration <date> Passed"). Only the third-consideration floor vote is passage (Utah and Montana precedent; a
+  # failed one is a lost passage vote, pa, al, nc); a committee recommendation is committee-passage; amending, tabling,
+  # reconsidering and every unseen wording stay unlabelled (the regular session 114's wording has not been sampled).
+  tn:
+    not_passage:
+      - 'motion to (adopt|reconsider|table|lay|withdraw|postpone)'   # amendment adoption, reconsideration, tabling
+      - 'amendment'
+      - 'lay on the table'
+    committee_passage:
+      - '\brec(ommended|\.)? for pass'                             # "Rec. for pass; ref to Calendar", "Recommended for passage, refer to ..."
+    passage:
+      - 'third consideration'                                       # "... PASSAGE ON THIRD CONSIDERATION", "Third Consideration <date> Passed", "as Amended Third Consideration ..."
+    default: null                                                   # an unseen wording stays unclassified, never passage
+
   # OPEN-1175 (New Jersey, gate E). The scraper labelled every vote "passage". The motion text is the Action column of the
   # chamber roll-call zips (A2026, S2026, 2026-12-01: 3RDG FINAL PASSAGE 30,080 rows, CONCUR IN SA 1,440, CONCUR ASMB AMEND
   # 440, MOTION TAB MOTION 1,040, AMEND 280, TABLE MOTION 200, RECONSIDER 200, ADOPT GR 40) or, for a committee roll call,
