@@ -461,6 +461,19 @@ class Hawaii(State):
             "end_date": "2026-05-08",
             "active": True,
         },
+        {
+            # OPEN-1320: start Wednesday 2027-01-20, the third Wednesday of January (Constitution of Hawaii, Article III,
+            # Section 10). The end 2027-05-07 is a PLACEHOLDER: upstream openstates-scrapers 9a8867a6c carries it without a
+            # source (2026 ended 05-08). Replace it with the sine die date of the journal once
+            # the session adjourns. Not active until switched on in its own PR.
+            "_scraped_name": "2027",
+            "classification": "primary",
+            "identifier": "2027",
+            "name": "2027 Regular Session",
+            "start_date": "2027-01-20",
+            "end_date": "2027-05-07",
+            "active": False,
+        },
     ]
     ignored_scraped_sessions = [
         "2010",

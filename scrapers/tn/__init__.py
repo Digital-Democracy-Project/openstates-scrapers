@@ -164,6 +164,19 @@ class Tennessee(State):
             "end_date": "2026-05-08",
             "active": False,
         },
+        {
+            # OPEN-1320: wapp.capitol.tn.gov lists "115th General Assembly (2027-2028)"; start 2027-01-12 (a Times Free
+            # Press item says it convenes Jan 12). The end 2027-04-25 is a PLACEHOLDER: it is upstream openstates-scrapers
+            # a6f39dd91 ("TN: 2027 Prefiles") guess, unsourced (2025 adjourned 04-23). Replace it with the real adjournment.
+            # Not active (upstream has it True): TN is probing, advancing is a separate decision.
+            "_scraped_name": "115th General Assembly",
+            "classification": "primary",
+            "identifier": "115",
+            "name": "115th Regular Session (2027-2028)",
+            "start_date": "2027-01-12",
+            "end_date": "2027-04-25",
+            "active": False,
+        },
     ]
     ignored_scraped_sessions = [
         "107th General Assembly",
