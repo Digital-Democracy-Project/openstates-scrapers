@@ -279,7 +279,9 @@ class Virginia(State):
             "name": "2026, 1st Special Session",
             "start_date": "2026-04-23",
             "end_date": "2026-05-01",
-            "active": True,
+            # OPEN-1324: ended 2026-05-01; the weekly scrape (no session given) takes every active session, so only 2027 stays
+            # active. Its stored bills are untouched, and an explicit session=2026S1 still scrapes it.
+            "active": False,
             "extras": {"session_code": "20262"},
         },
         {
