@@ -84,11 +84,22 @@ def test_the_sample_has_101_passage_roll_calls_of_327():
         ("(H) CONCUR AM OF (S) Y21 N16 E3 #660", ["passage"]),
         ("(H) FAILED CONCUR (S) AM Y10 N29 E1 #2000", ["passage"]),
         ("(H) CC REPORT ADOPTED Y30 N9 CCS HB 53 #3000", ["passage"]),
+        # OPEN-1341: a whole-chamber vote on the bill or resolution that lost (the five stored in the 34th Legislature)
+        ("(S) FAILED PASSAGE Y9 N11 #2837", ["passage"]),
+        ("(H) FAILED PASSAGE Y23 N16 E1 #1939", ["passage"]),
+        ("(H) FAILED PASSAGE Y21 N19 #1179", ["passage"]),
+        ("(S) FAILED PASSAGE Y12 N7 A1 #2060", ["passage"]),
+        ("(H) FAILED PASSAGE Y25 N12 E3 #662", ["passage"]),
+        # unchanged by OPEN-1341: a lost concur vote was already labelled passage by the OPEN-1145 rule (the broker excludes it)
+        ("(H) FAILED CONCUR (S) AM Y17 N23 #2135", ["passage"]),
         # not passage
         ("(H) AM NO 3 FAILED Y9 N28 E3 #\r\n      686", []),
         ("(H) AM NO 7 ADOPTED Y21 N19 #\r\n      725", []),
         ("(H) EFFECTIVE DATE(S) ADOPTED Y28 N12 #939", []),
         ("(H) EFFECTIVE DATE(S) FAILED Y10 N30 #940", []),
+        ("(H) CC REPORT FAILED Y19 N19 E2 #3182", []),
+        ("(H) AM NO 5 FAILED Y9 N28 E3 #\r\n      686", []),
+        ("(H) FAILED RECEDE (S) AM Y10 N29 E1 #2001", []),
         ("(H) CBRF SECTION(S) FAILED Y20 N20 #1", []),
         ("(H) RESCIND ACTION (FAILING) AM 3 PASSED Y20 N20 #4", []),
         ("(H) DISCHARGE FROM EDC, RULE 23(D), PASSED Y25 N14 E1 #5", []),
@@ -117,7 +128,9 @@ def scraper():
     "action,expected",
     [
         ("(H) PASSED Y35 N2 E3 ", "passage"),
+        ("(H) FAILED PASSAGE Y21 N19 ", "passage"),
         ("(H) AM NO 3 FAILED Y9 N28 E3 ", None),
+        ("(H) CC REPORT FAILED Y19 N19 E2 ", None),
         ("(H) EFFECTIVE DATE(S) ADOPTED Y28 N12 ", None),
     ],
 )
@@ -130,3 +143,37 @@ def test_the_scraper_labels_the_roll_call_it_builds(scraper, action, expected):
     )
 
     assert vote.motion_classification == ([expected] if expected else [])
+
+
+FAILED_PASSAGE = [
+    "(S) FAILED PASSAGE Y9 N11 #2837",
+    "(H) FAILED PASSAGE Y23 N16 E1 #1939",
+    "(H) FAILED PASSAGE Y21 N19 #1179",
+]
+
+
+def test_open1341_changes_no_other_state(monkeypatch):
+    """Taking the new Alaska pattern out changes Alaska's answer and nobody else's."""
+    import classify_motion as cm
+
+    ak = cm._config["jurisdictions"]["ak"]
+    assert sum("failed passage" in p for p in ak["passage"]) == 1
+    # no other state's rules mention the Alaska pattern
+    for key, cfg in cm._config["jurisdictions"].items():
+        if key != "ak":
+            assert not any("failed passage" in p for rules in cfg.values() if isinstance(rules, list) for p in rules)
+
+    with_rule = {
+        (k, t): classify_motion(k, t) for k in cm.KNOWN_JURISDICTIONS for t in FAILED_PASSAGE
+    }
+    monkeypatch.setitem(
+        cm._config["jurisdictions"],
+        "ak",
+        {**ak, "passage": [p for p in ak["passage"] if "failed passage" not in p]},
+    )
+    without_rule = {
+        (k, t): classify_motion(k, t) for k in cm.KNOWN_JURISDICTIONS for t in FAILED_PASSAGE
+    }
+    changed = {k for (k, t) in with_rule if with_rule[(k, t)] != without_rule[(k, t)]}
+    assert changed == {"ak"}
+    assert all(without_rule[("ak", t)] == [] for t in FAILED_PASSAGE)

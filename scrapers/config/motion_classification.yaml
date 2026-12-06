@@ -921,6 +921,7 @@ jurisdictions:
       - '^\([hs]\) passed\b'               # PASSED, PASSED ON RECONSIDERATION (the chamber's vote on the bill)
       - '^\([hs]\) (failed )?concur\b'     # CONCUR AM OF (S) and FAILED CONCUR (S) AM: the vote on the other chamber's amendments
       - '^\([hs]\) cc report adopted'      # the chamber adopting a conference committee report
+      - '^\([hs]\) failed passage\b'      # OPEN-1341: a whole-chamber vote on the bill or resolution that lost (HCR 12, HCR 7, SCR 15, SCR 3)
     default: null                           # an unseen text stays unclassified, never passage
 
   # OPEN-1150 (South Carolina, gate E). The scraper labelled every vote-history row "passage". The vote table's Motion
