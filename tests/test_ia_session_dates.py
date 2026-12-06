@@ -195,11 +195,14 @@ def test_a_session_not_yet_met_follows_the_rules(identifier):
     assert session["active"] is (identifier == "2027")
 
 
-def test_the_sitting_general_assemblys_two_years_are_switched_on():
-    # 2025 bills carried over get their 2026 actions only while 2025 is scraped too;
-    # OPEN-1319: 2027 is on for its pre-filed bills
+def test_only_2027_is_the_active_regular_session():
+    # OPEN-1097 (Ramon 2026-11-30): at the 2027 switch-on both 2025 and 2026 go off, so the
+    # weekly run scrapes General Assembly 92 only; 2028 and the extraordinary sessions stay off
     active = {s["identifier"] for s in ALL_SESSIONS if s.get("active")}
-    assert active == {"2025", "2026", "2027"}
+    assert active == {"2027"}
+    from scrapers.ia.sessions import newest_active_regular
+
+    assert newest_active_regular(ALL_SESSIONS) == "2027"
 
 
 def test_every_extraordinary_session_has_its_own_entry():
