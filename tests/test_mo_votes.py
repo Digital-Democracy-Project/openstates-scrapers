@@ -16,16 +16,19 @@ The Senate page numbers are checked against the page references the Senate print
 own bill actions (SB 835: "S Third Read and Passed | S416-417", "CCS S Third Read and Passed
 | S1869"; HB 2885's House XML: SenateJournalStartPage 1879).
 """
+import datetime as dt
 import json
 import os
 import shutil
 import sys
 from collections import Counter
+from unittest import mock
 
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scrapers"))
 
+from openstates.exceptions import ScrapeError  # noqa: E402
 from openstates.utils import convert_pdf  # noqa: E402
 from mo import Missouri  # noqa: E402
 from mo.votes import (  # noqa: E402
@@ -367,3 +370,97 @@ def test_senate_following_without_vote_on_the_next_line_is_not_a_roll_call():
     assert [(rc["bill"], rc["votes"], rc["totals"]) for rc in rcs] == [
         ("HB 2002", [("yes", "Beck"), ("yes", "Black")], {"yes": 2})
     ]
+
+
+# ── OPEN-1335: no votes before the session opens is "nothing to scrape", not a failed run ────
+
+
+class NoJournals:
+    """The Senate journal list for a year with no journals yet."""
+
+    content = b'<a href="/about/">about</a>'
+
+
+def empty_scraper(tmp_path):
+    # every House roll call answers with the legislature's real "no such roll call" page
+    scraper = make_scraper(tmp_path, {})
+    scraper.get = lambda url: NoJournals()
+    return scraper
+
+
+def run_empty(tmp_path, session, day):
+    scraper = empty_scraper(tmp_path)
+    with mock.patch("mo.votes.today", return_value=day):
+        return scraper, scraper.do_scrape(session=session)
+
+
+def test_pre_filed_session_with_no_roll_calls_is_an_empty_scrape(tmp_path):
+    """The failure of 2026-12-06: 2027 starts 2027-01-06. What os-update sees: do_scrape logs the
+    EmptyScrape and returns, not "no objects returned from MOVoteScraper scrape"."""
+    _, record = run_empty(tmp_path, "2027", dt.date(2026, 12, 6))
+    assert sum(record["objects"].values()) == 0
+
+
+def test_the_day_before_the_session_opens_is_still_empty_ok(tmp_path):
+    _, record = run_empty(tmp_path, "2027", dt.date(2027, 1, 5))
+    assert sum(record["objects"].values()) == 0
+
+
+def test_opened_session_with_no_roll_calls_still_fails(tmp_path):
+    """The OPEN-592 rule stays: a session that has convened and yields no votes is a failure."""
+    with pytest.raises(ScrapeError, match="no objects returned"):
+        run_empty(tmp_path, "2027", dt.date(2027, 1, 6))
+
+
+def test_closed_session_with_no_roll_calls_still_fails(tmp_path):
+    with pytest.raises(ScrapeError, match="no objects returned"):
+        run_empty(tmp_path, "2026", dt.date(2026, 12, 6))
+
+
+def test_a_site_error_before_the_session_opens_still_fails(tmp_path):
+    scraper = empty_scraper(tmp_path)
+
+    def down(url):
+        raise OSError("connection reset")
+
+    scraper.get = down
+    with mock.patch("mo.votes.today", return_value=dt.date(2026, 12, 6)):
+        with pytest.raises(OSError):
+            scraper.do_scrape(session="2027")
+
+
+def test_votes_found_before_the_start_date_are_kept(tmp_path):
+    """EmptyScrape is only for nothing found: it never swallows real votes."""
+    base = "https://documents.house.mo.gov/billtracking/bills271/rollcalls/"
+    scraper = make_scraper(
+        tmp_path, {base + "001.001.pdf": "house_rollcall_049.010.pdf"}
+    )
+    scraper.get = lambda url: NoJournals()
+    with mock.patch("mo.votes.today", return_value=dt.date(2026, 12, 6)):
+        votes = list(scraper.scrape(session="2027"))
+    assert len(votes) == 1
+
+
+def test_a_listed_senate_journal_that_is_not_a_pdf_still_fails_before_the_session_opens(
+    tmp_path,
+):
+    """A journal the list links to that answers with HTML is a fault, not an empty session."""
+    scraper = make_scraper(tmp_path, {})
+    page = type(
+        "Page",
+        (),
+        {
+            "content": b'<a href="https://www.senate.mo.gov/27info/Journals/RDay01.pdf">1</a>'
+        },
+    )
+    scraper.get = lambda url: page()
+    scraper.urlretrieve = lambda url: (_write_html(tmp_path), None)
+    with mock.patch("mo.votes.today", return_value=dt.date(2026, 12, 6)):
+        with pytest.raises(ScrapeError, match="no objects returned"):
+            scraper.do_scrape(session="2027")
+
+
+def _write_html(tmp_path):
+    path = tmp_path / "page.html"
+    path.write_text("<html>Not found</html>")
+    return str(path)
