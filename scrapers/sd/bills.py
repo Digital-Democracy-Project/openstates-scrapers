@@ -5,7 +5,7 @@ from collections import Counter
 from openstates.scrape import Scraper, Bill, VoteEvent
 from openstates.exceptions import EmptyScrape
 
-from classify_motion import classify_motion
+from classify_motion import classify_motion, yes_is_against
 from utils import LXMLMixin
 
 # via https://sdlegislature.gov/api/Sessions
@@ -452,6 +452,12 @@ class SDBillScraper(Scraper, LXMLMixin):
             vote.dedupe_key = url
             if len(page.get("Bill") or []) > 1:
                 vote.dedupe_key = f"{url}#{bill.identifier}"
+
+            # OPEN-1318: a whole chamber refusing the other chamber's amendments or a conference report is passage
+            # with the direction reversed; the broker turns each legislator's round for it (BROKER-564). Marked only
+            # when the guards above left "passage" on it, so a committee's vote of the same words carries no mark.
+            if "passage" in (vtype or []) and yes_is_against("sd", motion):
+                vote.extras["ddp_yes_is_against"] = True
 
             vote.add_source(url)
             vote.set_count("yes", yes_count)
