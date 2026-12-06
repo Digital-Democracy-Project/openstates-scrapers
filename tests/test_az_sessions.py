@@ -53,8 +53,9 @@ def _reload_with_real_date(monkeypatch):
 @pytest.mark.parametrize(
     "day", [datetime.date(2026, 11, 18), datetime.date(2027, 1, 10)]
 )
-def test_before_2027_starts_only_2026_is_active(monkeypatch, day):
-    assert _active_on(monkeypatch, day) == {"57th-2nd-regular"}
+def test_before_2027_starts_2026_and_prefiled_2027_are_active(monkeypatch, day):
+    # OPEN-1319: 2027 is scraped before its start date so pre-filed measures load
+    assert _active_on(monkeypatch, day) == {"57th-2nd-regular", "58th-1st-regular"}
 
 
 @pytest.mark.parametrize("day", [datetime.date(2027, 1, 11), datetime.date(2027, 4, 1)])
@@ -87,7 +88,7 @@ class _FakeResponse:
 @pytest.mark.parametrize(
     "day,active",
     [
-        (datetime.date(2026, 11, 18), {"57th-2nd-regular"}),
+        (datetime.date(2026, 11, 18), {"57th-2nd-regular", "58th-1st-regular"}),
         (datetime.date(2027, 1, 11), {"58th-1st-regular"}),
     ],
 )

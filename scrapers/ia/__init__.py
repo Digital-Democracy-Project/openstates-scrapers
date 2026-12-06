@@ -261,7 +261,7 @@ class Iowa(State):
             "name": "2027 Regular Session",
             "start_date": "2027-01-11",
             "end_date": "2027-04-30",
-            "active": False,
+            "active": True,  # OPEN-1319: pre-filed bills are listed (OPEN-1097)
             "extras": {"ordinal": 92},
         },
         {

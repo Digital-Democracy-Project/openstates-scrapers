@@ -380,7 +380,7 @@ class Maine(State):
             "name": "133rd Legislature, First Regular Session",
             "start_date": "2026-12-02",
             "end_date": "2027-06-16",  # statutory adjournment
-            "active": False,  # switch on when the LawMakerWeb LegSession menu lists "133rd Legislature" (not checked 2026-12-03)
+            "active": True,  # OPEN-1319: the LawMakerWeb LegSession menu lists "133rd Legislature" (2026-12-05)
             "extras": {"legislature": 133},
         },
     ]

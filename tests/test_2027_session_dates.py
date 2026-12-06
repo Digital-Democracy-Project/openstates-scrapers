@@ -41,6 +41,21 @@ def test_2027_dates_are_the_published_ones(state, start, end):
 
 
 def test_active_flags_unchanged():
-    # Florida 2027 keeps being scraped (17 pre-filed bills); Utah 2027 has none filed yet
+    # Florida 2027 keeps being scraped (17 pre-filed bills)
     assert _session("fl", "2027")["active"] is True
-    assert _session("ut", "2027")["active"] is False
+
+
+@pytest.mark.parametrize(
+    "state,identifier",
+    [
+        ("ut", "2027"),
+        ("az", "58th-1st-regular"),
+        ("ia", "2027"),
+        ("ok", "2027"),
+        ("me", "133R1"),
+        ("mo", "2027"),
+    ],
+)
+def test_prefiled_2027_sessions_are_switched_on(state, identifier):
+    # OPEN-1319: pre-filed bills are listed, so the weekly run must read them
+    assert _session(state, identifier)["active"] is True
