@@ -1,7 +1,5 @@
-from datetime import date
-
 from openstates.scrape import State
-from utils import url_xpath
+from utils import scrapable_from, url_xpath
 
 from .bills import AKBillScraper
 from .events import AKEventScraper
@@ -16,7 +14,7 @@ settings = dict(SCRAPELIB_TIMEOUT=600)
 # session on its start date and the 34th stops being active then (the date-flip pattern of Texas, Indiana and Maryland); until then
 # the 34th stays the only active session, so Alaska's first scrape (2026-12-06) runs on it.
 SESSION_35_START = "2027-01-19"
-SESSION_35_STARTED = date.today() >= date.fromisoformat(SESSION_35_START)
+SESSION_35_STARTED = scrapable_from(SESSION_35_START)
 
 
 class Alaska(State):

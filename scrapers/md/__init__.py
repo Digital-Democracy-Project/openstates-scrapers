@@ -1,6 +1,4 @@
-from datetime import date
-
-from utils import url_xpath
+from utils import scrapable_from, url_xpath
 from openstates.scrape import State
 from .bills import MDBillScraper
 from .events import MDEventScraper
@@ -18,7 +16,7 @@ from .votes import MDVoteScraper
 # set a dated one here only from a legislature source. No pre-filing code exists for Maryland and
 # the site lists no 2027 bills before the start.
 SESSION_2027_START = "2027-01-13"
-SESSION_2027_STARTED = date.today() >= date.fromisoformat(SESSION_2027_START)
+SESSION_2027_STARTED = scrapable_from(SESSION_2027_START)
 
 
 class Maryland(State):
