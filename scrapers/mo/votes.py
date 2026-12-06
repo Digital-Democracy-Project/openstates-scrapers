@@ -23,6 +23,7 @@ import re
 
 import lxml.html
 
+from openstates.exceptions import EmptyScrape
 from openstates.scrape import Scraper, VoteEvent
 from openstates.utils import convert_pdf
 
@@ -347,6 +348,10 @@ def vote_result(motion, yes, no):
     return "pass" if yes > no else "fail"
 
 
+def today():
+    return dt.date.today()
+
+
 class MOVoteScraper(Scraper):
     def _get_pdf_text(self, url):
         """The PDF's text, or None when the URL answers with something other than a PDF."""
@@ -439,6 +444,8 @@ class MOVoteScraper(Scraper):
             text = self._get_pdf_text(url)
             if text is None:
                 self.warning(f"not a PDF: {url}")
+                # a listed journal that is not a PDF is a fault, not an empty session (OPEN-1335)
+                self.unexpected_page = True
                 continue
             per_page = {}
             for rc in parse_senate_journal(text):
@@ -459,8 +466,27 @@ class MOVoteScraper(Scraper):
         for rc, label in zip(roll_calls, final_vote_only(roll_calls)):
             yield self._make_vote(session, "upper", rc, rc["key"], rc["sources"], label)
 
+    def _session_not_open(self, session):
+        """True when the session's start date (the session list in mo/__init__.py) is still ahead."""
+        for s in self.jurisdiction.legislative_sessions:
+            if s["identifier"] == session:
+                return dt.date.fromisoformat(s["start_date"]) > today()
+        return False
+
     def scrape(self, chamber=None, session=None):
+        found = False
+        self.unexpected_page = False
         if chamber in ["upper", None]:
-            yield from self._scrape_upper_chamber(session)
+            for vote in self._scrape_upper_chamber(session):
+                found = True
+                yield vote
         if chamber in ["lower", None]:
-            yield from self._scrape_lower_chamber(session)
+            for vote in self._scrape_lower_chamber(session):
+                found = True
+                yield vote
+        # OPEN-1335: the Legislature has not convened, so there can be no roll calls yet: the bills
+        # of a pre-filed session must still load. Reaching here means both chambers' pages
+        # answered (an outage raises above). A session that has opened and yields no votes is
+        # still a failed run: OPEN-592 depends on it.
+        if not found and not self.unexpected_page and self._session_not_open(session):
+            raise EmptyScrape
