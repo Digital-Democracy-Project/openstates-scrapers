@@ -203,9 +203,10 @@ def test_prefiled_bills_go_to_the_newest_regular_session_only(tmp_path, monkeypa
     monkeypatch.setattr(
         requests.Session, "get", lambda self, url, **kw: _Response(empty)
     )
-    for session in ("2026s1", "2025", "2026"):
+    # OPEN-1319: 2027 (General Assembly 92) is switched on, so it is the newest active regular session
+    for session in ("2026s1", "2025", "2026", "2027"):
         list(Scraper(ia.Iowa(), str(tmp_path)).scrape(session=session))
-    assert read == ["2026"]
+    assert read == ["2027"]
 
 
 class OfflineVotes(IAVoteScraper):

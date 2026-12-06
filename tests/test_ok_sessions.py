@@ -236,4 +236,4 @@ def test_the_session_check_accepts_the_menu_and_2025_and_2026_are_active(monkeyp
     monkeypatch.setattr(utils, "url_xpath", url_xpath)
     jurisdiction = ok.Oklahoma()
     assert "2011 Regular Session" in jurisdiction.get_session_list()
-    assert check_session_list(jurisdiction) == {"2025", "2026"}
+    assert check_session_list(jurisdiction) == {"2025", "2026", "2027"}

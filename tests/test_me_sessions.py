@@ -143,7 +143,7 @@ def test_the_132nd_legislatures_three_sessions_are_switched_on(monkeypatch):
     menu += [f"{n}th Legislature" for n in range(124, 131)]
     menu += ["131st Legislature", "132nd Legislature"]
     monkeypatch.setattr(me, "url_xpath", lambda url, xpath: menu)
-    assert check_session_list(Maine()) == {"132R1", "132S1", "132R2"}
+    assert check_session_list(Maine()) == {"132R1", "132S1", "132R2", "133R1"}
 
 
 # Legislature, LD, the session printed at the head of the bill, and why

@@ -191,14 +191,15 @@ def test_a_session_not_yet_met_follows_the_rules(identifier):
     # days in the first regular session and 100 in the second (no law fixes the end)
     days = 110 if _first_year(year) == year else 100
     assert session["end_date"] == (start + timedelta(days=days - 1)).isoformat()
-    # not scraped until its bills appear on the site
-    assert session["active"] is False
+    # OPEN-1319: 2027 is scraped for its pre-filed bills; 2028 waits until its bills appear
+    assert session["active"] is (identifier == "2027")
 
 
 def test_the_sitting_general_assemblys_two_years_are_switched_on():
-    # 2025 bills carried over get their 2026 actions only while 2025 is scraped too
+    # 2025 bills carried over get their 2026 actions only while 2025 is scraped too;
+    # OPEN-1319: 2027 is on for its pre-filed bills
     active = {s["identifier"] for s in ALL_SESSIONS if s.get("active")}
-    assert active == {"2025", "2026"}
+    assert active == {"2025", "2026", "2027"}
 
 
 def test_every_extraordinary_session_has_its_own_entry():

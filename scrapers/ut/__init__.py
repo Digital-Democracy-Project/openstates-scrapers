@@ -450,7 +450,7 @@ class Utah(State):
             # January 19, 2027 to March 5, 2027"
             "start_date": "2027-01-19",
             "end_date": "2027-03-05",
-            "active": False,
+            "active": True,  # OPEN-1319: le.utah.gov lists 45 pre-filed bills; scrape them now
         },
     ]
     ignored_scraped_sessions = [

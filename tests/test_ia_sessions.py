@@ -104,7 +104,7 @@ def test_session_check_accepts_the_sites_current_list(monkeypatch):
     assert scraped == ["General Assembly: {}".format(n) for n in range(91, 75, -1)]
     # openstates-core's own check: it raises on a listed session the scraper does not know,
     # and returns the active identifiers otherwise
-    assert check_session_list(jurisdiction) == {"2025", "2026"}
+    assert check_session_list(jurisdiction) == {"2025", "2026", "2027"}
 
 
 def test_session_check_accepts_general_assembly_92_once_listed(monkeypatch):
@@ -119,7 +119,7 @@ def test_session_check_accepts_general_assembly_92_once_listed(monkeypatch):
     )
     jurisdiction = ia.Iowa()
     assert "General Assembly: 92" in jurisdiction.get_session_list()
-    assert check_session_list(jurisdiction) == {"2025", "2026"}
+    assert check_session_list(jurisdiction) == {"2025", "2026", "2027"}
 
 
 def test_each_extraordinary_session_is_a_session_of_its_own():
@@ -283,5 +283,6 @@ def test_general_assembly_92s_years_are_addressed_as_ga_92(identifier):
     list(votes.scrape_chamber("lower", identifier))
     assert votes.requested[0][1] == {"ga": "92", "session": 1}
     s = session(identifier)
-    assert (s["classification"], s["active"]) == ("primary", False)
+    # OPEN-1319: 2027 is switched on for its pre-filed bills; 2028 stays off
+    assert (s["classification"], s["active"]) == ("primary", identifier == "2027")
     assert datetime.strptime(s["start_date"], "%Y-%m-%d").date() > date(2026, 11, 21)

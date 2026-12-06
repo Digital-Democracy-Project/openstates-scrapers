@@ -165,7 +165,7 @@ class Missouri(State):
             "name": "2027 Regular Session",
             "start_date": "2027-01-06",
             "end_date": "2027-05-30",  # the constitutional end, as above; upstream has the floor deadline 2027-05-14
-            "active": False,  # not started: switch on at the start date
+            "active": True,  # OPEN-1319: pre-filed bills are listed; scrape them before the 2027-01-06 start
         },
     ]
     ignored_scraped_sessions = [

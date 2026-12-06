@@ -8,8 +8,9 @@ from .bills import AZBillScraper
 from .events import AZEventScraper
 
 # OPEN-632: azleg lists the 2027 session (session id 131) since 2026-11-18. It becomes the
-# active session on its start date (the second Monday of January); until then 2026 stays the
-# only active one. Read once per run, so the first run on or after 2027-01-11 scrapes 2027.
+# active session on its start date (the second Monday of January). OPEN-1319: it is scraped from
+# now on (pre-filed measures), alongside 2026, which switches off on the start date. Read once
+# per run.
 SESSION_2027_START = "2027-01-11"
 SESSION_2027_STARTED = date.today() >= date.fromisoformat(SESSION_2027_START)
 
@@ -328,7 +329,7 @@ class Arizona(State):
             "extras": {
                 "session_id": 131,
             },
-            "active": SESSION_2027_STARTED,
+            "active": True,  # OPEN-1319: azleg lists 35 pre-filed measures; scraped now, not from the start date
         },
     ]
     ignored_scraped_sessions = [

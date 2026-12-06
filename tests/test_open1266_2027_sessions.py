@@ -1,4 +1,4 @@
-"""OPEN-1266: the 2027 sessions added to the fork's session lists are dated, regular and NOT active.
+"""OPEN-1266: the 2027 sessions added to the fork's session lists are dated, regular.
 
 Ramon's rule: a Voatz poll expires on the last day of the regular session, so each session carries a real date, or a
 bound/estimate that is labelled as one in its source comment (OR constitutional sine die, NE Day 90, KY constitutional limit,
@@ -54,8 +54,10 @@ def test_each_new_session_has_its_dates_and_is_not_active(
         classification,
     )
     assert datetime.date.fromisoformat(start) < datetime.date.fromisoformat(end)
+    # OPEN-1319 switched on the ones with pre-filed bills listed (MO, ME): the others stay off until their start date
+    expected = (state, ident) in {("mo", "2027"), ("me", "133R1")}
     assert (
-        s["active"] is False
+        s["active"] is expected
     ), "switch a session on at its start date, in its own pull request"
 
 
