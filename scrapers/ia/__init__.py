@@ -224,7 +224,7 @@ class Iowa(State):
             "name": "2025 Regular Session",
             "start_date": "2025-01-13",
             "end_date": "2025-05-15",
-            "active": True,
+            "active": False,  # OPEN-1097: off with the 2027 switch-on (Ramon 2026-11-30)
             "extras": {"ordinal": 91},
         },
         {
@@ -235,7 +235,7 @@ class Iowa(State):
             "name": "2026 Regular Session",
             "start_date": "2026-01-12",
             "end_date": "2026-05-03",
-            "active": True,
+            "active": False,  # OPEN-1097: off with the 2027 switch-on (Ramon 2026-11-30)
             "extras": {"ordinal": 91},
         },
         {

@@ -104,7 +104,7 @@ def test_session_check_accepts_the_sites_current_list(monkeypatch):
     assert scraped == ["General Assembly: {}".format(n) for n in range(91, 75, -1)]
     # openstates-core's own check: it raises on a listed session the scraper does not know,
     # and returns the active identifiers otherwise
-    assert check_session_list(jurisdiction) == {"2025", "2026", "2027"}
+    assert check_session_list(jurisdiction) == {"2027"}
 
 
 def test_session_check_accepts_general_assembly_92_once_listed(monkeypatch):
@@ -119,7 +119,7 @@ def test_session_check_accepts_general_assembly_92_once_listed(monkeypatch):
     )
     jurisdiction = ia.Iowa()
     assert "General Assembly: 92" in jurisdiction.get_session_list()
-    assert check_session_list(jurisdiction) == {"2025", "2026", "2027"}
+    assert check_session_list(jurisdiction) == {"2027"}
 
 
 def test_each_extraordinary_session_is_a_session_of_its_own():
