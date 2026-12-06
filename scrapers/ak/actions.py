@@ -86,6 +86,9 @@ _actions = {
     "effective date(s) of law": {"type": "compare", "mappings": ["became-law"]},
 }
 
+_FAILED_PASSAGE_RE = re.compile(r"\bfailed passage\b")
+_FAILED_AMENDMENT_RE = re.compile(r"^(?:\([hs]\) )?am \d+(?: to am \d+)? failed\b")
+
 _comm_re = re.compile(r"^(%s)\s" % "|".join(_comm_mapping.keys()))
 _current_comm = None
 
@@ -167,13 +170,19 @@ def clean_action(action):
 
     # These classifications are being done separately because they require more rules for
     # an accurate classification
-    if "failed" in action.lower() and "am no" not in action.lower():
+    # OPEN-1338: "failure" means the bill itself failed, and only "FAILED PASSAGE" says that. Every other "FAILED"
+    # line is a motion or section vote on a bill that goes on (a failed amendment, CBRF section, effective-date
+    # clause, recede/concur, rescind, return to second, rule motion), so it carries no "failure". The failed
+    # amendment line ("AM 1 TO AM 2 FAILED Y17 N22") keeps the label this code always meant for it,
+    # "amendment-failure"; the old test looked for the letters "am no", which no real line contains.
+    lowered = action.lower()
+    if _FAILED_PASSAGE_RE.search(lowered):
         atype.append("failure")
 
-    elif "failed" in action.lower() and "am no" in action.lower():
+    elif _FAILED_AMENDMENT_RE.search(lowered):
         atype.append("amendment-failure")
 
-    elif "adopted" in action.lower() and "am no" in action.lower():
+    elif "adopted" in lowered and "am no" in lowered:
         atype.append("amendment-passage")
 
     return action, atype
