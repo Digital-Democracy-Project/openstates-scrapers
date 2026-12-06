@@ -305,7 +305,7 @@ class Mississippi(State):
             "active": False,
         },
         {
-            "_scraped_name": "2025 1st Extraordinary Session",
+            "_scraped_name": "2025 First Extraordinary Session",
             "classification": "special",
             "identifier": "20251E",
             "name": "2025 First Extraordinary Session",
@@ -324,7 +324,7 @@ class Mississippi(State):
             "active": True,
         },
         {
-            "_scraped_name": "2026 1st Extraordinary Session",
+            "_scraped_name": "2026 First Extraordinary Session",
             "classification": "special",
             "identifier": "20261E",
             "name": "2026 1st Extraordinary Session",
@@ -338,7 +338,7 @@ class Mississippi(State):
         # 12/04 the "3rd"), and the last one with content is 12/03/2026. THE END IS PROVISIONAL: the last day with a report so far (the
         # 20093E rule, OPEN-759: the last day the chambers met); replace it with the sine die when the session adjourns.
         {
-            "_scraped_name": "2026 2nd Extraordinary Session",
+            "_scraped_name": "2026 Second Extraordinary Session",
             "classification": "special",
             "identifier": "20262E",
             "name": "2026 Second Extraordinary Session",

@@ -1,0 +1,68 @@
+2026	2026 Regular Session
+20241E	2024 Second Extraordinary Session
+20262E	2026 Second Extraordinary Session
+20261E	2026 First Extraordinary Session
+20251E	2025 First Extraordinary Session
+2025	2025 Regular Session
+2024	2024 Regular Session
+20242E	2024 Second Extraordinary Session
+20241E	2024 First Extraordinary Session
+2023	2023 Regular Session
+2022	2022 Regular Session
+20221E	2022 First Extraordinary Session
+2021	2021 Regular Session
+2020	2020 Regular Session
+2019	2019 Regular Session
+2018	2018 Regular Session
+20181E	2018 First Extraordinary Session
+2017	2017 Regular Session
+20171E	2017 First Extraordinary Session
+2016	2016 Regular Session
+20161E	2016 First Extraordinary Session
+20162E	2016 Second Extraordinary Session
+2015	2015 Regular Session
+2014	2014 Regular Session
+20141E	2014 First Extraordinary Session
+20142E	2014 Second Extraordinary Session
+2013	2013 Regular Session
+20131E	2013 First Extraordinary Session
+20132E	2013 Second Extraordinary Session
+2012	2012 Regular Session
+2011	2011 Regular Session
+20111E	2011 First Extraordinary Session
+2010	2010 Regular Session
+20101E	2010 First Extraordinary Session
+20102E	2010 Second Extraordinary Session
+2009	2009 Regular Session
+20091E	2009 First Extraordinary Session
+20092E	2009 Second Extraordinary Session
+20093E	2009 Third Extraordinary Session
+2008	2008 Regular Session
+20081E	2008 First Extraordinary Session
+2007	2007 Regular Session
+20071E	2007 First Extraordinary Session
+2006	2006 Regular Session
+20061E	2006 First Extraordinary Session
+20062E	2006 Second Extraordinary Session
+2005	2005 Regular Session
+20051E	2005 First Extraordinary Session
+20052E	2005 Second Extraordinary Session
+20053E	2005 Third Extraordinary Session
+20054E	2005 Fourth Extraordinary Session
+20055E	2005 Fifth Extraordinary Session
+2004	2004 Regular Session
+20041E	2004 First Extraordinary Session
+20042E	2004 Second Extraordinary Session
+20043E	2004 Third Extraordinary Session
+2003	2003 Regular Session
+2002	2002 Regular Session
+20021E	2002 First Extraordinary Session
+20022E	2002 Second Extraordinary Session
+20023E	2002 Third Extraordinary Session
+2001	2001 Regular Session
+20011E	2001 First Extraordinary Session
+20012E	2001 Second Extraordinary Session
+2000	2000 Regular Session
+20001E	2000 First Extraordinary Session
+20002E	2000 Second Extraordinary Session
+20003E	2000 Third Extraordinary Session
