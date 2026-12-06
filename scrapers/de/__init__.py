@@ -1,6 +1,4 @@
-from datetime import date
-
-from utils import checked_requests
+from utils import checked_requests, scrapable_from
 import lxml
 from openstates.scrape import State
 from .bills import DEBillScraper
@@ -25,7 +23,7 @@ from .events import DEEventScraper
 # else last floor day, never a convention). OPEN-996, Ramon 2026-12-03: the lower chamber is "House of
 # Representatives" (manifest).
 GA154_START = "2027-01-12"
-GA154_STARTED = date.today() >= date.fromisoformat(GA154_START)
+GA154_STARTED = scrapable_from(GA154_START)
 
 
 class Delaware(State):
