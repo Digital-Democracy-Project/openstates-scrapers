@@ -70,6 +70,21 @@ def _flatten(html):
     return "".join(text), anchors
 
 
+# OPEN-1337: a journal can record the other chamber's roll call, e.g. the Senate journal's "(S) HOUSE VOTE Y18 N22" for
+# a concurrent resolution the House voted on. The action's leading (S)/(H) names the journal, so the chamber that voted
+# is taken from this wording when the action has it.
+VOTING_CHAMBER_WORDING = re.compile(r"\b(HOUSE|SENATE) VOTE\b")
+
+
+def voting_chamber(action, act_chamber):
+    """The chamber that cast the vote: the action's own "HOUSE VOTE" / "SENATE VOTE" wording, else `act_chamber` (the
+    (S)/(H) prefix)."""
+    match = VOTING_CHAMBER_WORDING.search(action)
+    if match:
+        return "lower" if match.group(1) == "HOUSE" else "upper"
+    return act_chamber
+
+
 def parse_journal_roll_calls(html):
     """Every roll call on a journal page, in page order: {"counts": {yes, no, excused, absent}, "voters": {option:
     [last name, ...]} or None, "anchors": [names of the page's named anchors whose first roll call after them is this one]}.
@@ -443,7 +458,7 @@ class AKBillScraper(Scraper):
         vote = VoteEvent(
             bill=bill,
             start_date=act_date.strftime("%Y-%m-%d"),
-            chamber=act_chamber,
+            chamber=voting_chamber(action, act_chamber),
             motion_text=action + " #" + journal_entry_number,
             result=result,
             classification=classify_motion("ak", action),

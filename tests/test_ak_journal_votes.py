@@ -7,6 +7,7 @@ The page shapes here are built from that description to cover the edge cases; th
 test_ak_journal_votes_real_pages.py when they are in tests/fixtures/ak_open986/.
 """
 import datetime
+import json
 import os
 import sys
 
@@ -288,3 +289,62 @@ def test_a_block_with_the_same_yes_but_other_numbers_is_not_this_vote(scraper):
     html = page(block(4, 3, 0, 0, YEAS, "Dunleavy, Edgmon, Foster"))
     vote = run_vote(scraper, "(H) PASSED Y4 N2", URL, {URL: FakeResponse(html)})
     assert vote.votes == []
+
+
+# OPEN-1337: the chamber that voted comes from "HOUSE VOTE" / "SENATE VOTE" in the action, not only the (S)/(H) prefix
+SSCR_URL = (
+    "https://www.akleg.gov/basis/Journal/Pages/34?Chamber=S&Bill=SSCR1&Page=00566#566"
+)
+
+
+def run_chamber_vote(scraper, action, act_chamber):
+    scraper.get = lambda u, *a, **k: FakeResponse(page(block(4, 2, 0, 0, YEAS, NAYS)))
+    bill = Bill("SSCR 1", legislative_session="34", title="t")
+    (vote,) = list(
+        scraper.parse_vote(
+            bill, "566", action, act_chamber, datetime.datetime(2025, 3, 19), SSCR_URL
+        )
+    )
+    return vote
+
+
+def chamber_of(vote):
+    return json.loads(vote.organization[1:])["classification"]  # pupa stores "~{json}"
+
+
+def voting_chamber_of(scraper, action, act_chamber):
+    return chamber_of(run_chamber_vote(scraper, action, act_chamber))
+
+
+def test_sscr_1_house_vote_in_the_senate_journal_is_stored_under_the_house(scraper):
+    # SSCR 1, 2025-03-19: the Senate journal's "(S) HOUSE VOTE Y18 N22", with a 40-name roll call (synthetic names)
+    yeas = ", ".join("Yea%02d" % i for i in range(18))
+    nays = ", ".join("Nay%02d" % i for i in range(22))
+    scraper.get = lambda u, *a, **k: FakeResponse(page(block(18, 22, 0, 0, yeas, nays)))
+    bill = Bill("SSCR 1", legislative_session="34", title="t")
+    (vote,) = list(
+        scraper.parse_vote(
+            bill,
+            "566",
+            "(S) HOUSE VOTE Y18 N22",
+            "upper",
+            datetime.datetime(2025, 3, 19),
+            SSCR_URL,
+        )
+    )
+    assert chamber_of(vote) == "lower"
+    assert len(voters(vote)) == 40  # the roll call's 40 names are still read
+
+
+def test_a_senate_vote_in_the_house_journal_is_stored_under_the_senate(scraper):
+    assert voting_chamber_of(scraper, "(H) SENATE VOTE Y4 N2 E0 A0", "lower") == "upper"
+
+
+def test_a_senate_vote_in_the_senate_journal_stays_senate(scraper):
+    assert voting_chamber_of(scraper, "(S) SENATE VOTE Y4 N2 E0 A0", "upper") == "upper"
+
+
+def test_ordinary_votes_keep_the_prefix_chamber(scraper):
+    assert voting_chamber_of(scraper, "(S) PASSED Y4 N2 E0 A0", "upper") == "upper"
+    assert voting_chamber_of(scraper, "(H) PASSED Y4 N2 E0 A0", "lower") == "lower"
+    assert voting_chamber_of(scraper, "(H) FAILED Y2 N4 E0 A0", "lower") == "lower"
