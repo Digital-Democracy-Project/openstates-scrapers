@@ -1,7 +1,6 @@
 import os
-from datetime import date
 
-from utils import checked_requests
+from utils import checked_requests, scrapable_from
 from openstates.scrape import State
 from .bills import INBillScraper
 from .events import INEventScraper
@@ -15,7 +14,7 @@ settings = dict(SCRAPELIB_TIMEOUT=600)
 # a placeholder, the first Monday of January: the real convening date is not derived here, and a start that is too early only turns 2027 on early (2026's
 # session ended 2026-04-29) while one that is too late would leave the real session inactive. Replace both from the General Assembly's 2027 calendar.
 SESSION_2027_START = "2027-01-04"
-SESSION_2027_STARTED = date.today() >= date.fromisoformat(SESSION_2027_START)
+SESSION_2027_STARTED = scrapable_from(SESSION_2027_START)
 
 
 class Indiana(State):

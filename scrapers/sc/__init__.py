@@ -1,4 +1,4 @@
-from datetime import date
+from utils import scrapable_from
 
 from .bills import SCBillScraper
 from .events import SCEventScraper
@@ -17,7 +17,7 @@ settings = {"SCRAPELIB_RPM": 30}
 # of May (the rule behind 2025-05-08); a single read of the 2027 session calendar on
 # scstatehouse.gov would confirm both.
 SESSION_127_START = "2027-01-12"
-SESSION_127_STARTED = date.today() >= date.fromisoformat(SESSION_127_START)
+SESSION_127_STARTED = scrapable_from(SESSION_127_START)
 
 
 class SouthCarolina(State):
