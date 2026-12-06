@@ -1,6 +1,4 @@
-from datetime import date
-
-from utils import url_xpath
+from utils import scrapable_from, url_xpath
 from openstates.scrape import State
 from .bills import ARBillScraper
 from .events import AREventScraper
@@ -25,7 +23,7 @@ from .events import AREventScraper
 # Pre-filing opens 2026-11-16 or when the results are certified (same read); the rows themselves are
 # the evidence, not a date in code.
 SESSION_2027_START = "2027-01-11"
-SESSION_2027_STARTED = date.today() >= date.fromisoformat(SESSION_2027_START)
+SESSION_2027_STARTED = scrapable_from(SESSION_2027_START)
 
 
 class Arkansas(State):

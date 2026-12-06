@@ -1,6 +1,4 @@
-from datetime import date
-
-from utils import url_xpath
+from utils import scrapable_from, url_xpath
 from openstates.scrape import State
 from .bills import TXBillScraper
 from .events import TXEventScraper
@@ -20,7 +18,7 @@ from .votes import TXVoteScraper
 # gives 2027-01-12 as its first day). If the legislature adjourns sine die earlier, the real date
 # replaces the 90R end.
 SESSION_90R_START = "2027-01-12"
-SESSION_90R_STARTED = date.today() >= date.fromisoformat(SESSION_90R_START)
+SESSION_90R_STARTED = scrapable_from(SESSION_90R_START)
 
 
 class Texas(State):

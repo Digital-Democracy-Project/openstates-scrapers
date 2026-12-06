@@ -1,7 +1,7 @@
 import json
-from datetime import date
 
 import requests
+from utils import scrapable_from
 
 from .bills import SDBillScraper
 from .events import SDEventScraper
@@ -28,7 +28,7 @@ from openstates.scrape import State
 # date: the core importer reads a session's end for legislator matching, so a placeholder too early
 # would narrow matching and a later one only widens it. Replace it with the session's real close.
 SESSION_2027_START = "2027-01-12"
-SESSION_2027_STARTED = date.today() >= date.fromisoformat(SESSION_2027_START)
+SESSION_2027_STARTED = scrapable_from(SESSION_2027_START)
 
 
 class SouthDakota(State):
