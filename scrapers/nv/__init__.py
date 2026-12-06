@@ -1,6 +1,4 @@
-from datetime import date
-
-from utils import url_xpath
+from utils import scrapable_from, url_xpath
 from openstates.scrape import State
 from .bills import NVBillScraper
 from .events import NVEventScraper
@@ -10,7 +8,7 @@ from .events import NVEventScraper
 # now. The 2025 special session stays active alongside it until 84 starts, then drops (as OPEN-606
 # set). Read once per run.
 SESSION_84_START = "2027-02-01"
-SESSION_84_STARTED = date.today() >= date.fromisoformat(SESSION_84_START)
+SESSION_84_STARTED = scrapable_from(SESSION_84_START)
 
 
 class Nevada(State):

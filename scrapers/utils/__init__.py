@@ -1,3 +1,4 @@
+import datetime
 import re
 
 from openstates.scrape import Scraper
@@ -11,6 +12,20 @@ def get_session_meta(scraper: Scraper, identifier: str):
     for i in scraper.jurisdiction.legislative_sessions:
         if i["identifier"] == identifier:
             return i
+
+
+def scrapable_from(day, today=None):
+    """OPEN-1327: True once the calendar reaches `day` (an ISO date string, "2027-01-11").
+
+    The one date check a state's session row uses for its "active" flag (before this, each state
+    copied `date.today() >= date.fromisoformat(...)` into its own __init__.py). It is read once
+    per run, when the state module is imported, and it returns only a bool: it never touches a
+    session's start_date, end_date or classification, which keep deciding "current" in api-v3.
+    `today` is for tests only (a fake clock).
+    """
+    if today is None:
+        today = datetime.date.today()
+    return today >= datetime.date.fromisoformat(day)
 
 
 def hash_key(key_str):

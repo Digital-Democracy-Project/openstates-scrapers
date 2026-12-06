@@ -1,9 +1,8 @@
-from datetime import date
-
 import lxml.html
 import re
 import requests
 from openstates.scrape import State
+from utils import scrapable_from
 from .bills import AZBillScraper
 from .events import AZEventScraper
 
@@ -12,7 +11,7 @@ from .events import AZEventScraper
 # now on (pre-filed measures), alongside 2026, which switches off on the start date. Read once
 # per run.
 SESSION_2027_START = "2027-01-11"
-SESSION_2027_STARTED = date.today() >= date.fromisoformat(SESSION_2027_START)
+SESSION_2027_STARTED = scrapable_from(SESSION_2027_START)
 
 
 class Arizona(State):
