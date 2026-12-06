@@ -1,6 +1,5 @@
-from datetime import date
-
 from openstates.scrape import State
+from utils import scrapable_from
 from .util import get_client, backoff
 from .bills import GABillScraper
 from .events import GAEventScraper
@@ -9,7 +8,7 @@ from .events import GAEventScraper
 # 2026_ss stays the only active one. Read once per run, so the first run on or after 2027-01-11
 # scrapes 2027_28.
 SESSION_2027_28_START = "2027-01-11"
-SESSION_2027_28_STARTED = date.today() >= date.fromisoformat(SESSION_2027_28_START)
+SESSION_2027_28_STARTED = scrapable_from(SESSION_2027_28_START)
 
 
 class Georgia(State):
