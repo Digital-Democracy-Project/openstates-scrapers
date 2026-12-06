@@ -65,7 +65,9 @@ def _regular_sessions():
             return {
                 s["identifier"]: s
                 for s in sessions
-                if s.get("classification") == "primary"
+                # OPEN-1320: 2027 has no journal yet (its end is a placeholder, pinned in
+                # test_open1320_hi_ri_tn_2027.py)
+                if s.get("classification") == "primary" and s["identifier"] != "2027"
             }
     raise AssertionError("hi has no legislative_sessions")
 

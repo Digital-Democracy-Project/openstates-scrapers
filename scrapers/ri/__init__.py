@@ -149,6 +149,19 @@ class RhodeIsland(State):
             "end_date": "2026-06-11",
             "active": True,
         },
+        {
+            # OPEN-1320: the start 2027-01-05 is INFERRED from the first-Tuesday pattern (2025: 01-07, 2026: 01-06), not
+            # from a 2027 source: medium confidence. The end 2027-06-11 is a PLACEHOLDER (2026's end carried forward; the
+            # 2025 and 2026 ends are the rows above, read from the journals in OPEN-754/OPEN-756). Replace both from the
+            # House and Senate journals. Not active until switched on in its own PR.
+            "_scraped_name": "2027",
+            "classification": "primary",
+            "identifier": "2027",
+            "name": "2027 Regular Session",
+            "start_date": "2027-01-05",
+            "end_date": "2027-06-11",
+            "active": False,
+        },
     ]
     ignored_scraped_sessions = [
         "2015",
