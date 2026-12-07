@@ -77,16 +77,77 @@ def test_s1151_the_senate_second_reading_is_a_passed_44_to_1_vote_that_is_not_pa
 @pytest.mark.parametrize(
     "text,expected",
     [
-        # seen on the real pages
+        # seen on the real pages (OPEN-1150)
         ("Passage of Bill", ["passage"]),
         ("2nd Reading", []),
         # case and padding do not matter
         ("PASSAGE OF BILL", ["passage"]),
         ("2nd reading", []),
-        # constructed, not seen: unseen wordings keep the label the scraper gave every row before this rule (passage)
+        # OPEN-1363: every text below is a real motion_text of the 2,053 South Carolina vote events on the Mac replica
+        # (openstates_rds_repl_20260911). The whole chamber's final votes are passage ...
         ("3rd Reading", ["passage"]),
-        ("Passage of Bill as Amended", ["passage"]),
-        ("", ["passage"]),
+        ("Passage of Joint Resolution", ["passage"]),
+        ("Adopt Concurrent Resolution", ["passage"]),
+        ("Adopt House Resolution", ["passage"]),
+        ("to adopt the Resolution", ["passage"]),
+        ("Override Veto by the Governor", ["passage"]),
+        ("to override the veto", ["passage"]),
+        # ... including the two judgement calls (concurring, adopting a conference report)
+        ("Concur in Senate Amendments", ["passage"]),
+        ("to concur", ["passage"]),
+        ("Adopt Conference Report", ["passage"]),
+        ("to adopt the conference report", ["passage"]),
+        ("Adopt Free Conference Report", ["passage"]),
+        ("to adopt the free conference report", ["passage"]),
+        # amendment votes
+        ("Adopt Amendment 5 Amendment number 5", []),
+        ("Adopt Amendment 12A Amendment number 12A", []),
+        ("to adopt amendment Amendment number 3", []),
+        ("to adopt amendment", []),
+        ("Table Amendment 3 Amendment number 3", []),
+        ("to lay on the table Amendment number 2", []),
+        ("to lay on the table", []),
+        ("to take up amendment 4 on third reading", []),
+        ("to allow amendment on third reading Amendment number 7", []),
+        # budget sections (a section of the appropriations bill is not the bill)
+        ("to adopt section 12 - DEPARTMENT OF EDUCATION - X", []),
+        ("to adopt section 5 \u2013 PORTS AUTHORITY", []),
+        ("Adopt Section 1, Part 1A", []),
+        ("Passage of Section 3, Part 1B", []),
+        ("Passage of SectionNE, Part 1A", []),
+        # table / reconsider / recommit motions
+        ("Table Motion to Reconsider", []),
+        ("Table Motion to Recommit", []),
+        ("Table Motion to Adjourn Debate", []),
+        ("Table Motion to Appeal the Speakers ruling", []),
+        ("Table Motin to Reconsider the Vote", []),
+        ("Table cloture", []),
+        ("Reconsider the Vote", []),
+        # procedure
+        ("Adjourn For The Day", []),
+        ("Commit", []),
+        ("Recommit bill", []),
+        ("Motion to Recommit", []),
+        ("Continue", []),
+        ("Motion to Continue", []),
+        ("to continue the Bill", []),
+        ("Recede", []),
+        ("Motion to Recede", []),
+        ("Recede until 8:00 p.m.", []),
+        ("to recede for 10 minutes", []),
+        ("motion to suspend Rule 15", []),
+        ("Waive Rule 5.15 Printing", []),
+        ("Rule 15B", []),
+        ("Proviso to 1.2", []),
+        ("Grant Free Conference Powers", []),
+        ("to grant free conference powers", []),
+        ("Invoke the Previous Question (Cloture)", []),
+        ("Cloture Motion", []),
+        ("to set for Special Order", []),
+        # an unseen wording is unclassified, never passage (the default is null since OPEN-1363)
+        ("Passage of Bill as Amended", []),
+        ("Something nobody has seen", []),
+        ("", []),
     ],
 )
 def test_the_sc_wordings(text, expected):

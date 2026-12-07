@@ -951,12 +951,46 @@ jurisdictions:
   # S 1151 Senate 44-1 "2nd Reading", 2026-05, note 62eac95). "Passage of Bill" is the vote on the bill; "2nd Reading" is the
   # debate stage before the third-reading vote and is not passage (Utah precedent). Every other wording is unseen and
   # stays as the scraper labelled it (default: passage) until a vote-rich sample is read.
+  # OPEN-1363 (South Carolina, gate E, second pass). OPEN-1150 wrote two rules and left `default: passage`, so on the first
+  # full scrape (prod read 5eb9262 2026-12-06; Mac replica openstates_rds_repl_20260911, 2,053 vote events, 836 distinct
+  # motion texts) 1,759 events still read passage. Only the whole chamber's final vote on a bill or resolution is passage
+  # (about 600 events). Not passage: "2nd Reading"; amendment votes ("Adopt Amendment N Amendment number N", "to adopt
+  # amendment ...", "Table Amendment ...", "to lay on the table ..."); the budget bill's section-by-section votes ("to adopt
+  # section N - AGENCY", "Adopt Section N, Part 1A", "Passage of Section N, Part 1A": a section of the appropriations bill, not
+  # the bill); every "Table Motion to ..." (reconsider, recommit, commit, adjourn debate, appeal the ruling); and procedure
+  # (adjourn, commit, recommit, continue, recede, reconsider, cloture, suspend or waive a rule, free conference powers,
+  # special order, take up or carry over an amendment). The match is on the start of the text so that "Concur in Senate
+  # Amendments" is not read as an amendment vote.
+  # Ramon's vote rule (OPEN-714, 2026-11-24, as sd OPEN-1003/1292, va, nc, me, md): the whole chamber adopting a conference
+  # report (also a free conference report) and a veto override are passage; so is adopting a concurrent, house or plain resolution.
+  # JUDGEMENT CALLS for Ramon, built to the precedent and listed in the PR: (1) "Concur in Senate Amendments" / "to concur"
+  # (107 events, 90 pass) as passage, the chamber's last vote on the bill after the other chamber amended it (sd OPEN-1001);
+  # (2) conference-report adoption (40 events) as passage (sd OPEN-1003). Delete the matching line to take either back out.
+  # An unseen wording is unclassified, never passage.
   sc:
     not_passage:
       - '^2nd reading$'
+      - '^table '                                                 # "Table Amendment ...", "Table Motion to Reconsider/Recommit/Commit/Adjourn Debate/Appeal ...", "Table cloture"
+      - '^(motion )?to lay on the table'                          # tabling an amendment
+      - '^(to )?adopt (amendment|section)'                        # amendment adoption; budget section adoption ("to adopt section N - AGENCY", "Adopt Section N, Part 1A")
+      - '^passage of section'                                     # a budget section ("Passage of Section N, Part 1A"), not the bill
+      - '^(to )?(take up|consider|allow|carry over) '             # taking up or allowing an amendment, "to take up the order of the day"
+      - '^(motion to )?(recede|continue|recommit|commit)\b'       # "Recede", "Motion to Recede", "Continue", "Commit", "Recommit bill"
+      - '^to (continue|recede)\b'                                 # "to continue the Bill", "to recede for N minutes"
+      - 'adjourn'                                                 # "Adjourn For The Day"
+      - 'reconsider'                                              # "Reconsider the Vote"
+      - 'cloture|previous question'                               # "Cloture", "Invoke the Previous Question (Cloture)"
+      - '\brule\b|^proviso'                                      # "Waive Rule 5.15 Printing", "motion to suspend Rule 15", "Rule 15B", "Proviso to 1.2"
+      - 'free conference powers'                                  # "Grant Free Conference Powers": the vote to allow a conference, not its report
+      - 'special order'                                           # "to set for Special Order"
     passage:
-      - '^passage of bill$'
-    default: passage                                           # an unseen wording stays as the scraper labelled it
+      - '^passage of (bill|joint resolution)$'                    # the whole chamber's final vote ("Passage of Bill" 376 events, "Passage of Joint Resolution" 18)
+      - '^3rd reading$'                                           # 58 events, all passed (the 3rd reading is the vote on the bill)
+      - '^(to )?adopt (the )?(free )?conference report$'          # JUDGEMENT CALL (2): "Adopt Conference Report", "to adopt the conference report", "Adopt Free Conference Report"
+      - '^(concur in senate amendments|to concur)$'               # JUDGEMENT CALL (1)
+      - '^(override veto by the governor|to override the veto)$'  # a failed override counts too (the label does not read the result)
+      - '^(to )?adopt (the )?(concurrent |house |senate )?resolution$'   # "Adopt Concurrent Resolution", "Adopt House Resolution", "to adopt the Resolution"
+    default: null                                                # an unseen wording stays unclassified, never passage
 
   # OPEN-1326 (Tennessee, gate E). The scraper labelled every roll call "passage" (102 of 102 in the v113 probe sample,
   # dev-probe-tn-20261201-v113, 20 bills of the special session 114S1, prod read 28fc24d 2026-12-06): committee
