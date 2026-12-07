@@ -1,0 +1,56 @@
+Sequence: 734                       The Florida House of Representatives                    Date: 03/09/2026
+Session Day: 56                             2026 Regular Session                            Time: 02:32 PM
+Calendar Page:
+                                                    SB 7040
+                                                    Passage
+                                                 Third Reading
+
+                        Yeas - 82                  Nays - 25         Not Voting - 10
+
+Presiding - Duggan
+       Y     Abbott-5                       N Eskamani-42            Y     Oliver-76
+       Y     Albert-48                  Y     Esposito-77            Y     Overdorf-85
+       Y     Alvarez, D.-69             Y     Fabricio-110           Y     Owen-70
+       Y     Alvarez, J.-46                 N Franklin-8             Y     Partington-28
+       Y     Anderson-57                    N Gantt-109              Y     Perez-116
+       Y     Andrade-2                  Y     Garrison-11            Y     Persons-Mulicka-78
+             Antone-41                  Y     Gentry-27              Y     Plakon-36
+           N Aristide-107               Y     Gerwig-93                    Plasencia-37
+       Y     Baker-17                   Y     Giallombardo-79        Y     Porras-119
+       Y     Bankson-39                 Y     Gonzalez Pittman-65        N Rayner-62
+       Y     Barnaby-29                 Y     Gossett-Seidman-91     Y     Redondo-118
+           N Bartleman-103                  N Gottlieb-102           Y     Rizo-112
+       Y     Basabe-106                 Y     Greco-19                   N Robinson, F.-104
+       Y     Benarroch-81               Y     Griffitts-6            Y     Robinson, W.-71
+       Y     Berfield-58                Y     Grow-23                    N Rosenwald-98
+       Y     Black-15                       N Harris-44              Y     Salzman-1
+       Y     Blanco-115                     N Hart-Lowman-63         Y     Sapp-20
+       Y     Booth-35                       N Hinson-21              Y     Shoaf-7
+       Y     Borrero-111                Y     Hodgers-32             Y     Sirois-31
+       Y     Botana-80                  Y     Holcomb-53                 N Skidmore-92
+       Y     Boyles-3                       N Hunschofsky-95         Y     Smith-38
+       Y     Brackett-34                Y     Jacques-59             Y     Snyder-86
+       Y     Brannan-10                 Y     Johnson-22                 N Spencer-45
+             Buchanan-74                      Joseph-108             Y     Stark-47
+       Y     Busatta-114                Y     Kendall-18             Y     Steele-55
+           N Campbell-99                Y     Kincart Jonsson-49           Tant-9
+       Y     Canady-50                  Y     Koster-66                    Tendrich-89
+       Y     Cassel-101                 Y     LaMarca-100            Y     Tomkow-51
+       Y     Chamberlin-24                  N Long-90                      Trabulsy-84
+           N Chambliss-117                  N López, J.-43           Y     Tramont-30
+       Y     Chaney-61                  Y     Maggard-54             Y     Tuck-83
+       Y     Cobb-26                    Y     Maney-4                Y     Valdés-64
+       Y     Conerly-72                 Y     McClure-68             Y     Weinberger-94
+           N Cross-60                         McFarland-73               N Woodson-105
+           N Daley-96                   Y     Melo-82                Y     Yarkosky-25
+       Y     Daniels-14                 Y     Michael-16             Y     Yeager-56
+           N Driskell-67                Y     Miller-33                  N Young-40
+       Y     Duggan-12                  Y     Mooney-120
+             Dunkley-97                 Y     Nix-75
+             Edmonds-88                     N Nixon-13
+
+
+
+
+     Y=Yea                    N=Nay                     EX=Excused            AV=Abstain
+

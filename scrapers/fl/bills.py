@@ -636,6 +636,29 @@ class BillDetail(HtmlPage):
             self.logger.warning("No vote table for {}".format(self.input.identifier))
 
 
+def _vote_pdf_stamp_matches_table_row(pdf_header, row_start_date):
+    """True unless the vote PDF's own "Date:/Time:" stamp shows it is a different vote from the bill page's row.
+
+    flsenate.gov numbers a bill's Senate floor votes per bill and sometimes reuses a number: the file
+    SenateVote_s07040__011.PDF is linked from both the 2/11 Third Reading row and the 3/13 Returning
+    Messages row and now holds only the 3/13 vote (OPEN-1365). Read for the 2/11 row it would store March's
+    tally under February's date. The row's time is stored by the date parse above with the AM/PM ignored
+    (1:26 PM -> 01:26), so the clock is compared on a 12-hour face. A header that cannot be read counts as
+    a match: no vote is dropped on a format we do not understand.
+    """
+    m_date = re.search(r"Date:\s*(\d{2})/(\d{2})/(\d{4})", pdf_header)
+    m_time = re.search(r"Time:\s*(\d{1,2}):(\d{2})\s*([AP]M)", pdf_header)
+    if not (m_date and m_time) or not row_start_date:
+        return True
+    row = datetime.datetime.fromisoformat(str(row_start_date)[:19])
+    pdf_date = datetime.date(int(m_date.group(3)), int(m_date.group(1)), int(m_date.group(2)))
+    return (
+        row.date() == pdf_date
+        and row.hour % 12 == int(m_time.group(1)) % 12
+        and row.minute == int(m_time.group(2))
+    )
+
+
 class FloorVote(PdfPage):
     preserve_layout = True
 
@@ -648,6 +671,16 @@ class FloorVote(PdfPage):
 
         if len(lines) < 2:
             self.logger.warning("Bad PDF! " + self.source.url)
+            return
+
+        if not _vote_pdf_stamp_matches_table_row(
+            "\n".join(lines[:3]), self.input["date"]
+        ):
+            self.logger.warning(
+                f"Vote PDF {self.source.url} is a different vote from the bill "
+                f"page's {self.input['date']} row (the file was reused by a later "
+                "vote); skipping this row (OPEN-1365)"
+            )
             return
 
         motion = lines[MOTION_INDEX].strip()
