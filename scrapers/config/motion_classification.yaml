@@ -963,9 +963,11 @@ jurisdictions:
   # Amendments" is not read as an amendment vote.
   # Ramon's vote rule (OPEN-714, 2026-11-24, as sd OPEN-1003/1292, va, nc, me, md): the whole chamber adopting a conference
   # report (also a free conference report) and a veto override are passage; so is adopting a concurrent, house or plain resolution.
-  # JUDGEMENT CALLS for Ramon, built to the precedent and listed in the PR: (1) "Concur in Senate Amendments" / "to concur"
-  # (107 events, 90 pass) as passage, the chamber's last vote on the bill after the other chamber amended it (sd OPEN-1001);
-  # (2) conference-report adoption (40 events) as passage (sd OPEN-1003). Delete the matching line to take either back out.
+  # Ramon's decisions, 2026-12-07 (OPEN-1382): (1) "Concur in Senate Amendments" / "to concur" (107 events) is NOT passage:
+  # the chamber votes only on the other chamber's amendments, not on the whole bill (South Carolina differs from sd, where
+  # concurrence counts); the text is deliberately left unmatched, so it stays unclassified. (2) The whole chamber adopting a
+  # conference report (40 events) IS passage (sd OPEN-1003); no vote of a committee of conference itself exists in the data
+  # (every South Carolina vote event belongs to the House or the Senate).
   # An unseen wording is unclassified, never passage.
   sc:
     not_passage:
@@ -986,8 +988,7 @@ jurisdictions:
     passage:
       - '^passage of (bill|joint resolution)$'                    # the whole chamber's final vote ("Passage of Bill" 376 events, "Passage of Joint Resolution" 18)
       - '^3rd reading$'                                           # 58 events, all passed (the 3rd reading is the vote on the bill)
-      - '^(to )?adopt (the )?(free )?conference report$'          # JUDGEMENT CALL (2): "Adopt Conference Report", "to adopt the conference report", "Adopt Free Conference Report"
-      - '^(concur in senate amendments|to concur)$'               # JUDGEMENT CALL (1)
+      - '^(to )?adopt (the )?(free )?conference report$'          # "Adopt Conference Report", "to adopt the conference report", "Adopt Free Conference Report"
       - '^(override veto by the governor|to override the veto)$'  # a failed override counts too (the label does not read the result)
       - '^(to )?adopt (the )?(concurrent |house |senate )?resolution$'   # "Adopt Concurrent Resolution", "Adopt House Resolution", "to adopt the Resolution"
     default: null                                                # an unseen wording stays unclassified, never passage
