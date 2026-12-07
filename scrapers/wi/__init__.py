@@ -207,6 +207,22 @@ class Wisconsin(State):
             "active": True,
         },
         {
+            # OPEN-1377: the next regular session, switched off until it convenes and the data shows it.
+            # BOTH DATES ARE UNCONFIRMED PLACEHOLDERS: no document in our repos gives them and no live read
+            # of the legislature's site is allowed from the Mac. start_date follows the pattern of the
+            # entries above (first Monday of January, or the next day when that is a holiday: 2019-01-07,
+            # 2021-01-04, 2023-01-03 because Monday 2023-01-02 was the New Year holiday, 2025-01-06), so 2027-01-04. end_date is only an outer bound the
+            # schema needs (the regular-session entries above end in late May of the second year). Replace
+            # both from the legislature's own calendar when it is published.
+            "_scraped_name": "2027 Regular Session",
+            "classification": "primary",
+            "identifier": "2027",
+            "name": "2027-2028 Regular Session",
+            "start_date": "2027-01-04",
+            "end_date": "2028-12-31",
+            "active": False,
+        },
+        {
             "_scraped_name": "May 2026 Special Session",
             "classification": "special",
             "identifier": "2026S1",
