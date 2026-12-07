@@ -275,13 +275,19 @@ jurisdictions:
       - '^passage-senate amended hb$'              # 87 House votes, "House concurred in Senate amendment [and title amendment] and passed bill" (11 of them only "... with amendment": the House amends the Senate amendment and the bill goes back to the Senate); concurrence in the other chamber's amendments counts
       - '^passage-supplemental appropriation$'   # 45 House votes, "Passed House (Roll No. N)" on a supplemental appropriation bill: the bill's own passage vote
       - '^adoption( joint resolution)?$'           # 4 + 2 House votes, "Adopted by House (Roll No. N)" / "Passed House" on HR, HCR, HJR, SJR: the resolution's own final vote in the House
+      # OPEN-1353 (2026-12-07): the Senate side. Its roll-call PDFs carry no motion line, so the scraper gives each the fixed text of the action
+      # that links it: "Passage" ("Passed Senate"), "Concurrence in House amendments" ("Senate concurred in House amendments and passed bill",
+      # 70 on the Mac replica, all "Concur and Pass" on the PDF) and "Adoption" ("Adopted by Senate", 4; the rule above). FOR RAMON, a judgement call:
+      # the Senate's concurrence is passage, as the House's is (Utah precedent: the final up-or-down vote counts).
+      - '^concurrence in house amendments$'      # Senate concurrence, a vote that passes the bill
     # Left unlabelled on purpose (never passage): EFFECT ... (effective date), PREVIOUS QUESTION, SUSPEND [CONSTITUTIONAL] RULE,
     # DISPENSE 2ND REFERENCE, POSTPONE ACTION, TABLE ..., SECONDS, "BILL" and "CONSIDERATION" (one failed vote each on HB 5537, 3/14, whose actions show
     # "Motion to consider rejected (Roll No. 694)" and rejected tabling/limit-debate motions; not passage either way), debate-limit motions, "REFUSE TO CONCUR IN SENATE AMENDMENT" (2: the House refuses, the bill is not decided),
     # and the bare amendment names ("H GO AM #1", "MCGHEEHAN 2-9 #1 REVISED", "PUSHKIN 3-3": amendment votes without "HFA", left
     # unlabelled rather than guessed). Senate: every Senate vote is the fixed text "Passage" (431 events = the 431 "Passed Senate
-    # (Roll No. N)" actions), so no Senate rule is missing here; Senate concurrences/adoptions with no vote event at all are a
-    # scraper gap, not a label (see the PR).
+    # (Roll No. N)" actions), so no Senate rule was missing then; the Senate concurrences/adoptions that had no vote event at all were
+    # a scraper gap (OPEN-1353, above). Still not read: "Senate amended House amendment and passed bill" (8), "Senate receded and passed" (5),
+    # "Senate reconsidered ..." (3), "Adopted by Senate with amended title" is read as Adoption (1).
     default: null
 
   # OPEN-1002 (Kansas, gate E). A Kansas roll call's own page carries only the bill's short title, so the vote is

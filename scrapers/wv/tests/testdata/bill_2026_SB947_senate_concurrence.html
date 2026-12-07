@@ -1,0 +1,1511 @@
+<!doctype html>
+<html lang="en">
+<head><script type="text/javascript" src="/cf_scripts/scripts/cfform.js"></script>
+<script type="text/javascript" src="/cf_scripts/scripts/masks.js"></script>
+
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>Bill Status - Complete Bill History</title>
+<meta name="description" content="The West Virginia Legislature's Bill Status Page">
+<meta name="keywords" content=" West Virginia Bills, legislation, house bills, senate bills, bill, bills, code affected, bill sponsors, bill summary, bill text, full bill text, law, wv legislation, West Virginia Bill, West Virginia Legislature, West Virginia, Legislature, WV">
+
+<link rel="STYLESHEET" type="text/css" href="../styletest1.css">
+<link rel="STYLESHEET" type="text/css" href="../stylebillstatus.css" media="screen">
+<link rel="STYLESHEET" type="text/css" href="../printbstat.css" media="print">
+<link rel="SHORTCUT ICON" href="../images/home_link.gif">
+
+<style type="text/css">
+#bhistcontent {
+    line-height: 18px;
+    width: 880px;
+    z-index: 100;
+}
+#pod-popup {
+    background-color: #fff;
+    border-radius: 5px;
+    color: #000;
+    display: none;
+    padding: 20px;
+    max-width: 250px;
+    min-height: 180px;
+}
+#pod-popup h3 { padding: 0px 10px 10px 0px; }
+.pod-meta { width: 300px; font-size: 15px; background-color: #eee; padding: 5px; margin: 0 0 4px; float: left; }
+.b-close { cursor: pointer; position: absolute; right: 10px; top: 5px; }
+.b-close img { width: 40px; height: auto; }
+th.nums, td.nums { text-align: right; }
+table.bstat { margin-top: 30px; border-top: 1px dotted #999; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+</style>
+<script type="text/javascript" src="/comid.js"></script>
+<script type="text/javascript" src="//code.jquery.com/jquery-1.11.3.min.js"></script>
+
+
+
+<script type="text/javascript">
+<!--
+    _CF_checkform = function(_CF_this)
+    {
+        //reset on submit
+        _CF_error_exists = false;
+        _CF_error_messages = new Array();
+        _CF_error_fields = new Object();
+        _CF_FirstErrorField = null;
+
+
+        //display error messages and return success
+        if( _CF_error_exists )
+        {
+            if( _CF_error_messages.length > 0 )
+            {
+                // show alert() message
+                _CF_onErrorAlert(_CF_error_messages);
+                // set focus to first form error, if the field supports js focus().
+                if( _CF_this[_CF_FirstErrorField].type == "text" )
+                { _CF_this[_CF_FirstErrorField].focus(); }
+
+            }
+            return false;
+        }else {
+            return true;
+        }
+    }
+//-->
+</script>
+</head>
+
+<body>
+<nav><meta name="viewport" content="width=device-width, initial-scale=1">
+<script async src="https://cse.google.com/cse.js?cx=5c3144a0752ec82d3"></script>
+<script type="text/javascript">
+
+function _autoLayers() {
+  var g,b,k,f,args=_autoLayers.arguments;a=parseInt(args[0]);if(isNaN(a))a=0;
+  if(!document.setc){c=new Array();document.setc=true;for(var u=0;u<10;u++){
+  c[u]=new Array();}}for(k=0;k<c[a].length;k++){if((g=MM_findObj(c[a][k]))!=null){
+  b=(document.layers)?g:g.style;b.visibility="hidden";}}for(k=1;k<args.length;k++){
+  if((g=MM_findObj(args[k]))!=null){b=(document.layers)?g:g.style;b.visibility="visible";f=false;
+  for(var j=0;j<c[a].length;j++){if(args[k]==c[a][j]) {f=true;}}
+  if(!f){c[a][c[a].length++]=args[k];}}}
+}
+
+function _hideDiv(evt) {
+  var b,relT,mT=false;
+  if(document.layers){b=evt.target;if(b.aHide){
+    b.visibility="hidden";}else{routeEvent(evt);}
+  }else if(document.all&&!window.opera){b=event.srcElement;
+    while(b!=null){if(b.tagName=="DIV" && b.ahD){mT=true;break;}b=b.parentElement;}
+    if(!b.contains(event.toElement)){b.style.visibility="hidden";}
+  }else if(document.getElementById){b=evt.currentTarget;relT=evt.relatedTarget;
+    while(relT!=null){if(b==relT){mT=true;break;}
+    relT=relT.parentNode;}if(!mT){b.style.visibility="hidden";}}
+}
+
+function _autoHide() {
+  var i,g,args=_autoHide.arguments;
+  for(i=0;i<args.length;i++){if((g=MM_findObj(args[i]))!=null){
+    g.aHide=true;if(document.layers){
+    g.captureEvents(Event.MOUSEOUT);}g.onmouseout=_hideDiv;g.ahD=true;}}
+}
+
+function MM_findObj(n, d) {
+  var p,i,x; if(!d) d=document; if((p=n.indexOf("?"))>0&&parent.frames.length) {
+    d=parent.frames[n.substring(p+1)].document; n=n.substring(0,p);}
+  if(!(x=d[n])&&d.all) x=d.all[n]; for (i=0;!x&&i<d.forms.length;i++) x=d.forms[i][n];
+  for(i=0;!x&&d.layers&&i<d.layers.length;i++) x=MM_findObj(n,d.layers[i].document);
+  if(!x && d.getElementById) x=d.getElementById(n); return x;
+}
+
+function MM_swapImage() {
+  var i,j=0,x,a=MM_swapImage.arguments; document.MM_sr=new Array; for(i=0;i<(a.length-2);i+=3)
+  if ((x=MM_findObj(a[i]))!=null){document.MM_sr[j++]=x; if(!x.oSrc) x.oSrc=x.src; x.src=a[i+2];}
+}
+
+function hideAllSubmenus() {
+  var ids = ['subs1','subs2','subs3','subs4','subs5','subs6','subs7','subs8'];
+  ids.forEach(function(id) {
+    var sub = document.getElementById(id);
+    if (sub) {
+      sub.style.visibility = 'hidden';
+      sub.querySelectorAll('a').forEach(function(a) {
+        a.setAttribute('tabindex', '-1');
+      });
+    }
+  });
+  document.querySelectorAll('#trigger1 a,#trigger2 a,#trigger3 a,#trigger4 a,#trigger5 a,#trigger6 a,#trigger7 a,#trigger8 a').forEach(function(t) {
+    t.setAttribute('aria-expanded', 'false');
+  });
+}
+
+function openMenu(triggerId, subsId) {
+  hideAllSubmenus();
+  var trigger = document.querySelector('#' + triggerId + ' a');
+  trigger.setAttribute('aria-expanded', 'true');
+  var sub = document.getElementById(subsId);
+  if (sub) {
+    sub.style.visibility = 'visible';
+    sub.querySelectorAll('a').forEach(function(a) {
+      a.setAttribute('tabindex', '0');
+    });
+  }
+}
+
+function toggleMenu(triggerId, subsId) {
+  var trigger = document.querySelector('#' + triggerId + ' a');
+  var isExpanded = trigger.getAttribute('aria-expanded') === 'true';
+  hideAllSubmenus();
+  if (!isExpanded) {
+    trigger.setAttribute('aria-expanded', 'true');
+    var sub = document.getElementById(subsId);
+    if (sub) {
+      sub.style.visibility = 'visible';
+      sub.querySelectorAll('a').forEach(function(a) {
+        a.setAttribute('tabindex', '0');
+      });
+    }
+  }
+}
+
+function init() {
+  _autoHide('subs1','subs2','subs3','subs4','subs5','subs6','subs7','subs8');
+  document.querySelectorAll('.submenus a').forEach(function(a) {
+    a.setAttribute('tabindex', '-1');
+  });
+}
+
+window.onload = init;
+
+document.addEventListener('focusin', function(e) {
+  var triggerIds = ['trigger1','trigger2','trigger3','trigger4','trigger5','trigger6','trigger7','trigger8'];
+  var subIds     = ['subs1',  'subs2',  'subs3',  'subs4',  'subs5',  'subs6',  'subs7',  'subs8'];
+
+  // If focus landed on a trigger link â€” open that menu
+  for (var i = 0; i < triggerIds.length; i++) {
+    var triggerLink = document.querySelector('#' + triggerIds[i] + ' a');
+    if (e.target === triggerLink) {
+      openMenu(triggerIds[i], subIds[i]);
+      return;
+    }
+  }
+
+  // If focus is still inside a submenu â€” leave it alone
+  var inSub = e.target.closest('#subs1,#subs2,#subs3,#subs4,#subs5,#subs6,#subs7,#subs8');
+  if (inSub) return;
+
+  // Focus is outside nav entirely â€” close everything
+  hideAllSubmenus();
+});
+
+</script>
+
+
+<!-- Google tag (gtag.js) edited 12-11-2023 JDT//DO NOT TOUCH-->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-EED2LTLF4G "></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-EED2LTLF4G ');
+</script>
+<!-- edited 12-11-2023 JDT//DO NOT TOUCH-->
+
+</head>
+<body>
+<div id="navskip"><a href="#main" name="begin">skip navigation</a></div>
+
+<div id="mainsearch">
+
+	
+		<div class="gcse-searchbox-only" data-resultsUrl="https://www.wvlegislature.gov/search.cfm" data-enableHistory="true"></div>
+
+</div>
+
+
+<div id="logo"><img src="/images/header.png" usemap="#m_header" alt="West Virginia Legislature" name="header" width="878" height="80" onMouseOver="_autoLayers(0)" >
+<map name="m_header"><area shape="rect" coords="0,0,1843,168" href="/index.cfm" alt="Return to West Virginia Legislature homepage"></map></div>
+
+<div id="trigger1"><a href="#" aria-haspopup="true" aria-expanded="false" onKeyDown="if(event.key==='Enter'||event.key===' '){toggleMenu('trigger1','subs1'); return false;}" onMouseOver="toggleMenu('trigger1','subs1')" onclick="return false;">SENATE</a></div>
+<div id="subs1" class="submenus">
+<a href="/Senate1/president.cfm">PRESIDENT</a>
+<a href="/Senate1/roster.cfm">SENATORS</a>
+<a href="/committees/senate/main.cfm">COMMITTEES</a>
+<a href="/live.cfm">VIDEO/AUDIO</a>
+<a href="/redistricting.cfm">DISTRICT MAPS</a>
+<a href="https://home.wvlegislature.gov/senate-clerk/">SENATE CLERK</a>
+<a href="https://home.wvlegislature.gov/rules-of-the-senate/">SENATE RULES</a>
+</div>
+
+<div id="trigger2"><a href="#" aria-haspopup="true" aria-expanded="false" onKeyDown="if(event.key==='Enter'||event.key===' '){toggleMenu('trigger2','subs2'); return false;}" onMouseOver="toggleMenu('trigger2','subs2')" onclick="return false;">HOUSE</a></div>
+
+<div id="subs2" class="submenus">
+<a href="https://home.wvlegislature.gov/house-speaker/">SPEAKER</a>
+<a href="/House/roster.cfm">DELEGATES</a>
+<a href="/committees/house/main.cfm">COMMITTEES</a>
+<a href="/live.cfm">VIDEO/AUDIO</a>
+<a href="/redistricting.cfm">DISTRICT MAPS</a>
+<a href="https://home.wvlegislature.gov/house-clerk/">HOUSE CLERK</a>
+<a href="/House/rules.cfm">HOUSE RULES</a>
+<a href="//house.wvlegislature.gov/">HOUSE STAFF</a>
+</div>
+
+<div id="trigger3"><a href="#" aria-haspopup="true" aria-expanded="false" onKeyDown="if(event.key==='Enter'||event.key===' '){toggleMenu('trigger3','subs3'); return false;}" onMouseOver="toggleMenu('trigger3','subs3')" onclick="return false;">JOINT</a></div>
+
+<div id="subs3" class="submenus">
+<a href="/committees/interims/interims.cfm">INTERIM COMMITTEES</a>
+<a href="https://home.wvlegislature.gov/legislative-administrator/">LEGISLATIVE ADMINISTRATOR</a>
+<a href="https://home.wvlegislature.gov/legislative-services-division/">LEGISLATIVE SERVICES DIVISION</a>
+<a href="https://home.wvlegislature.gov/public-information/">PUBLIC INFORMATION</a>
+<a href="https://home.wvlegislature.gov/legislative-automated-systems-division-lasd/">LEGISLATIVE AUTOMATED SYSTEMS DIVISION</a>
+<a href="/Joint/legislative-auditor.cfm">LEGISLATIVE AUDITOR'S OFFICE</a>
+<a href="/Joint/perd.cfm">PERFORMANCE EVALUATION & RESEARCH DIVISION</a>
+<a href="/Joint/postaudit.cfm">POST AUDIT DIVISION</a>
+<a href="/Joint/budget.cfm">BUDGET DIVISION</a>
+<a href="https://home.wvlegislature.gov/rafa/">REGULATORY AND FISCAL AFFAIRS DIVISION</a>
+<a href="//claims.wvlegislature.gov/">CLAIMS COMMISSION</a>
+<a href="/Joint/victims.cfm">CRIME VICTIMS</a>
+<a href="https://home.wvlegislature.gov/rule-making-review-division/">RULE-MAKING REVIEW</a>
+<a href="https://home.wvlegislature.gov/commission-on-special-investigations/">SPECIAL INVESTIGATIONS</a>
+<a href="/Interims/judicial_comp.cfm">JUDICIAL COMP. COMMISSION</a>
+<a href="https://home.wvlegislature.gov/joint-rules/">JOINT RULES</a>
+<a href="//staff.wvlegislature.gov/"><strong>STAFF INFO</strong></a></div>
+
+
+<div id="trigger4"><a href="#" aria-haspopup="true" aria-expanded="false" onKeyDown="if(event.key==='Enter'||event.key===' '){toggleMenu('trigger4','subs4'); return false;}" onMouseOver="toggleMenu('trigger4','subs4')" onclick="return false;">BILL STATUS</a></div>
+
+<div id="subs4" class="submenus">
+<a href="/Bill_Status/bill_status.cfm">BILL STATUS</a>
+<a href="/bill-track/login.cfm">BILL TRACKING</a></div>
+
+<div id="trigger5"><a href="#" aria-haspopup="true" aria-expanded="false" onKeyDown="if(event.key==='Enter'||event.key===' '){toggleMenu('trigger5','subs5'); return false;}" onMouseOver="toggleMenu('trigger5','subs5')" onclick="return false;">STATE LAW</a></div>
+
+<div id="subs5" class="submenus">
+
+<a href="//code.wvlegislature.gov">WEST VIRGINIA CODE</a>
+<a href="/Educational/publications.cfm#acts">ACTS OF THE LEGISLATURE</a>
+<a href="/Educational/publications/WVCode1931.cfm">CODE OF 1931</a>
+<a href="//home.wvlegislature.gov/constitution-of-west-virginia/">WV CONSTITUTION</a>
+<a href="//home.wvlegislature.gov/constitution-of-the-united-states/">US CONSTITUTION</a>
+</div>
+
+<div id="trigger6"><a href="#" aria-haspopup="true" aria-expanded="false" onKeyDown="if(event.key==='Enter'||event.key===' '){toggleMenu('trigger6','subs6'); return false;}" onMouseOver="toggleMenu('trigger6','subs6')" onclick="return false;">REPORTS</a></div>
+
+<div id="subs6" class="submenus">
+<a href="/Reports/Agency_Reports/agencylist_all.cfm">AGENCY REPORTS</a>
+<a href="/SAGA/Agency.cfm">AGENCY GRANT AWARDS</a>
+<a href="/Joint/PERD/reports.cfm">PERFORMANCE EVALUATIONS</a>
+<a href="/Joint/Postaudit/reports.cfm">POST AUDITS</a>
+
+</div>
+
+<div id="trigger7"><a href="#" aria-haspopup="true" aria-expanded="false" onKeyDown="if(event.key==='Enter'||event.key===' '){toggleMenu('trigger7','subs7'); return false;}" onMouseOver="toggleMenu('trigger7','subs7')" onclick="return false;">EDUCATIONAL</a></div>
+
+<div id="subs7" class="submenus">
+<a href="https://home.wvlegislature.gov/state-capitol-information/">CITIZEN&#8217;S GUIDE</a>
+<a href="https://home.wvlegislature.gov/internship-program/">INTERNSHIP PROGRAM</a>
+<a href="//home.wvlegislature.gov/page-program/">PAGE PROGRAM</a>
+
+<a href="/Educational/publications.cfm">PUBLICATIONS</a>
+<a href="/photos" title="Visit the Legislature's Capitol Photo Gallery">PHOTO GALLERY</a>
+<a href="https://home.wvlegislature.gov/the-west-virginia-capitol/">CAPITOL HISTORY</a>
+<a href="https://home.wvlegislature.gov/how-a-bill-becomes-law/">HOW A BILL BECOMES LAW</a>
+<a href="https://home.wvlegislature.gov/capitol-classroom/">CAPITOL CLASSROOM</a></div>
+
+<div id="trigger8"><a href="#" aria-haspopup="true" aria-expanded="false" onKeyDown="if(event.key==='Enter'||event.key===' '){toggleMenu('trigger8','subs8'); return false;}" onMouseOver="toggleMenu('trigger8','subs8')" onclick="return false;">CONTACT</a></div>
+
+<div id="subs8" class="submenus">
+<a href="/Senate1/roster.cfm">SENATE ROSTER</a>
+<a href="/House/roster.cfm">HOUSE ROSTER</a>
+<!--<a href="/Contact/capmail.cfm">All Members List</a>-->
+<a href="/Joint/legisinfo.cfm">PUBLIC INFO.</a>
+<a href="https://home.wvlegislature.gov/news/">NEWS RELEASES</a>
+<a href="https://home.wvlegislature.gov/helpful-links/">HELPFUL LINKS</a></div>
+
+<div id="triggerhome">
+<img name="Home" src="/images/Home.gif" usemap="#m_Home" alt="home" height="21" width="26"></div>
+
+<map name="m_Home">
+<area shape="rect" coords="0,0,26,21" href="/index.cfm" alt="home" onMouseOut="MM_swapImage('Home','','/images/Home.gif',1);"  onMouseOver="MM_swapImage('Home','','/images/Home_f2.gif',1);_autoLayers(0)">
+</map>
+
+<a name="main" id="main"></a>
+</nav>
+<script>
+(function () {
+  var ua = navigator.userAgent;
+  if (ua.indexOf("Firefox") !== -1 && ua.indexOf("Windows") !== -1) {
+    document.documentElement.className += " windows-firefox";
+  }
+})();
+</script>
+
+<main id="wrapper">
+    <form name="form" id="form" action="Bill_Status.cfm" method="post" onsubmit="return _CF_checkform(this)">
+
+
+<div id="selectsyear">
+<label for="sel_year">Select Year</label><br>
+<select class="btn" name="year" id="sel_year">
+
+<option value="2026" selected="selected">2026</option>
+
+<option value="2025" >2025</option>
+
+<option value="2024" >2024</option>
+
+<option value="2023" >2023</option>
+
+<option value="2022" >2022</option>
+
+<option value="2021" >2021</option>
+
+<option value="2020" >2020</option>
+
+<option value="2019" >2019</option>
+
+<option value="2018" >2018</option>
+
+<option value="2017" >2017</option>
+
+<option value="2016" >2016</option>
+
+<option value="2015" >2015</option>
+
+<option value="2014" >2014</option>
+
+<option value="2013" >2013</option>
+
+<option value="2012" >2012</option>
+
+<option value="2011" >2011</option>
+
+<option value="2010" >2010</option>
+
+<option value="2009" >2009</option>
+
+<option value="2008" >2008</option>
+
+<option value="2007" >2007</option>
+
+<option value="2006" >2006</option>
+
+<option value="2005" >2005</option>
+
+<option value="2004" >2004</option>
+
+<option value="2003" >2003</option>
+
+<option value="2002" >2002</option>
+
+<option value="2001" >2001</option>
+
+<option value="2000" >2000</option>
+
+<option value="1999" >1999</option>
+
+<option value="1998" >1998</option>
+
+<option value="1997" >1997</option>
+
+<option value="1996" >1996</option>
+
+<option value="1995" >1995</option>
+
+<option value="1994" >1994</option>
+
+<option value="1993" >1993</option>
+
+</select>
+</div>
+
+<div id="selectssession">
+<label for="sel_sessiontype">Select Session</label><br>
+<select name="sessiontype" id="sel_sessiontype" class="btn">
+<option value="rs" selected="selected">Regular Session</option>
+<option value="1x" >First Special Session</option>
+<option value="2x" >Second Special Session</option>
+<option value="3x" >Third Special Session</option>
+<option value="4x" >Fourth Special Session</option>
+<option value="5x" >Fifth Special Session</option>
+<option value="6x" >Sixth Special Session</option>
+<option value="7x" >Seventh Special Session</option>
+</select>
+</div>
+
+<div id="selectssubmit">
+<input type="submit" value="SUBMIT" name="SUBMIT" class="button"/>
+</div>
+</form>
+<h1>Bill Status - 2026 Regular Session
+</h1> 
+<div id="bstatmenu" class="tabback1">
+<table class="bstatnavwrap" width="866" cellpadding="0" cellspacing="0" border="0">
+<tr>
+    <td class="rsstab1 bstatnavhead"><strong>Browse Legislation</strong></td>
+    <td class="rsstab1 bstatnavhead"><strong>Search Bills By</strong></td>
+    <td class="rsstab1 bstatnavhead"><strong>Status &amp; Tracking</strong></td>
+</tr>
+
+<tr>
+<td class="rsstab1 bstatnavcol" width="300" valign="top">
+    
+        <a href="Bills_all_bills.cfm?year=2026&sessiontype=RS&btype=bill">All Bills</a>
+        <a href="res_list.cfm?year=2026&sessiontype=RS&btype=res">All Resolutions</a>
+        <span class="hotlink"><a href="Bills_all_pass.cfm?year=2026&sessiontype=RS&btype=bill">Completed Legislation</a></span>
+        <a href="ActionsbyGov.cfm?year=2026&sessiontype=RS&btype=bill">Actions by Governor</a>
+        <br>
+    
+
+    
+
+    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.css" rel="stylesheet">
+
+
+<form class="tracking-form" id="billsearch-form" method="get">
+    <label for="bill_select"><strong>Find Legislation</strong></label><br>
+    <select id="bill_select">
+    <option value=""></option>
+    </select>
+    <input type="submit" value="GO" id="billsearch-go" class="button">
+</form>
+
+
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+<script>
+(function() {
+    var pendingUrl     = null;
+    var pageYear       = "2026";
+    var pageSessiontype = "RS";
+
+    // Endpoint that returns the bill/resolution list for this session as JSON.
+    var dataUrl = 'billsearch_data.cfm'
+        + '?year=' + encodeURIComponent(pageYear)
+        + '&sessiontype=' + encodeURIComponent(pageSessiontype);
+
+    var loaded = false; // fetch the list once, then filter locally
+
+    new TomSelect('#bill_select', {
+        valueField: 'v',
+        labelField: 't',
+        searchField: ['t'],
+        maxOptions: 200,
+        placeholder: 'Bill # or title...',
+
+        // Load the whole session list on first focus, then never again.
+        preload: 'focus',
+        shouldLoad: function() { return !loaded; },
+        load: function(query, callback) {
+            if (loaded) { callback(); return; }
+            fetch(dataUrl, { headers: { 'Accept': 'application/json' } })
+                .then(function(r) { return r.ok ? r.json() : []; })
+                .then(function(rows) { loaded = true; callback(rows); })
+                .catch(function() { callback(); }); // leave loaded=false so typing retries
+        },
+
+        sort: [
+            { field: '$score', direction: 'desc' }
+        ],
+        score: function(search) {
+            var q        = (search || '').trim().toLowerCase();
+            var qNoSpace = q.replace(/\s+/g, '');            // "sb 3" and "sb3" become identical
+            var qTokens  = q.split(/\s+/).filter(Boolean);
+
+            return function(item) {
+                // item.v is the space-free bill code, e.g. "SB2" -> "sb2"
+                var code = (item.v || '').toLowerCase();
+                var num  = parseInt(code.replace(/\D/g, ''), 10);
+                if (isNaN(num)) num = 999999;
+                var numScore = 1 - Math.min(num, 99999) / 100000; // lower bill # ranks higher
+
+                if (!qNoSpace) return numScore;              // nothing typed: numeric order
+
+                // Bills outrank resolutions among equally-relevant matches
+                var billtype  = (item.bt || '').toUpperCase();
+                var billBoost = (billtype === 'B') ? 2 : 0;
+
+                var text        = (item.t || '').toLowerCase();      // "sb 2 - short title"
+                var textNoSpace = text.replace(/\s+/g, '');
+                var tier;
+
+                if (code === qNoSpace)                       tier = 100; // exact bill: "sb3" / "sb 3"
+                else if (code.indexOf(qNoSpace) === 0)       tier = 50;  // bill-number prefix
+                else if (qTokens.every(function(t){ return text.indexOf(t) !== -1; }))
+                                                             tier = 10;  // title / mixed word search
+                else if (textNoSpace.indexOf(qNoSpace) !== -1) tier = 5; // loose substring fallback
+                else return 0;                               // no match -> hidden
+
+                // match quality first, then bills-before-resolutions, then ascending bill #
+                return tier * 1000 + billBoost + numScore;
+            };
+        },
+        onInitialize: function() {
+            this.clear();
+        },
+        render: {
+            item: function(data, escape) {
+                var prefix = data.p || data.t;
+                return '<div>' + escape(prefix) + '</div>';
+            }
+        },
+        onChange: function(value) {
+            if (!value) {
+                pendingUrl = null;
+                return;
+            }
+            var opt = this.options[value];
+            if (!opt) {
+                pendingUrl = null;
+                return;
+            }
+            var billtype   = opt.bt;
+            var houseorig  = opt.ho;
+            var billnumber = opt.bn;
+            var year        = pageYear;
+            var sessiontype = pageSessiontype;
+
+            if (billtype === 'B') {
+                pendingUrl = 'bills_history.cfm?input=' + encodeURIComponent(billnumber)
+                    + '&year=' + encodeURIComponent(year)
+                    + '&sessiontype=' + encodeURIComponent(sessiontype);
+            } else {
+                pendingUrl = 'Resolution_History.cfm?input4=' + encodeURIComponent(billnumber)
+                    + '&year=' + encodeURIComponent(year)
+                    + '&sessiontype=' + encodeURIComponent(sessiontype)
+                    + '&btype=res'
+                    + '&billtype=' + encodeURIComponent((billtype || '').toLowerCase())
+                    + '&houseorig=' + encodeURIComponent((houseorig || '').toLowerCase());
+            }
+
+            window.location.href = pendingUrl;
+        }
+    });
+
+    document.getElementById('billsearch-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (pendingUrl) {
+            window.location.href = pendingUrl;
+        }
+    });
+})();
+</script>
+
+</td>
+   <td class="rsstab1 bstatnavcol" width="286" valign="top">
+        
+            <a href="Bills_Subjects.cfm?year=2026&sessiontype=RS&btype=bill">Subject</a>
+            <a href="Bills_short_title.cfm?year=2026&sessiontype=RS&btype=bill">Short Title</a>
+            <a href="Bills_Sponsors.cfm?year=2026&sessiontype=RS&btype=bill">Sponsor</a>
+            <a href="Bill_intro.cfm?year=2026&sessiontype=RS&btype=bill">Date Introduced</a>
+            <a href="Bills_Code_Affected.cfm?year=2026&sessiontype=RS&btype=bill">Code Affected</a>
+            <a href="Bills_sas_all.cfm?year=2026&sessiontype=RS&btype=bill">All Same As</a>
+        
+    </td>
+
+ <td class="rsstabbig bstatnavcol" width="280" valign="top">
+        
+            <a href="floor_activity.cfm?year=2026&sessiontype=RS&btype=bill">Floor Activity</a>
+            <a href="committee_activity.cfm?year=2026&sessiontype=RS&btype=bill">Committee Activity</a>
+            <a href="votes.cfm?year=2026&sessiontype=RS&btype=bill">Roll Call Votes</a>
+            <a href="bills_fiscal.cfm?year=2026&sessiontype=RS&btype=bill&note=fiscal">Fiscal Notes</a>
+            <br />
+            <a href="../bill-track/login.cfm">Bill Tracking &#187;</a>
+            <a href="https://home.wvlegislature.gov/house-committees/public-comments/2026/RS/ALL/">View Public Comments &#187;</a>
+        
+    </td>
+</tr>
+
+</table>
+</div>
+<div data-year='2026' data-url='2026' id="bhistcontent">
+
+    
+    <h2 style="float:left; margin:10px;">
+        Senate Bill 947 
+    </h2>
+
+<div style="float:right; margin:25px 10px 10px 10px;">
+
+
+<input type="button" id="watchlist-btn"
+    value="+ WATCH LIST"
+    class="button"
+    data-houseorig="S"
+    data-billtype="B"
+    data-billnum="947"
+    data-year="2026"
+    data-sessiontype="RS"
+    data-billurl="/Bill_Status/bills_history.cfm?input=947&year=2026&sessiontype=RS&btype=bill"
+    onMouseOver="this.className='btn1hov'"
+    onMouseOut="this.className='button'">
+
+
+<input value="PRINT ENTIRE BILL HISTORY" class="printbill button" onMouseOver="this.className='btn1hov'" onMouseOut="this.className='button'" type="submit" title="Generates a complete PDF of this bill's history">
+
+<br><br>
+<form id='theform' action='..\billhistory.php' method='post'>
+    
+    <input type='hidden' name='bill' value='947'>
+    <input type='hidden' name='chamber' value='Senate'>
+    <input type='hidden' name='year' value='2026'>
+    <input type='hidden' name='session' value='RS'>
+</form>
+</div>
+
+    
+
+    <br><br>
+
+    <table width="880px" cellpadding="8" class="bstat">
+
+        <tr>
+            <td width="120px"></td>
+            <td width="760px">
+                <strong>Legislative Session:</strong> 2026(RS)
+            </td>
+        </tr>
+
+        <tr>
+            <td valign="top" class="nums"><strong>LAST ACTION:</strong></td>
+            <td>
+                <i>
+                
+                                    Effective Ninety Days from Passage - (June 12, 2026)
+                                
+                </i>
+            </td>
+        </tr>
+
+        <tr>
+            <td valign="top" class="nums"><strong>SUMMARY:</strong></td>
+            <td>
+                Providing birth certificate copies to homeless individuals under 18
+            </td>
+        </tr>
+
+        <tr>
+            <td valign="top" class="nums"><strong>LEAD SPONSOR:</strong></td>
+            <td>
+                
+                    <a href="Bills_Sponsors.cfm?year=2026&sessiontype=RS&btype=bill&senmem=Deeds" title="View bills Senator Deeds sponsored during 2026 Regular Session.">Deeds</a><br>
+                
+            </td>
+        </tr>
+
+        <tr>
+            <td valign="top" class="nums"><strong>SPONSORS:</strong></td>
+            <td>
+                
+                    <a href="Bills_Sponsors.cfm?year=2026&sessiontype=RS&btype=bill&senmem=Woelfel" title="View bills Senator Woelfel sponsored during 2026 Regular Session.">Woelfel</a>, 
+                    <a href="Bills_Sponsors.cfm?year=2026&sessiontype=RS&btype=bill&senmem=Grady" title="View bills Senator Grady sponsored during 2026 Regular Session.">Grady</a> 
+            </td>
+        </tr>
+
+        <tr>
+            <td valign="top" class="nums">
+                <strong>BILL TEXT:</strong>
+                <br>
+                <span class="smalltext"><a href="javascript:void(0)" onclick="window.open('BillDefinitions.cfm','','height=380, width=550, left=100, top=180, scrollbars=no')">Bill Definitions</a></span>
+            </td>
+            <td valign="top">
+                <strong>Enrolled Committee Substitute</strong> -
+                    <a href="bills_text.cfm?billdoc=sb947%20sub1%20enr.htm&yr=2026&sesstype=RS&i=947" title="HTML - Enrolled Committee Substitute - Senate Bill 947">html</a>
+
+                    
+                        | <a class='billbundle' data-type='pdf' href="/Bill_Text_HTML/2026_SESSIONS/RS/bills/sb947 sub1 enr.pdf" title="PDF - Enrolled Committee Substitute - Senate Bill 947">pdf</a>
+                    
+                        | <a class='billbundle' data-type='docx' href="/Bill_Text_HTML/2026_SESSIONS/RS/bills/sb947 sub1 enr.docx" title="DOCX - Enrolled Committee Substitute - Senate Bill 947">docx</a>
+                    
+                    <br>
+                    Committee Substitute -
+                    <a href="bills_text.cfm?billdoc=sb947%20sub1.htm&yr=2026&sesstype=RS&i=947" title="HTML - Committee Substitute - Senate Bill 947">html</a>
+
+                    
+                        | <a class='billbundle' data-type='pdf' href="/Bill_Text_HTML/2026_SESSIONS/RS/bills/sb947 sub1.pdf" title="PDF - Committee Substitute - Senate Bill 947">pdf</a>
+                    
+                        | <a class='billbundle' data-type='docx' href="/Bill_Text_HTML/2026_SESSIONS/RS/bills/sb947 sub1.docx" title="DOCX - Committee Substitute - Senate Bill 947">docx</a>
+                    
+                    <br>
+                    Introduced Version -
+                    <a href="bills_text.cfm?billdoc=sb947%20intr.htm&yr=2026&sesstype=RS&i=947" title="HTML - Introduced Version - Senate Bill 947">html</a>
+
+                    
+                        | <a class='billbundle' data-type='pdf' href="/Bill_Text_HTML/2026_SESSIONS/RS/bills/sb947 intr.pdf" title="PDF - Introduced Version - Senate Bill 947">pdf</a>
+                    
+                        | <a class='billbundle' data-type='docx' href="/Bill_Text_HTML/2026_SESSIONS/RS/bills/sb947 intr.docx" title="DOCX - Introduced Version - Senate Bill 947">docx</a>
+                    
+                    <br>
+                    
+            </td>
+        </tr>
+
+
+<tr>
+    <td valign="top" class="nums"><strong>CODE AFFECTED:</strong><br>
+    
+    </td>
+    <td>
+    <a href="//code.wvlegislature.gov/16-5-29/" target="_blank" aria-label="WV Code &sect;16&ndash;5&ndash;29 (opens in new tab)">&sect;16&ndash;5&ndash;29</a> <span class="smalltext">(Amended Code)</span>
+                    <br>
+      
+    </td>
+</tr>
+
+        <tr>
+            <td valign="top" class="nums">
+                <strong>COM. AMENDMENTS:</strong><br>
+                <span class="smalltext"><a href="javascript:void(0)" onclick="window.open('HCADefinitions.cfm','','height=520, width=360, left=60, top=180, scrollbars=no')">Com. Amend. Definitions</a></span>
+            </td>
+            <td valign="top">
+                
+                    <a class='billbundle' data-type='cam' href="/legisdocs/chamber/2026/RS/com_amends/sb947 h jud am _1.htm" target="_blank" aria-label="Committee Amendment: sb947 h jud am _1.htm">sb947 h jud am _1.htm</a><br>
+                
+                    <a class='billbundle' data-type='cam' href="/legisdocs/chamber/2026/RS/com_amends/sb947 h jud am _1 adopted.htm" target="_blank" aria-label="Committee Amendment: sb947 h jud am _1 adopted.htm">sb947 h jud am _1 adopted.htm</a><br>
+                
+            </td>
+        </tr>
+        
+<tr>
+    <td valign="top" class="nums"><strong>ROLL CALL VOTES:</strong></td>
+    <td>
+        
+                    Senate - <a href="/legisdocs/2026/RS/votes/senate/03-02-0278.pdf">Passed Senate (Roll No. 278)</a><br>
+                    
+                House - <a href="/legisdocs/2026/RS/votes/house/00610.pdf">Passed House (Roll No. 610)</a><br>
+                
+                    Senate - <a href="/legisdocs/2026/RS/votes/senate/03-14-0651.pdf">Senate concurred in House amendments and passed bill (Roll No. 651)</a><br>
+                    
+    </td>
+</tr>
+
+<tr>
+    <td valign="top" class="nums"><strong>SUBJECT(S):</strong></td>
+    <td>
+        
+            <a href="Bills_Subjects.cfm?year=2026&sessiontype=RS&btype=bill&billsub=Health" title="View other bills with the subject &quot;Health&quot; during 2026 Regular Session.">Health</a><br>
+        
+    </td>
+</tr>
+
+
+    </table>
+
+    </div>
+
+    
+    <br>
+
+    <strong>ACTIONS:</strong><br>
+
+    <table id='action-table' class="tabborder" border="0" width="880px" cellpadding="6" cellspacing="0">
+        <tr>
+            <th scope="col" class="thborder" width="7px">
+                <span class="sr-only">Chamber</span>
+            </th>
+            <th scope="col" class="thborder" width="520px">Description</th>
+            <th scope="col" class="thborder" width="60px">Date</th>
+            <th scope="col" class="thborder" width="110px">Journal Page</th>
+        </tr>
+
+        
+                    <tr>
+                        <td align="center" colspan="4" class="tdborder">
+                        
+                                <strong>Effective Ninety Days from Passage</strong> - (June 12, 2026)
+                            
+                        </td>
+                    </tr>
+                
+            <tr id="act-1" class="actionrows chamber-senate">
+                
+
+                <td class="tdborder act-chamber">S</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    Chapter 64, Acts, Regular Session, 2026 
+                </td>
+
+                <td class="tdborder">06/25/26</td>
+                <td class="tdborder"></td>
+            </tr>
+            
+            <tr id="act-2" class="actionrows chamber-house">
+                
+
+                <td class="tdborder act-chamber">H</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    Approved by Governor 4/1/2026 - House Journal 
+                </td>
+
+                <td class="tdborder">03/14/26</td>
+                <td class="tdborder"></td>
+            </tr>
+            
+            <tr id="act-3" class="actionrows chamber-senate">
+                
+
+                <td class="tdborder act-chamber">S</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    Approved by Governor 4/1/2026 - Senate Journal 
+                </td>
+
+                <td class="tdborder">03/14/26</td>
+                <td class="tdborder">392</td>
+            </tr>
+            
+            <tr id="act-4" class="actionrows chamber-senate">
+                
+
+                <td class="tdborder act-chamber">S</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    Approved by Governor 4/1/2026 
+                </td>
+
+                <td class="tdborder">04/01/26</td>
+                <td class="tdborder"></td>
+            </tr>
+            
+            <tr id="act-5" class="actionrows chamber-senate">
+                
+
+                <td class="tdborder act-chamber">S</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    To Governor 3/19/2026 - Senate Journal 
+                </td>
+
+                <td class="tdborder">03/14/26</td>
+                <td class="tdborder">368</td>
+            </tr>
+            
+            <tr id="act-6" class="actionrows chamber-senate">
+                
+
+                <td class="tdborder act-chamber">S</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    To Governor 3/19/2026 
+                </td>
+
+                <td class="tdborder">03/19/26</td>
+                <td class="tdborder"></td>
+            </tr>
+            
+            <tr id="act-7" class="actionrows chamber-senate">
+                
+
+                <td class="tdborder act-chamber">S</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    Completed legislative action 
+                </td>
+
+                <td class="tdborder">03/14/26</td>
+                <td class="tdborder"></td>
+            </tr>
+            
+            <tr id="act-8" class="actionrows chamber-senate">
+                
+
+                <td class="tdborder act-chamber">S</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    Communicated to House 
+                </td>
+
+                <td class="tdborder">03/14/26</td>
+                <td class="tdborder">106</td>
+            </tr>
+            
+            <tr id="act-9" class="actionrows chamber-senate">
+                
+
+                <td class="tdborder act-chamber">S</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    
+                            <a class='billbundle' data-type='rol' href="/legisdocs/2026/RS/votes/senate/03-14-0651.pdf">Senate concurred in House amendments and passed bill (Roll No. 651)</a>
+                        
+                </td>
+
+                <td class="tdborder">03/14/26</td>
+                <td class="tdborder">105-106</td>
+            </tr>
+            
+            <tr id="act-10" class="actionrows chamber-senate">
+                
+
+                <td class="tdborder act-chamber">S</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    House Message received 
+                </td>
+
+                <td class="tdborder">03/14/26</td>
+                <td class="tdborder">105</td>
+            </tr>
+            
+            <tr id="act-11" class="actionrows chamber-house">
+                
+
+                <td class="tdborder act-chamber">H</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    Communicated to Senate 
+                </td>
+
+                <td class="tdborder">03/14/26</td>
+                <td class="tdborder"></td>
+            </tr>
+            
+            <tr id="act-12" class="actionrows chamber-house">
+                
+
+                <td class="tdborder act-chamber">H</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    
+                            <a class='billbundle' data-type='rol' href="/legisdocs/2026/RS/votes/house/00610.pdf">Passed House (Roll No. 610)</a>
+                        
+                </td>
+
+                <td class="tdborder">03/14/26</td>
+                <td class="tdborder"></td>
+            </tr>
+            
+            <tr id="act-13" class="actionrows chamber-house">
+                
+
+                <td class="tdborder act-chamber">H</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    Read 3rd time 
+                </td>
+
+                <td class="tdborder">03/14/26</td>
+                <td class="tdborder"></td>
+            </tr>
+            
+            <tr id="act-14" class="actionrows chamber-house">
+                
+
+                <td class="tdborder act-chamber">H</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    On 3rd reading, Special Calendar 
+                </td>
+
+                <td class="tdborder">03/14/26</td>
+                <td class="tdborder"></td>
+            </tr>
+            
+            <tr id="act-15" class="actionrows chamber-house">
+                
+
+                <td class="tdborder act-chamber">H</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    On 3rd reading, Special Calendar 
+                </td>
+
+                <td class="tdborder">03/13/26</td>
+                <td class="tdborder"></td>
+            </tr>
+            
+            <tr id="act-16" class="actionrows chamber-house">
+                
+
+                <td class="tdborder act-chamber">H</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    Committee amendment adopted (Voice vote) 
+                </td>
+
+                <td class="tdborder">03/12/26</td>
+                <td class="tdborder"></td>
+            </tr>
+            
+            <tr id="act-17" class="actionrows chamber-house">
+                
+
+                <td class="tdborder act-chamber">H</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    Amendment reported by the Clerk 
+                </td>
+
+                <td class="tdborder">03/12/26</td>
+                <td class="tdborder"></td>
+            </tr>
+            
+            <tr id="act-18" class="actionrows chamber-house">
+                
+
+                <td class="tdborder act-chamber">H</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    Read 2nd time 
+                </td>
+
+                <td class="tdborder">03/12/26</td>
+                <td class="tdborder"></td>
+            </tr>
+            
+            <tr id="act-19" class="actionrows chamber-house">
+                
+
+                <td class="tdborder act-chamber">H</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    On 2nd reading, Special Calendar 
+                </td>
+
+                <td class="tdborder">03/12/26</td>
+                <td class="tdborder"></td>
+            </tr>
+            
+            <tr id="act-20" class="actionrows chamber-house">
+                
+
+                <td class="tdborder act-chamber">H</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    Read 1st time 
+                </td>
+
+                <td class="tdborder">03/11/26</td>
+                <td class="tdborder"></td>
+            </tr>
+            
+            <tr id="act-21" class="actionrows chamber-house">
+                
+
+                <td class="tdborder act-chamber">H</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    On 1st reading, Special Calendar 
+                </td>
+
+                <td class="tdborder">03/11/26</td>
+                <td class="tdborder"></td>
+            </tr>
+            
+            <tr id="act-22" class="actionrows chamber-house">
+                
+
+                <td class="tdborder act-chamber">H</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    With amendment, do pass 
+                </td>
+
+                <td class="tdborder">03/10/26</td>
+                <td class="tdborder"></td>
+            </tr>
+            
+            <tr id="act-23" class="actionrows chamber-house">
+                
+
+                <td class="tdborder act-chamber">H</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="JUD">
+                    Markup Discussion 
+                </td>
+
+                <td class="tdborder">03/06/26</td>
+                <td class="tdborder"></td>
+            </tr>
+            
+            <tr id="act-24" class="actionrows chamber-house">
+                
+
+                <td class="tdborder act-chamber">H</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="JUD">
+                    
+    <a href="committee_activity.cfm?year=2026&sessiontype=RS&btype=bill&status=pending&scomm=&hcomm=JUD" title="View bills pending for this committee.">To House Judiciary</a>
+    
+                </td>
+
+                <td class="tdborder">03/03/26</td>
+                <td class="tdborder"></td>
+            </tr>
+            
+            <tr id="act-25" class="actionrows chamber-house">
+                
+
+                <td class="tdborder act-chamber">H</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="JUD">
+                    
+    <a href="committee_activity.cfm?year=2026&sessiontype=RS&btype=bill&status=pending&scomm=&hcomm=JUD" title="View bills pending for this committee.">To Judiciary</a>
+    
+                </td>
+
+                <td class="tdborder">03/03/26</td>
+                <td class="tdborder"></td>
+            </tr>
+            
+            <tr id="act-26" class="actionrows chamber-house">
+                
+
+                <td class="tdborder act-chamber">H</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    Introduced in House 
+                </td>
+
+                <td class="tdborder">03/03/26</td>
+                <td class="tdborder"></td>
+            </tr>
+            
+            <tr id="act-27" class="actionrows chamber-house">
+                
+
+                <td class="tdborder act-chamber">H</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    House received Senate message 
+                </td>
+
+                <td class="tdborder">03/03/26</td>
+                <td class="tdborder"></td>
+            </tr>
+            
+            <tr id="act-28" class="actionrows chamber-senate">
+                
+
+                <td class="tdborder act-chamber">S</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    Ordered to House 
+                </td>
+
+                <td class="tdborder">03/02/26</td>
+                <td class="tdborder">10</td>
+            </tr>
+            
+            <tr id="act-29" class="actionrows chamber-senate">
+                
+
+                <td class="tdborder act-chamber">S</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    
+                            <a class='billbundle' data-type='rol' href="/legisdocs/2026/RS/votes/senate/03-02-0278.pdf">Passed Senate (Roll No. 278)</a>
+                        
+                </td>
+
+                <td class="tdborder">03/02/26</td>
+                <td class="tdborder">10</td>
+            </tr>
+            
+            <tr id="act-30" class="actionrows chamber-senate">
+                
+
+                <td class="tdborder act-chamber">S</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    Read 3rd time 
+                </td>
+
+                <td class="tdborder">03/02/26</td>
+                <td class="tdborder">10</td>
+            </tr>
+            
+            <tr id="act-31" class="actionrows chamber-senate">
+                
+
+                <td class="tdborder act-chamber">S</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    On 3rd reading 
+                </td>
+
+                <td class="tdborder">03/02/26</td>
+                <td class="tdborder"></td>
+            </tr>
+            
+            <tr id="act-32" class="actionrows chamber-senate">
+                
+
+                <td class="tdborder act-chamber">S</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    Read 2nd time 
+                </td>
+
+                <td class="tdborder">02/27/26</td>
+                <td class="tdborder">22</td>
+            </tr>
+            
+            <tr id="act-33" class="actionrows chamber-senate">
+                
+
+                <td class="tdborder act-chamber">S</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    On 2nd reading 
+                </td>
+
+                <td class="tdborder">02/27/26</td>
+                <td class="tdborder"></td>
+            </tr>
+            
+            <tr id="act-34" class="actionrows chamber-senate">
+                
+
+                <td class="tdborder act-chamber">S</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    Read 1st time 
+                </td>
+
+                <td class="tdborder">02/26/26</td>
+                <td class="tdborder">26</td>
+            </tr>
+            
+            <tr id="act-35" class="actionrows chamber-senate">
+                
+
+                <td class="tdborder act-chamber">S</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    Immediate consideration 
+                </td>
+
+                <td class="tdborder">02/26/26</td>
+                <td class="tdborder">26</td>
+            </tr>
+            
+            <tr id="act-36" class="actionrows chamber-senate">
+                
+
+                <td class="tdborder act-chamber">S</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    Committee substitute reported 
+                </td>
+
+                <td class="tdborder">02/26/26</td>
+                <td class="tdborder">26</td>
+            </tr>
+            
+            <tr id="act-37" class="actionrows chamber-senate">
+                
+
+                <td class="tdborder act-chamber">S</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="GOV">
+                    
+    <a href="committee_activity.cfm?year=2026&sessiontype=RS&btype=bill&status=pending&scomm=GOV&hcomm=" title="View bills pending for this committee.">To Government Organization</a>
+    
+                </td>
+
+                <td class="tdborder">02/16/26</td>
+                <td class="tdborder">29</td>
+            </tr>
+            
+            <tr id="act-38" class="actionrows chamber-senate">
+                
+
+                <td class="tdborder act-chamber">S</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    Introduced in Senate 
+                </td>
+
+                <td class="tdborder">02/16/26</td>
+                <td class="tdborder">29</td>
+            </tr>
+            
+            <tr id="act-39" class="actionrows chamber-senate">
+                
+
+                <td class="tdborder act-chamber">S</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="GOV">
+                    
+    <a href="committee_activity.cfm?year=2026&sessiontype=RS&btype=bill&status=pending&scomm=GOV&hcomm=" title="View bills pending for this committee.">To Government Organization</a>
+    
+                </td>
+
+                <td class="tdborder">02/16/26</td>
+                <td class="tdborder"></td>
+            </tr>
+            
+            <tr id="act-40" class="actionrows chamber-senate">
+                
+
+                <td class="tdborder act-chamber">S</td>
+
+                <td class="tdborder act-url" data-comid='' data-com="">
+                    
+                        <a href="bill_intro.cfm?year=2026&sessiontype=RS&btype=bill&chamvar=S&input=02/16/26" title="View other bills introduced on 02/16/26">Filed for introduction</a>
+                    
+                </td>
+
+                <td class="tdborder">02/16/26</td>
+                <td class="tdborder"></td>
+            </tr>
+            
+    </table>
+
+</main>
+
+<script src="/js/pdf-accessibility.js"></script>
+<footer><div id="footer">
+
+<div class="footerlinks">
+<a href="/bill_status/bill_status.cfm">Bill Status</a>&nbsp;&nbsp;|&nbsp;
+<a href="/bill-track/login.cfm">Bill Tracking</a>&nbsp;&nbsp;|&nbsp;
+<a href="/wvcodeentire.htm">Legacy WV Code</a>&nbsp;&nbsp;|&nbsp;
+<a href="https://www.wvlegislature.gov/Bulletin_Board/Bulletin_Board_menu.cfm">Bulletin Board</a>&nbsp;&nbsp;|&nbsp;
+<a href="/redistricting.cfm">District Maps</a>&nbsp;&nbsp;|&nbsp;
+<a href="/Senate1/roster.cfm">Senate Roster</a>&nbsp;&nbsp;|&nbsp;
+<a href="/House/roster.cfm">House Roster</a>&nbsp;&nbsp;|&nbsp;
+<a href="/live.cfm">Live</a>&nbsp;&nbsp;|&nbsp;
+<a href="//blog.wvlegislature.gov/">Blog</a>&nbsp;&nbsp;|&nbsp;
+<a href="//jobs.wvlegislature.gov/">Jobs</a>&nbsp;&nbsp;|&nbsp;
+<a href="/Contact/Links/links.cfm">Links</a>&nbsp;&nbsp;|&nbsp;
+<!--<a href="/FAQs/FAQ.cfm">FAQ</a>&nbsp;&nbsp;|&nbsp;
+<a href="/site_map.cfm">Site Map</a>&nbsp;&nbsp;|&nbsp;-->
+<a href="/index.cfm">Home</a>
+</div>
+<div class="social">
+<span>
+<a href="https://www.facebook.com/wvlegislature"><img src="/images/SOCIAL-ICON-SET/512x512/facebook.png" alt="Find on Facebook" width="24" height="24" style="vertical-align:middle" title="Find on Facebook"></a>
+<a href="https://twitter.com/wvlegislature"><img src="/images/SOCIAL-ICON-SET/512x512/twitter.png" alt="Follow on Twitter" width="24" height="24" style="vertical-align:middle" title="Follow on Twitter"></a>
+<a href="https://www.youtube.com/wvlegislature/"><img src="/images/SOCIAL-ICON-SET/512x512/utube.png" alt="Watch on YouTube" width="24" height="24" style="vertical-align:middle" title="Watch on YouTube"></a>
+</span>
+</div>
+</div>
+<div class="baseline">This Web site is maintained by the <a href="/Joint/legisinfo.cfm">West Virginia Legislature's Office of Reference &amp; Information.</a> &nbsp;|&nbsp; <a href="/termsofuse.cfm"> Terms of Use</a>  &nbsp;| &nbsp; <a href="mailto:webmaster@wvlegislature.gov"> <img src="/images/mail_icon.png" alt="Email Webmaster" style="vertical-align:top">Webmaster</a> &nbsp;  | &nbsp;  &copy; 2026 West Virginia Legislature  ** 
+</div><br /><br />
+<script>
+if (window.location.search.indexOf('sortby') !== -1) {
+  setTimeout(function() {
+    var target = document.getElementById('results');
+    if (target) { target.scrollIntoView({ behavior: 'smooth' }); }
+  }, 300);
+}
+</script>
+</footer>
+<br>
+
+<script>
+    var y = Number($('#bhistcontent').attr('data-year'));
+    var u = Number($('#bhistcontent').attr('data-url'));
+    if (u==y){
+        lasth = '';
+        $('#action-table tr.actionrows').each(function(){
+            x = $(this).find("td:eq(0)").text();
+            y = $(this).find("td:eq(1)").attr('data-com');
+            if (x=='S')return false;
+            if (y!=''){
+                lasth=y;
+                return false;
+            }
+        });
+        if(lasth!=''){
+            $('#act-form-container').show();
+            $('#act-abbrev').val(lasth);
+            $('#act-comid').val(comid[lasth]);
+        }
+    }
+</script>
+<script type="text/javascript" src="/js/bpopup-0.11.0.min.js"></script>
+<script>
+    var n = '';
+    var p = [];
+    var r = [];
+    var q = '';
+    $('.billbundle').each(function(x){
+        var u = $(this).attr('href');
+        var t = u.slice(-3);
+        n = n + t + "<br>";
+        var z = u;
+        var y = btoa(z);
+        q += '<input type="hidden" name="urls[]" value=' + y + '>';
+    });
+    $('#theform').append(q);
+    $('.printbill').on('click',function(e){
+        e.preventDefault();
+        $('#pod-popup').bPopup({
+            follow: [false, false],
+            position: [500, 200]
+        });
+        $('#theform').submit();
+    });
+</script>
+<div id='pod-popup' class='noprint'>
+    <h2>Building Senate Bill 947 PDF</h2>
+    <div id='pod-content'>Please wait for the document to be created. This may take a few seconds.</div>
+    <div style="text-align:center;margin-top:15px"><img src="../images/gears.gif"></div>
+    <div id='debug'></div>
+</div>
+
+<!--watchlist-->
+<script>
+(function() {
+    var btn = document.getElementById('watchlist-btn');
+    if (!btn) return;
+
+    btn.addEventListener('click', function() {
+        var billurl = window.location.origin + btn.getAttribute('data-billurl');
+var loginurl = '/bill-track/login.cfm?returnurl=' + encodeURIComponent(billurl);
+        var houseorig = btn.getAttribute('data-houseorig');
+        var billtype = btn.getAttribute('data-billtype');
+        var billnum = btn.getAttribute('data-billnum');
+        var year = btn.getAttribute('data-year');
+        var sessiontype = btn.getAttribute('data-sessiontype');
+
+        var endpoint = '/bill-track/PBT/PBT_watchlist_add.cfm'
+            + '?houseorig=' + houseorig
+            + '&billtype=' + billtype
+            + '&billnum=' + billnum
+            + '&year=' + year
+            + '&sessiontype=' + sessiontype;
+
+fetch(endpoint)
+            .then(function(r) { return r.text(); })
+            .then(function(text) {
+                try {
+                    var data = JSON.parse(text);
+                    if (data.status === 'login') {
+                        window.location.href = loginurl;
+                    } else if (data.status === 'added') {
+                        btn.value = '\u2713 ADDED TO WATCH LIST';
+                        btn.disabled = true;
+                        btn.style.opacity = '0.7';
+                    } else if (data.status === 'exists') {
+                        btn.value = '\u2713 ALREADY IN WATCH LIST';
+                        btn.disabled = true;
+                        btn.style.opacity = '0.7';
+                    } else {
+                        btn.value = 'ERROR - TRY AGAIN';
+                    }
+                } catch(e) {
+                    console.log('JSON parse error:', e);
+                    console.log('raw text was:', text);
+                    btn.value = 'ERROR - TRY AGAIN';
+                }
+            })
+            .catch(function(err) {
+                console.log('fetch error:', err);
+                btn.value = 'ERROR - TRY AGAIN';
+            });
+    });
+})();
+</script>
+<!--watchlist end-->
+</body>
+</html>
