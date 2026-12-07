@@ -157,8 +157,19 @@ class AKBillScraper(Scraper):
     # OPEN-1188: the runners append start=<watermark> on every run after the first. The bill list this scraper already
     # reads gives each bill's Status Date (a day, MM/DD/YYYY), so a run given start= reads only the bills whose status
     # date is on or after the day before start= (the day before, because start= is UTC and the list's days are not).
-    def scrape(self, chamber=None, session=None, start=None):
-        cutoff = self.start_cutoff(start)
+    # OPEN-1346: bill_no can be set to one bill or a comma-separated list to target just those, as `SSCR 1` or `SSCR1`,
+    # e.g. os-update ak --scrape bills session=34 bill_no=SSCR1. The bill list page is fetched either way (it is the only
+    # place the bill links are), so a non-matching row is only skipped before scrape_bill()'s per-bill fetches. A
+    # bill_no= request reads exactly the bills asked for, so it ignores start= (as MI's does).
+    def scrape(self, chamber=None, session=None, start=None, bill_no=None):
+        bill_nos = None
+        if (
+            bill_no
+        ):  # omitted or "" is a plain run; any other text is a filter, even if it names nothing
+            bill_nos = {
+                re.sub(r"\s", "", b).upper() for b in bill_no.split(",") if b.strip()
+            }
+        cutoff = None if bill_nos is not None else self.start_cutoff(start)
         bill_types = {
             "B": "bill",
             "R": "resolution",
@@ -191,8 +202,14 @@ class AKBillScraper(Scraper):
                 conference_committee_bills_list.append(bill_id)
 
         listed = selected = 0
+        matched_bill_nos = set()
         for bill_link in doc.xpath("//tr//td[1]//nobr[1]//a[1]"):
             listed += 1
+            if bill_nos is not None:
+                bill_no_key = re.sub(r"\s", "", bill_link.text).upper()
+                if bill_no_key not in bill_nos:
+                    continue
+                matched_bill_nos.add(bill_no_key)
             if cutoff and not self.changed_since(bill_link, cutoff):
                 continue
             selected += 1
@@ -219,6 +236,15 @@ class AKBillScraper(Scraper):
             yield from self.scrape_bill(
                 chamber, session, bill_id, bill_type, bill_url, conference_committee
             )
+
+        # a requested bill_no matching nothing is logged, not raised and not widened to the whole session
+        if bill_nos is not None:
+            if not bill_nos:
+                self.warning(f"Requested bill_no {bill_no!r} names no bill")
+            for missing in sorted(bill_nos - matched_bill_nos):
+                self.warning(
+                    f"Requested bill_no '{missing}' not found in session {session}"
+                )
 
         # nothing changed since the watermark is a real answer, not a broken scrape
         if cutoff and listed and not selected:
