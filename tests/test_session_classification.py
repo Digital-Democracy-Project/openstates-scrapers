@@ -845,3 +845,17 @@ def test_tx_recent_sessions_match_the_legislative_reference_library():
     start = dict(zip([k.value for k in entry.keys], entry.values))["start_date"]
     assert isinstance(start, ast.Name)
     assert consts[start.id] == "2027-01-12"
+
+
+def test_wi_2027_regular_session_is_listed_but_switched_off():
+    # OPEN-1377: the 2027-2028 entry exists, is primary, and is inactive; the 2025 entry stays the
+    # active regular session. Its dates are unconfirmed placeholders (see the comment in scrapers/wi).
+    by_id = {s["identifier"]: s for s in _sessions("wi")}
+    new = by_id["2027"]
+    assert new["name"] == "2027-2028 Regular Session"
+    assert new["_scraped_name"] == "2027 Regular Session"
+    assert new["classification"] == "primary"
+    assert new["active"] is False
+    # placeholders: update both when the legislature's own calendar confirms them
+    assert (new["start_date"], new["end_date"]) == ("2027-01-04", "2028-12-31")
+    assert by_id["2025"]["active"] is True
