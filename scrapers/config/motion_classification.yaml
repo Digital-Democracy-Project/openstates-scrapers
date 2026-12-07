@@ -1168,3 +1168,34 @@ jurisdictions:
     passage:
       - '^final reading\b'                                      # "Final Reading", "Final Reading, CC"
     default: null
+
+  # OPEN-1369 (Minnesota, gate E). Both scrapers labelled every vote that was not an amendment "passage": the House
+  # (mn/vote_events.py) took any non-amendment line of the votes page, the Senate (mn/bills.py) every action that carried a
+  # vote count. Of the 710 stored events (Mac replica 2026-12-07: 465 House, 245 Senate), 597 were passage and 92 of them were
+  # procedural: Suspension of Rules, Motion to Reconsider, CALL OF THE HOUSE, "Shall the decision of the Speaker stand ...",
+  # Laid on table / Lay on the Table, Take From The Table, Re-Referral, Recall and place on General Register, Refuse to
+  # Adopt, Withdrawn (and re-referred), every "Motion did not prevail ..." line, "Reconsidered an amendment", "Schomacker
+  # motion - Adoption", and three House calendar placements. Written as a list of the passage wordings, anchored at both ends
+  # (the motion texts are lower-cased; a new wording stays unlabelled until it is read): a motion by a named member ("Niska motion ...") never starts with
+  # one. Passage: House "Passage", "Passage, as amended", "... by the Senate", "Repassage, as amended by (the) Conference /
+  # the Senate"; Senate "Third reading Passed (as amended)", "Third Reading Repassed", "Bill repassed", "Senate adopted CC
+  # report and repassed bill", "Senate concurred and repassed bill". A lost vote has the same text and is still a passage
+  # vote (the result says fail). Amendment votes keep "amendment" (the House scraper decides that from the amendment cell
+  # before this block is asked).
+  # Judgement calls: (1) Senate "Adopted" / "Adopted as amended" (13 events, all Senate resolutions: SR 1, 4, 8, 13, 14, 15,
+  # 33, 51, 58, 59, 69, 86, SC 2; chamber housekeeping) are passage: a whole-chamber up-or-down vote on the resolution
+  # (Ohio precedent), flagged for Ramon, who may ask for them to be dropped; (2) the three House calendar lines ("TO CONSIDER
+  # FIRST FOR CALENDAR / MOTIONS AND RESOLUTIONS / FOR THE DAY H.F. 3658") are a vote to take the bill up, not passage; the
+  # scraper reads the last line of the three-line description, so the cell is right and only the label changes; (3) a
+  # concurrence-and-repassage ("Senate concurred and repassed bill", "Senate adopted CC report and repassed bill") is the
+  # Senate's final vote on the bill, so passage; (4) the unseen wording stays unlabelled (default null), so a new
+  # Minnesota wording has to be read before it counts.
+  mn:
+    passage:
+      - '^passage(, as amended( by the senate)?)?$'              # House "Passage", "Passage, as amended", "Passage, as amended by the Senate"
+      - '^repassage, as amended by (the )?(conference|senate)$'  # House "Repassage, as amended by the Senate / Conference / the Conference"
+      - '^third reading (passed|repassed)( as amended)?$'     # Senate "Third reading Passed (as amended)", "Third Reading Repassed"
+      - '^bill repassed$'
+      - '^senate (adopted cc report|concurred) and repassed bill$'
+      - '^adopted( as amended)?$'                                # Senate resolutions (judgement call 1)
+    default: null
