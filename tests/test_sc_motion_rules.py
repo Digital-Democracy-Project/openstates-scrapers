@@ -56,12 +56,12 @@ def test_s1162_the_house_passage_of_bill_is_a_passed_114_to_0_passage():
     assert warnings == []
 
 
-def test_s1151_the_senate_second_reading_is_a_passed_44_to_1_vote_that_is_not_passage():
+def test_s1151_the_senate_second_reading_is_a_passed_44_to_1_passage_vote():
     vote, warnings = run("vote_page_S1151.html")
 
     assert vote.motion_text == "2nd Reading"
     assert vote.result == "pass"
-    assert vote.motion_classification == []
+    assert vote.motion_classification == ["passage"]
     assert (
         vote.as_dict()["organization"] == '~{"classification": "upper"}'
         and vote.start_date == "2026-05-05"
@@ -79,10 +79,10 @@ def test_s1151_the_senate_second_reading_is_a_passed_44_to_1_vote_that_is_not_pa
     [
         # seen on the real pages (OPEN-1150)
         ("Passage of Bill", ["passage"]),
-        ("2nd Reading", []),
+        ("2nd Reading", ["passage"]),  # OPEN-1381 (Ramon): the Senate's passage vote
         # case and padding do not matter
         ("PASSAGE OF BILL", ["passage"]),
-        ("2nd reading", []),
+        ("2nd reading", ["passage"]),
         # OPEN-1363: every text below is a real motion_text of the 2,053 South Carolina vote events on the Mac replica
         # (openstates_rds_repl_20260911). The whole chamber's final votes are passage ...
         ("3rd Reading", ["passage"]),

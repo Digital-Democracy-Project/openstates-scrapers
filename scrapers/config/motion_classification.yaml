@@ -968,10 +968,12 @@ jurisdictions:
   # concurrence counts); the text is deliberately left unmatched, so it stays unclassified. (2) The whole chamber adopting a
   # conference report (40 events) IS passage (sd OPEN-1003); no vote of a committee of conference itself exists in the data
   # (every South Carolina vote event belongs to the House or the Senate).
+  # OPEN-1381 (Ramon, 2026-12-07, "Yes, count it as passage"): the Senate's "2nd Reading" roll call is its passage vote (294 events,
+  # all Senate, none in the House), so it is passage, reversing the OPEN-1150 Utah-precedent reading. The engine has no chamber
+  # input, so the rule is by text; if a House "2nd Reading" roll call ever appears it would be labelled the same way: tell Ramon.
   # An unseen wording is unclassified, never passage.
   sc:
     not_passage:
-      - '^2nd reading$'
       - '^table '                                                 # "Table Amendment ...", "Table Motion to Reconsider/Recommit/Commit/Adjourn Debate/Appeal ...", "Table cloture"
       - '^(motion )?to lay on the table'                          # tabling an amendment
       - '^(to )?adopt (amendment|section)'                        # amendment adoption; budget section adoption ("to adopt section N - AGENCY", "Adopt Section N, Part 1A")
@@ -987,6 +989,7 @@ jurisdictions:
       - 'special order'                                           # "to set for Special Order"
     passage:
       - '^passage of (bill|joint resolution)$'                    # the whole chamber's final vote ("Passage of Bill" 376 events, "Passage of Joint Resolution" 18)
+      - '^2nd reading$'                                           # OPEN-1381: the Senate's roll call (294 of 294 events are Senate, 290 pass, 4 fail), its passage vote; a later 3rd Reading replaces it in the broker (BROKER-669)
       - '^3rd reading$'                                           # 58 events, all passed (the 3rd reading is the vote on the bill)
       - '^(to )?adopt (the )?(free )?conference report$'          # "Adopt Conference Report", "to adopt the conference report", "Adopt Free Conference Report"
       - '^(override veto by the governor|to override the veto)$'  # a failed override counts too (the label does not read the result)
