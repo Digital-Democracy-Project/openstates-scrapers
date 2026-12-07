@@ -125,7 +125,7 @@ class Vermont(State):
             "active": True,
         },
         {
-            # OPEN-1370: start Thursday 2027-01-06, "First Day of Session January 6, 2027" in the legislature's own 2027
+            # OPEN-1370: start Wednesday 2027-01-06, "First Day of Session January 6, 2027" in the legislature's own 2027
             # calendar (read 2026-12-04):
             # https://legislature.vermont.gov/assets/All-SgtArms-Documents/Legislative-Calendar.pdf
             # The calendar prints no end date. The end 2028-05-12 is a PLACEHOLDER (the 2025-2026 second year ended
