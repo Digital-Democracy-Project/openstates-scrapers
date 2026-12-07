@@ -33,18 +33,32 @@ AMENDMENT_VOTE = re.compile(
 
 
 # OPEN-698 (Ramon, comment 21956): accepting an "Ought to Pass" report ("ACC MAJ OTP AS AMENDED
-# REP", "ACCEPT REPORT 'A' OUGHT TO PASS", 'acc report "a" otp-am by ca "a"', a bare "OTP-AM") is
-# passage unless the same chamber also held the bill's enactment or final roll call (FINAL_ROLL_CALL):
-# that chamber's final roll call replaces it (Ramon, OPEN-698: per chamber, not per bill). Decided in
-# scrape_votes(), since one roll call's text cannot say.
+# REP", "ACCEPT REPORT 'A' OUGHT TO PASS", 'acc report "a" otp-am by ca "a"', 'AC OTP-AM BY CA "A"', a bare
+# "OTP-AM" or 'OTP-AM BY CA "A"') is passage unless the same chamber also held the bill's enactment or final roll
+# call (FINAL_ROLL_CALL): that chamber's final roll call replaces it (Ramon, OPEN-698: per chamber, not per bill).
+# Decided in scrape_votes(), since one roll call's text cannot say. OPEN-1359 added "AC " and the "BY CA ..." tail.
 OUGHT_TO_PASS_REPORT = re.compile(
-    r"^((acc(ept(ance of the)?)? |report ).*\b(ought to pass|otp)\b|otp(-am)?$)", re.I
+    r"^((ac(c(ept(ance of the)?)?)? |report ).*\b(ought to pass|otp)\b"
+    r"|otp(-am)?( by ca\b.*)?$)",
+    re.I,
 )
-# A bill's (or resolve's, order's, resolution's) own final roll call: enactment, final passage, an
-# emergency measure's passage, an order's "PASSAGE", a resolution's "ADOPTION".
+# A bill's (or resolve's, order's, resolution's) own final roll call: enactment ("FINAL ENACTMENT" too, OPEN-1359),
+# final passage, an emergency measure's passage, an order's "PASSAGE", a resolution's "ADOPTION".
 FINAL_ROLL_CALL = re.compile(
-    r"^(enact|final passage\b|passage( of emergency measure)?$|adoption$)", re.I
+    r"^((final )?enact|final passage\b|passage( of emergency measure)?$|adoption$)",
+    re.I,
 )
+
+# OPEN-1359: a report vote whose text does not say which report ("ACCEPT REPORT", "ACCEPTANCE OF REPORT",
+# "ACC MAJORITY REPORT"). It is read from the bill's own docket for that chamber and day (bare_report_label).
+BARE_REPORT = re.compile(r"^(accept(ance of)? report|acc majority report)$", re.I)
+# What the docket line can say about that day's report: "ACCEPTANCE of the Ought to Pass As Amended ... Report
+# PREVAILED" or "the Majority Ought Not to Pass Report was ACCEPTED". "Ought not to pass" never contains "ought to pass".
+DOCKET_OUGHT_TO_PASS = re.compile(r"\bought to pass\b", re.I)
+DOCKET_OUGHT_NOT_TO_PASS = re.compile(r"\bought not to pass\b|\bontp\b", re.I)
+# "PASSED TO BE ENGROSSED" on the same day follows an Ought to Pass report: an Ought Not to Pass report ends the bill,
+# a "refer" report sends it to a committee
+DOCKET_ENGROSSED = re.compile(r"\bpassed to be engrossed\b", re.I)
 
 # OPEN-948 (BROKER-631, Ramon's rule "concurrence replaces third reading", 11-24): a chamber's "RECEDE AND
 # CONCUR" roll call is its vote to accept the other chamber's version. When it passed that is the chamber's
@@ -89,6 +103,71 @@ def vote_classification(motion):
     if AMENDMENT_VOTE.search(motion):
         return ["amendment"]
     return []
+
+
+def _docket_day(actions, vote):
+    """The bill's docket lines for the vote's chamber on the vote's day (OPEN-1359)."""
+    chamber = "upper" if vote.identifier.startswith("S-") else "lower"
+    return [
+        a["description"]
+        for a in actions
+        if chamber in a["organization_id"] and str(a["date"])[:10] == vote.start_date
+    ]
+
+
+def bare_report_label(vote, votes, actions):
+    """For a report vote whose text names no report (BARE_REPORT): "ought_to_pass", "ought_not_to_pass" or
+    None, read from the bill's docket for that chamber and day (OPEN-1359). None leaves the vote unlabelled:
+    the docket names no report, names both kinds, or the chamber took another report vote that day (a
+    docket line cannot then be tied to this roll call). A direction is never guessed."""
+    same_day = [
+        v
+        for v in votes
+        if v.identifier[0] == vote.identifier[0]
+        and v.start_date == vote.start_date
+        and (
+            BARE_REPORT.search(v.motion_text)
+            or OUGHT_TO_PASS_REPORT.search(v.motion_text)
+            or yes_is_against("me", v.motion_text)
+        )
+    ]
+    if len(same_day) != 1:
+        return None
+    docket = _docket_day(actions, vote)
+    ought_to_pass = any(DOCKET_OUGHT_TO_PASS.search(d) for d in docket)
+    ought_not = any(DOCKET_OUGHT_NOT_TO_PASS.search(d) for d in docket)
+    if ought_to_pass and ought_not:
+        return None
+    if ought_not:
+        return "ought_not_to_pass"
+    if ought_to_pass or any(DOCKET_ENGROSSED.search(d) for d in docket):
+        return "ought_to_pass"
+    return None
+
+
+def label_report_votes(votes, actions):
+    """Label a bill's Ought to Pass report votes passage, unless the same chamber also held the bill's enactment
+    or final roll call (that one replaces it, per chamber); a bare report vote (BARE_REPORT) is first read from the
+    docket (bare_report_label). An Ought Not to Pass one is marked ddp_yes_is_against, as scrape_vote() does for
+    a text that says so."""
+    # chambers with their own final roll call, by the identifier's "S-" / "H-" prefix
+    final_chambers = {
+        v.identifier.split("-")[0]
+        for v in votes
+        if FINAL_ROLL_CALL.search(v.motion_text)
+    }
+    for vote in votes:
+        chamber = vote.identifier.split("-")[0]
+        if chamber in final_chambers:
+            continue
+        if OUGHT_TO_PASS_REPORT.search(vote.motion_text):
+            vote.motion_classification = ["passage"]
+        elif BARE_REPORT.search(vote.motion_text):
+            label = bare_report_label(vote, votes, actions)
+            if label:
+                vote.motion_classification = ["passage"]
+                if label == "ought_not_to_pass":
+                    vote.extras["ddp_yes_is_against"] = True
 
 
 class MEBillScraper(Scraper):
@@ -483,19 +562,8 @@ class MEBillScraper(Scraper):
 
                 votes.extend(self.scrape_vote(bill, motion, url))
 
-        # chambers with their own final roll call, by the identifier's "S-" / "H-" prefix
-        final_chambers = {
-            v.identifier.split("-")[0]
-            for v in votes
-            if FINAL_ROLL_CALL.search(v.motion_text)
-        }
-        for vote in votes:
-            chamber = vote.identifier.split("-")[0]
-            if chamber not in final_chambers and OUGHT_TO_PASS_REPORT.search(
-                vote.motion_text
-            ):
-                vote.motion_classification = ["passage"]
-            yield vote
+        label_report_votes(votes, bill.actions)
+        yield from votes
 
     def scrape_vote(self, bill, motion, url):
         page = self.get(url, retry_on_404=True).text

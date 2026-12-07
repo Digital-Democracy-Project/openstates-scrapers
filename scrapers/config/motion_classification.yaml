@@ -224,16 +224,19 @@ jurisdictions:
   # unlabelled; a failed one (the chamber insisted) and a bare "RECEDE" are not passage.
   # Accepting an "Ought to Pass" report is passage unless the same chamber held the bill's
   # enactment or final roll call, which this file cannot see: the me scraper decides it (scrape_votes() in me/bills.py),
-  # so it is not listed here. Left unlabelled, as decided: "INDEFINITELY POSTPONE" (the bill, or once an
-  # amendment), "ACCEPT REPORT" / "ACCEPTANCE OF
-  # REPORT" (the text does not say which report), "SUBSTITUTE JOINT RES FOR
+  # so it is not listed here.
+  # OPEN-1359: a bare "ACCEPT REPORT" / "ACCEPTANCE OF REPORT" / "ACC MAJORITY REPORT" (the text does not say which report)
+  # is read from the bill's docket for that chamber and day by label_report_votes() in me/bills.py: an Ought to Pass report
+  # named, or the bill passed to be engrossed that day, is passage; an Ought Not to Pass one is passage with ddp_yes_is_against;
+  # no evidence, or both kinds, stays unlabelled. So those texts are not listed here either. Left unlabelled, as decided: "INDEFINITELY POSTPONE" (the bill, or once an
+  # amendment), "SUBSTITUTE JOINT RES FOR
   # COMMITTEE RPT". Not passage: "INSIST", "RECEDE", "RECONSIDER", "TABLE UNTIL LATER", "REFERENCE", "COMMIT",
   # "SUSPEND RULES", "CONFIRMATION BE OVERRIDDEN" (a nomination), "PLACE ON FILE", "FORTHWITH" and other
   # procedure. Amendment votes ("ADOPT HAH-126 to CAS-44", "INDEF PP HAH-2 TO CAH-1") are labelled amendment by
   # vote_classification() in me/bills.py.
   me:
     passage:
-      - '^enact(ment)?\b'                        # "Enactment", "Enactment - Emer", "ENACTMENT-BOND ISSUE", "ENACT-EMER 2/3 ELECT"
+      - '^(final )?enact(ment)?\b'              # "Final Enactment" (OPEN-1359), "Enactment", "Enactment - Emer", "ENACTMENT-BOND ISSUE", "ENACT-EMER 2/3 ELECT"
       - '^final passage\b'                       # "Final Passage", "Final Passage - Con Res", "FINAL PASSAGE-EMERGENCY 2/3 ELECTED"
       - '^passage( to be engrossed( as amended)?| of emergency measure)?$'
       - '^adoption$'
