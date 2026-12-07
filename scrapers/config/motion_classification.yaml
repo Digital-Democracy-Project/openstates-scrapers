@@ -269,6 +269,19 @@ jurisdictions:
     passage:
       - "^passage$"                              # only the exact text: "Effect from passage" and the amendment votes do not match
       - "^budget bill$"                          # OPEN-1063 (2026-12-03): the House vote on SB 250, the budget bill: the motion line is the bill's title "BUDGET BILL", the tally says PASSED (RCS# 178, 2/25/2026, 83-14; RCS# 354, 3/5/2026, 68-15; prod read of the saved vote PDFs, ops-handoff 1d983f7). Two House passage-type votes on one bill: why (a later reading, a concurrence) is not known
+      # OPEN-1350 (2026-12-07, gate E, the full first scrape of 2026: 1,146 vote events on the Mac replica; every distinct text
+      # listed there). Read against the bills' stored actions: all 87 + 45 + 6 vote events have the matching House action within a day
+      # of the vote (86 of the 87 a "House concurred in Senate amendment ..." action, 1 a "Passed House"). FOR RAMON, each a judgement call (Utah precedent: a chamber's final up-or-down vote counts):
+      - '^passage-senate amended hb$'              # 87 House votes, "House concurred in Senate amendment [and title amendment] and passed bill" (11 of them only "... with amendment": the House amends the Senate amendment and the bill goes back to the Senate); concurrence in the other chamber's amendments counts
+      - '^passage-supplemental appropriation$'   # 45 House votes, "Passed House (Roll No. N)" on a supplemental appropriation bill: the bill's own passage vote
+      - '^adoption( joint resolution)?$'           # 4 + 2 House votes, "Adopted by House (Roll No. N)" / "Passed House" on HR, HCR, HJR, SJR: the resolution's own final vote in the House
+    # Left unlabelled on purpose (never passage): EFFECT ... (effective date), PREVIOUS QUESTION, SUSPEND [CONSTITUTIONAL] RULE,
+    # DISPENSE 2ND REFERENCE, POSTPONE ACTION, TABLE ..., SECONDS, "BILL" and "CONSIDERATION" (one failed vote each on HB 5537, 3/14, whose actions show
+    # "Motion to consider rejected (Roll No. 694)" and rejected tabling/limit-debate motions; not passage either way), debate-limit motions, "REFUSE TO CONCUR IN SENATE AMENDMENT" (2: the House refuses, the bill is not decided),
+    # and the bare amendment names ("H GO AM #1", "MCGHEEHAN 2-9 #1 REVISED", "PUSHKIN 3-3": amendment votes without "HFA", left
+    # unlabelled rather than guessed). Senate: every Senate vote is the fixed text "Passage" (431 events = the 431 "Passed Senate
+    # (Roll No. N)" actions), so no Senate rule is missing here; Senate concurrences/adoptions with no vote event at all are a
+    # scraper gap, not a label (see the PR).
     default: null
 
   # OPEN-1002 (Kansas, gate E). A Kansas roll call's own page carries only the bill's short title, so the vote is

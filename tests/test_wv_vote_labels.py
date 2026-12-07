@@ -238,3 +238,103 @@ def test_the_budget_bill_vote_on_sb_250_is_labelled_passage_through_the_scraper(
 def test_the_budget_bill_rule_is_anchored_to_the_exact_text(text):
     # a text that only CONTAINS "budget bill" is not the bill's passage vote (an amendment to it stays what it is)
     assert "passage" not in vote_classification(text)
+
+
+# ── OPEN-1350 (2026-12-07): the full first scrape of 2026, every distinct motion text on the Mac replica, with the stored
+# result counts (pass, fail) and the label each had before this change (read-only query of the 1,146 vote events) ──
+# (text, pass, fail, label now)
+FULL_2026 = [
+    ("PASSAGE", 372, 1, ["passage"]),
+    ("Passage", 430, 1, ["passage"]),  # the Senate scraper's fixed text
+    ("BUDGET BILL", 2, 0, ["passage"]),
+    ("PASSAGE-SENATE AMENDED HB", 87, 0, ["passage"]),
+    ("PASSAGE-SUPPLEMENTAL APPROPRIATION", 45, 0, ["passage"]),
+    ("ADOPTION", 4, 0, ["passage"]),
+    ("ADOPTION JOINT RESOLUTION", 2, 0, ["passage"]),
+    ("EFFECT FROM PASSAGE", 103, 0, []),
+    ("EFFECT Jan 01, 2027", 2, 0, []),
+    ("EFFECT Jul 01, 2026", 26, 1, []),
+    ("EFFECT Jul 01, 2027", 2, 1, []),
+    ("EFFECT Mar 17, 2026", 1, 0, []),
+    ("PREVIOUS QUESTION", 8, 3, []),
+    ("SUSPEND CONSTITUTIONAL RULE", 4, 2, []),
+    ("SUSPEND RULE", 3, 2, []),
+    ("DISPENSE 2ND REFERENCE", 2, 0, []),
+    ("REFUSE TO CONCUR IN SENATE AMENDMENT", 2, 0, []),
+    ("BILL", 0, 1, []),
+    ("CONSIDERATION", 0, 1, []),
+    ("POSTPONE ACTION 1 DAY", 0, 1, []),
+    ("SECONDS", 0, 1, []),
+    ("TAKE FROM TABLE", 0, 1, []),
+    ("TABLE DISCHARGE JUDICIARY", 1, 0, []),
+    ("TABLE HFA KIMBLE 3-14 #1", 0, 1, []),
+    ("5 MIN DEBATE EACH ON AMENDMENT", 1, 0, []),
+    ("DEBATE LIMIT TO 5 MIN", 1, 0, []),
+    ("H GO AM #1", 1, 0, []),
+    ("MCGHEEHAN 2-9 #1 REVISED", 1, 0, []),
+    ("PUSHKIN 3-3", 0, 1, []),
+    ("HFA KIMBLE 3-14 #1", 0, 1, ["amendment"]),
+    ("HFA CRISS #1 2-25", 1, 0, ["amendment"]),
+]
+
+
+@pytest.mark.parametrize("text,n_pass,n_fail,expected", FULL_2026)
+def test_each_motion_text_of_the_full_2026_scrape(text, n_pass, n_fail, expected):
+    assert vote_classification(text) == expected
+
+
+def test_new_passage_texts_are_passage_in_any_case_and_only_exact_forms():
+    for text in [
+        "PASSAGE-SENATE AMENDED HB",
+        "Passage-Senate Amended HB",
+        "PASSAGE-SUPPLEMENTAL APPROPRIATION",
+        "ADOPTION",
+        "ADOPTION JOINT RESOLUTION",
+    ]:
+        assert vote_classification(text) == ["passage"], text
+    for text in [
+        "TABLE PASSAGE-SENATE AMENDED HB",
+        "PASSAGE-SENATE AMENDED HB EFFECT",
+        "PASSAGE-SUPPLEMENTAL APPROPRIATION EFFECT",
+        "ADOPTION OF AMENDMENT",
+        "RECONSIDER ADOPTION",
+        "HFA ADOPTION 3-1",
+    ]:
+        assert "passage" not in vote_classification(text), text
+
+
+def test_relabel_count_of_the_first_scrape_house_final_votes():
+    # before this change the three new texts and the adoption texts were unlabelled; after it they are passage
+    relabelled = sum(
+        p + f
+        for t, p, f, _ in FULL_2026
+        if t
+        in {
+            "PASSAGE-SENATE AMENDED HB",
+            "PASSAGE-SUPPLEMENTAL APPROPRIATION",
+            "ADOPTION",
+            "ADOPTION JOINT RESOLUTION",
+        }
+    )
+    assert relabelled == 138
+    # nothing that was labelled changes: PASSAGE / Passage / BUDGET BILL stay passage, amendments stay amendment
+    assert (
+        sum(p + f for t, p, f, e in FULL_2026 if e == ["passage"])
+        == 372 + 1 + 430 + 1 + 2 + 138
+    )
+
+
+@pytest.mark.parametrize(
+    "motion,expected",
+    [
+        ("PASSAGE-SENATE AMENDED HB", ["passage"]),
+        ("PASSAGE-SUPPLEMENTAL APPROPRIATION", ["passage"]),
+        ("ADOPTION JOINT RESOLUTION", ["passage"]),
+        ("PREVIOUS QUESTION", []),
+    ],
+)
+def test_scrape_house_vote_labels_the_new_texts(
+    monkeypatch, tmp_path, motion, expected
+):
+    (vote,) = _run_scrape_house_vote(monkeypatch, tmp_path, motion)
+    assert vote.motion_classification == expected
