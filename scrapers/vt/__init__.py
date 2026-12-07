@@ -124,6 +124,21 @@ class Vermont(State):
             # `os-update` fail ("No active sessions on vt"), and no 2027-2028 entry exists yet.
             "active": True,
         },
+        {
+            # OPEN-1370: start Thursday 2027-01-06, "First Day of Session January 6, 2027" in the legislature's own 2027
+            # calendar (read 2026-12-04):
+            # https://legislature.vermont.gov/assets/All-SgtArms-Documents/Legislative-Calendar.pdf
+            # The calendar prints no end date. The end 2028-05-12 is a PLACEHOLDER (the 2025-2026 second year ended
+            # 2026-05-29, the 2023-2024 one 2024-06-17): replace it with the sine die date of the journals once the
+            # session adjourns. Not active until switched on in its own PR (2025-2026 stays the active one until then).
+            "_scraped_name": "2027-2028 Session",
+            "classification": "primary",
+            "identifier": "2027-2028",
+            "name": "2027-2028 Regular Session",
+            "start_date": "2027-01-06",
+            "end_date": "2028-05-12",
+            "active": False,
+        },
     ]
     ignored_scraped_sessions = [
         "2020 Training Session",
