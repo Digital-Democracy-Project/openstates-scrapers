@@ -186,19 +186,44 @@ def paragraph_key(el):
     return el.getroottree().getpath(el)
 
 
+class ClaimedParagraphs(set):
+    """The paragraphs the scanners have already used, remembering the latest one so votes() knows where in the
+    journal each vote it receives was printed."""
+
+    last = None
+
+    def add(self, key):
+        self.last = key
+        super().add(key)
+
+
+def rollcall_key(chamber):
+    """The extras key the broker reads into Motion.rollcall_num (OpenStatesService._get_rollcall_num: any key that
+    ends in "rollcall-num"), named as Alabama, Arizona, Georgia, Iowa, Louisiana and others name it."""
+    return "senate-rollcall-num" if chamber == "upper" else "house-rollcall-num"
+
+
 def votes(root, session, chamber):
     # Shared across all four scanners so a paragraph already claimed by
     # an earlier one is skipped by the rest.
-    claimed_paragraphs = set()
-    for vote in record_votes_with_yeas(root, session, chamber, claimed_paragraphs):
-        yield vote
-    for vote in viva_voce_votes(root, session, chamber, claimed_paragraphs):
-        yield vote
-    for vote in record_votes_with_short_count_notation(
-        root, session, chamber, claimed_paragraphs
+    claimed_paragraphs = ClaimedParagraphs()
+    found = []  # (vote, key of the paragraph it came from)
+    scanners = (
+        record_votes_with_yeas,
+        viva_voce_votes,
+        record_votes_with_short_count_notation,
+        local_calendar_votes,
+    )
+    for scanner in scanners:
+        for vote in scanner(root, session, chamber, claimed_paragraphs):
+            found.append((vote, claimed_paragraphs.last))
+    # The scanners run one kind of vote after another; the journal prints them in the order they were taken,
+    # which is the order the Senate (whose journal prints no Record number) is numbered in. sorted() is stable,
+    # so the two count groups of one local calendar paragraph keep their order.
+    position = {paragraph_key(el): i for i, el in enumerate(root.xpath("//div"))}
+    for vote, key in sorted(
+        found, key=lambda pair: position.get(pair[1], len(position))
     ):
-        yield vote
-    for vote in local_calendar_votes(root, session, chamber, claimed_paragraphs):
         yield vote
 
 
@@ -693,6 +718,10 @@ def record_votes_with_yeas(root, session, chamber, claimed_paragraphs):
         v.set_count("yes", mv.yeas or 0)
         v.set_count("no", mv.nays or 0)
         v.set_count("not voting", mv.present or 0)
+        # OPEN-1371: the House journal's "(Record N)" rises in the order the House took its roll calls
+        # through the whole session; the broker orders same-day votes by it.
+        if mv.record is not None:
+            v.extras[rollcall_key(chamber)] = str(mv.record)
 
         for each in mv.votes["yeas"]:
             each = clean_vote_name(each)
@@ -803,6 +832,8 @@ class TXVoteScraper(Scraper):
     def scrape(self, session=None, chamber=None, url_match=None):
         self._seen_vote_keys = set()
         self._senate_members = []
+        # votes already numbered per (chamber, day); see scrape_journal
+        self._journal_votes_numbered = collections.Counter()
 
         if session == "821":
             self.warning("no journals for session 821")
@@ -960,6 +991,16 @@ class TXVoteScraper(Scraper):
                 self.logger.debug(f"Skipping duplicate vote: {vote.dedupe_key}")
                 continue
             self._seen_vote_keys.add(vote.dedupe_key)
+            # OPEN-1371: the Senate journal prints no Record number, but it prints the day's votes in the
+            # order they were taken (a continuation file, F1, follows the day's F file). Number each of the
+            # day's votes in that order so the broker can tell a bill's last vote of the day. A vote that has
+            # a Record keeps it; a House vote without one (a voice vote) stays unnumbered, never guessed.
+            if chamber == "upper" and rollcall_key(chamber) not in vote.extras:
+                day = (chamber, date)
+                self._journal_votes_numbered[day] += 1
+                vote.extras[rollcall_key(chamber)] = str(
+                    self._journal_votes_numbered[day]
+                )
             yield vote
 
     @staticmethod
