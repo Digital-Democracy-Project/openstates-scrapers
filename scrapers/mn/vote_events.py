@@ -5,6 +5,8 @@ import lxml.html
 
 from openstates.scrape import Scraper, VoteEvent
 
+from classify_motion import classify_motion
+
 
 SESSION_SOURCE_IDS = {
     "2019-2020": "249",
@@ -71,7 +73,7 @@ class MNVoteScraper(Scraper):
             if is_amendment:
                 motion_classification = "amendment"
             else:
-                motion_classification = "passage"
+                motion_classification = classify_motion("mn", motion_text)
 
             date_text = f"{header_table_cells[6].text_content()}"
             date = datetime.datetime.strptime(date_text, "%m/%d/%Y").date()

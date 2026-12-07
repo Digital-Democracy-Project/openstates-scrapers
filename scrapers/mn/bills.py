@@ -9,6 +9,7 @@ from io import BytesIO
 from openstates.scrape import Scraper, Bill, VoteEvent as Vote
 
 from utils import LXMLMixin
+from classify_motion import classify_motion
 
 import fitz
 import requests
@@ -887,7 +888,7 @@ class MNBillScraper(Scraper, LXMLMixin):
                     motion_text=action["action_text"],
                     result="pass" if yeas > nays else "fail",
                     bill=bill,
-                    classification="passage",
+                    classification=classify_motion("mn", action["action_text"]),
                 )
                 vote.add_source(f"{pdf_url}#{page_number}")
                 vote.set_count("yes", yeas)
