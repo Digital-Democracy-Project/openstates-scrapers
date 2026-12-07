@@ -237,7 +237,9 @@ class WVBillScraper(Scraper):
         # summary was always same as title
         # bill['summary'] = values['SUMMARY:']
 
-        # Add primary sponsor.
+        # Add primary sponsor. WV prints a bare surname and members of one chamber sponsor its
+        # bills, so the bill's chamber tells the importer which of two same-surname members
+        # is meant (OPEN-1349); with no chamber "Martin" matched a senator and a delegate.
         primary = strip_sponsors("", values.get("LEAD SPONSOR:", ""))
         if primary:
             bill.add_sponsorship(
@@ -245,12 +247,15 @@ class WVBillScraper(Scraper):
                 classification="primary",
                 entity_type="person",
                 primary=True,
+                chamber=chamber,
             )
 
         # Add cosponsors.
         if values.get("SPONSORS:"):
             sponsors = strip_sponsors("", values["SPONSORS:"])
-            sponsors = re.split(r", (?![A-Z]\.)", sponsors)
+            # A printed initial is part of the name: "Ward, B" (no period) as well as
+            # "X. Hall" style. Splitting it left a stray sponsor "B" (OPEN-1349).
+            sponsors = re.split(r", (?![A-Z]\.|[A-Z]\s*(?:,|$))", sponsors)
             for name in sponsors:
                 name = name.strip(", \n\r")
                 if name:
@@ -263,6 +268,7 @@ class WVBillScraper(Scraper):
                                 classification="cosponsor",
                                 entity_type="person",
                                 primary=False,
+                                chamber=chamber,
                             )
                     else:
                         bill.add_sponsorship(
@@ -270,6 +276,7 @@ class WVBillScraper(Scraper):
                             classification="cosponsor",
                             entity_type="person",
                             primary=False,
+                            chamber=chamber,
                         )
 
         for link in page.xpath("//a[contains(@href, 'votes/house')]"):
