@@ -93,8 +93,21 @@ def clean_journal(root, logger):
             el.text = " " * len(el.text)
 
 
+# The label that opens a voter list, e.g. "Present, not voting \u2014 " or "Absent, Excused \u2014 "
+VOTER_LIST_LABEL_REGEX = re.compile(
+    r"^\s*(?:Yeas|Nays|Present|Absent)\b[^\u2014:;]*[\u2014:]\s*"
+)
+# "Davis, A" : a surname and a lone initial that has lost its period
+DOTLESS_INITIAL_REGEX = re.compile(r",\s*([A-Z])$")
+# The chair marker the journal glues to the presiding member, e.g. "Harris(C)", "Mr. Speaker(C)"
+CHAIR_MARKER_REGEX = re.compile(r"\s*\(C\)$")
+
+
 def names(el):
     text = (el.text or "") + (el.tail or "")
+    # Drop the label first: with fewer than 7 names the comma fallback below would
+    # otherwise read "Present" or "Absent" from "Present, not voting \u2014 ..." as a voter
+    text = VOTER_LIST_LABEL_REGEX.sub("", text)
     split_name_list = text.split(";")
     if len(split_name_list) < 7:
         # probably failed to properly split on semi-colons; try commas.
@@ -126,6 +139,8 @@ def names(el):
                     # name like "Jones, V" has a space in it and would
                     # otherwise get shredded down to just "V".
                     n = n.split(" — ")[-1]
+                # the period after a lone initial is part of the name ("Davis, A.")
+                n = DOTLESS_INITIAL_REGEX.sub(r", \1.", n)
                 names.append(n)
         else:
             names.append(name)
@@ -136,7 +151,8 @@ def names(el):
         # Get rid of trailing '.', if there is one -- don't blindly chop
         # the last character, or a real trailing character (e.g. the "l"
         # in "Virdell") gets truncated.
-        if names[-1].endswith("."):
+        # ... but keep the period of a lone initial ("Morales, C.").
+        if names[-1].endswith(".") and not re.search(r",\s*[A-Z]\.$", names[-1]):
             names[-1] = names[-1][:-1]
 
     return names
@@ -728,7 +744,7 @@ def clean_vote_name(name):
     # Removes extra text like Committee Meeting —  and Excused —
     if " — " in name:
         name = " ".join(name.split(" — ")[1:])
-    return name
+    return CHAIR_MARKER_REGEX.sub("", name)
 
 
 def viva_voce_votes(root, session, chamber, claimed_paragraphs):
