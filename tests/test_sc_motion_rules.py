@@ -92,13 +92,14 @@ def test_s1151_the_senate_second_reading_is_a_passed_44_to_1_vote_that_is_not_pa
         ("to adopt the Resolution", ["passage"]),
         ("Override Veto by the Governor", ["passage"]),
         ("to override the veto", ["passage"]),
-        # ... including the two judgement calls (concurring, adopting a conference report)
-        ("Concur in Senate Amendments", ["passage"]),
-        ("to concur", ["passage"]),
+        # ... including the whole chamber adopting a conference report (Ramon, OPEN-1382: counts)
         ("Adopt Conference Report", ["passage"]),
         ("to adopt the conference report", ["passage"]),
         ("Adopt Free Conference Report", ["passage"]),
         ("to adopt the free conference report", ["passage"]),
+        # OPEN-1382 (Ramon, 2026-12-07): concurring is a vote only on the other chamber's amendments, not passage
+        ("Concur in Senate Amendments", []),
+        ("to concur", []),
         # amendment votes
         ("Adopt Amendment 5 Amendment number 5", []),
         ("Adopt Amendment 12A Amendment number 12A", []),
