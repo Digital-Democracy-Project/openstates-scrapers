@@ -20,6 +20,16 @@ from .actions import Categorizer
 MAX_SKIPPED_BILL_SHARE = 0.10
 
 
+# Senate actions whose link is a Senate roll call, and the motion text each vote is stored under
+# (OPEN-1353; the roll-call PDF has no motion line of its own). "Adoption" is the text the House's
+# resolution votes already carry, so the wv rule for it is shared.
+SENATE_VOTE_ACTIONS = (
+    ("passed senate", "Passage"),
+    ("senate concurred in house amendment", "Concurrence in House amendments"),
+    ("adopted by senate", "Adoption"),
+)
+
+
 def vote_classification(motion):
     """What a roll call decides. Passage from the wv block of config/motion_classification.yaml (OPEN-1063);
     a floor amendment vote (House "HFA ...", Senate "SFA ...") is labelled "amendment" (the YAML only decides
@@ -297,9 +307,19 @@ class WVBillScraper(Scraper):
             date = datetime.datetime.strptime(date, "%m/%d/%y").date()
 
             action = tds[1].text_content().strip()
-            if action.lower().startswith("passed senate"):
+            # OPEN-1353: the Senate's concurrence in House amendments and its adoption of a
+            # resolution link a roll call the same way "Passed Senate" does; only the latter was read.
+            motion = next(
+                (
+                    m
+                    for prefix, m in SENATE_VOTE_ACTIONS
+                    if action.lower().startswith(prefix)
+                ),
+                None,
+            )
+            if motion:
                 for href in tds[1].xpath("a/@href"):
-                    yield from self.scrape_senate_vote(bill, href, date)
+                    yield from self.scrape_senate_vote(bill, href, date, motion)
 
             attrs = dict(
                 chamber=chamber, description=action, date=date.strftime("%Y-%m-%d")
@@ -423,7 +443,7 @@ class WVBillScraper(Scraper):
         else:
             self.warning("Syntax Error/Warning using 'convert_pdf'")
 
-    def scrape_senate_vote(self, bill, url, date):
+    def scrape_senate_vote(self, bill, url, date, motion="Passage"):
         try:
             filename, resp = self.urlretrieve(url)
         except scrapelib.HTTPError:
@@ -433,12 +453,13 @@ class WVBillScraper(Scraper):
         vote = VoteEvent(
             chamber="upper",
             start_date=date.strftime("%Y-%m-%d"),
-            motion_text="Passage",
+            motion_text=motion,
             # setting 'fail' for now.
             result="fail",
-            # OPEN-1063: a Senate roll call is only ever fetched from a "Passed Senate" action's link (scrape(),
-            # above), so it is the bill's passage vote by source; the PDF has no motion line to classify.
-            classification="passage",
+            # OPEN-1063: a Senate roll call comes from the link of a known kind of action (scrape_bill(),
+            # above), and the PDF has no motion line, so the motion text is fixed per kind and classified
+            # by the wv block of motion_classification.yaml ("Passage" -> passage).
+            classification=vote_classification(motion),
             bill=bill,
         )
         vote.add_source(url)
