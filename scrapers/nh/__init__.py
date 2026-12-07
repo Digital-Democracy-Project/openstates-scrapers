@@ -1,7 +1,17 @@
 import datetime
 from openstates.scrape import State
+from utils import scrapable_from
 from .bills import NHBillScraper
 from .events import NHEventScraper
+
+# OPEN-1101: the 2027 session becomes the active (scraped) one on its start date; before it only 2026 is
+# active, so the run never has "no active session" and never scrapes a session that has not begun. Read
+# once per run. The flag only; start_date, end_date and classification below are untouched (they keep
+# deciding "current" in api-v3). The dates are as the scraper had them, not re-confirmed against the
+# legislature (no live read from the Mac, Ramon 2026-11-30). NH bans scraping 6am to 9pm Eastern
+# (NHBillScraper.scrape warns): a run for 2027 must stay inside that window, unchanged here.
+SESSION_2027_START = "2027-01-06"
+SESSION_2027_STARTED = scrapable_from(SESSION_2027_START)
 
 
 class NewHampshire(State):
@@ -136,9 +146,9 @@ class NewHampshire(State):
             "identifier": "2027",
             "classification": "primary",
             "name": "2027 Regular Session",
-            "start_date": "2027-01-06",
+            "start_date": SESSION_2027_START,
             "end_date": "2027-06-30",
-            "active": False,
+            "active": SESSION_2027_STARTED,
         },
     ]
     ignored_scraped_sessions = [
@@ -147,5 +157,8 @@ class NewHampshire(State):
     ]
 
     def get_session_list(self):
-        # no session list on the site, just every year -- hack to force us to add new year
+        # no session list on the site, just every year -- hack to force us to add new year.
+        # OPEN-1101: checked against openstates-core check_session_list: only a session reported here
+        # that is missing from legislative_sessions aborts the run, so the current year (2026 now, 2027
+        # from 2027-01-01, both listed) passes; 2028 aborts on purpose until a row is added.
         return [str(datetime.datetime.now(datetime.timezone.utc).year)]
