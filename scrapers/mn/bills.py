@@ -511,7 +511,7 @@ class MNBillScraper(Scraper, LXMLMixin):
         chamber's actions will be in the second table.
         """
         votes = []
-        bill_actions = []
+        actions_by_chamber = {}
         for chamber in ["house", "senate"]:
             tables = doc.cssselect(f".{chamber} table.actions")
             current_chamber_type = "upper" if chamber == "senate" else "lower"
@@ -519,8 +519,20 @@ class MNBillScraper(Scraper, LXMLMixin):
                 chamber_actions, chamber_votes = self.process_actions_table(
                     bill, tables[0], current_chamber_type
                 )
-                bill_actions = bill_actions + chamber_actions
+                actions_by_chamber[chamber] = chamber_actions
                 votes = votes + chamber_votes
+
+        # OPEN-1367: the two tables are one history, stored oldest first. A Senate-origin bill
+        # the Senate passed before the House did used to store the House passage first, so the
+        # broker never saw "passed one chamber". The sort is stable: each table keeps its own
+        # order within a day, and on a day both chambers acted the origin chamber's table goes
+        # first (SF 908: the Senate passed it 04-30, the House received it that day).
+        origin = "senate" if bill.identifier.upper().startswith("S") else "house"
+        other = "house" if origin == "senate" else "senate"
+        bill_actions = actions_by_chamber.get(origin, []) + actions_by_chamber.get(
+            other, []
+        )
+        bill_actions.sort(key=lambda action: action["action_date"])
 
         # action_tables = doc.xpath('//table[contains(@class,"actions")]')
 
