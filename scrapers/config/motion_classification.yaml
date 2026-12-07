@@ -949,8 +949,8 @@ jurisdictions:
   # OPEN-1150 (South Carolina, gate E). The scraper labelled every vote-history row "passage". The vote table's Motion
   # cell is the only wording seen: the production agent's read of two saved pages (S 1162 House 114-0 "Passage of Bill",
   # S 1151 Senate 44-1 "2nd Reading", 2026-05, note 62eac95). "Passage of Bill" is the vote on the bill; "2nd Reading" is the
-  # debate stage before the third-reading vote and is not passage (Utah precedent). Every other wording is unseen and
-  # stays as the scraper labelled it (default: passage) until a vote-rich sample is read.
+  # debate stage before the third-reading vote and is not passage (Utah precedent). (OPEN-1363 below replaced that
+  # default: passage with the full list read from the first scrape.)
   # OPEN-1363 (South Carolina, gate E, second pass). OPEN-1150 wrote two rules and left `default: passage`, so on the first
   # full scrape (prod read 5eb9262 2026-12-06; Mac replica openstates_rds_repl_20260911, 2,053 vote events, 836 distinct
   # motion texts) 1,759 events still read passage. Only the whole chamber's final vote on a bill or resolution is passage
