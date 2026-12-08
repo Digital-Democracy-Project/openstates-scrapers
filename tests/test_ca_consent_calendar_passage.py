@@ -5,6 +5,7 @@ each vote's motion text, chamber, stored label, yes count and the bill's own act
 names). The rule's independent oracle is the legislature's own action: a floor vote is bill passage when the bill's action
 that day reads "Read third time. [Urgency clause adopted.] Passed. (Ayes N ...)" with N equal to the vote's yes count.
 """
+import datetime
 import json
 import os
 import re
@@ -15,6 +16,7 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scrapers"))
 
 from classify_motion import classify_motion  # noqa: E402
+from ca.bills import same_day_passage_action  # noqa: E402
 
 HERE = os.path.dirname(__file__)
 with open(
@@ -120,6 +122,9 @@ PASS_ACT = (
         "SB 7 Smith Consent Calendar Second Day Appeal the Decision of the Speaker By Lee",
         "Special Consent SB1 Concurrence",
         "Consent Calendar 2nd Motion to Lay on the Table By Lee",
+        "Special Consent SB1 Reconsideration",
+        "Consent Calendar 2nd Motion to Reconsider By Lee",
+        "SB 7 Smith Consent Calendar Second Day Withdrawn",
         "Be ordered to Consent Calendar",
     ],
 )
@@ -143,3 +148,26 @@ def test_the_three_wordings_need_the_passage_action(text):
     assert (
         classify_motion("ca", text, "Read third time and amended.") == []
     )  # an amendment, not passage
+
+
+DAY = datetime.date(2026, 8, 27)
+
+
+@pytest.mark.parametrize("measure_type", ["SCR", "ACR", "AJR", "SJR", "HCR", "ABX"])
+def test_a_resolution_never_gets_a_passage_action(measure_type):
+    """Only bills count: a consent-calendar resolution is never bill passage, even if its action read 'Passed.'"""
+    seen = {("upper", PASS_ACT, DAY)}
+    assert same_day_passage_action(measure_type, seen, "upper", DAY) is None
+    # so the vote's label stays empty
+    assert classify_motion("ca", "Consent Calendar 2nd", None) == []
+
+
+@pytest.mark.parametrize("measure_type", ["AB", "SB"])
+def test_a_bill_gets_its_same_day_same_chamber_passage_action(measure_type):
+    seen = {("upper", PASS_ACT, DAY), ("lower", "Read first time.", DAY)}
+    assert same_day_passage_action(measure_type, seen, "upper", DAY) == PASS_ACT
+    assert same_day_passage_action(measure_type, seen, "lower", DAY) is None
+    assert (
+        same_day_passage_action(measure_type, seen, "upper", datetime.date(2026, 8, 28))
+        is None
+    )
