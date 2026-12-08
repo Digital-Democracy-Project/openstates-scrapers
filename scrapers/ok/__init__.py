@@ -18,8 +18,11 @@ class Oklahoma(State):
     # scrape reads the second year's list.
     # Dates (OPEN-755, read 2026-11-22) are from the House and Senate journals (House:
     # former.okhouse.gov/Publications/HouseJournals.aspx, Senate: oksenate.gov/calendar/journals).
-    # A session starts on its first legislative day (an odd year's January Organizational Day) and
-    # ends on its official close as the journals record it (Ramon, 2026-11-22): the sine die day,
+    # A regular session starts on the first Monday in February (Okla. Const. art. V, sec. 26). In
+    # an odd year the Legislature also sits for a one-day January Organizational Day; the 2023 and
+    # 2025 entries used that day as their start. 2027 deliberately starts on 2027-02-01 instead
+    # (OPEN-1266; Ramon, 2026-12-07). A session ends on its official close as the journals
+    # record it (Ramon, 2026-11-22): the sine die day,
     # including one set by concurrent resolution after the last sitting. A special session that
     # simply expired with its Legislature ends on the day the first chamber formally closed it, or
     # the last day either chamber met if neither did. Each year's dates (OPEN-758, the same
