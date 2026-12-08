@@ -1,9 +1,18 @@
 from openstates.scrape import State
+from utils import scrapable_from
 from .bills import CTBillScraper
 from .events import CTEventScraper
 from .votes import CTVoteScraper
 
 settings = {"SCRAPELIB_RPM": 20}
+
+# OPEN-1435, as West Virginia's OPEN-1428 and Georgia's OPEN-605: the 2027 regular session becomes the
+# active session on its start date and 2026 switches off then. Read once per run. Start: the CGA home
+# page, https://www.cga.ct.gov/, "The 2027 Regular Session convenes January 6th, 2027 and adjourns June
+# 9th, 2027" (read 2026-12-08); also the Wednesday after the first Monday of January (Connecticut
+# Constitution, Article III section 2).
+SESSION_2027_START = "2027-01-06"
+SESSION_2027_STARTED = scrapable_from(SESSION_2027_START)
 
 SKIP_SESSIONS = {"incoming", "pub", "CGAAudio", "rba", "NCSL", "FOI_1", "stainedglass"}
 
@@ -147,7 +156,20 @@ class Connecticut(State):
             "name": "2026 Regular Session",
             "start_date": "2026-02-04",
             "end_date": "2026-05-06",
-            "active": True,
+            "active": not SESSION_2027_STARTED,
+        },
+        {
+            "_scraped_name": "2027",
+            "identifier": "2027",
+            "classification": "primary",
+            "name": "2027 Regular Session",
+            "start_date": SESSION_2027_START,
+            # 2027-06-09 is the constitutional latest adjournment (the first Wednesday after the first
+            # Monday in June in odd years, Article III section 2), and the CGA home page gives the same
+            # date as "adjourns June 9th, 2027". It is a bound, not an observed last day: replace it
+            # with the real close if the legislature adjourns earlier.
+            "end_date": "2027-06-09",
+            "active": SESSION_2027_STARTED,
         },
     ]
     ignored_scraped_sessions = [
