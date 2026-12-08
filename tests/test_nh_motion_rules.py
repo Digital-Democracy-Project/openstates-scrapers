@@ -69,7 +69,8 @@ def test_table_is_the_sample():
     everything = {**PASSAGE_TEXTS, **ITL_TEXTS, **NOT_PASSAGE_TEXTS}
     assert sum(everything.values()) == 112
     assert len(everything) == 21
-    assert sum(PASSAGE_TEXTS.values()) + sum(ITL_TEXTS.values()) == 80  # coverage after: 80 of 112 (before: 112)
+    # coverage after (before: 112 of 112 were "passage"): 58 passage, 22 passage with a YES against, 32 unlabelled
+    assert (sum(PASSAGE_TEXTS.values()), sum(ITL_TEXTS.values()), sum(NOT_PASSAGE_TEXTS.values())) == (58, 22, 32)
 
 
 def test_only_itl_is_a_yes_against():
