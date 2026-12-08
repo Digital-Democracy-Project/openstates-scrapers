@@ -632,7 +632,7 @@ class MNBillScraper(Scraper, LXMLMixin):
                     f"{bill.identifier}: Unexpectedly have multiple page links in a single action"
                 )
             elif len(page_links) > 0:
-                pages.append(page_links[0])
+                pages.append((action_date, page_links[0]))
 
             # Try to extract vote
             # senate vote only, house votes are scraped by the vote_event.py scraper
@@ -847,6 +847,21 @@ class MNBillScraper(Scraper, LXMLMixin):
 
         return bill
 
+    def _counts_only_vote(self, bill, action, chamber, vote_date, yeas, nays):
+        vote = Vote(
+            chamber=chamber,
+            start_date=vote_date,
+            motion_text=action["action_text"],
+            result="pass" if yeas > nays else "fail",
+            bill=bill,
+            classification=classify_motion("mn", action["action_text"]),
+        )
+        for source in bill.sources[:1]:
+            vote.add_source(source["url"])
+        vote.set_count("yes", yeas)
+        vote.set_count("no", nays)
+        return vote
+
     def extract_vote_from_action(self, bill, action, chamber, action_row, pages):
         """
         Gets vote data.  For the Senate, we can only get yes and no
@@ -872,13 +887,21 @@ class MNBillScraper(Scraper, LXMLMixin):
                 # Check for URL
                 vote_date = action["action_date"]
                 if not vote_element.xpath(".//a[@href]/@href"):
-                    # in this case, use the previous vote url
-                    vote_url = pages[-1]
+                    # No link on the vote action itself. Reuse a journal page only when it came from an action
+                    # of the same date; an earlier page belongs to another day's journal (OPEN-1397).
+                    same_day = [url for d, url in pages if d == vote_date]
+                    if not same_day:
+                        self.warning(
+                            f"{bill.identifier}: Senate vote of {vote_date} ({yeas}-{nays}) has no journal link "
+                            f"and no same-day page link in the actions; storing counts only"
+                        )
+                        return self._counts_only_vote(
+                            bill, action, chamber, vote_date, yeas, nays
+                        )
+                    vote_url = same_day[-1]
                     self.warning(
-                        f"No vote url in the page. trying to use the previous vote url: {vote_url}"
+                        f"No vote url in the page. trying to use the same-day page url: {vote_url}"
                     )
-                    if not vote_url:
-                        return None
                 else:
                     vote_url = vote_element.xpath(".//a[@href]/@href")[0]
 
