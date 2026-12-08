@@ -583,7 +583,22 @@ class CABillScraper(Scraper, LXMLMixin):
                         motion = ""
 
                     # OPEN-1162: the "ca" block of config/motion_classification.yaml (floor third reading only)
-                    vtype = classify_motion("ca", motion)
+                    # OPEN-1426: the bill's own "Read third time ... Passed." action of the same day and chamber tells a
+                    # consent-calendar floor passage from a "Special Consent" concurrence (the words are the same)
+                    passed_action = next(
+                        (
+                            act
+                            for (act_actor, act, act_date) in seen_actions
+                            if act_actor == vote_chamber
+                            and act_date == vote.vote_date_time.date()
+                            and re.match(
+                                r"read third time\.( urgency clause adopted\.)? passed\.",
+                                act.strip().lower(),
+                            )
+                        ),
+                        None,
+                    )
+                    vtype = classify_motion("ca", motion, passed_action)
 
                     motion = motion.strip()
                     motion = re.compile(
