@@ -8,17 +8,29 @@ import lxml.html
 import scrapelib
 from openstates.scrape import Scraper, Bill, VoteEvent
 
+from classify_motion import classify_motion
 from .common import SESSION_TERMS, SESSION_SITE_IDS
 from .actions import Categorizer
 
-motion_classifiers = {
-    "(Assembly|Senate)( substitute)? amendment": "amendment",
-    "Report (passage|concurrence)": "passage",
-    "Report (adoption|introduction and adoption) of Senate( Substitute)? Amendment": "amendment",
-    "Report Assembly( Substitute)? Amendment": "amendment",
-    "Read a third time": "passage",
-    "Adopted": "passage",
-}
+# OPEN-1253: a vote's passage / committee-passage label comes from the "wi" block of config/motion_classification.yaml.
+# What the block cannot say is "amendment" (a motion_classification of its own, kept from the old table): the texts below are
+# the amendment votes, matched without regard to case ("Senate Amendment 8 ... rejected" never matched the old, case-sensitive
+# "amendment" regex, so floor amendment tallies were stored with no label).
+AMENDMENT_VOTE = re.compile(
+    r"^(report (adoption|introduction( and adoption)?) of )?(report )?(assembly|senate)( substitute)? amendment\b",
+    re.I,
+)
+
+
+def vote_classification(text):
+    """The motion_classification of a vote from its motion text: the yaml block first, then the amendment test.
+
+    The text is the vote page's motion when the page was read, else the action line the tally came from."""
+    label = classify_motion("wi", text)
+    if label:
+        return label
+    return ["amendment"] if AMENDMENT_VOTE.match((text or "").strip()) else []
+
 
 TIMEZONE = pytz.timezone("US/Central")
 
@@ -378,18 +390,12 @@ class WIBillScraper(Scraper):
         votes = re.findall(r"Ayes,?[\s]?(\d+)[,;.]\s+N(?:oes|ays),?[\s]?(\d+)", text)
         yes, no = int(votes[0][0]), int(votes[0][1])
 
-        vtype = []
-        for regex, type in motion_classifiers.items():
-            if re.match(regex, text):
-                vtype = type
-                break
-
         v = VoteEvent(
             chamber=chamber,
             start_date=TIMEZONE.localize(date),
             motion_text=text,
             result="pass" if yes > no else "fail",
-            classification=vtype,
+            classification=vote_classification(text),
             bill=bill,
         )
         # a bill can have several roll calls on the same day with identical rolls
@@ -409,6 +415,8 @@ class WIBillScraper(Scraper):
                 self.add_house_votes(v, url)
             elif "sv" in url:
                 self.add_senate_votes(v, url)
+            # the vote page's own motion ("PASSAGE", "CONCURRENCE") replaces the action line when the page was read
+            v.motion_classification = vote_classification(v.motion_text)
 
         return v
 

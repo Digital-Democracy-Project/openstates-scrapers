@@ -1244,3 +1244,36 @@ jurisdictions:
     default: null
     yes_is_against:
       - *nh_itl
+
+  # OPEN-1253 (Wisconsin, gate E). Written from every vote event of the v156 probe (2026-12-08: 170 vote events, 100 distinct
+  # motion texts, 34 with named voters: 3 in 2026S1 and 31 in 2025, 21 Senate and 10 Assembly; the other 136 are committee-report
+  # and amendment tallies with no names). A roll call's motion is the vote page's own text ("PASSAGE", "CONCURRENCE") when the
+  # page was read, else the action line the tally came from; add_vote in wi/bills.py classifies whichever it has. The scraper
+  # used to label "passage" every "Report passage ... recommended by Committee on ..." (97 of 170 events were stored passage,
+  # most of them committee reports) and left the Senate's "Passed, Ayes 19, Noes 14" (SB 45) and the failed "Refused
+  # concurrence" (AB 1, Senate, 15-18) with no label. Texts (counts are events in the sample):
+  #   "PASSAGE" 19 / "Read a third time and passed" / "Passed"          the chamber's vote on the bill: passage
+  #   "CONCURRENCE" 10 / "CONCURRENCE AS AMENDED" 1 / "Read a third time and concurred in [as amended]" / "Refused concurrence"
+  #       the vote of the house that did not originate the bill (9 of 10 are Assembly votes on Senate bills, with a third
+  #       reading), so it is that house's own vote on the whole bill: passage (Ramon's 2026-12-08 final-vote rule, as vt and mn).
+  #       FOR RAMON: if a concurrence in the other house's AMENDMENTS ever shows the same wording it needs a rule of its own.
+  #   "Report passage [as amended | without recommendation] recommended by Committee on ..., Ayes n, Noes n" 69, and
+  #   "Report concurrence as amended recommended by Joint Committee on Finance" 1       a committee's report: committee-passage
+  #   "Report adoption of Senate Amendment n recommended by ...", "Report Assembly Amendment 1 adoption ...", "Senate Amendment
+  #   n [to Senate Substitute Amendment 2] rejected | adopted | laid on table, Ayes n, Noes n"   amendment votes: the scraper
+  #       labels them "amendment" after this block returns [] (wi/bills.py)
+  #   "SHALL THE DECISION OF THE CHAIR STAND" 3, "CALL THE QUESTION" 1, "SUSPEND RULES" 1, "Report of Joint Survey Committee on
+  #   Tax Exemptions received" 4        procedure: no label
+  # Unseen wordings (a bare "Third reading", "Ordered to a third reading", "Rules suspended", "Adopted", a veto vote) stay
+  # unlabelled, never passage. A tally's own "result" (yes > no) is not changed here: "Senate Amendment 8 ... rejected, Ayes 18,
+  # Noes 15" is stored as a pass; its Ayes are the votes to reject.
+  wi:
+    committee_passage:
+      - '^report (passage|concurrence)\b'
+    passage:
+      - '^passage$'
+      - '^concurrence( as amended)?$'
+      - '^read a third time and (passed|concurred in)\b'
+      - '^passed,'
+      - '^refused concurrence\b'
+    default: null
