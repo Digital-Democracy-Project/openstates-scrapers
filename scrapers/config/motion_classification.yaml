@@ -1240,7 +1240,11 @@ jurisdictions:
       - &nh_itl '^(itl|inexpedient to legislate)$'     # a YES is against the bill
       - '^concur$'
       - '^adopt cofc report$'
-      - '^(veto override|veto message - roll call required)$'
+      - &nh_veto '^(veto override|veto message - roll call required)$'
     default: null
     yes_is_against:
       - *nh_itl
+    # OPEN-1400: a veto override needs two thirds of those voting (yes / (yes + no)), Ramon 2026-12-08, as ga
+    # and ma. Read only by needs_two_thirds() (vote_result() in nh/bills.py); House 165-140 and 161-142 failed.
+    two_thirds:
+      - *nh_veto
