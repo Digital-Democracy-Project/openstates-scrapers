@@ -1,13 +1,19 @@
 from .bills import IDBillScraper
 from .events import IDEventScraper
-from utils import url_xpath
+from utils import scrapable_from, url_xpath
 from openstates.scrape import State
 
 
 # OPEN-1266: the 2027 session (69th Legislature, 1st Regular Session). Start: legislature.idaho.gov/sessioninfo lists it from
 # 2027-01-11 (Idaho Code 67-404: the Monday closest to January 9). END IS AN ESTIMATE: no official 2027 end date exists (the same
 # page shows a placeholder), the leaders' target is 2027-03-26 (Idaho Capital Sun, news), and 2027-04-02 is the 2026 session's end
-# carried forward (it is also upstream openstates' unsourced value). Read 2026-12-03; replace it when the legislature sets one.
+# carried forward (it is also upstream openstates' unsourced value). Read 2026-12-03; replace it when the legislature sets one
+# (real sine die from the journal, OPEN-1264).
+# OPEN-1431, as West Virginia's OPEN-1428 and Arizona's OPEN-632: 2027 becomes the active session on its start date and 2026
+# switches off then, never earlier (the bill scraper reads legislature.idaho.gov/sessioninfo/2027/legislation/minidata/, which
+# has no pages before the session). Read once per run.
+SESSION_2027_START = "2027-01-11"
+SESSION_2027_STARTED = scrapable_from(SESSION_2027_START)
 
 
 class Idaho(State):
@@ -176,7 +182,7 @@ class Idaho(State):
             "name": "68th Legislature, 2nd Regular Session (2026)",
             "start_date": "2026-01-12",
             "end_date": "2026-04-02",
-            "active": True,
+            "active": not SESSION_2027_STARTED,
         },
         {
             "_scraped_name": "2027 Session",
@@ -185,7 +191,7 @@ class Idaho(State):
             "name": "69th Legislature, 1st Regular Session (2027)",
             "start_date": "2027-01-11",
             "end_date": "2027-04-02",  # ESTIMATE: the 2026 end carried forward; leaders target 2027-03-26
-            "active": False,  # not started: switch on at the start date
+            "active": SESSION_2027_STARTED,
         },
     ]
     ignored_scraped_sessions = [

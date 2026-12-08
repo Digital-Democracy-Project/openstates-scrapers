@@ -2,7 +2,7 @@
 
 Ramon's rule: a Voatz poll expires on the last day of the regular session, so each session carries a real date, or a
 bound/estimate that is labelled as one in its source comment (OR constitutional sine die, NE Day 90, KY constitutional limit,
-AL computed limit (now in test_al_sessions.py), WY tentative Day 38, ID estimate, MO constitutional close). None of these rows may be switched on
+AL computed limit (now in test_al_sessions.py), WY tentative Day 38, ID estimate (ID is read in tests/test_id_sessions.py, OPEN-1431), MO constitutional close). None of these rows may be switched on
 (`active: True`, which makes the scraper scrape it) before its start date, and the ones whose end is a bound are read by
 check-session-dates.py (OPEN-1265) until a real date replaces them. The lists are read from each package's source (importing
 the state packages needs DDP's openstates-core).
@@ -21,7 +21,6 @@ NEW = [
     ("la", "2027", "2027-04-12", "2027-06-10", "primary"),
     ("ne", "110", "2027-01-06", "2027-06-04", "primary"),
     ("wy", "2027", "2027-01-12", "2027-03-10", "primary"),
-    ("id", "2027", "2027-01-11", "2027-04-02", "primary"),
     ("mo", "2027", "2027-01-06", "2027-05-30", "primary"),
     ("ms", "2027", "2027-01-05", "2027-04-04", "primary"),
     ("me", "133R1", "2026-12-02", "2027-06-16", "primary"),
