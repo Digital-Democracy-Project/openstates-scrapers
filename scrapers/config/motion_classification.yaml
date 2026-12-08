@@ -1094,6 +1094,15 @@ jurisdictions:
   # Urgency By Wicks" (Assembly). Committee rows ("Do pass ...", "Placed on suspense file") and the Senate consent-calendar
   # and reconsideration rows are not passage. Unseen wordings stay unlabelled (default null).
   ca:
+    # OPEN-1426 (BROKER-732): the three consent-calendar wordings of a floor vote ("Consent Calendar 2nd", "Special Consent",
+    # "... Consent Calendar Second Day") are the same third-reading vote taken on the consent calendar, but "Special Consent" is
+    # also what the Senate calls its concurrence vote (SB1017 08-27: "Assembly amendments concurred in", not bill passage), so
+    # the words alone cannot say. The scraper (ca/bills.py) passes the bill's own same-day, same-chamber action that reads
+    # "Read third time. [Urgency clause adopted.] Passed." (none when there is none); it is passage only with that action.
+    # On the 236 stored 2025-26 votes this labels 7 of 8 consent-type votes (Ayes equal the action's Ayes in all 7).
+    bill_action:
+      passage:
+        - '^read third time\.( urgency clause adopted\.)? passed\..*: (?!.*\b(amend|appeal|concur|tabl|laid|reconsider|withdr))(consent calendar 2nd( .*)?|special consent( .*)?|(.* )?consent calendar second day)$'   # a suffix naming an amendment, an appeal, a concurrence, a tabling, a reconsideration or a withdrawal is never matched
     not_passage:
       - '\bconcur(s|red|ring|rence)?\b'                      # "Unfinished Business ... Concurrence": the other house's amendments, not the vote on the bill
       - '^do pass\b'                        # committee report: "Do pass", "Do pass as amended", "Do pass, but first be re-referred ..."

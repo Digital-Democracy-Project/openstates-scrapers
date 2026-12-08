@@ -197,6 +197,27 @@ def get_committee_name_regex():
     return _committee_abbr_regex
 
 
+def same_day_passage_action(measure_type, seen_actions, chamber, date):
+    """OPEN-1426: the bill's own same-day, same-chamber "Read third time. [Urgency clause adopted.] Passed." action.
+
+    Only bills (AB/SB) have one: a resolution's vote is never bill passage, whatever its action reads."""
+    if measure_type not in ("AB", "SB"):
+        return None
+    return next(
+        (
+            act
+            for (act_actor, act, act_date) in seen_actions
+            if act_actor == chamber
+            and act_date == date
+            and re.match(
+                r"read third time\.( urgency clause adopted\.)? passed\.",
+                act.strip().lower(),
+            )
+        ),
+        None,
+    )
+
+
 class CABillScraper(Scraper, LXMLMixin):
     categorizer = CACategorizer()
 
@@ -583,7 +604,16 @@ class CABillScraper(Scraper, LXMLMixin):
                         motion = ""
 
                     # OPEN-1162: the "ca" block of config/motion_classification.yaml (floor third reading only)
-                    vtype = classify_motion("ca", motion)
+                    # OPEN-1426: the bill's own "Read third time ... Passed." action of the same day and chamber tells a
+                    # consent-calendar floor passage from a "Special Consent" concurrence (the words are the same).
+                    # Only bills (AB/SB) count: a resolution's vote is never bill passage, whatever its action reads.
+                    passed_action = same_day_passage_action(
+                        bill.measure_type,
+                        seen_actions,
+                        vote_chamber,
+                        vote.vote_date_time.date(),
+                    )
+                    vtype = classify_motion("ca", motion, passed_action)
 
                     motion = motion.strip()
                     motion = re.compile(
