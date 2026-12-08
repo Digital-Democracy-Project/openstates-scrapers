@@ -13,6 +13,22 @@ from openstates.scrape import Scraper, VoteEvent as Vote
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 
+# OPEN-1434: how much roll-call header text is kept in extras (a PDF header is a few lines).
+HEADER_TEXT_LIMIT = 1500
+NECESSARY_FOR_LIMIT = 200
+
+
+def roll_call_header_text(pdf_text, first_voter_start):
+    """The page's text before the first voter line, one space between words, capped.
+
+    This is what the roll call says it is about (CT's header wording); the scraper used to read
+    the page and keep none of it. If there is no voter line the whole page is the header.
+    """
+    head = pdf_text if first_voter_start is None else pdf_text[:first_voter_start]
+    lines = [" ".join(line.split()) for line in head.splitlines()]
+    return "\n".join(line for line in lines if line)[:HEADER_TEXT_LIMIT]
+
+
 class CTVoteScraper(Scraper):
     def scrape(self, chamber=None, session=None):
         chambers = [chamber] if chamber is not None else ["upper", "lower"]
@@ -67,7 +83,8 @@ class CTVoteScraper(Scraper):
         voters_re = re.compile(
             r"^\s*(?P<type>Y|N|X|A)(\s+\d+)?\s+(?P<name>[^\n]+)", re.MULTILINE
         )
-        voters = [t.groupdict() for t in voters_re.finditer(pdf_text)]
+        voter_matches = list(voters_re.finditer(pdf_text))
+        voters = [t.groupdict() for t in voter_matches]
 
         yes_re = re.compile(r"Those voting Yea[\s\.]+(?P<count>\d+)")
         yes_count = int(yes_re.search(pdf_text).groupdict()["count"])
@@ -86,6 +103,7 @@ class CTVoteScraper(Scraper):
 
         date_re = re.compile(r".*Taken\s+on\s+(\d+/\s?\d+)")
         date = date_re.search(pdf_text).group(1)
+        date_match_text = date
         date = date.replace(" ", "")
         date = datetime.datetime.strptime(date + " " + session, "%m/%d %Y").date()
         motion_text = "Senate Roll Call Vote" if "SV" in url else "House Roll Call Vote"
@@ -105,6 +123,16 @@ class CTVoteScraper(Scraper):
             bill_chamber="upper" if bill_id[0] == "S" else "lower",
             legislative_session=session,
         )
+        # OPEN-1434: keep the wording the PDF gave, for motion rules. Extras only: nothing above
+        # (label, motion_text, result, counts, voters, dedupe key) depends on these.
+        vote.extras["ct_roll_call_header"] = roll_call_header_text(
+            pdf_text, voter_matches[0].start() if voter_matches else None
+        )
+        vote.extras["ct_necessary_for"] = " ".join(needs["classification"].split())[
+            :NECESSARY_FOR_LIMIT
+        ]
+        vote.extras["ct_necessary_count"] = need_count
+        vote.extras["ct_taken_on"] = date_match_text
         vote.set_count("yes", yes_count)
         vote.set_count("no", no_count)
         vote.set_count("absent", other_count)
