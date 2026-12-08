@@ -61,7 +61,12 @@ def _regular_sessions():
             isinstance(node, ast.Assign)
             and getattr(node.targets[0], "id", None) == "legislative_sessions"
         ):
-            sessions = ast.literal_eval(node.value)
+            sessions = eval(
+                compile(ast.Expression(node.value), INIT, "eval"),
+                # OPEN-1433: the rows read the start date and the switch from module constants; the
+                # rule is tested in test_hi_sessions.py, here the rows are read as before the start
+                {"SESSION_2027_START": "2027-01-20", "SESSION_2027_STARTED": False},
+            )
             return {
                 s["identifier"]: s
                 for s in sessions
