@@ -117,19 +117,45 @@ class NewYork(State):
     ]
     ignored_scraped_sessions = []
 
+    # OPEN-1416: every answer that is not a 200 used to be dropped, so a refused key (401/403),
+    # throttling (429) or a 5xx read as "no sessions" and the run then died in bills.py on a None
+    # session. The status of each year is kept (never the URL: it carries the key) and, when no
+    # year answers 200, the error names the statuses seen. A year that answers 404, or 200 with an
+    # empty list, is still skipped.
     def get_session_list(self):
         current_year = datetime.now().year
         # Make sure we end on an odd year
         end_year = current_year if current_year % 2 == 1 else current_year + 1
 
         listed_sessions = []
+        statuses = {}
         api_key = os.environ["NEW_YORK_API_KEY"]
         for start_year in range(2007, end_year + 1, 2):
-            response = requests.get(
-                f"https://legislation.nysenate.gov/api/3/bills/{start_year}?limit=1&offset=1&full=True&sort=&key={api_key}"
-            )
+            try:
+                response = requests.get(
+                    f"https://legislation.nysenate.gov/api/3/bills/{start_year}?limit=1&offset=1&full=True&sort=&key={api_key}"
+                )
+            except requests.RequestException as e:
+                # the exception text carries the request URL, and so the key: name the class only
+                statuses[start_year] = type(e).__name__
+                continue
+            statuses[start_year] = response.status_code
             if response.status_code == 200:
-                data = response.json()["result"]["items"]
+                try:
+                    data = response.json()["result"]["items"]
+                    if not isinstance(data, list):
+                        raise TypeError("items is not a list")
+                except (ValueError, KeyError, TypeError):
+                    raise RuntimeError(
+                        f"NY Senate API answered 200 for {start_year} with a body that is not "
+                        "the expected JSON (result.items): the API changed or an error page came back"
+                    ) from None
                 if len(data) >= 1:
                     listed_sessions.append(f"{start_year}")
+        if 200 not in statuses.values():
+            seen = ", ".join(sorted({str(v) for v in statuses.values()}))
+            raise RuntimeError(
+                f"NY Senate API did not answer 200 for any of {len(statuses)} years "
+                f"(answers seen: {seen}): a 401 or 403 means the key was refused"
+            )
         return listed_sessions

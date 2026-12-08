@@ -610,6 +610,9 @@ class NYBillScraper(Scraper):
     # first; it becomes the same window, widened by START_MARGIN (the API's own time zone for the
     # naive from/to times is not verified, and re-reading a bill is harmless).
     def scrape(self, session=None, bill_no=None, window=None, start=None):
+        # OPEN-1416: a None session used to die here with an AttributeError that hid the cause
+        if session is None:
+            raise ValueError("NY bills scrape() was given no session (session is None)")
         self.api_client = OpenLegislationAPIClient(self)
         self.term_start_year = session.split("-")[0]
 
