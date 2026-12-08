@@ -277,3 +277,25 @@ def test_add_vote_falls_back_to_the_action_line_without_a_page(monkeypatch):
         _scraper(monkeypatch, None), "Senate Amendment 1 rejected, Ayes 18, Noes 14", ""
     )
     assert v.motion_classification == ["amendment"]
+
+
+@pytest.mark.parametrize("blank", ["", "   ", None])
+def test_add_vote_keeps_the_action_label_when_the_page_gives_no_motion(
+    monkeypatch, blank
+):
+    v = _vote(
+        _scraper(monkeypatch, blank),
+        "Read a third time and passed, Ayes 22, Noes 11",
+        "https://x/related/votes/senate/sv0003",
+    )
+    assert v.motion_classification == ["passage"]
+
+
+def test_add_vote_page_motion_wins_when_it_disagrees_with_the_action_line(monkeypatch):
+    # an unrecognised page motion is not replaced by the action line's label: the page names the vote that was taken
+    v = _vote(
+        _scraper(monkeypatch, "SOMETHING NEW"),
+        "Read a third time and passed, Ayes 22, Noes 11",
+        "https://x/related/votes/senate/sv0004",
+    )
+    assert v.motion_classification == []

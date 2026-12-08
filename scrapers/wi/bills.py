@@ -415,8 +415,10 @@ class WIBillScraper(Scraper):
                 self.add_house_votes(v, url)
             elif "sv" in url:
                 self.add_senate_votes(v, url)
-            # the vote page's own motion ("PASSAGE", "CONCURRENCE") replaces the action line when the page was read
-            v.motion_classification = vote_classification(v.motion_text)
+            # the vote page's own motion ("PASSAGE", "CONCURRENCE") decides when the page was read and gave one; a page
+            # without a motion (blank) leaves the action line's label
+            if (v.motion_text or "").strip():
+                v.motion_classification = vote_classification(v.motion_text)
 
         return v
 
