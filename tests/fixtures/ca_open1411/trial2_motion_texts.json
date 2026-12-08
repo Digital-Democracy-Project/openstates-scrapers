@@ -1,0 +1,834 @@
+[
+ {
+  "motion_text": "Placed on suspense file",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 35,
+  "no": 0,
+  "events": 35
+ },
+ {
+  "motion_text": "Do pass, but first be re-referred to the Committee on [Appropriations]",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 17,
+  "no": 0,
+  "events": 17
+ },
+ {
+  "motion_text": "Do pass as amended",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 16,
+  "no": 0,
+  "events": 16
+ },
+ {
+  "motion_text": "Do pass as amended, but first amend, and re-refer to the Committee on [Appropriations]",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 15,
+  "no": 0,
+  "events": 15
+ },
+ {
+  "motion_text": "Do pass and be re-referred to the Committee on [Appropriations]",
+  "chamber": "lower",
+  "stored": [],
+  "yes": 13,
+  "no": 1,
+  "events": 14
+ },
+ {
+  "motion_text": "3rd Reading",
+  "chamber": "upper",
+  "stored": [
+   "passage"
+  ],
+  "yes": 10,
+  "no": 0,
+  "events": 10
+ },
+ {
+  "motion_text": "Do pass.",
+  "chamber": "lower",
+  "stored": [],
+  "yes": 8,
+  "no": 0,
+  "events": 8
+ },
+ {
+  "motion_text": "Do pass",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 7,
+  "no": 0,
+  "events": 7
+ },
+ {
+  "motion_text": "Do pass as amended.",
+  "chamber": "lower",
+  "stored": [],
+  "yes": 7,
+  "no": 0,
+  "events": 7
+ },
+ {
+  "motion_text": "Do pass, but first be re-referred to the Committee on [Appropriations] with the recommendation: To Consent Calendar",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 7,
+  "no": 0,
+  "events": 7
+ },
+ {
+  "motion_text": "Do pass as amended and be re-referred to the Committee on [Appropriations]",
+  "chamber": "lower",
+  "stored": [],
+  "yes": 5,
+  "no": 0,
+  "events": 5
+ },
+ {
+  "motion_text": "Do pass and be re-referred to the Committee on [Appropriations] with recommendation: To Consent Calendar",
+  "chamber": "lower",
+  "stored": [],
+  "yes": 4,
+  "no": 0,
+  "events": 4
+ },
+ {
+  "motion_text": "Do pass and be re-referred to the Committee on [Housing and Community Development]",
+  "chamber": "lower",
+  "stored": [],
+  "yes": 2,
+  "no": 0,
+  "events": 2
+ },
+ {
+  "motion_text": "Do pass and be re-referred to the Committee on [Labor and Employment] with recommendation: To Consent Calendar",
+  "chamber": "lower",
+  "stored": [],
+  "yes": 2,
+  "no": 0,
+  "events": 2
+ },
+ {
+  "motion_text": "Do pass, but first be re-referred to the Committee on [Housing]",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 2,
+  "no": 0,
+  "events": 2
+ },
+ {
+  "motion_text": "Do pass, but first be re-referred to the Committee on [Judiciary]",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 2,
+  "no": 0,
+  "events": 2
+ },
+ {
+  "motion_text": "Do pass, but first be re-referred to the Committee on [Military and Veterans Affairs]",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 2,
+  "no": 0,
+  "events": 2
+ },
+ {
+  "motion_text": "Do pass, but first be re-referred to the Committee on [Privacy, Digital Technologies, and Consumer Protection]",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 2,
+  "no": 0,
+  "events": 2
+ },
+ {
+  "motion_text": "Do pass. To Consent Calendar.",
+  "chamber": "lower",
+  "stored": [],
+  "yes": 2,
+  "no": 0,
+  "events": 2
+ },
+ {
+  "motion_text": "Unfinished Business SB1023 Laird et al. Concurrence",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 2,
+  "no": 0,
+  "events": 2
+ },
+ {
+  "motion_text": "3rd Reading (Urgency Clause)",
+  "chamber": "upper",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "3rd Reading SB100 B. & F.R.",
+  "chamber": "upper",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "3rd Reading SB1002 Niello et al.",
+  "chamber": "upper",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "3rd Reading SB1004 Wiener et al.",
+  "chamber": "upper",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "3rd Reading SB1007 Menjivar et al.",
+  "chamber": "upper",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "3rd Reading SB1009 Becker et al.",
+  "chamber": "upper",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "3rd Reading SB101 B. & F.R.",
+  "chamber": "upper",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "3rd Reading SB1012 Smallwood-Cuevas",
+  "chamber": "upper",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "3rd Reading SB1016 Blakespear et al.",
+  "chamber": "upper",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "3rd Reading SB102 B. & F.R.",
+  "chamber": "upper",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "3rd Reading SB1021 Choi et al.",
+  "chamber": "upper",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "3rd Reading SB1023 Laird et al.",
+  "chamber": "upper",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "3rd Reading SB1024 Menjivar et al.",
+  "chamber": "upper",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "3rd Reading SB103 B. & F.R.",
+  "chamber": "upper",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "3rd Reading SB1030 Smallwood-Cuevas",
+  "chamber": "upper",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "3rd Reading SB1037 Weber Pierson",
+  "chamber": "upper",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "3rd Reading SB104 B. & F.R.",
+  "chamber": "upper",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Consent Calendar 2nd",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Consent Calendar 2nd SB1008 Ochoa Bogh Urgency Clause",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Consent Calendar 2nd SB1017 Reyes et al.",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Do pass and be ordered to the Consent Calendar",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Do pass and be re-referred to the Committee on [Economic Development, Growth, and Household Impact]",
+  "chamber": "lower",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Do pass and be re-referred to the Committee on [Health]",
+  "chamber": "lower",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Do pass and be re-referred to the Committee on [Judiciary]",
+  "chamber": "lower",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Do pass and be re-referred to the Committee on [Privacy and Consumer Protection]",
+  "chamber": "lower",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Do pass and be re-referred to the Committee on [Utilities and Energy] with recommendation: To Consent Calendar",
+  "chamber": "lower",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Do pass as amended and be re-referred to the Committee on [Privacy and Consumer Protection]",
+  "chamber": "lower",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Do pass as amended, and be re-referred to the Committee on [Appropriations] with recommendation: To Consent Calendar",
+  "chamber": "lower",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Do pass as amended, but first amend, and re-refer to the Committee on [Environmental Quality]",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Do pass as amended, but first amend, and re-refer to the Committee on [Governmental Organization]",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Do pass, but first be re-referred to the Committee on [Energy, Utilities and Communications]",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Do pass, but first be re-referred to the Committee on [Environmental Quality]",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Do pass, but first be re-referred to the Committee on [Governmental Organization]",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Do pass, but first be re-referred to the Committee on [Labor, Public Employment and Retirement ]",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Do pass, but first be re-referred to the Committee on [Public Safety]",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Do pass, but first be re-referred to the Committee on [Public Safety] with the recommendation: To Consent Calendar",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Do pass, but first be re-referred to the Committee on [Revenue and Taxation]",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 0,
+  "no": 1,
+  "events": 1
+ },
+ {
+  "motion_text": "Reconsideration.",
+  "chamber": "lower",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "SB 1000 Becker Third Reading Urgency By Wicks",
+  "chamber": "lower",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "SB 1004 Wiener Senate Third Reading By Schultz",
+  "chamber": "lower",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "SB 1005 Caballero Third Reading Urgency By Ward",
+  "chamber": "lower",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "SB 1008 Ochoa Bogh Consent Calendar Second Day",
+  "chamber": "lower",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "SB 1009 Becker Senate Third Reading By Harabedian",
+  "chamber": "lower",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "SB 1009 Becker Senate Third Reading By Harabedian Appeal the Decision of the Speaker By BRYAN",
+  "chamber": "lower",
+  "stored": [
+   "passage"
+  ],
+  "yes": 0,
+  "no": 1,
+  "events": 1
+ },
+ {
+  "motion_text": "SB 101 Wiener Senate Third Reading By GABRIEL",
+  "chamber": "lower",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "SB 101 Wiener Senate Third Reading By GABRIEL Amend By SANCHEZ Set #1 Motion to Lay on the Table By AGUIAR-CURRY",
+  "chamber": "lower",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "SB 1012 Smallwood-Cuevas Senate Third Reading By Elhawary",
+  "chamber": "lower",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "SB 1014 Grayson Senate Third Reading By Kalra",
+  "chamber": "lower",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "SB 1017 Reyes Senate Third Reading By Ahrens",
+  "chamber": "lower",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "SB 1023 Laird Senate Third Reading By Mark Gonz\u00e1lez",
+  "chamber": "lower",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "SB 1024 Menjivar Senate Third Reading By Wicks",
+  "chamber": "lower",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "SB 1029 Seyarto Senate Third Reading By Davies",
+  "chamber": "lower",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "SB 103 Wiener Senate Third Reading By GABRIEL",
+  "chamber": "lower",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "SB 1030 Smallwood-Cuevas Senate Third Reading By Sharp-Collins",
+  "chamber": "lower",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "SB 1036 Grayson Senate Third Reading By Blanca Rubio",
+  "chamber": "lower",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "SB 1037 Weber Pierson Senate Third Reading By Schiavo",
+  "chamber": "lower",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "SB 1038 Laird Senate Third Reading By Caloza",
+  "chamber": "lower",
+  "stored": [
+   "passage"
+  ],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Special Consent",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Special Consent SB1017 Reyes et al.",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Special Consent SB1022 Valladares et al.",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Special Consent SB1029 Seyarto et al.",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Unfinished Business SB1000 Becker Urgency Clause Concurrence",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Unfinished Business SB1004 Wiener et al. Concurrence",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Unfinished Business SB1005 Caballero et al. Urgency Clause Concurrence",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Unfinished Business SB1009 Becker et al. Concurrence",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Unfinished Business SB101 Wiener Concurrence",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Unfinished Business SB1012 Smallwood-Cuevas Concurrence",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Unfinished Business SB1014 Grayson Concurrence",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Unfinished Business SB1023 Laird et al. Concurrence Reconsider",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Unfinished Business SB1024 Menjivar et al. Concurrence",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Unfinished Business SB1029 Seyarto et al. Concurrence",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Unfinished Business SB103 Wiener Concurrence",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Unfinished Business SB1030 Smallwood-Cuevas Concurrence",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "Unfinished Business SB1037 Weber Pierson Concurrence",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ },
+ {
+  "motion_text": "[First] hearing set for [03-18-2026]: Failed passage in Committee. Reconsideration granted",
+  "chamber": "upper",
+  "stored": [],
+  "yes": 1,
+  "no": 0,
+  "events": 1
+ }
+]
