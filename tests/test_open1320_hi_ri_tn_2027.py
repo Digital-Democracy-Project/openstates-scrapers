@@ -27,7 +27,15 @@ def _sessions(state):
             isinstance(node, ast.Assign)
             and getattr(node.targets[0], "id", None) == "legislative_sessions"
         ):
-            return ast.literal_eval(node.value), source
+            return (
+                eval(
+                    compile(ast.Expression(node.value), path, "eval"),
+                    # OPEN-1433: hi reads its start date and switch from module constants; the rule is tested
+                    # in test_hi_sessions.py, here the rows are read as before the start
+                    {"SESSION_2027_START": "2027-01-20", "SESSION_2027_STARTED": False},
+                ),
+                source,
+            )
     raise AssertionError(f"{state} has no legislative_sessions")
 
 
@@ -61,7 +69,11 @@ def test_tennessee_114_row_dates_unchanged_and_off():
 def test_tennessee_exactly_one_regular_session_active():
     # OPEN-1394: the index page serves one assembly, so two active regular rows would scrape the wrong one twice
     sessions, _ = _sessions("tn")
-    active = [s["identifier"] for s in sessions if s["classification"] == "primary" and s.get("active")]
+    active = [
+        s["identifier"]
+        for s in sessions
+        if s["classification"] == "primary" and s.get("active")
+    ]
     assert active == ["115"]
     # 114S1 stays on, 114S2 stays off
     by_id = {s["identifier"]: s.get("active") for s in sessions}

@@ -1,10 +1,17 @@
 import lxml.html
-from utils import checked_requests
+from utils import checked_requests, scrapable_from
 from openstates.scrape import State
 from .events import HIEventScraper
 from .bills import HIBillScraper
 
 settings = dict(SCRAPELIB_TIMEOUT=300)
+
+# OPEN-1433, as Arizona's OPEN-632 and West Virginia's OPEN-1428: the 2027 regular session becomes the
+# active session on its start date and 2026 switches off then. Read once per run. Start: the third
+# Wednesday of January (OPEN-1320, Constitution of Hawaii, Article III, Section 10). Not yet confirmed
+# against a capitol.hawaii.gov page: that site answered a Cloudflare challenge on 2026-12-08.
+SESSION_2027_START = "2027-01-20"
+SESSION_2027_STARTED = scrapable_from(SESSION_2027_START)
 
 
 class Hawaii(State):
@@ -459,20 +466,20 @@ class Hawaii(State):
             "name": "2026 Regular Session",
             "start_date": "2026-01-21",
             "end_date": "2026-05-08",
-            "active": True,
+            "active": not SESSION_2027_STARTED,
         },
         {
             # OPEN-1320: start Wednesday 2027-01-20, the third Wednesday of January (Constitution of Hawaii, Article III,
             # Section 10). The end 2027-05-07 is a PLACEHOLDER: upstream openstates-scrapers 9a8867a6c carries it without a
             # source (2026 ended 05-08). Replace it with the sine die date of the journal once
-            # the session adjourns. Not active until switched on in its own PR.
+            # the session adjourns (OPEN-1433: active from its start date, not before).
             "_scraped_name": "2027",
             "classification": "primary",
             "identifier": "2027",
             "name": "2027 Regular Session",
-            "start_date": "2027-01-20",
+            "start_date": SESSION_2027_START,
             "end_date": "2027-05-07",
-            "active": False,
+            "active": SESSION_2027_STARTED,
         },
     ]
     ignored_scraped_sessions = [
