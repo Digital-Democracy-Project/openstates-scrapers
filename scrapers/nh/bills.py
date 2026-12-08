@@ -8,6 +8,7 @@ import requests
 import lxml.html
 
 from openstates.scrape import Scraper, Bill, VoteEvent as Vote
+from classify_motion import classify_motion, yes_is_against
 from .actions import Categorizer
 
 from .legacyBills import NHLegacyBillScraper
@@ -815,9 +816,14 @@ class NHBillScraper(Scraper):
                     start_date=time,
                     motion_text=motion,
                     result="pass" if passed else "fail",
-                    classification="passage",
+                    # OPEN-1399: the nh block of config/motion_classification.yaml decides; an
+                    # amendment, tabling or interim study vote is no longer "passage"
+                    classification=classify_motion("nh", motion),
                     bill=self.bills_by_id[bill_id],
                 )
+                # a YES on "Inexpedient to Legislate" is a vote against the bill (BROKER-564)
+                if yes_is_against("nh", motion):
+                    vote.extras["ddp_yes_is_against"] = True
                 vote.set_count("yes", yeas)
                 vote.set_count("no", nays)
                 vote.add_source(vote_url)
