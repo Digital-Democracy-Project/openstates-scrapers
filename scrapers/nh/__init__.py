@@ -14,6 +14,14 @@ SESSION_2027_START = "2027-01-06"
 SESSION_2027_STARTED = scrapable_from(SESSION_2027_START)
 
 
+# OPEN-1395: gc.nh.gov answered the first 63 requests at the platform's 60 a minute (1.0 s apart), then dropped
+# every later connection without a status (probe v153, OPEN-1030 comment 28971). 30 a minute (2 s apart) is the
+# candidate fix, unproven until a probe: it is half the platform default, not a measured limit. The pace comes
+# from openstates-core's SCRAPELIB_RPM (60); `os-update` applies this dict for the run (the way Wisconsin,
+# South Carolina, Virginia and Vermont set theirs), so it reaches both the bill and the event scraper.
+settings = {"SCRAPELIB_RPM": 30}
+
+
 class NewHampshire(State):
     # OPEN-1306: the legislature's own site is gc.nh.gov; the core metadata still says
     # http://gencourt.state.nh.us, which now 301s there. The page probe only allows this host.
