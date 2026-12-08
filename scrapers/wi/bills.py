@@ -34,6 +34,13 @@ PAUSE_SECONDS = 60
 # spacing between vote pages matters, not the total. Each vote page waits until this many seconds have passed since the previous one
 # began; bill and index pages keep the state's 30 a minute. The 10 is the largest gap seen to work, an ESTIMATE, not the site's number.
 VOTE_PAGE_GAP_SECONDS = 10
+# OPEN-1391: /document/votes/<year>/avNNNN answers a 302 to /<year>/related/votes/assembly/avNNNN, and the client asked for the
+# target in the same second, on the first try and on every retry; that second request is the one refused (429). The vote page
+# is therefore requested at its final address, one request, no redirect hop. Any other URL goes the old way.
+VOTE_PAGE_REDIRECT = re.compile(
+    r"^(https://docs\.legis\.wisconsin\.gov)/document/votes/(\d{4})/((av|sv)\d+)$"
+)
+VOTE_PAGE_CHAMBERS = {"av": "assembly", "sv": "senate"}
 
 
 class WIBillScraper(Scraper):
@@ -58,7 +65,16 @@ class WIBillScraper(Scraper):
             if wait > 0:
                 self._sleep(wait)
         self._last_vote_page = self._clock()
-        return self.get(url)
+        return self.get(self.final_vote_page_url(url))
+
+    @staticmethod
+    def final_vote_page_url(url):
+        """OPEN-1391: /document/votes/2025/av0301 -> /2025/related/votes/assembly/av0301 (sv: senate); other URLs unchanged."""
+        match = VOTE_PAGE_REDIRECT.match(url)
+        if not match:
+            return url
+        host, year, number, kind = match.groups()
+        return f"{host}/{year}/related/votes/{VOTE_PAGE_CHAMBERS[kind]}/{number}"
 
     def scrape_subjects(self, year, site_id):
         subjects = defaultdict(list)
