@@ -6,12 +6,18 @@ Bill text (OPEN-1314): one more directory listing per bill type read (`Legislati
 that type is built), from which each bill's printings become version links (introduced, engrossed, enrolled, amendments) and document
 links; the archive step reads the pages (core, OPEN-1139). Named voters, members and committees are other tickets (OPEN-1140, and the
 vote-record study).
+
+Named voters (OPEN-1420, see legiscan.py): when a LegiScan dataset path is given (the `legiscan_dataset` argument or the
+IL_LEGISCAN_DATASET environment value, with the people repo checkout in `people_dir` / IL_PEOPLE_DIR), the voters' names are attached to the
+counts-only floor events that match one LegiScan roll call. Without a dataset path nothing of this runs and the output is what it was.
 """
 import datetime
+import os
 
 import scrapelib
 from openstates.scrape import Bill, Scraper, VoteEvent
 
+from . import legiscan
 from . import repository as repo
 from .bills import _categorize_action
 
@@ -23,6 +29,7 @@ class IlRepositoryBillScraper(Scraper):
         # otherwise retry a 403, 429 or 503 three more times, 10/20/40 s apart: no retry storm, no work-around)
         self.requests_per_minute = repo.REQUESTS_PER_MINUTE
         self.retry_attempts = 0
+        self.legiscan = None  # the LegiScan layer, set per run by scrape() when a dataset path is given
         self.not_recorded = (
             0  # committee and procedural vote counts that were not recorded this run
         )
@@ -34,7 +41,14 @@ class IlRepositoryBillScraper(Scraper):
     def listing_url(self, ga):
         return f"{self.repository}/Legislation/{ga}/BillStatus/XML/"
 
-    def scrape(self, session=None, chamber=None, start=None):
+    def scrape(
+        self,
+        session=None,
+        chamber=None,
+        start=None,
+        legiscan_dataset=None,
+        people_dir=None,
+    ):
         ga = repo.ga_number(session)
         if ga is None:
             self.warning(
@@ -48,6 +62,9 @@ class IlRepositoryBillScraper(Scraper):
             datetime.datetime.strptime(start, "%Y-%m-%dT%H:%M:%S") if start else None
         )
 
+        self.legiscan = self.open_legiscan(
+            ga, legiscan_dataset or os.environ.get("IL_LEGISCAN_DATASET"), people_dir
+        )
         files = repo.bill_files(self.get(self.listing_url(ga)).text, ga, since)
         self.info(
             "%s: %s bill-status file(s) to read%s",
@@ -86,6 +103,27 @@ class IlRepositoryBillScraper(Scraper):
                 session,
                 self.not_recorded,
             )
+        if self.legiscan is not None:
+            for line in self.legiscan.finish():
+                self.info("%s: %s", session, line)
+
+    def open_legiscan(self, ga, dataset_path, people_dir):
+        """The LegiScan layer for this run, or None when no dataset path is given (the reader then runs counts-only, as before). A path that
+        is given but cannot be read, or without our people files, ends the run: names are never attached half-way."""
+        if not dataset_path:
+            return None
+        people_dir = people_dir or os.environ.get("IL_PEOPLE_DIR")
+        if not people_dir:
+            raise ValueError(
+                "a LegiScan dataset is given but no people repo checkout (people_dir / IL_PEOPLE_DIR): the voters cannot be resolved"
+            )
+        return legiscan.Matcher(
+            legiscan.Dataset(
+                dataset_path, session_folder=f"_{repo.ordinal(ga)}_General_Assembly"
+            ),
+            legiscan.People(people_dir),
+            set(repo.CLASSIFICATION),
+        )
 
     def text_printings(self, ga, prefix, number):
         """The printings of one bill from its type folder's listing, [] when the bill has none or the folder cannot be read. A refusal
@@ -150,6 +188,7 @@ class IlRepositoryBillScraper(Scraper):
                 entity_type="person",
                 primary=(kind == "primary"),
             )
+        votes = []
         for action in parsed["actions"]:
             actor = repo.action_chamber(action["chamber"])
             classifications, related = _categorize_action(action["text"])
@@ -187,5 +226,9 @@ class IlRepositoryBillScraper(Scraper):
                 vote.set_count("no", no)
                 vote.set_count("other", present)
                 vote.add_source(url)
-                yield vote
+                votes.append((vote, actor))
+        if self.legiscan is not None:
+            self.legiscan.attach(parsed["identifier"], votes, self.warning)
+        for vote, _ in votes:
+            yield vote
         yield bill
