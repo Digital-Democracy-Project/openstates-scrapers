@@ -124,7 +124,8 @@ PASS_ACT = (
         "Consent Calendar 2nd Motion to Lay on the Table By Lee",
         "Special Consent SB1 Reconsideration",
         "Consent Calendar 2nd Motion to Reconsider By Lee",
-        "SB 7 Smith Consent Calendar Second Day Withdrawn",
+        "Consent Calendar 2nd Withdrawn By Lee",
+        "Special Consent SB 9 Withdrawn",
         "Be ordered to Consent Calendar",
     ],
 )
@@ -153,7 +154,11 @@ def test_the_three_wordings_need_the_passage_action(text):
 DAY = datetime.date(2026, 8, 27)
 
 
-@pytest.mark.parametrize("measure_type", ["SCR", "ACR", "AJR", "SJR", "HCR", "ABX"])
+@pytest.mark.parametrize(
+    "measure_type", ["SCR", "ACR", "AJR", "SJR", "ACA", "SCA", "HR", "SR"]
+)
+# the scraper fetches only AB, ACA, ACR, AJR, HR, SB, SCA, SCR, SJR, SR and GRP (ca/bills.py bill_types): no extraordinary-session
+# ABX/SBX types exist in its data, and the title branch (bills.py: measure_type in ("AB", "SB")) already draws the same line
 def test_a_resolution_never_gets_a_passage_action(measure_type):
     """Only bills count: a consent-calendar resolution is never bill passage, even if its action read 'Passed.'"""
     seen = {("upper", PASS_ACT, DAY)}
