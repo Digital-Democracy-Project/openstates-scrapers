@@ -17,7 +17,7 @@ from tn.bills import TNBillScraper  # noqa: E402
 # A relative link, as the real index page carries: made absolute against the index URL.
 REGULAR_INDEX = (
     "<html><body><table><tr>"
-    '<td class="webindex"><a href="BillIndex.aspx?startNum=HB0001&amp;endNum=HB0100">'
+    '<td class="webindex"><a href="BillIndex.aspx?startNum=HB0001&amp;endNum=HB0100&amp;ga=115">'
     "HB 1</a></td></tr></table></body></html>"
 )
 SPECIAL_INDEX = "<html><body></body></html>"
