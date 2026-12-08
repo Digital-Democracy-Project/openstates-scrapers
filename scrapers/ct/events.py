@@ -119,5 +119,7 @@ class CTEventScraper(Scraper):
     def get_comm_codes(self):
         url = "ftp://ftp.cga.ct.gov/pub/data/committee.csv"
         page = self.get(url)
-        page = open_csv(page)
+        page = open_csv(
+            page, required=("comm_code", "comm_name"), source="committee.csv"
+        )
         return [(row["comm_code"].strip(), row["comm_name"].strip()) for row in page]

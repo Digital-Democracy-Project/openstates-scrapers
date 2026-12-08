@@ -40,7 +40,11 @@ class CTBillScraper(Scraper):
     def scrape_bill_info(self, session, chambers):
         info_url = "ftp://ftp.cga.ct.gov/pub/data/bill_info.csv"
         data = self.get(info_url)
-        page = open_csv(data)
+        page = open_csv(
+            data,
+            required=("sess_year", "bill_num", "bill_title"),
+            source="bill_info.csv",
+        )
 
         # # For local dev -- bill_info.csv can get to mulitple megabytes and CT's
         # # ftp server is not super fast, so uncomment this to use a local copy.
@@ -138,7 +142,11 @@ class CTBillScraper(Scraper):
     def scrape_bill_history(self):
         history_url = "ftp://ftp.cga.ct.gov/pub/data/bill_history.csv"
         page = self.get(history_url)
-        page = open_csv(page)
+        page = open_csv(
+            page,
+            required=("bill_num", "act_date", "act_desc"),
+            source="bill_history.csv",
+        )
 
         for row in page:
             bill_id = row["bill_num"]
@@ -233,7 +241,7 @@ class CTBillScraper(Scraper):
     def scrape_subjects(self):
         info_url = "ftp://ftp.cga.ct.gov/pub/data/subject.csv"
         data = self.get(info_url)
-        page = open_csv(data)
+        page = open_csv(data, required=("bill_num", "subj_desc"), source="subject.csv")
 
         for row in page:
             self._subjects[row["bill_num"]].append(row["subj_desc"])
@@ -241,7 +249,9 @@ class CTBillScraper(Scraper):
     def scrape_committee_names(self):
         comm_url = "ftp://ftp.cga.ct.gov/pub/data/committee.csv"
         page = self.get(comm_url)
-        page = open_csv(page)
+        page = open_csv(
+            page, required=("comm_code", "comm_name"), source="committee.csv"
+        )
 
         for row in page:
             comm_code = row["comm_code"].strip()
