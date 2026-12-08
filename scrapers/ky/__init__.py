@@ -1,5 +1,5 @@
 import re
-from utils import url_xpath
+from utils import scrapable_from, url_xpath
 from openstates.scrape import State
 from .bills import KYBillScraper
 from .events import KYEventScraper
@@ -9,6 +9,10 @@ from .events import KYEventScraper
 # 2026-12-03). Start: the General Assembly convenes Tuesday 2027-01-05 (secondary sources, consistent with the first Tuesday after the
 # first Monday in January). End: an odd-year session is 30 legislative days ending no later than March 30 (Kentucky Constitution
 # section 36), so 2027-03-30 is the last possible day, not a scheduled one. Replace both with the official calendar when it exists.
+# OPEN-1432, as West Virginia's OPEN-1428: 2027RS becomes the active session on its start date and 2026RS switches off then. Read once
+# per run. The record/27RS bill lists did not exist on 2026-12-08 (404), so nothing can be scraped before the session opens.
+SESSION_2027_START = "2027-01-05"
+SESSION_2027_STARTED = scrapable_from(SESSION_2027_START)
 
 
 class Kentucky(State):
@@ -206,16 +210,16 @@ class Kentucky(State):
             "name": "2026 Regular Session",
             "start_date": "2026-01-06",
             "end_date": "2026-04-15",
-            "active": True,
+            "active": not SESSION_2027_STARTED,
         },
         {
             "_scraped_name": "2027 Regular Session",
             "classification": "primary",
             "identifier": "2027RS",
             "name": "2027 Regular Session",
-            "start_date": "2027-01-05",
-            "end_date": "2027-03-30",  # constitutional last day (odd year), not a scheduled one
-            "active": False,  # not started: switch on at the start date
+            "start_date": SESSION_2027_START,
+            "end_date": "2027-03-30",  # PLACEHOLDER: constitutional last day (odd year), not a scheduled one
+            "active": SESSION_2027_STARTED,
         },
     ]
     ignored_scraped_sessions = [
