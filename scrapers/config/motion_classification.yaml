@@ -475,6 +475,15 @@ jurisdictions:
       # report stays passage ("^adopt conference committee report").
       - '^accede\b.*\bconference committee\b'
       - '^(house|senate) acceded\b'
+      # OPEN-1385 (Ramon, 2026-12-08, on HB 19, SB 342 and SB 764: "No, none of them"): three failed Senate side
+      # votes are not votes on passing the bill (the bill's own passage votes are separate rows):
+      # the Senate refusing to recede from its substitute (HB 19, 18-22, a step toward conference), the Senate
+      # rejecting the Governor's recommendation (SB 342, 10-29), and a motion to pass in enrolled form rejected
+      # (SB 764, 9-28). Exactly these three Senate wordings, nothing wider: other chambers, "agreed" outcomes and
+      # the Governor "agreed to / adopted" wordings keep their own rules (any new wording is a new decision).
+      - '^recede from senate substitute defeated by senate\b'
+      - '^senate rejected governor''s recommendation\b'
+      - '^motion to pass in enrolled form rejected\b'
     committee_passage:
       - "^subcommittee recommends reporting"     # reported out of subcommittee
       - "^reported from"                         # reported out of full committee (motion_text fallback)
