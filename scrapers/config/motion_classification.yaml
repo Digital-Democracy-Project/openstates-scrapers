@@ -333,7 +333,15 @@ jurisdictions:
   # Everything else stays as it was (passage), because no other wording was in the samples: "Read 3rd time & passed ...",
   # a veto override ("Governor overridden", "Veto of the Governor sustained") and a concurrence in a proposal of amendment
   # are not yet seen as roll calls with their text; each is listed in the PR as "needs more samples".
+  # OPEN-1393: a chamber's adoption of a conference committee report is a full-chamber up-or-down vote on the
+  # bill (Ramon 12-08; H 91, House Roll Call #26, 2025-05-29, "Shall the House adopt the report of the Committee of
+  # Conference on its part?"), so it is passage, a failed adoption too. Its roll-call text is the same "Which was
+  # agreed to / disagreed to on a Roll Call" as a committee-relief or an amendment vote, so only the action just
+  # before the roll call in the bill's action list ("Committee of Conference report adopted (House bill)") tells.
   vt:
+    bill_action:
+      passage:
+        - '^committee of conference report (adopted|not adopted)\b[^:]*: which was (dis)?agreed to on a roll call'
     not_passage:
       - "^which was (dis)?agreed to on a roll call"
       - "^proposal of amendment\\b"

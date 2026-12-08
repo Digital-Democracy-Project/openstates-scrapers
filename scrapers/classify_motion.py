@@ -70,7 +70,8 @@ def classify_motion(
         motion_text:  The raw motion text from the legislature source.
         bill_action:  Optional secondary field used by Virginia to distinguish
                       committee-passage from floor-passage via the
-                      LegislationActionDescription field.
+                      LegislationActionDescription field. Vermont (OPEN-1393) passes
+                      the action just before the roll call, for a conference report.
 
     Returns:
         A list such as ["passage"], ["committee-passage"], or [].
@@ -89,6 +90,10 @@ def classify_motion(
         a = bill_action.strip().lower()
         if any(re.search(p, a) for p in ba_cfg.get("committee_passage", [])):
             return ["committee-passage"]
+        # OPEN-1393: patterns on "<bill action>: <motion>" for a motion whose own text cannot say what it
+        # decides; checked before not_passage, so one can win back a text that not_passage would drop
+        if any(re.search(p, f"{a}: {t}") for p in ba_cfg.get("passage", [])):
+            return ["passage"]
 
     if any(re.search(p, t) for p in cfg.get("not_passage", [])):
         return []
