@@ -1,6 +1,14 @@
 from openstates.scrape import State
+from utils import scrapable_from
 from .bills import WVBillScraper
 from .events import WVEventScraper
+
+# OPEN-1428, as Arizona's OPEN-632 and Georgia's OPEN-605: the 2027 regular session (1st session of the
+# 88th Legislature) becomes the active session on its start date and 2026 switches off then. Read once
+# per run. Start: home.wvlegislature.gov, "The 1st Session of the 88th Legislature will begin January
+# 13th, 2027 at noon" (read 2026-12-08).
+SESSION_2027_START = "2027-01-13"
+SESSION_2027_STARTED = scrapable_from(SESSION_2027_START)
 
 
 class WestVirginia(State):
@@ -285,13 +293,27 @@ class WestVirginia(State):
             # legislature's blog post of 2026-03-14 "Senate updates on final day of 2026 legislative session",
             # blog.wvlegislature.gov (Saturday, day 60); LegiScan lists the session "Adjourned Sine Die".
             "end_date": "2026-03-14",
-            "active": True,
+            "active": not SESSION_2027_STARTED,
             "extras": {"senate_president": "SMITH"},
+        },
+        {
+            "_scraped_name": "2027",
+            "classification": "primary",
+            "identifier": "2027",
+            "name": "2027 Regular Session",
+            "start_date": SESSION_2027_START,
+            # PLACEHOLDER end date (OPEN-1428): day 60 counting 2027-01-13 as day 1, the 60-calendar-day
+            # limit on a regular session (the same count gives 2026-03-14 for 2026, which the legislature's
+            # own pages confirmed, OPEN-996). Replace with the official close or the last day anyone met.
+            "end_date": "2027-03-13",
+            "active": SESSION_2027_STARTED,
+            # No senate_president extra: the 88th Legislature's Senate elects its president on 2027-01-13, and
+            # a guessed name would label every "MR PRESIDENT" vote with the wrong person. Without it the
+            # scraper keeps the literal "MR PRESIDENT" (bills.py _senate_president). Add it once known.
         },
     ]
     ignored_scraped_sessions = [
         "2029",
-        "2027",
         *(str(each) for each in range(1930, 2011)),
     ]
 
