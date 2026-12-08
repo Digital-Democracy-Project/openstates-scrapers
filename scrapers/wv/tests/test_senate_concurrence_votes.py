@@ -25,7 +25,7 @@ VOTE_TEXT = {
 }
 
 
-def _votes(page, bill_id):
+def _votes(page, bill_id, vote_text=VOTE_TEXT):
     scraper = WVBillScraper(
         {"name": "West Virginia"}, tempfile.mkdtemp(), strict_validation=False
     )
@@ -38,7 +38,7 @@ def _votes(page, bill_id):
 
     def urlretrieve(url, **kw):
         fetched.append(url)
-        if "votes/senate" not in url or url.rsplit("/", 1)[1] not in VOTE_TEXT:
+        if "votes/senate" not in url or url.rsplit("/", 1)[1] not in vote_text:
             raise scrapelib.HTTPError(
                 SimpleNamespace(status_code=404, url=url, text="")
             )
@@ -47,7 +47,7 @@ def _votes(page, bill_id):
     scraper.urlretrieve = urlretrieve
     real_convert = wv_bills.convert_pdf
     wv_bills.convert_pdf = lambda filename, kind: (
-        DATA / VOTE_TEXT[fetched[-1].rsplit("/", 1)[1]]
+        DATA / vote_text[fetched[-1].rsplit("/", 1)[1]]
     ).read_bytes()
     try:
         out = list(

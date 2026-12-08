@@ -27,6 +27,12 @@ SENATE_VOTE_ACTIONS = (
     ("passed senate", "Passage"),
     ("senate concurred in house amendment", "Concurrence in House amendments"),
     ("adopted by senate", "Adoption"),
+    # OPEN-1398: the Senate's later passage roll calls, read from the PDFs' own closing line
+    # ("Recede and Pass", "Concur as Amended & Pass"; HB 4995's "Reconsideration"):
+    ("senate receded and passed", "Recede and pass"),
+    ("senate amended house amendment and passed", "Concur as amended and pass"),
+    ("senate reconsidered and passed", "Reconsider and pass"),
+    ("senate reconsidered action and passed", "Reconsider and pass"),
 )
 
 

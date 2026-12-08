@@ -283,14 +283,20 @@ jurisdictions:
       # 70 on the Mac replica, all "Concur and Pass" on the PDF) and "Adoption" ("Adopted by Senate", 4; the rule above). FOR RAMON, a judgement call:
       # the Senate's concurrence is passage, as the House's is (Utah precedent: the final up-or-down vote counts).
       - '^concurrence in house amendments$'      # Senate concurrence, a vote that passes the bill
+      # OPEN-1398 (2026-12-08): the Senate's later passage roll calls, 16 actions on 13 bills (Mac replica, WV 2026) that had no vote event.
+      # Each PDF ends in the Senate's own words: "Recede and Pass" (5), "Concur as Amended & Pass" (8), a reconsidered passage vote (3). FOR RAMON, a judgement
+      # call as for the concurrence above: each is the Senate's up-or-down vote on the bill, so it is passage (the later vote replaces the earlier one).
+      - '^recede and pass$'
+      - '^concur as amended and pass$'
+      - '^reconsider and pass$'
     # Left unlabelled on purpose (never passage): EFFECT ... (effective date), PREVIOUS QUESTION, SUSPEND [CONSTITUTIONAL] RULE,
     # DISPENSE 2ND REFERENCE, POSTPONE ACTION, TABLE ..., SECONDS, "BILL" and "CONSIDERATION" (one failed vote each on HB 5537, 3/14, whose actions show
     # "Motion to consider rejected (Roll No. 694)" and rejected tabling/limit-debate motions; not passage either way), debate-limit motions, "REFUSE TO CONCUR IN SENATE AMENDMENT" (2: the House refuses, the bill is not decided),
     # and the bare amendment names ("H GO AM #1", "MCGHEEHAN 2-9 #1 REVISED", "PUSHKIN 3-3": amendment votes without "HFA", left
     # unlabelled rather than guessed). Senate: every Senate vote is the fixed text "Passage" (431 events = the 431 "Passed Senate
     # (Roll No. N)" actions), so no Senate rule was missing then; the Senate concurrences/adoptions that had no vote event at all were
-    # a scraper gap (OPEN-1353, above). Still not read: "Senate amended House amendment and passed bill" (8), "Senate receded and passed" (5),
-    # "Senate reconsidered ..." (3), "Adopted by Senate with amended title" is read as Adoption (1).
+    # a scraper gap (OPEN-1353, above). The "amended House amendment" (8), "receded" (5) and "reconsidered" (3) passages are read since OPEN-1398
+    # (rules above); "Adopted by Senate with amended title" is read as Adoption (1).
     default: null
 
   # OPEN-1002 (Kansas, gate E). A Kansas roll call's own page carries only the bill's short title, so the vote is
