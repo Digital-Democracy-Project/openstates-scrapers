@@ -1,9 +1,13 @@
 # encoding=utf-8
+import logging
 import os
 from utils import checked_requests
 from openstates.scrape import State
 from . import repository
 from .repository_bills import IlRepositoryBillScraper
+
+
+logger = logging.getLogger("openstates")
 
 
 class Illinois(State):
@@ -200,7 +204,11 @@ class Illinois(State):
         # Assembly" label, which the sessions check reports as a new session.
         # OPEN-1160: ...but only once the folder holds bill-status files. The legislature creates the next General Assembly's folder
         # before any bill is filed (the empty 105th, convening 2027), and an empty folder is not a session yet. Only undeclared folders
-        # are looked into (one listing each); a 404 there is an empty folder, any other failure stops the run.
+        # are looked into (one listing each).
+        # OPEN-1396: on 2026-12-08 the repository answered 500 (not 404) for the unpopulated 105th folder and that ended every Illinois
+        # run. For an undeclared folder a 404 or a 5xx means "no bill-status files yet": skip it with a warning. A refusal or throttle
+        # (401, 403, 429, any other 4xx; OPEN-1138) and a connection error still stop the run. The cost: a transient 5xx on a real new
+        # General Assembly hides that session for one run (the warning says so); the next run lists it again.
         useragent = os.getenv("USER_AGENT", "openstates")
         headers = {"User-Agent": useragent}
         response = checked_requests.get(
@@ -221,8 +229,13 @@ class Illinois(State):
                 f"{repository.REPOSITORY}/Legislation/{n}/BillStatus/XML/",
                 headers=headers,
             )
-            if folder.status_code != 404:
-                folder.raise_for_status()
-                if repository.bill_files(folder.text, n):
-                    labels.append(f"{repository.ordinal(n)} General Assembly")
+            if folder.status_code == 404 or folder.status_code >= 500:
+                logger.warning(
+                    f"IL: {repository.ordinal(n)} General Assembly folder is undeclared and its BillStatus/XML listing answered "
+                    f"{folder.status_code}: treated as no bill-status files yet, skipped"
+                )
+                continue
+            folder.raise_for_status()
+            if repository.bill_files(folder.text, n):
+                labels.append(f"{repository.ordinal(n)} General Assembly")
         return labels

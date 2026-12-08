@@ -682,10 +682,58 @@ def test_an_empty_undeclared_folder_is_not_a_session_yet(monkeypatch, empty):
     assert seen[1:] == ["https://ftp.ilga.gov/Legislation/105/BillStatus/XML/"]
 
 
-def test_a_failure_reading_an_undeclared_folder_stops_the_run(monkeypatch):
-    top = listing(row("104", folder=True), row("105", folder=True))
-    with pytest.raises(RuntimeError):
-        session_labels(monkeypatch, top, {105: FakeResponse("", 503)})
+PROBE_TOP = listing(
+    row("102", folder=True), row("104", folder=True), row("105", folder=True)
+)
+DECLARED_LABELS = [
+    "102nd General Assembly (2021-2022)",
+    "104th General Assembly (2025-2026)",
+]
+
+
+@pytest.mark.parametrize("status", [404, 500, 502, 503, 504])
+def test_an_undeclared_folder_answering_404_or_5xx_is_skipped_with_a_warning(
+    monkeypatch, caplog, status
+):
+    """OPEN-1396: the probe's real shape (a Legislation/ listing naming 105 and a 500 for Legislation/105/BillStatus/XML/)
+    must give the declared sessions, not raise."""
+    with caplog.at_level("WARNING", logger="openstates"):
+        labels, seen = session_labels(
+            monkeypatch, PROBE_TOP, {105: FakeResponse("", status)}
+        )
+    assert labels == DECLARED_LABELS
+    assert seen[1:] == ["https://ftp.ilga.gov/Legislation/105/BillStatus/XML/"]
+    assert any(
+        "105th" in r.getMessage() and str(status) in r.getMessage()
+        for r in caplog.records
+    )
+
+
+@pytest.mark.parametrize("status", [401, 403, 429, 400, 410])
+def test_a_refusal_or_throttle_on_an_undeclared_folder_still_stops_the_run(
+    monkeypatch, status
+):
+    with pytest.raises(RuntimeError, match=str(status)):
+        session_labels(monkeypatch, PROBE_TOP, {105: FakeResponse("", status)})
+
+
+def test_a_connection_error_on_an_undeclared_folder_still_stops_the_run(monkeypatch):
+    import il
+
+    def fake_get(url, **kwargs):
+        if url.endswith("/Legislation/"):
+            return FakeResponse(PROBE_TOP)
+        raise ConnectionError("reset")
+
+    monkeypatch.setattr(il.checked_requests, "get", fake_get)
+    with pytest.raises(ConnectionError):
+        il.Illinois.get_session_list(il.Illinois.__new__(il.Illinois))
+
+
+def test_declared_folders_are_never_asked_so_a_5xx_there_cannot_matter(monkeypatch):
+    labels, seen = session_labels(monkeypatch, listing(row("104", folder=True)), {})
+    assert labels == ["104th General Assembly (2025-2026)"]
+    assert seen == ["https://ftp.ilga.gov/Legislation/"]
 
 
 def test_the_saved_real_listing_counts_as_a_folder_with_files(monkeypatch):
