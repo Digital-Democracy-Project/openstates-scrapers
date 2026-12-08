@@ -1287,3 +1287,28 @@ jurisdictions:
       - '^passed,'
       - '^refused concurrence\b'
     default: null
+
+  # OPEN-1087 (Indiana, gate E). The scraper labelled every roll call "passage". The motion text is the bill line of the
+  # roll-call PDF ("HB 1002 - Shonkwiler - 2nd Reading"), cut by _process_votes() in in/bills.py. Rules written from every
+  # roll call of the v111 probe sample (dev-probe-in-20261201-v111: 77 vote events on 30 bills, 45 distinct texts, 2026
+  # session, read from the saved vote_event_*.json, 2026-12-08); the scraper stored "passage" on all 77.
+  # What each text is, from the bill actions and the PDF header of the roll calls that were saved (HB 1001 and HB 1002
+  # actions, 15 PDFs; the rest by shape): "<bill> - <member> - 2nd Reading" is an AMENDMENT vote (19 of 19 matched to a bill
+  # action read "Amendment #n (member) failed; Roll Call n", the PDF header "Amendment Failed"; Indiana has no recorded vote
+  # on the bill itself at second reading). "<bill> - <member> - 3rd Reading" is the chamber's vote on the bill (action
+  # "Third reading: passed; Roll Call n", header "Bill Passed"), a failed one included (HB 1032 in the Senate, 19-31): a lost
+  # passage vote (pa, al, nc, or). Not passage: second reading, "Committee Report - <member>" and "Postpone Indefinitely -
+  # <member>". The bare "<bill>" and "<bill> - <member>" forms carry no reading in the text; the matched ones are "House
+  # concurred with Senate amendments" (2 of 2) and "Appeal the ruling of the chair" (1), the rest sit between second-reading
+  # amendment votes or after the other chamber's third reading. No bare text is passage, and an unmatched one stays
+  # unlabelled (default null). Concurrence is not passage (Ramon 2026-12-01 for ca, 2026-12-07 for nj; ks, co and oh count
+  # it): FOR RAMON, whether Indiana follows ca and nj (this block does).
+  # Patterns are by shape, never a bill number or a member's name. An unseen text stays unclassified, never passage.
+  in:
+    not_passage:
+      - '^[a-z]+ \d+ - .+ - 2nd reading$'      # an amendment vote on second reading
+      - '^committee report\b'
+      - '^postpone indefinitely\b'
+    passage:
+      - '^[a-z]+ \d+ - .+ - 3rd reading$'      # the chamber's vote on the bill; a failed one is a lost passage vote
+    default: null                                # bare "<bill>" / "<bill> - <member>" (concurrence, appeals, committee-stage votes)

@@ -9,6 +9,7 @@ import pytz
 
 from openstates.scrape import Scraper, Bill, VoteEvent
 from openstates.utils import convert_pdf
+from classify_motion import classify_motion
 
 from .apiclient import ApiClient
 from .actions import Categorizer
@@ -190,7 +191,7 @@ class INBillScraper(Scraper):
                 start_date=vote_date,
                 motion_text=motion,
                 result="pass" if passed else "fail",
-                classification="passage",
+                classification=classify_motion("in", motion),
             )
 
             # Historically we've counted yeas/nays/excused/NV from parsing the PDF
