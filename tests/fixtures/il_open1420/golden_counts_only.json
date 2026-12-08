@@ -1,0 +1,1698 @@
+[
+ {
+  "abstracts": [
+   {
+    "abstract": "Creates the Prevention of Use of Hemp Cannabinoid Products Intended for Human Consumption by Ingestion or Inhalation by Persons Under 21 Years of Age Act. Permits the sale and possession of hemp cannabinoids by persons 21 years of age or over. Provides that no person shall offer or sell hemp cannabinoid products to consumers in the State unless the person applies for and holds a hemp retailer license issued by the Department of Financial and Professional Regulation. Provides that no person shall sell ready-to-eat hemp products to end consumers without holding a hemp food establishment license issued by the Department of Public Health. Provides that a hemp food establishment that sells ready-to-eat cannabinoid products shall be exclusively licensed and located in the State. Provides that hemp food establishments and hemp retailers shall require proof of age from a purchaser of any cannabinoid products before selling the product to that person. Provides that the Department of Financial and Professional Regulation shall administer and enforce the provisions of the Act relating to licensing and oversight of hemp distributors and hemp retailers unless otherwise provided in the Act. Establishes standards for the issuance of licenses under the Act. Provides for criminal and civil penalties for violation of the Act.",
+    "note": "synopsis"
+   }
+  ],
+  "actions": [
+   {
+    "classification": [
+     "filing"
+    ],
+    "date": "2024-12-02",
+    "description": "Prefiled with Clerk by Rep. La Shawn K. Ford",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "reading-1"
+    ],
+    "date": "2025-01-09",
+    "description": "First Reading",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-01-09",
+    "description": "Referred to Rules Committee",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-02-25",
+    "description": "Added Co-Sponsor Rep. Rita Mayfield",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   }
+  ],
+  "citations": [],
+  "classification": [
+   "bill"
+  ],
+  "documents": [],
+  "extras": {},
+  "from_organization": "~{\"classification\": \"lower\"}",
+  "identifier": "HB 1",
+  "legislative_session": "104th",
+  "other_identifiers": [],
+  "other_titles": [],
+  "related_bills": [],
+  "sources": [
+   {
+    "note": "",
+    "url": "https://ftp.ilga.gov/Legislation/104/BillStatus/XML/10400HB0001.xml"
+   }
+  ],
+  "sponsorships": [
+   {
+    "classification": "primary",
+    "entity_type": "person",
+    "name": "La Shawn K. Ford",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"La Shawn K. Ford\"}",
+    "primary": true
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Rita Mayfield",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Rita Mayfield\"}",
+    "primary": false
+   }
+  ],
+  "subject": [],
+  "title": "HEMP CANNABINOIDS-MINORS",
+  "versions": [
+   {
+    "classification": "",
+    "date": "",
+    "links": [
+     {
+      "media_type": "text/html",
+      "url": "https://ftp.ilga.gov/Legislation/104/HB/10400HB0001.htm"
+     }
+    ],
+    "note": "Introduced"
+   }
+  ]
+ },
+ {
+  "bill": "uuid-0",
+  "bill_action": null,
+  "bill_identifier": "SB 2111",
+  "counts": [
+   {
+    "option": "yes",
+    "value": 48
+   },
+   {
+    "option": "no",
+    "value": 4
+   },
+   {
+    "option": "other",
+    "value": 0
+   }
+  ],
+  "extras": {},
+  "identifier": "",
+  "legislative_session": "104th",
+  "motion_classification": [
+   "passage"
+  ],
+  "motion_text": "Third Reading - Passed; 048-004-000",
+  "organization": "~{\"classification\": \"upper\"}",
+  "result": "pass",
+  "sources": [
+   {
+    "note": "",
+    "url": "https://ftp.ilga.gov/Legislation/104/BillStatus/XML/10400SB2111.xml"
+   }
+  ],
+  "start_date": "2025-04-10",
+  "votes": []
+ },
+ {
+  "bill": "uuid-0",
+  "bill_action": null,
+  "bill_identifier": "SB 2111",
+  "counts": [
+   {
+    "option": "yes",
+    "value": 72
+   },
+   {
+    "option": "no",
+    "value": 32
+   },
+   {
+    "option": "other",
+    "value": 0
+   }
+  ],
+  "extras": {},
+  "identifier": "",
+  "legislative_session": "104th",
+  "motion_classification": [
+   "passage"
+  ],
+  "motion_text": "Third Reading - Short Debate - Passed 072-032-000",
+  "organization": "~{\"classification\": \"lower\"}",
+  "result": "pass",
+  "sources": [
+   {
+    "note": "",
+    "url": "https://ftp.ilga.gov/Legislation/104/BillStatus/XML/10400SB2111.xml"
+   }
+  ],
+  "start_date": "2025-10-31",
+  "votes": []
+ },
+ {
+  "bill": "uuid-0",
+  "bill_action": null,
+  "bill_identifier": "SB 2111",
+  "counts": [
+   {
+    "option": "yes",
+    "value": 36
+   },
+   {
+    "option": "no",
+    "value": 21
+   },
+   {
+    "option": "other",
+    "value": 0
+   }
+  ],
+  "extras": {},
+  "identifier": "",
+  "legislative_session": "104th",
+  "motion_classification": [],
+  "motion_text": "House Floor Amendment No. 3 Senate Concurs 036-021-000",
+  "organization": "~{\"classification\": \"upper\"}",
+  "result": "pass",
+  "sources": [
+   {
+    "note": "",
+    "url": "https://ftp.ilga.gov/Legislation/104/BillStatus/XML/10400SB2111.xml"
+   }
+  ],
+  "start_date": "2025-10-31",
+  "votes": []
+ },
+ {
+  "bill": "uuid-0",
+  "bill_action": null,
+  "bill_identifier": "SB 2111",
+  "counts": [
+   {
+    "option": "yes",
+    "value": 36
+   },
+   {
+    "option": "no",
+    "value": 21
+   },
+   {
+    "option": "other",
+    "value": 0
+   }
+  ],
+  "extras": {},
+  "identifier": "",
+  "legislative_session": "104th",
+  "motion_classification": [],
+  "motion_text": "House Floor Amendment No. 4 Senate Concurs 036-021-000",
+  "organization": "~{\"classification\": \"upper\"}",
+  "result": "pass",
+  "sources": [
+   {
+    "note": "",
+    "url": "https://ftp.ilga.gov/Legislation/104/BillStatus/XML/10400SB2111.xml"
+   }
+  ],
+  "start_date": "2025-10-31",
+  "votes": []
+ },
+ {
+  "abstracts": [
+   {
+    "abstract": "Amends the Illinois Vehicle Code. Provides that a person operating a bicycle on the roadways of this State shall not be prohibited from side-by-side riding, riding contraflow on one-way streets, and rolling through stop signs at clear intersections.",
+    "note": "synopsis"
+   }
+  ],
+  "actions": [
+   {
+    "classification": [
+     "filing"
+    ],
+    "date": "2025-02-07",
+    "description": "Filed with Secretary by Sen. Mike Simmons",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "reading-1"
+    ],
+    "date": "2025-02-07",
+    "description": "First Reading",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-02-07",
+    "description": "Referred to Assignments",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "referral-committee"
+    ],
+    "date": "2025-02-25",
+    "description": "Assigned to Transportation",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-03-05",
+    "description": "Postponed - Transportation",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "committee-passage"
+    ],
+    "date": "2025-03-19",
+    "description": "Do Pass Transportation; 013-004-000",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "reading-2"
+    ],
+    "date": "2025-03-19",
+    "description": "Placed on Calendar Order of 2nd Reading March 20, 2025",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-03-19",
+    "description": "Added as Co-Sponsor Sen. Adriane L. Johnson",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-03-31",
+    "description": "Added as Co-Sponsor Sen. Sara Feigenholtz",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "amendment-introduction"
+    ],
+    "date": "2025-04-01",
+    "description": "Senate Floor Amendment No. 1 Filed with Secretary by Sen. Mike Simmons",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-04-01",
+    "description": "Senate Floor Amendment No. 1 Referred to Assignments",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "reading-2"
+    ],
+    "date": "2025-04-02",
+    "description": "Second Reading",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-04-02",
+    "description": "Placed on Calendar Order of 3rd Reading April 3, 2025",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-04-02",
+    "description": "Senate Floor Amendment No. 1 Pursuant to Senate Rule 3-8(b-1), the following amendments will remain in the Committee on Assignments",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "amendment-introduction"
+    ],
+    "date": "2025-04-04",
+    "description": "Senate Floor Amendment No. 2 Filed with Secretary by Sen. Mike Simmons",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-04-04",
+    "description": "Senate Floor Amendment No. 2 Referred to Assignments",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-04-08",
+    "description": "Senate Floor Amendment No. 2 Assignments Refers to Transportation",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-04-08",
+    "description": "Senate Floor Amendment No. 2 Recommend Do Adopt Transportation; 018-001-000",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-04-09",
+    "description": "Added as Co-Sponsor Sen. Graciela Guzm\u00e1n",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "reading-2"
+    ],
+    "date": "2025-04-10",
+    "description": "Recalled to Second Reading",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "amendment-passage"
+    ],
+    "date": "2025-04-10",
+    "description": "Senate Floor Amendment No. 2 Adopted; Simmons",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-04-10",
+    "description": "Placed on Calendar Order of 3rd Reading",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "passage",
+     "reading-3"
+    ],
+    "date": "2025-04-10",
+    "description": "Third Reading - Passed; 048-004-000",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "amendment-failure"
+    ],
+    "date": "2025-04-10",
+    "description": "Senate Floor Amendment No. 1 Tabled Pursuant to Rule 5-4(a)",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-04-10",
+    "description": "Added as Co-Sponsor Sen. Lakesia Collins",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "introduction"
+    ],
+    "date": "2025-04-10",
+    "description": "Arrived in House",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-04-10",
+    "description": "Chief House Sponsor Rep. Kam Buckner",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "reading-1"
+    ],
+    "date": "2025-04-11",
+    "description": "First Reading",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-04-11",
+    "description": "Referred to Rules Committee",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "referral-committee"
+    ],
+    "date": "2025-04-17",
+    "description": "Assigned to Transportation: Vehicles & Safety",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-05-07",
+    "description": "Added Alternate Co-Sponsor Rep. Michelle Mussman",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-05-08",
+    "description": "Added Alternate Co-Sponsor Rep. Will Guzzardi",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-05-08",
+    "description": "Added Alternate Co-Sponsor Rep. Theresa Mah",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-05-09",
+    "description": "Rule 19(a) / Re-referred to Rules Committee",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-05-20",
+    "description": "Added Alternate Co-Sponsor Rep. Anne Stava",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "referral-committee"
+    ],
+    "date": "2025-05-27",
+    "description": "Assigned to Executive Committee",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-05-27",
+    "description": "Committee/Final Action Deadline Extended-9(b) May 31, 2025",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-05-27",
+    "description": "Motion Filed to Suspend Rule 21 Executive Committee; Rep. Bob Morgan",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-05-27",
+    "description": "Motion to Suspend Rule 21 - Prevailed 075-039-000",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "committee-passage"
+    ],
+    "date": "2025-05-27",
+    "description": "Do Pass / Short Debate Executive Committee; 007-001-000",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "reading-2"
+    ],
+    "date": "2025-05-27",
+    "description": "Placed on Calendar 2nd Reading - Short Debate",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "reading-2"
+    ],
+    "date": "2025-05-27",
+    "description": "Second Reading - Short Debate",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "reading-2"
+    ],
+    "date": "2025-05-27",
+    "description": "Held on Calendar Order of Second Reading - Short Debate",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-05-28",
+    "description": "Alternate Chief Sponsor Changed to Rep. Eva-Dina Delgado",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-05-28",
+    "description": "Added Alternate Chief Co-Sponsor Rep. Kam Buckner",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "amendment-introduction"
+    ],
+    "date": "2025-05-28",
+    "description": "House Floor Amendment No. 1 Filed with Clerk by Rep. Eva-Dina Delgado",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-05-28",
+    "description": "House Floor Amendment No. 1 Referred to Rules Committee",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-05-28",
+    "description": "House Floor Amendment No. 1 Rules Refers to Executive Committee",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-05-29",
+    "description": "Added Alternate Co-Sponsor Rep. Camille Y. Lilly",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "committee-passage-favorable"
+    ],
+    "date": "2025-05-29",
+    "description": "House Floor Amendment No. 1 Recommends Be Adopted Executive Committee; 008-004-000",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-05-31",
+    "description": "Third Reading/Final Action Deadline Extended-9(b) June 1, 2025",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-06-01",
+    "description": "Rule 19(a) / Re-referred to Rules Committee",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-06-01",
+    "description": "House Floor Amendment No. 1 Rule 19(c) / Re-referred to Rules Committee",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-14",
+    "description": "Approved for Consideration Rules Committee; 003-002-000",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "reading-2"
+    ],
+    "date": "2025-10-14",
+    "description": "Placed on Calendar 2nd Reading - Short Debate",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-28",
+    "description": "Added as Co-Sponsor Sen. Karina Villa",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "amendment-introduction"
+    ],
+    "date": "2025-10-28",
+    "description": "House Floor Amendment No. 2 Filed with Clerk by Rep. Eva-Dina Delgado",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-28",
+    "description": "House Floor Amendment No. 2 Referred to Rules Committee",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-29",
+    "description": "House Floor Amendment No. 2 Rules Refers to Executive Committee",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "committee-passage-favorable"
+    ],
+    "date": "2025-10-29",
+    "description": "House Floor Amendment No. 2 Recommends Be Adopted Executive Committee; 008-004-000",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-30",
+    "description": "Added Alternate Co-Sponsor Rep. Barbara Hernandez",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-30",
+    "description": "Added Alternate Chief Co-Sponsor Rep. Brad Stephens",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-30",
+    "description": "Added Alternate Chief Co-Sponsor Rep. Mary Beth Canty",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-30",
+    "description": "Added Alternate Chief Co-Sponsor Rep. Martin J. Moylan",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-30",
+    "description": "Added Alternate Co-Sponsor Rep. Dagmara Avelar",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-30",
+    "description": "Added Alternate Co-Sponsor Rep. Stephanie A. Kifowit",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-30",
+    "description": "Added Alternate Co-Sponsor Rep. Matt Hanson",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-30",
+    "description": "Added Alternate Co-Sponsor Rep. Martha Deuter",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-30",
+    "description": "Added Alternate Co-Sponsor Rep. Anna Moeller",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "amendment-introduction"
+    ],
+    "date": "2025-10-30",
+    "description": "House Floor Amendment No. 3 Filed with Clerk by Rep. Eva-Dina Delgado",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-30",
+    "description": "House Floor Amendment No. 3 Referred to Rules Committee",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "committee-passage-favorable"
+    ],
+    "date": "2025-10-30",
+    "description": "House Floor Amendment No. 3 Recommends Be Adopted Rules Committee; 003-002-000",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-30",
+    "description": "House Floor Amendment No. 3 Balanced Budget Note Requested as Amended by Rep. Ann M. Williams",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-30",
+    "description": "House Floor Amendment No. 3 Correctional Note Requested as Amended by Rep. Ann M. Williams",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-30",
+    "description": "House Floor Amendment No. 3 Fiscal Note Requested as Amended by Rep. Ann M. Williams",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-30",
+    "description": "House Floor Amendment No. 3 Home Rule Note Requested as Amended by Rep. Ann M. Williams",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-30",
+    "description": "House Floor Amendment No. 3 Housing Affordability Impact Note Requested as Amended by Rep. Ann M. Williams",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-30",
+    "description": "House Floor Amendment No. 3 Judicial Note Requested as Amended by Rep. Ann M. Williams",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-30",
+    "description": "House Floor Amendment No. 3 Land Conveyance Appraisal Note Requested as Amended by Rep. Ann M. Williams",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-30",
+    "description": "House Floor Amendment No. 3 Pension Note Requested as Amended by Rep. Ann M. Williams",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-30",
+    "description": "House Floor Amendment No. 3 Racial Impact Note Requested as Amended by Rep. Ann M. Williams",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-30",
+    "description": "House Floor Amendment No. 3 State Debt Impact Note Requested as Amended by Rep. Ann M. Williams",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-30",
+    "description": "House Floor Amendment No. 3 State Mandates Fiscal Note Requested as Amended by Rep. Ann M. Williams",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "amendment-introduction"
+    ],
+    "date": "2025-10-30",
+    "description": "House Floor Amendment No. 4 Filed with Clerk by Rep. Eva-Dina Delgado",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-30",
+    "description": "House Floor Amendment No. 4 Referred to Rules Committee",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-30",
+    "description": "Added Alternate Co-Sponsor Rep. Michael Crawford",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "committee-passage-favorable"
+    ],
+    "date": "2025-10-30",
+    "description": "House Floor Amendment No. 4 Recommends Be Adopted Rules Committee; 003-002-000",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "House Floor Amendment No. 2 Withdrawn by Rep. Eva-Dina Delgado",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "amendment-passage"
+    ],
+    "date": "2025-10-31",
+    "description": "House Floor Amendment No. 3 Adopted",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "amendment-passage"
+    ],
+    "date": "2025-10-31",
+    "description": "House Floor Amendment No. 4 Adopted",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "House Floor Amendment No. 3 Balanced Budget Note Requested as Amended - Withdrawn by Rep. Ann M. Williams",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "House Floor Amendment No. 3 Correctional Note Requested as Amended - Withdrawn by Rep. Ann M. Williams",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "House Floor Amendment No. 3 Fiscal Note Requested as Amended - Withdrawn by Rep. Ann M. Williams",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "House Floor Amendment No. 3 Home Rule Note Requested as Amended - Withdrawn by Rep. Ann M. Williams",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "House Floor Amendment No. 3 Housing Affordability Impact Note Requested as Amended - Withdrawn by Rep. Ann M. Williams",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "House Floor Amendment No. 3 Judicial Note Requested as Amended - Withdrawn by Rep. Ann M. Williams",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "House Floor Amendment No. 3 Land Conveyance Appraisal Note Requested as Amended - Withdrawn by Rep. Ann M. Williams",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "House Floor Amendment No. 3 Pension Note Requested as Amended - Withdrawn by Rep. Ann M. Williams",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "House Floor Amendment No. 3 Racial Impact Note Requested as Amended - Withdrawn by Rep. Ann M. Williams",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "House Floor Amendment No. 3 State Debt Impact Note Requested as Amended - Withdrawn by Rep. Ann M. Williams",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "House Floor Amendment No. 3 State Mandates Fiscal Note Requested as Amended - Withdrawn by Rep. Ann M. Williams",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "Placed on Calendar Order of 3rd Reading - Short Debate",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "Chief Sponsor Changed to Sen. Ram Villivalam",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "Added Alternate Co-Sponsor Rep. Michael J. Kelly",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "Added Alternate Co-Sponsor Rep. Ann M. Williams",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "Added Alternate Co-Sponsor Rep. Angelica Guerrero-Cuellar",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "Added Alternate Co-Sponsor Rep. Hoan Huynh",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "passage",
+     "reading-3"
+    ],
+    "date": "2025-10-31",
+    "description": "Third Reading - Short Debate - Passed 072-032-000",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "amendment-failure"
+    ],
+    "date": "2025-10-31",
+    "description": "House Floor Amendment No. 1 Tabled",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "amendment-failure"
+    ],
+    "date": "2025-10-31",
+    "description": "House Floor Amendment No. 2 Tabled",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "Motion Filed to Reconsider Vote Rep. Ann M. Williams",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "Added Alternate Co-Sponsor Rep. Nicolle Grasse",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "Added Alternate Co-Sponsor Rep. Jaime M. Andrade, Jr.",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "Added Alternate Co-Sponsor Rep. Aar\u00f3n M. Ort\u00edz",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "Added Alternate Co-Sponsor Rep. Elizabeth \"Lisa\" Hernandez",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "Motion to Reconsider Vote - Withdrawn Rep. Ann M. Williams",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "Secretary's Desk - Concurrence House Amendment(s) 3, 4",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "Placed on Calendar Order of Concurrence House Amendment(s) 3, 4 - October 30, 2025",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "filing"
+    ],
+    "date": "2025-10-31",
+    "description": "House Floor Amendment No. 3 Motion to Concur Filed with Secretary Sen. Ram Villivalam",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "House Floor Amendment No. 3 Motion to Concur Referred to Assignments",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "filing"
+    ],
+    "date": "2025-10-31",
+    "description": "House Floor Amendment No. 4 Motion to Concur Filed with Secretary Sen. Ram Villivalam",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "House Floor Amendment No. 4 Motion to Concur Referred to Assignments",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "House Floor Amendment No. 3 Motion to Concur Be Approved for Consideration Assignments",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "House Floor Amendment No. 4 Motion to Concur Be Approved for Consideration Assignments",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "House Floor Amendment No. 3 Senate Concurs 036-021-000",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "House Floor Amendment No. 4 Senate Concurs 036-021-000",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "Senate Concurs",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "Passed Both Houses",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "Added as Chief Co-Sponsor Sen. Celina Villanueva",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "Added as Co-Sponsor Sen. Willie Preston",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "Added as Chief Co-Sponsor Sen. Mike Porfirio",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "Added as Chief Co-Sponsor Sen. Robert Peters",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "Chief Co-Sponsor Changed to Sen. Mike Porfirio",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "Chief Co-Sponsor Changed to Sen. Robert Peters",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-10-31",
+    "description": "Added as Co-Sponsor Sen. Javier L. Cervantes",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-11-04",
+    "description": "Added as Co-Sponsor Sen. Mattie Hunter",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "executive-receipt"
+    ],
+    "date": "2025-11-25",
+    "description": "Sent to the Governor",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-12-12",
+    "description": "Added as Co-Sponsor Sen. Mike Simmons",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "executive-signature"
+    ],
+    "date": "2025-12-16",
+    "description": "Governor Approved",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [],
+    "date": "2025-12-16",
+    "description": "Effective Date June 1, 2026",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "became-law"
+    ],
+    "date": "2025-12-16",
+    "description": "Public Act . . . . . . . . . 104-0457",
+    "organization_id": "~{\"classification\": \"upper\"}",
+    "related_entities": []
+   }
+  ],
+  "citations": [],
+  "classification": [
+   "bill"
+  ],
+  "documents": [],
+  "extras": {},
+  "from_organization": "~{\"classification\": \"upper\"}",
+  "identifier": "SB 2111",
+  "legislative_session": "104th",
+  "other_identifiers": [],
+  "other_titles": [],
+  "related_bills": [],
+  "sources": [
+   {
+    "note": "",
+    "url": "https://ftp.ilga.gov/Legislation/104/BillStatus/XML/10400SB2111.xml"
+   }
+  ],
+  "sponsorships": [
+   {
+    "classification": "primary",
+    "entity_type": "person",
+    "name": "Ram Villivalam",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Ram Villivalam\"}",
+    "primary": true
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Celina Villanueva",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Celina Villanueva\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Mike Porfirio",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Mike Porfirio\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Robert Peters",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Robert Peters\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Adriane L. Johnson",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Adriane L. Johnson\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Sara Feigenholtz",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Sara Feigenholtz\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Graciela Guzm\u00e1n",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Graciela Guzm\\u00e1n\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Lakesia Collins",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Lakesia Collins\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Karina Villa",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Karina Villa\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Willie Preston",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Willie Preston\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Javier L. Cervantes",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Javier L. Cervantes\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Mattie Hunter",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Mattie Hunter\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Mike Simmons",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Mike Simmons\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Eva-Dina Delgado",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Eva-Dina Delgado\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Kam Buckner",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Kam Buckner\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Brad Stephens",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Brad Stephens\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Mary Beth Canty",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Mary Beth Canty\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Martin J. Moylan",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Martin J. Moylan\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Michelle Mussman",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Michelle Mussman\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Will Guzzardi",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Will Guzzardi\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Theresa Mah",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Theresa Mah\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Anne Stava",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Anne Stava\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Camille Y. Lilly",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Camille Y. Lilly\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Barbara Hernandez",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Barbara Hernandez\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Dagmara Avelar",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Dagmara Avelar\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Stephanie A. Kifowit",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Stephanie A. Kifowit\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Matt Hanson",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Matt Hanson\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Martha Deuter",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Martha Deuter\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Anna Moeller",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Anna Moeller\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Michael Crawford",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Michael Crawford\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Michael J. Kelly",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Michael J. Kelly\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Ann M. Williams",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Ann M. Williams\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Angelica Guerrero-Cuellar",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Angelica Guerrero-Cuellar\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Hoan Huynh",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Hoan Huynh\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Nicolle Grasse",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Nicolle Grasse\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Jaime M. Andrade, Jr.",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Jaime M. Andrade, Jr.\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Aar\u00f3n M. Ort\u00edz",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Aar\\u00f3n M. Ort\\u00edz\"}",
+    "primary": false
+   },
+   {
+    "classification": "cosponsor",
+    "entity_type": "person",
+    "name": "Elizabeth \"Lisa\" Hernandez",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Elizabeth \\\"Lisa\\\" Hernandez\"}",
+    "primary": false
+   }
+  ],
+  "subject": [],
+  "title": "VEH CD-BICYCLES-EXEMPTIONS",
+  "versions": []
+ },
+ {
+  "abstracts": [
+   {
+    "abstract": "Elects the following for the 104th General Assembly: John W. Hollman, as Chief Clerk of the House; Bradley S. Bolin, as Assistant Clerk of the House; Nicole Hill, as Doorkeeper of the House.",
+    "note": "synopsis"
+   }
+  ],
+  "actions": [
+   {
+    "classification": [
+     "filing"
+    ],
+    "date": "2024-12-11",
+    "description": "Prefiled with Clerk by Rep. Robyn Gabel",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   },
+   {
+    "classification": [
+     "passage"
+    ],
+    "date": "2025-01-08",
+    "description": "Resolution Adopted",
+    "organization_id": "~{\"classification\": \"lower\"}",
+    "related_entities": []
+   }
+  ],
+  "citations": [],
+  "classification": [
+   "resolution"
+  ],
+  "documents": [],
+  "extras": {},
+  "from_organization": "~{\"classification\": \"lower\"}",
+  "identifier": "HR 1",
+  "legislative_session": "104th",
+  "other_identifiers": [],
+  "other_titles": [],
+  "related_bills": [],
+  "sources": [
+   {
+    "note": "",
+    "url": "https://ftp.ilga.gov/Legislation/104/BillStatus/XML/10400HR0001.xml"
+   }
+  ],
+  "sponsorships": [
+   {
+    "classification": "primary",
+    "entity_type": "person",
+    "name": "Robyn Gabel",
+    "organization_id": null,
+    "person_id": "~{\"name\": \"Robyn Gabel\"}",
+    "primary": true
+   }
+  ],
+  "subject": [],
+  "title": "HOUSE-ELECT CLERKS-DOORKEEPER",
+  "versions": []
+ }
+]
