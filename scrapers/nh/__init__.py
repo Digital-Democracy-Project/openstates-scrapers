@@ -140,7 +140,10 @@ class NewHampshire(State):
             "name": "2026 Regular Session",
             "start_date": "2026-01-08",
             "end_date": "2026-06-30",
-            "active": True,
+            # OPEN-1101 (Ramon 2026-12-07: "Flip 2026 off, like the others"): 2026 stops being active on the
+            # same day 2027 starts, the AR, AZ, SD pattern. One constant drives both flags, so there is
+            # always exactly one active session and never a gap or an overlap.
+            "active": not SESSION_2027_STARTED,
         },
         {
             "identifier": "2027",

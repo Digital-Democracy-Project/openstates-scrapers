@@ -47,22 +47,22 @@ def _active(cls):
 
 
 @pytest.mark.parametrize(
-    "day,active_2027",
+    "day,active_2026,active_2027",
     [
-        ("2026-12-07", False),
-        ("2027-01-05", False),  # the day before the start
-        ("2027-01-06", True),  # the start date
-        ("2027-02-01", True),
+        ("2026-12-07", True, False),
+        ("2027-01-05", True, False),  # the day before the start
+        ("2027-01-06", False, True),  # the start date: 2026 off, 2027 on, the same day
+        ("2027-02-01", False, True),
     ],
 )
-def test_2027_flips_on_its_start_date_and_2026_stays_active(
-    monkeypatch, day, active_2027
+def test_2026_flips_off_the_day_2027_flips_on(
+    monkeypatch, day, active_2026, active_2027
 ):
     flags = _active(_nh(monkeypatch, day))
     assert flags["2027"] is active_2027
-    assert flags["2026"] is True  # untouched by this change
-    # at least one active session on every day, so the core check never says "No active sessions"
-    assert any(flags.values())
+    assert flags["2026"] is active_2026
+    # exactly one active session on every day: never "No active sessions", never two
+    assert [k for k, v in flags.items() if v] == ["2027" if active_2027 else "2026"]
 
 
 def test_the_flag_never_changes_dates_or_classification(monkeypatch):
