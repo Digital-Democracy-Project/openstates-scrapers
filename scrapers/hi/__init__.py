@@ -8,8 +8,11 @@ settings = dict(SCRAPELIB_TIMEOUT=300)
 
 # OPEN-1433, as Arizona's OPEN-632 and West Virginia's OPEN-1428: the 2027 regular session becomes the
 # active session on its start date and 2026 switches off then. Read once per run. Start: the third
-# Wednesday of January (OPEN-1320, Constitution of Hawaii, Article III, Section 10). Not yet confirmed
-# against a capitol.hawaii.gov page: that site answered a Cloudflare challenge on 2026-12-08.
+# Wednesday of January (OPEN-1320, Constitution of Hawaii, Article III, Section 10), and VERIFIED on
+# 2026-12-08 from the legislature's own home page, capitol.hawaii.gov ("The 34th Legislature will
+# convene at 10:00 a.m. on Wednesday, January 20, 2027"; Jira OPEN-1433 comments 29495 and 29496).
+# The end date below is only a PLACEHOLDER, not an official date: the legislature's session calendar
+# page (docs/sessioncalendar.pdf) still shows the 2026 calendar.
 SESSION_2027_START = "2027-01-20"
 SESSION_2027_STARTED = scrapable_from(SESSION_2027_START)
 
@@ -470,9 +473,9 @@ class Hawaii(State):
         },
         {
             # OPEN-1320: start Wednesday 2027-01-20, the third Wednesday of January (Constitution of Hawaii, Article III,
-            # Section 10). The end 2027-05-07 is a PLACEHOLDER: upstream openstates-scrapers 9a8867a6c carries it without a
-            # source (2026 ended 05-08). Replace it with the sine die date of the journal once
-            # the session adjourns (OPEN-1433: active from its start date, not before).
+            # Section 10). The end 2027-05-07 is a PLACEHOLDER, not an official date: upstream openstates-scrapers 9a8867a6c carries it
+            # without a source (2026 ended 05-08) and the legislature has not posted a 2027 calendar. Replace it with
+            # the real sine die date from the journal (OPEN-1264) once the session adjourns (OPEN-1433: active from its start date, not before).
             "_scraped_name": "2027",
             "classification": "primary",
             "identifier": "2027",
