@@ -133,6 +133,7 @@ def test_a_suffix_naming_an_amendment_appeal_concurrence_or_table_is_not_passage
         "Consent Calendar 2nd",
         "special consent SB9 X et al.",
         "AB 3 X Consent Calendar Second Day",
+        "Consent Calendar Second Day",
     ],
 )
 def test_the_three_wordings_need_the_passage_action(text):
