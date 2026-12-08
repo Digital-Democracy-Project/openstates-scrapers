@@ -135,3 +135,33 @@ def test_a_concurrent_resolution_is_not_taken_for_a_concurrence_vote():
     assert classify_motion("ca", "SCR 5 Smith Concurrent Resolution Third Reading") == [
         "passage"
     ]
+
+
+# OPEN-1390: the 12-01 trial-2 sample held an Assembly roll call "... Third Reading By X Appeal the Decision of the Speaker
+# By Y" (failed 0-1) that the third-reading rule stored as passage. An appeal of the presiding officer's ruling is a
+# procedural motion, never the vote on the bill.
+APPEAL_TEXT = "SB 1009 Becker Senate Third Reading By Harabedian Appeal the Decision of the Speaker By BRYAN"
+
+
+def test_an_appeal_of_the_speakers_decision_is_not_passage():
+    assert classify_motion("ca", APPEAL_TEXT) == []
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "AB 12 Smith Third Reading By Jones Appeal the Ruling of the Chair By Lee",
+        "SB 7 Third Reading APPEAL THE DECISION OF THE SPEAKER",
+        "3rd Reading Appeal the Decision of the President",
+    ],
+)
+def test_an_appeal_is_not_passage_whatever_its_case_bill_or_member(text):
+    assert classify_motion("ca", text) == []
+
+
+def test_the_same_third_reading_without_an_appeal_stays_passage():
+    text = "SB 1009 Becker Senate Third Reading By Harabedian"
+    assert classify_motion("ca", text) == ["passage"]
+    assert classify_motion("ca", text.replace("Harabedian", "Appealing")) == [
+        "passage"
+    ]  # a member's name containing the stem is not the word
