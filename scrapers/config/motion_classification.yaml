@@ -1086,6 +1086,7 @@ jurisdictions:
       - '^placed on suspense file'          # Appropriations committee, not a vote on the bill
       - '^consent calendar'                 # "Consent Calendar 2nd": the Senate consent-calendar vote, a second-day calendar item
       - '^reconsideration'                  # a reconsideration motion
+      - '\bappeal\b'                        # OPEN-1390: a member appeals the presiding officer's ruling ("... Third Reading By X Appeal the Decision of the Speaker By Y"); the bill's own words in the text do not make it the vote on the bill
     passage:
       - '\b(third|3rd) reading\b'            # the floor vote of either house, with or without "(Urgency Clause)" or a bill-number prefix
     default: null
