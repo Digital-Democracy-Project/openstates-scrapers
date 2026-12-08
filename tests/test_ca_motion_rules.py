@@ -165,3 +165,57 @@ def test_the_same_third_reading_without_an_appeal_stays_passage():
     assert classify_motion("ca", text.replace("Harabedian", "Appealing")) == [
         "passage"
     ]  # a member's name containing the stem is not the word
+
+
+# OPEN-1411: the 12-01 trial-2 sample (236 vote events, 95 distinct texts) held one Assembly roll call "... Third Reading ...
+# Amend By X Set #1 Motion to Lay on the Table By Y" (pass 52-19-8) that the third-reading rule stored as passage. Assembly
+# Standing Rule 86: a motion to lay on the table sets the matter aside; for an amendment it does not carry the bill with it.
+# It is a procedural motion, never the vote on the bill.
+with open(
+    os.path.join(HERE, "fixtures", "ca_open1411", "trial2_motion_texts.json")
+) as fh:
+    TRIAL2 = json.load(fh)
+TABLE_TEXT = "SB 101 Wiener Senate Third Reading By GABRIEL Amend By SANCHEZ Set #1 Motion to Lay on the Table By AGUIAR-CURRY"
+
+
+def test_the_trial2_sample_is_the_probe_read():
+    assert len(TRIAL2) == 95
+    assert sum(r["events"] for r in TRIAL2) == 236
+
+
+def test_a_motion_to_lay_on_the_table_is_not_passage():
+    assert classify_motion("ca", TABLE_TEXT) == []
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "AB 12 Smith Third Reading By Jones MOTION TO LAY ON THE TABLE By Lee",
+        "SB 7 Third Reading Amendment laid on the table",
+        "3rd Reading Motion to Table By Lee",
+        "SB 7 Third Reading Tabling Motion",
+        "SB 7 Third Reading Motion to Take From the Table",
+    ],
+)
+def test_tabling_is_not_passage_whatever_its_case_bill_or_member(text):
+    assert classify_motion("ca", text) == []
+
+
+def test_every_trial2_text_classifies_as_before_except_the_tabling_row():
+    """Old label = the label stored in the probe (the rule before OPEN-1390 and OPEN-1411)."""
+    changed = [
+        r["motion_text"]
+        for r in TRIAL2
+        if classify_motion("ca", r["motion_text"]) != r["stored"]
+    ]
+    # the OPEN-1390 appeal row is already fixed on main; this ticket adds only the tabling row
+    assert sorted(changed) == sorted([TABLE_TEXT, APPEAL_TEXT])
+    table_row = [r for r in TRIAL2 if r["motion_text"] == TABLE_TEXT]
+    assert len(table_row) == 1 and (table_row[0]["yes"], table_row[0]["no"]) == (1, 0)
+    assert table_row[0]["stored"] == ["passage"]
+
+
+def test_a_third_reading_with_a_name_containing_table_stays_passage():
+    assert classify_motion("ca", "AB 3 Stableford Third Reading By Tabler") == [
+        "passage"
+    ]

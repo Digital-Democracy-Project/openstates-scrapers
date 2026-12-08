@@ -1101,6 +1101,7 @@ jurisdictions:
       - '^consent calendar'                 # "Consent Calendar 2nd": the Senate consent-calendar vote, a second-day calendar item
       - '^reconsideration'                  # a reconsideration motion
       - '\bappeal\b'                        # OPEN-1390: a member appeals the presiding officer's ruling ("... Third Reading By X Appeal the Decision of the Speaker By Y"); the bill's own words in the text do not make it the vote on the bill
+      - '\btable(d)?\b|\btabling\b'  # OPEN-1411: a motion to lay on the table sets a motion or amendment aside (Assembly Rule 86); the bill's own words in the text do not make it the vote on the bill
     passage:
       - '\b(third|3rd) reading\b'            # the floor vote of either house, with or without "(Urgency Clause)" or a bill-number prefix
     default: null
