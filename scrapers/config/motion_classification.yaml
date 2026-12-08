@@ -1019,11 +1019,11 @@ jurisdictions:
   # OPEN-1175 (New Jersey, gate E). The scraper labelled every vote "passage". The motion text is the Action column of the
   # chamber roll-call zips (A2026, S2026, 2026-12-01: 3RDG FINAL PASSAGE 30,080 rows, CONCUR IN SA 1,440, CONCUR ASMB AMEND
   # 440, MOTION TAB MOTION 1,040, AMEND 280, TABLE MOTION 200, RECONSIDER 200, ADOPT GR 40) or, for a committee roll call,
-  # the readable text of _com_vote_motions in nj/bills.py. Passage: the third-reading final vote, and the vote on the
-  # other chamber's amendments (CONCUR IN SA, CONCUR ASMB AMEND) and on the Governor's recommendations (ADOPT GR), each a
-  # vote that can be the last one on the bill (pa OPEN-617, la OPEN-583; a final roll call that follows replaces it, Ramon
-  # 2026-11-20). Not passage: amending, tabling, reconsidering. A committee's report out is committee-passage, "without
-  # recommendation" too; "Not reported" is not. Concurrence, ADOPT GR and "without recommendation" are FOR RAMON.
+  # the readable text of _com_vote_motions in nj/bills.py. Passage: the third-reading final vote only (Ramon 2026-12-07,
+  # OPEN-1383: the final passage vote, not concurrence). Not passage: amending, tabling, reconsidering, and the vote on the
+  # other chamber's amendments (CONCUR IN SA, CONCUR ASMB AMEND) and on the Governor's recommendations (ADOPT GR).
+  # A committee's report out is committee-passage, "without recommendation" too; "Not reported" is not. "Without
+  # recommendation" is FOR RAMON.
   # An unseen text stays unclassified, never passage.
   nj:
     not_passage:
@@ -1031,13 +1031,13 @@ jurisdictions:
       - '^(motion )?tab(le)?( motion)?$'
       - '^reconsider$'
       - '^not rep'
+      - '^concur (in sa|asmb amend)$'   # OPEN-1383 (Ramon 2026-12-07): concurrence is not passage and replaces no earlier vote
+      - '^adopt gr$'                     # same: the vote on the Governor's recommendations is not passage
     committee_passage:
       - '^reported\b'
     passage:
       - '^3rdg final passage$'
-      - '^concur (in sa|asmb amend)$'
-      - '^adopt gr$'
-      - '^override$'
+      - '^override$'                     # veto override: untouched by OPEN-1383 (question for Ramon, see the PR)
     default: null
 
   # OPEN-1149 (Ohio, gate E). The motion text is the API action's description of a vote-bearing action. Written from every

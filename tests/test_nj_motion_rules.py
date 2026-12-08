@@ -18,9 +18,9 @@ from test_nj_bill_order import _db_zip, _vote_zip  # noqa: E402
 
 REAL_ACTIONS = {
     "3RDG FINAL PASSAGE": ["passage"],
-    "CONCUR IN SA": ["passage"],  # for Ramon
-    "CONCUR ASMB AMEND": ["passage"],  # for Ramon
-    "ADOPT GR": ["passage"],  # for Ramon
+    "CONCUR IN SA": [],  # Ramon 2026-12-07: not passage
+    "CONCUR ASMB AMEND": [],  # Ramon 2026-12-07: not passage
+    "ADOPT GR": [],  # Ramon 2026-12-07: not passage
     "MOTION TAB MOTION": [],
     "TABLE MOTION": [],
     "AMEND": [],
@@ -31,6 +31,26 @@ REAL_ACTIONS = {
 @pytest.mark.parametrize("action,expected", list(REAL_ACTIONS.items()))
 def test_real_chamber_actions(action, expected):
     assert classify_motion("nj", action) == expected
+
+
+# person-vote rows in the 2026 files (OPEN-1029, 2026-12-01)
+ROWS = {
+    "3RDG FINAL PASSAGE": 30080,
+    "CONCUR IN SA": 1440,
+    "CONCUR ASMB AMEND": 440,
+    "ADOPT GR": 40,
+}
+
+
+def test_passage_rows_before_and_after():
+    before = sum(ROWS.values())
+    after = sum(n for a, n in ROWS.items() if classify_motion("nj", a) == ["passage"])
+    assert (before, after) == (32000, 30080)
+
+
+@pytest.mark.parametrize("action", ["CONCUR IN SA", "CONCUR ASMB AMEND", "ADOPT GR"])
+def test_concurrence_and_governor_recommendations_are_not_passage(action):
+    assert "passage" not in classify_motion("nj", action)
 
 
 def test_override_is_passage():
