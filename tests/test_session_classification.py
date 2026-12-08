@@ -113,8 +113,9 @@ read on 2026-11-17:
 * New York (OPEN-1088, no live read: the labels are the scraper's own list, 2009-2010 to
   2025-2026): each entry is a two-year "Regular Session" (the scraper's names, one "_scraped_name"
   per odd year, which get_session_list reads from the Senate open-legislation API), and no entry
-  is a special session, so all nine are regular. None had a classification before. Its 2027-2028
-  entry is not in the scraper's list; not confirmed whether one is expected.
+  is a special session, so all nine are regular. None had a classification before. OPEN-1386 added
+  the 2027-2028 entry ("2027 Regular Session", regular) because the Senate API lists "2027" once
+  it holds a pre-filed 2027 bill; see also tests/test_ny_sessions.py.
 * Connecticut (OPEN-1159, no live read: the scraper's own list, 2011 to 2026, each named "<year>
   Regular Session"): no entry is a special session, so all sixteen are regular. None had a
   classification before. Connecticut has held special sessions in some years that this list does
@@ -859,3 +860,11 @@ def test_wi_2027_regular_session_is_listed_but_switched_off():
     # placeholders: update both when the legislature's own calendar confirms them
     assert (new["start_date"], new["end_date"]) == ("2027-01-04", "2028-12-31")
     assert by_id["2025"]["active"] is True
+
+
+def test_ny_2027_2028_is_listed_as_a_regular_session():
+    # OPEN-1386: the Senate API lists "2027" once it holds a pre-filed bill, and the session needs
+    # an explicit classification like the nine before it.
+    (s,) = [s for s in _sessions("ny") if s["identifier"] == "2027-2028"]
+    assert s["_scraped_name"] == "2027"
+    assert s["classification"] == "primary"
