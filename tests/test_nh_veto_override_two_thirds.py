@@ -39,7 +39,10 @@ def test_one_vote_short_of_two_thirds_fails():
     assert vote_result("Veto Override", 199, 100) == "fail"
 
 
-@pytest.mark.parametrize("motion", ["OTP", "Ought to Pass", "ITL", "Concur", "Adopt Floor Amendment", "Table"])
+@pytest.mark.parametrize(
+    "motion",
+    ["OTP", "Ought to Pass", "ITL", "Concur", "Adopt Floor Amendment", "Table"],
+)
 def test_other_votes_stay_yeas_over_nays(motion):
     assert vote_result(motion, 165, 140) == "pass"
     assert vote_result(motion, 140, 165) == "fail"
@@ -49,7 +52,9 @@ def test_other_votes_stay_yeas_over_nays(motion):
 SAMPLE = "/Users/agentsmith/.claude/jobs/d9b8eda9/tmp/follow/nh-v156/_probe/nh/vote_event_*.json"
 
 
-@pytest.mark.skipif(not glob.glob(SAMPLE), reason="saved NH probe vote events not on this machine")
+@pytest.mark.skipif(
+    not glob.glob(SAMPLE), reason="saved NH probe vote events not on this machine"
+)
 def test_saved_sample_lines():
     seen_veto = 0
     for path in glob.glob(SAMPLE):
@@ -57,22 +62,65 @@ def test_saved_sample_lines():
         counts = {c["option"]: c["value"] for c in event["counts"]}
         yes, no = counts["yes"], counts["no"]
         got = vote_result(event["motion_text"], yes, no)
-        if event["motion_text"] in ("Veto Override", "VETO MESSAGE - Roll Call Required"):
+        if event["motion_text"] in (
+            "Veto Override",
+            "VETO MESSAGE - Roll Call Required",
+        ):
             seen_veto += 1
-            assert got == ("pass" if yes * 3 >= (yes + no) * 2 and yes else "fail"), path
+            assert got == (
+                "pass" if yes * 3 >= (yes + no) * 2 and yes else "fail"
+            ), path
         else:
             assert got == event["result"] == ("pass" if yes > no else "fail"), path
-    assert seen_veto == 13  # 4 Veto Override + 9 VETO MESSAGE events; VETO lists each distinct line once
+    assert (
+        seen_veto == 13
+    )  # 4 Veto Override + 9 VETO MESSAGE events; VETO lists each distinct line once
 
 
 def test_scraper_stores_the_two_thirds_result():
     rows = []
     for i, (motion, yes, no, _) in enumerate(VETO[:2] + VETO[4:5], start=1):
         body = "S" if motion.startswith("VETO") else "H"
-        fields = ["2026", body, str(i), "05/07/2026 10:00:00 AM", "SB1", str(yes), str(no), "0", "0", "", "", motion, "", ""]
+        fields = [
+            "2026",
+            body,
+            str(i),
+            "05/07/2026 10:00:00 AM",
+            "SB1",
+            str(yes),
+            str(no),
+            "0",
+            "0",
+            "",
+            "",
+            motion,
+            "",
+            "",
+        ]
         rows.append("|".join(fields))
-    rows.append("|".join(["2026", "H", "9", "05/07/2026 10:00:00 AM", "SB1", "165", "140", "0", "0", "", "", "OTP", "", ""]))
-    members = "<html><body><select name='ctl00$pageBody$lstMembers'></select></body></html>"
+    rows.append(
+        "|".join(
+            [
+                "2026",
+                "H",
+                "9",
+                "05/07/2026 10:00:00 AM",
+                "SB1",
+                "165",
+                "140",
+                "0",
+                "0",
+                "",
+                "",
+                "OTP",
+                "",
+                "",
+            ]
+        )
+    )
+    members = (
+        "<html><body><select name='ctl00$pageBody$lstMembers'></select></body></html>"
+    )
     pages = {
         "byAnyMember": types.SimpleNamespace(content=members.encode()),
         "RollCallSummary": types.SimpleNamespace(content="\n".join(rows).encode()),
@@ -82,8 +130,15 @@ def test_scraper_stores_the_two_thirds_result():
     scraper.get = lambda url, **kw: next(v for k, v in pages.items() if k in url)
     scraper.warning = lambda *a, **k: None
     scraper.legislators = {}
-    scraper.bills_by_id = {"SB1": __import__("openstates.scrape", fromlist=["Bill"]).Bill("SB 1", "2026", "t", chamber="upper")}
-    got = [(v.motion_text, v.counts[0]["value"], v.result) for v in scraper.scrape_votes("2026")]
+    scraper.bills_by_id = {
+        "SB1": __import__("openstates.scrape", fromlist=["Bill"]).Bill(
+            "SB 1", "2026", "t", chamber="upper"
+        )
+    }
+    got = [
+        (v.motion_text, v.counts[0]["value"], v.result)
+        for v in scraper.scrape_votes("2026")
+    ]
     assert got == [
         ("Veto Override", 165, "fail"),
         ("Veto Override", 161, "fail"),

@@ -17,7 +17,7 @@ import feedparser
 
 
 def vote_result(motion, yeas, nays):
-    """"pass" or "fail" for one NH roll call.
+    """ "pass" or "fail" for one NH roll call.
 
     OPEN-1400: a motion in the nh block's two_thirds list (a veto override) passes only with
     two thirds of those voting, as ma does (SB 434's 165-140 failed). Anything else stays
