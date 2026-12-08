@@ -15,6 +15,7 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 # OPEN-1434: how much roll-call header text is kept in extras (a PDF header is a few lines).
 HEADER_TEXT_LIMIT = 1500
+NECESSARY_FOR_LIMIT = 200
 
 
 def roll_call_header_text(pdf_text, first_voter_start):
@@ -127,7 +128,9 @@ class CTVoteScraper(Scraper):
         vote.extras["ct_roll_call_header"] = roll_call_header_text(
             pdf_text, voter_matches[0].start() if voter_matches else None
         )
-        vote.extras["ct_necessary_for"] = " ".join(needs["classification"].split())
+        vote.extras["ct_necessary_for"] = " ".join(needs["classification"].split())[
+            :NECESSARY_FOR_LIMIT
+        ]
         vote.extras["ct_necessary_count"] = need_count
         vote.extras["ct_taken_on"] = date_match_text
         vote.set_count("yes", yes_count)

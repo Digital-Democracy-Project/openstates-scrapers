@@ -86,3 +86,15 @@ def test_header_is_capped_and_no_voter_line_is_not_an_error():
     assert len(roll_call_header_text(long_header, None)) == ct_votes.HEADER_TEXT_LIMIT
     assert roll_call_header_text("a  b\n\n c\n", None) == "a b\nc"
     assert roll_call_header_text("head\nY 1 Name", 5) == "head"
+
+
+def test_necessary_for_is_capped_and_the_keys_are_always_set():
+    text = PAGE.replace("Necessary for Adoption", "Necessary for " + "Word " * 100)
+    (vote,), _ = run(text)
+    assert len(vote.extras["ct_necessary_for"]) <= ct_votes.NECESSARY_FOR_LIMIT
+    assert set(vote.extras) == {
+        "ct_roll_call_header",
+        "ct_necessary_for",
+        "ct_necessary_count",
+        "ct_taken_on",
+    }
