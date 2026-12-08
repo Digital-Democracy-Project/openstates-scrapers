@@ -1,5 +1,5 @@
 import re
-from utils import url_xpath
+from utils import scrapable_from, url_xpath
 from openstates.scrape import State
 from .bills import CABillScraper
 
@@ -7,6 +7,15 @@ from .events import CAEventScraper
 from .events_web import CAEventWebScraper
 
 settings = dict(SCRAPELIB_RPM=30)
+
+# OPEN-1388 (Ramon 2026-12-04: aim California's first scrape at 2027-2028; 2026-12-07 for the others:
+# "Flip 2026 off, like the others"): 2027-2028 becomes the active session the day it convenes and
+# 2025-2026 switches off the same day, the AR, AZ, NH pattern, so exactly one regular session is
+# active on every day. 2026-12-07 is the date California's Constitution sets for convening (the
+# first Monday in December of an even year); it is not read from the legislature's page. Read once
+# per run.
+SESSION_2027_28_START = "2026-12-07"
+SESSION_2027_28_STARTED = scrapable_from(SESSION_2027_28_START)
 
 
 class California(State):
@@ -432,7 +441,7 @@ class California(State):
             "name": "2025-2026 Regular Session",
             "start_date": "2024-12-02",
             "end_date": "2026-11-30",
-            "active": True,
+            "active": not SESSION_2027_28_STARTED,
         },
         {
             "classification": "special",
@@ -443,16 +452,17 @@ class California(State):
             "active": False,
         },
         {
-            # OPEN-1161: the next regular session, switched off until it convenes and the data shows it.
-            # Dates follow California's own pattern (convenes the first Monday of December, as
-            # 2024-12-02; ends November 30 of the next even year); not read from the legislature's page.
+            # OPEN-1161: the next regular session. OPEN-1388: active from its convening date
+            # (SESSION_2027_28_START), the same day 2025-2026 switches off. Dates follow
+            # California's own pattern (convenes the first Monday of December, as 2024-12-02; ends
+            # November 30 of the next even year); not read from the legislature's page.
             "_scraped_name": "2027-2028",
             "classification": "primary",
             "identifier": "20272028",
             "name": "2027-2028 Regular Session",
             "start_date": "2026-12-07",
             "end_date": "2028-11-30",
-            "active": False,
+            "active": SESSION_2027_28_STARTED,
         },
     ]
     ignored_scraped_sessions = [
