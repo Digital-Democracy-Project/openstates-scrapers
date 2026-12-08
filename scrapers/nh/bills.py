@@ -8,12 +8,25 @@ import requests
 import lxml.html
 
 from openstates.scrape import Scraper, Bill, VoteEvent as Vote
-from classify_motion import classify_motion, yes_is_against
+from classify_motion import classify_motion, needs_two_thirds, yes_is_against
 from .actions import Categorizer
 
 from .legacyBills import NHLegacyBillScraper
 
 import feedparser
+
+
+def vote_result(motion, yeas, nays):
+    """ "pass" or "fail" for one NH roll call.
+
+    OPEN-1400: a motion in the nh block's two_thirds list (a veto override) passes only with
+    two thirds of those voting, as ma does (SB 434's 165-140 failed). Anything else stays
+    yeas > nays, as before.
+    """
+    if needs_two_thirds("nh", motion):
+        return "pass" if yeas > 0 and yeas * 3 >= (yeas + nays) * 2 else "fail"
+    return "pass" if yeas > nays else "fail"
+
 
 body_code = {"lower": "H", "upper": "S"}
 chamber_map = {
@@ -805,8 +818,6 @@ class NHBillScraper(Scraper):
                 actor = "lower" if body == "H" else "upper"
                 time = dt.datetime.strptime(timestamp, "%m/%d/%Y %I:%M:%S %p")
                 time = pytz.timezone("America/New_York").localize(time).isoformat()
-                # TODO: stop faking passed somehow
-                passed = yeas > nays
                 # Senate rows are dated at midnight; the roll call number is what
                 # tells two same-day roll calls on one motion apart. The last
                 # column is when the roll was recorded, not when it was taken.
@@ -815,7 +826,7 @@ class NHBillScraper(Scraper):
                     identifier=vote_num,
                     start_date=time,
                     motion_text=motion,
-                    result="pass" if passed else "fail",
+                    result=vote_result(motion, yeas, nays),
                     # OPEN-1399: the nh block of config/motion_classification.yaml decides; an
                     # amendment, tabling or interim study vote is no longer "passage"
                     classification=classify_motion("nh", motion),

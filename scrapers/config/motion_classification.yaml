@@ -1240,10 +1240,14 @@ jurisdictions:
       - &nh_itl '^(itl|inexpedient to legislate)$'     # a YES is against the bill
       - '^concur$'
       - '^adopt cofc report$'
-      - '^(veto override|veto message - roll call required)$'
+      - &nh_veto '^(veto override|veto message - roll call required)$'
     default: null
     yes_is_against:
       - *nh_itl
+    # OPEN-1400: a veto override needs two thirds of those voting (yes / (yes + no)), Ramon 2026-12-08, as ga
+    # and ma. Read only by needs_two_thirds() (vote_result() in nh/bills.py); House 165-140 and 161-142 failed.
+    two_thirds:
+      - *nh_veto
 
   # OPEN-1253 (Wisconsin, gate E). Written from every vote event of the v156 probe (2026-12-08: 170 vote events, 100 distinct
   # motion texts, 34 with named voters: 3 in 2026S1 and 31 in 2025, 21 Senate and 10 Assembly; the other 136 are committee-report
