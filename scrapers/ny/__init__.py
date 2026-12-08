@@ -2,12 +2,26 @@ import os
 import requests
 
 from datetime import datetime
+from utils import scrapable_from
 from openstates.scrape import State
 from .bills import NYBillScraper
 from .events import NYEventScraper
 
 
 settings = dict(SCRAPELIB_TIMEOUT=120)
+
+# OPEN-1386: get_session_list() asks the NY Senate API for every odd year up to the current year (or
+# the next one, in an even year), so it lists "2027" as soon as the API holds one pre-filed 2027
+# bill, and a listed name missing from legislative_sessions makes the run fail (Indiana OPEN-1141,
+# South Carolina OPEN-1009). As Arizona, New Mexico and South Carolina do, 2027-2028 becomes the
+# active session on its start date and 2025-2026 stops being active then; before it, 2025-2026 is
+# the only active session, so pre-filed 2027 bills are not scraped until the session starts.
+# The start is the legislature's own rule: New York Constitution Article XIII section 4 (nysenate.gov
+# /legislation/laws/CNS/A13S4), "the legislature shall, every year, assemble on the first Wednesday
+# after the first Monday in January" = Wednesday 2027-01-06. The end is the end of the two-year
+# term the 2025-2026 entry uses (December 31).
+SESSION_2027_START = "2027-01-06"
+SESSION_2027_STARTED = scrapable_from(SESSION_2027_START)
 
 
 class NewYork(State):
@@ -89,7 +103,16 @@ class NewYork(State):
             "name": "2025 Regular Session",
             "start_date": "2025-01-08",
             "end_date": "2026-12-31",
-            "active": True,
+            "active": not SESSION_2027_STARTED,
+        },
+        {
+            "_scraped_name": "2027",
+            "classification": "primary",
+            "identifier": "2027-2028",
+            "name": "2027 Regular Session",
+            "start_date": SESSION_2027_START,
+            "end_date": "2028-12-31",
+            "active": SESSION_2027_STARTED,
         },
     ]
     ignored_scraped_sessions = []
