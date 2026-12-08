@@ -14,7 +14,7 @@ def _normalise_header(name):
 
 
 def _describe_columns(text, found, missing, source):
-    # `found` is the header as the file wrote it (a BOM or padding stays visible in repr).
+    # `found` is the header with the BOM removed but padding and case as the file wrote them.
     # Built only on failure, so a file that parses costs nothing extra.
     rows = sum(1 for row in csv.reader(StringIO(text)) if row)
     rows = max(rows - 1, 0)  # the header line is not a data row
@@ -42,6 +42,11 @@ def open_csv(data, required=(), source="CT CSV"):
     reader = csv.DictReader(StringIO(text))
     raw = list(reader.fieldnames or [])
     found = [_normalise_header(name) for name in raw]
+    if len(set(found)) < len(set(raw)):
+        # Two different spellings (e.g. "comm_code" and " COMM_CODE") would collapse into one
+        # key and DictReader would keep only the later value: fail rather than pick silently.
+        # (A header that was already repeated verbatim parses as before.)
+        raise CSVColumnsError(f"{source}: headers collide after normalising: {raw!r}")
     reader.fieldnames = found
     missing = [name for name in required if name not in found]
     if missing:

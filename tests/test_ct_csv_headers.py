@@ -158,3 +158,39 @@ def test_subject_and_history_readers_use_the_shared_reader():
     scraper.get = mock.Mock(return_value=fake('"num","date"\r\n"HB05001","x"\r\n'))
     with pytest.raises(CSVColumnsError, match="bill_history.csv"):
         scraper.scrape_bill_history()
+
+
+def test_headers_that_collide_after_normalising_fail_loudly():
+    with pytest.raises(CSVColumnsError, match="collide"):
+        read('"comm_code"," COMM_CODE","comm_name"', rows='"A","B","C"\r\n')
+
+
+def test_verbatim_repeated_header_parses_as_before():
+    rows = read('"a","a","b"', rows='"1","2","3"\r\n')
+    assert rows == [{"a": "2", "b": "3"}]
+
+
+def test_every_call_site_requires_its_unconditional_columns():
+    def scraper():
+        s = CTBillScraper.__new__(CTBillScraper)
+        s._subjects = __import__("collections").defaultdict(list)
+        s._committee_names = {}
+        s.action_list = {}
+        return s
+
+    bad = fake('"x","y"\r\n"1","2"\r\n')
+    cases = [
+        (lambda s: list(s.scrape_bill_info("2026", ["upper"])), "bill_info.csv"),
+        (lambda s: s.scrape_bill_history(), "bill_history.csv"),
+        (lambda s: s.scrape_subjects(), "subject.csv"),
+        (lambda s: s.scrape_committee_names(), "committee.csv"),
+    ]
+    for call, name in cases:
+        s = scraper()
+        s.get = mock.Mock(return_value=bad)
+        with pytest.raises(CSVColumnsError, match=name):
+            call(s)
+    ev = CTEventScraper.__new__(CTEventScraper)
+    ev.get = mock.Mock(return_value=bad)
+    with pytest.raises(CSVColumnsError, match="committee.csv"):
+        ev.get_comm_codes()
