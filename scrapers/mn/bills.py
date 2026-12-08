@@ -854,7 +854,7 @@ class MNBillScraper(Scraper, LXMLMixin):
             motion_text=action["action_text"],
             result="pass" if yeas > nays else "fail",
             bill=bill,
-            classification="passage",
+            classification=classify_motion("mn", action["action_text"]),
         )
         for source in bill.sources[:1]:
             vote.add_source(source["url"])

@@ -81,3 +81,35 @@ def test_same_day_link_is_still_reused():
     # the same-day link is chosen, so the scraper tries the journal fetch (stubbed to fail here)
     assert s.get.call_count == 1
     assert votes == []
+
+
+def _link_less_vote(action_text):
+    # Mirrors tests/test_mn_motion_rules.py::_senate_vote: the action text is the motion, the row holds the count.
+    row = lxml.html.fromstring(
+        '<tr><td>x</td><td><div class="action_item">vote: 41-26</div></td></tr>'
+    )
+    vote = _scraper().extract_vote_from_action(
+        _bill(),
+        {"action_date": "2026-03-23", "action_text": action_text},
+        "upper",
+        row,
+        [],
+    )
+    assert vote.counts and not vote.votes  # the counts-only path
+    return vote.motion_classification
+
+
+def test_counts_only_vote_is_passage_for_third_reading_passed():
+    # the HF 3615 case
+    assert _link_less_vote("Third reading Passed") == ["passage"]
+
+
+def test_counts_only_vote_that_is_not_a_passage_is_not_stored_as_passage():
+    # same classifier as the normal path; the broker counts the latest passage-labelled vote
+    for text in (
+        "Rule 3.1 suspended",
+        "Amendment offered, adopted",
+        "Senate concurred and repassed",
+        "Reconsidered, Third reading Passed",
+    ):
+        assert "passage" not in _link_less_vote(text), text
