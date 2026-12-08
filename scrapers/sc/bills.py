@@ -181,6 +181,31 @@ def get_index_url(session, chamber, chamber_letter):
     return index_url
 
 
+# OPEN-1368: intro-sheet days the frozen archive index (see get_index_url) cannot list because the
+#  snapshot was taken before them. The 2025-2026 Senate snapshot (20260814162254) ends at 2026-08-11;
+#  the Senate then introduced S 1230-1234 on 2026-08-25 and S 1235-1237 on 2026-09-23 (read live
+#  2026-12-08, 200, each page lists exactly those bills), and Wayback holds no later Senate snapshot
+#  before the live page rolled over to 2027-2028 (CDX read 2026-12-08). Each day page is still
+#  served live, so it is read directly. Add a day here only after opening its page.
+EXTRA_INTRO_DAYS = {
+    "2025-2026-upper": [
+        "https://www.scstatehouse.gov/sess126_2025-2026/sintro26/20260825.htm",
+        "https://www.scstatehouse.gov/sess126_2025-2026/sintro26/20260923.htm",
+    ],
+}
+
+
+def get_extra_intro_day_urls(session, chamber, listed_urls):
+    """Day pages to read in addition to those the index lists (EXTRA_INTRO_DAYS), minus any the
+    index already lists, so a later better snapshot does not make the page be read twice."""
+    listed = {url.split("/")[-1] for url in listed_urls}
+    return [
+        url
+        for url in EXTRA_INTRO_DAYS.get(f"{session}-{chamber}", [])
+        if url.split("/")[-1] not in listed
+    ]
+
+
 class SCBillScraper(Scraper):
     """
     Bill scraper that pulls down all legislation on from SC website.
@@ -589,6 +614,7 @@ class SCBillScraper(Scraper):
 
             # visit each day and extract bill ids
             days = doc.xpath("//div/b/a/@href")
+            days = days + get_extra_intro_day_urls(session, chamber, days)
             for day_url in days:
 
                 # If bill intro links are retrieved from archived page
