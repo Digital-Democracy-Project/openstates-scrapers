@@ -528,6 +528,15 @@ class NYBillScraper(Scraper):
                     classification="passage",
                 )
 
+                # OPEN-1439: keep the heading the Assembly page gave, for motion rules written once
+                # real Assembly texts are seen. Extras only: the label above is unchanged.
+                vote.extras["ny_assembly_heading"] = " ".join(
+                    " ".join(spanText[2:4]).split()
+                )
+                vote.extras["ny_assembly_caption"] = [
+                    " ".join(t.split()) for t in spanText if t.strip()
+                ]
+
                 vote.set_count("yes", yes_count)
                 vote.set_count("no", no_count)
                 absent_count = 0
