@@ -308,9 +308,18 @@ class VTBillScraper(Scraper, LXMLMixin):
             )
             bill.add_source(votes_url)
 
-            for vote in these_actions:
+            for i, vote in enumerate(these_actions):
                 if not vote.get("VoteHeaderID"):
                     continue
+                # the action just before the roll call: a conference report's adoption is told apart from a
+                # committee-relief or amendment vote only by it (OPEN-1393)
+                previous_action = (
+                    re.sub(
+                        HTML_TAGS_RE, "", these_actions[i - 1].get("FullStatus") or ""
+                    )
+                    if i > 0
+                    else None
+                )
                 roll_call_id = vote["VoteHeaderID"]
                 roll_call_url = (
                     "http://legislature.vermont.gov/bill/"
@@ -371,7 +380,9 @@ class VTBillScraper(Scraper, LXMLMixin):
                     result="pass" if did_pass else "fail",
                     # the "vt" block of config/motion_classification.yaml (OPEN-1073); it used to be
                     # "passage" for every roll call, amendment votes included
-                    classification=classify_motion("vt", motion_text),
+                    classification=classify_motion(
+                        "vt", motion_text, bill_action=previous_action
+                    ),
                     legislative_session=session,
                 )
                 vote_to_add.add_source(roll_call_url)

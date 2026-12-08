@@ -29,7 +29,7 @@ PROPOSAL = (
 UNSEEN_PASSED = "Read 3rd time & passed on a roll call Passed -- Needed 76 of 150 to Pass -- Yeas = 100, Nays = 40"
 
 
-def scrape_votes(full_status, chamber_code="H"):
+def scrape_votes(full_status, chamber_code="H", previous_action=None):
     pages = {
         "loadBillsReleased": {
             "data": [{"BillNumber": "H. 2", "Title": "t", "Body": "H"}]
@@ -37,7 +37,19 @@ def scrape_votes(full_status, chamber_code="H"):
         "loadBillsIntroduced": {"data": []},
         "loadAllResolutionsByChamber": {"data": []},
         "loadBillDetailedStatus": {
-            "data": [
+            "data": (
+                [
+                    {
+                        "FullStatus": previous_action,
+                        "ChamberCode": chamber_code,
+                        "StatusDate": "03/12/2025",
+                        "keywords": "",
+                    }
+                ]
+                if previous_action
+                else []
+            )
+            + [
                 {
                     "FullStatus": full_status,
                     "ChamberCode": chamber_code,
@@ -92,3 +104,63 @@ def test_failed_amendment_keeps_its_fail_result():
 def test_unseen_wording_keeps_the_old_passage_label():
     (vote,) = scrape_votes(UNSEEN_PASSED)
     assert vote.motion_classification == ["passage"] and vote.result == "pass"
+
+
+# OPEN-1393: the five real vote events of the v152 probe (counts only), each with the action just before it.
+CONFERENCE_ADOPTED = "Which was agreed to on a Roll Call Passed -- Needed 67 of 134 to Pass -- Yeas = 92, Nays = 42"
+CONFERENCE_ACTION = "Committee of Conference report adopted (House bill)"
+RELIEF = "Which was disagreed to on a Roll Call Failed -- Needed 67 of 134 to Pass -- Yeas = 48, Nays = 86"
+REAL = [
+    (CONFERENCE_ADOPTED, CONFERENCE_ACTION, ["passage"]),  # H 91, House 2025-05-29
+    (
+        PROPOSAL,
+        "Reported favorably by Senator Lyons for Committee on Appropriations",
+        [],
+    ),  # H 91 Senate
+    (
+        RELIEF,
+        "Rep. Galfetti of Barre Town moved to relieve the Committee on Environment",
+        [],
+    ),  # H 70 2026-02-05
+    (
+        RELIEF,
+        "Rep. Higley of Lowell moved to relieve the Committee on Environment",
+        [],
+    ),  # H 70 2026-05-12
+    (
+        DISAGREED,
+        "Rep. Maguire of Rutland City moved to amend the report of the Committee on Judiciary",
+        [],
+    ),  # H 2
+]
+
+
+@pytest.mark.parametrize("text,previous,label", REAL)
+def test_conference_report_adoption_is_passage_only_after_its_own_action(
+    text, previous, label
+):
+    (vote,) = scrape_votes(text, previous_action=previous)
+    assert vote.motion_classification == label
+    assert (
+        vote.motion_text == text
+    )  # the stored text and the identifier do not carry the action
+    assert previous not in vote.identifier
+
+
+def test_failed_conference_report_adoption_is_passage_too():
+    # unseen in the samples: the broker reads the label, never the result (11-24 rule)
+    (vote,) = scrape_votes(
+        DISAGREED,
+        previous_action="Committee of Conference report not adopted (House bill)",
+    )
+    assert vote.motion_classification == ["passage"] and vote.result == "fail"
+
+
+def test_conference_action_does_not_rescue_an_amendment_text():
+    (vote,) = scrape_votes(PROPOSAL, previous_action=CONFERENCE_ACTION)
+    assert vote.motion_classification == []
+
+
+def test_roll_call_with_no_previous_action_keeps_its_label():
+    (vote,) = scrape_votes(DISAGREED)
+    assert vote.motion_classification == []
