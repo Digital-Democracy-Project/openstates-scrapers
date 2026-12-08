@@ -1221,3 +1221,26 @@ jurisdictions:
       - '^senate (adopted cc report|concurred) and repassed bill$'
       - '^adopted( as amended)?$'                                # Senate resolutions (judgement call 1)
     default: null
+
+  # OPEN-1399 (New Hampshire, gate E of OPEN-1030). The motion text is column 12 of RollCallSummary.txt, a short code
+  # for what the roll call decides. Rules written from every roll call of the 2026 probe sample (v156, 2026-12-08:
+  # 112 vote events, 21 distinct texts, read from the saved vote_event_*.json); the scraper stored "passage" on all of
+  # them. Passage: a chamber's vote on the committee's report, which is how NH passes or kills a bill ("OTP", "OTPA" =
+  # ought to pass as amended, "Ought to Pass", "Ought to Pass w/Amendment"; "ITL" / "Inexpedient to Legislate" is the
+  # same vote to kill it, a YES on it is against the bill: yes_is_against, Maine and South Dakota precedent), the
+  # chamber's vote to concur in the other chamber's amendments ("Concur", pa OPEN-617, la OPEN-583), the adoption of a
+  # conference report ("Adopt CofC Report") and a whole-bill veto override ("Veto Override" in the House, "VETO MESSAGE -
+  # Roll Call Required" in the Senate; Ramon, OPEN-677). A lost vote is a lost passage vote (pa, al, nc, or). Not passage:
+  # every amendment vote ("Adopt Amendment", "Adopt Floor Amendment", "Floor Amendment", "Committee Amendment"), table,
+  # reconsider, interim study and indefinitely postpone motions. An unseen text stays unlabelled (default null).
+  # Not decided here: a veto override needs two thirds, and the scraper still passes on yeas > nays (see the PR).
+  nh:
+    passage:
+      - '^(otpa?|ought to pass( w/amendment)?)$'
+      - &nh_itl '^(itl|inexpedient to legislate)$'     # a YES is against the bill
+      - '^concur$'
+      - '^adopt cofc report$'
+      - '^(veto override|veto message - roll call required)$'
+    default: null
+    yes_is_against:
+      - *nh_itl
