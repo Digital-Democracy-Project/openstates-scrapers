@@ -144,7 +144,7 @@ class Tennessee(State):
             "name": "114th Regular Session (2025-2026)",
             "start_date": "2025-01-14",
             "end_date": "2026-04-25",
-            "active": True,
+            "active": False,
         },
         {
             "_scraped_name": "First Extraordinary Session (January 2025)",
@@ -168,14 +168,15 @@ class Tennessee(State):
             # OPEN-1320: wapp.capitol.tn.gov lists "115th General Assembly (2027-2028)"; start 2027-01-12 (a Times Free
             # Press item says it convenes Jan 12). The end 2027-04-25 is a PLACEHOLDER: it is upstream openstates-scrapers
             # a6f39dd91 ("TN: 2027 Prefiles") guess, unsourced (2025 adjourned 04-23). Replace it with the real adjournment.
-            # Not active (upstream has it True): TN is probing, advancing is a separate decision.
+            # OPEN-1394: active. wapp.capitol.tn.gov BillsByIndex ignores `year` and serves this assembly's index, so
+            # the 114 regular row (now inactive; its bills are stored) cannot be scraped; exactly one regular row is active.
             "_scraped_name": "115th General Assembly",
             "classification": "primary",
             "identifier": "115",
             "name": "115th Regular Session (2027-2028)",
             "start_date": "2027-01-12",
             "end_date": "2027-04-25",
-            "active": False,
+            "active": True,
         },
     ]
     ignored_scraped_sessions = [
