@@ -74,6 +74,12 @@ PREFIXES = {p for prefixes in CHAMBER_TO_PREFIXES.values() for p in prefixes}
 BILL_LISTING_PREFIX_RE = re.compile(r"startNum=([A-Z]{2,3})")
 
 
+# The General Assembly a bill index page belongs to: "...&ga=115" in its range links, else the
+# "115th General Assembly" header.
+GA_LINK_RE = re.compile(r"[?&]ga=(\d+)", re.I)
+GA_HEADER_RE = re.compile(r"(\d+)(?:st|nd|rd|th) General Assembly")
+
+
 def listing_matches_chamber(listing, chamber):
     """Returns True if the listing url matches the passed chamber
 
@@ -112,8 +118,34 @@ class TNBillScraper(Scraper):
             )
             index_list_page = lxml.html.fromstring(self.get(index_page).text)
             index_list_page.make_links_absolute(index_page)
+            self.check_index_assembly(session, index_list_page)
             for chamber in chambers:
                 yield from self.scrape_chamber(chamber, session, index_list_page)
+
+    def check_index_assembly(self, session, index_list_page):
+        """Raise unless the index page is the General Assembly of the session asked for.
+
+        The site ignores ?year= for an assembly that is no longer current (OPEN-1392: year=114
+        answered with the 115th's index, ga=115 links), and scrape_bill stores every bill under
+        the session it was asked for, so a mismatch would store 115th bills as session 114.
+        The number comes from the ga= value of the range links, else the page header.
+        """
+        assemblies = {
+            ga
+            for href in index_list_page.xpath(
+                '//td[contains(@class,"webindex")]/a/@href'
+            )
+            for ga in GA_LINK_RE.findall(href)
+        }
+        if not assemblies:
+            assemblies = set(GA_HEADER_RE.findall(index_list_page.text_content()))
+        if assemblies != {session}:
+            raise Exception(
+                "Tennessee index for session {} is the General Assembly {} index; "
+                "stopping so no bill is stored under the wrong session".format(
+                    session, ", ".join(sorted(assemblies)) or "(not found)"
+                )
+            )
 
     def scrape_special(self, session):
         index_page = f"https://wapp.capitol.tn.gov/apps/Indexes/SpecialSessionBillIndex?ga={session[0:3]}&specsessNum={session[4]}"
