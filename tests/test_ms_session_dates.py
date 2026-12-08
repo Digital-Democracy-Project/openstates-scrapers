@@ -85,3 +85,32 @@ def test_2009_third_extraordinary_session_ends_on_its_last_floor_day():
 def test_2026_first_extraordinary_session_starts_the_day_it_convened():
     session = next(s for s in SESSIONS if s["identifier"] == "20261E")
     assert (session["start_date"], session["end_date"]) == ("2026-07-15", "2026-07-17")
+
+
+# OPEN-1410: a special session is its own session, so its dates should not sit inside another
+# session's. These five pairs (found 2026-12-08) overlap in the stored dates. Reading the
+# legislature's own record (billstatus.ls.state.ms.us/<session>/pdf/list_dar.htm, 9 pages read
+# 2026-12-08) did not settle which date is official: each Daily Action Report calendar links
+# every day of the month, so it shows when a session's page opens, not when the session closed.
+# The dates are therefore left as stored and the pairs are named here for Ramon's decision on
+# the PR. Any new overlap, or a named pair that stops overlapping, fails the test.
+KNOWN_OVERLAPS = {
+    ("2010", "20101E"),
+    ("2014", "20141E"),
+    ("2016", "20161E"),
+    ("2024", "20241E"),
+    ("2024", "20242E"),
+}
+
+
+def _overlapping_pairs():
+    pairs = set()
+    for i, a in enumerate(SESSIONS):
+        for b in SESSIONS[i + 1 :]:
+            if a["start_date"] <= b["end_date"] and b["start_date"] <= a["end_date"]:
+                pairs.add(tuple(sorted((a["identifier"], b["identifier"]))))
+    return pairs
+
+
+def test_no_session_overlaps_another_except_the_named_pairs():
+    assert _overlapping_pairs() == {tuple(sorted(p)) for p in KNOWN_OVERLAPS}
