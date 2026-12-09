@@ -1,7 +1,20 @@
-from utils import url_xpath
+from utils import scrapable_from, url_xpath
 from openstates.scrape import State
 from .bills import COBillScraper
 from .events import COEventScraper
+
+# OPEN-1455: the 2027 Regular Session (first regular session of the 76th General Assembly) is added
+# before leg.colorado.gov lists it, so the session check cannot fail a scrape. The first day is
+# January 11, 2027 (Monday), set by joint resolution HJR26-1031 "2027 Session Convening Date &
+# Deadlines" (adopted 2026-05-13, leg.colorado.gov/bills/HJR26-1031) and shown as "January 11
+# (Monday), General Assembly Convenes, 1st Day" in the Legislative Council Staff's Deadline Schedule
+# for the 2027 Colorado General Assembly (content.leg.colorado.gov/sites/default/files/
+# deadline-schedule2027-accessible.pdf, dated 2026-08-25). The constitutional default (second
+# Wednesday of January, 2027-01-13) is NOT the date. The end date is a PLACEHOLDER: the same
+# schedule's 120th legislative day, 2027-05-10 (the constitution limits a session to 120 calendar
+# days); replace it with the real sine die date after adjournment. Read once per run.
+SESSION_2027_START = "2027-01-11"
+SESSION_2027_STARTED = scrapable_from(SESSION_2027_START)
 
 
 class Colorado(State):
@@ -195,7 +208,17 @@ class Colorado(State):
             "name": "2026 Regular Session",
             "start_date": "2026-01-14",
             "end_date": "2026-05-13",
-            "active": True,
+            "active": not SESSION_2027_STARTED,
+        },
+        {
+            "_scraped_name": "2027 Regular Session",
+            "classification": "primary",
+            "identifier": "2027A",
+            "name": "2027 Regular Session",
+            "start_date": SESSION_2027_START,
+            # placeholder: the 120th legislative day (see the note above)
+            "end_date": "2027-05-10",
+            "active": SESSION_2027_STARTED,
         },
     ]
     ignored_scraped_sessions = [
