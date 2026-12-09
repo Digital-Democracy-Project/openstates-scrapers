@@ -660,6 +660,86 @@ def test_matched_bill_nos_accumulates_across_paginated_list_pages():
     assert matched == {"HB53", "SB99"}
 
 
+# ═══════════════════════════════════════════════════════════════════════════
+# OPEN-1468: pin the start= cutoff on the bill list. process_item skips a row only when
+# its last action is strictly before start. The collector (ddp-open-states OPEN-1467) hands
+# every scraper a start lowered by a margin (default 7 days); these tests pin what this
+# scraper does with whatever start it receives, so that margin keeps working: the same row
+# that is skipped at start is processed when start is 7 days earlier. Rows follow the real
+# list's shape: th/a, then the title, committee and last-action tds (the third td is read).
+# ═══════════════════════════════════════════════════════════════════════════
+
+from datetime import datetime, timedelta  # noqa: E402
+
+CUTOFF_START = datetime(2026, 11, 22, 1, 0, 44)
+
+
+def _row_with_last_action(last_action_text):
+    html = (
+        "<table><tbody><tr>"
+        '<th><a href="/Session/Bill/2027/22">SB 22</a></th>'
+        "<td>A bill about testing</td><td>Some committee</td>"
+        "<td>{}</td></tr></tbody></table>"
+    ).format(last_action_text)
+    return lxml.html.fromstring(html).xpath("//th/a[contains(@href,'/Session/Bill/')]")[
+        0
+    ]
+
+
+def _is_skipped(start, last_action_text):
+    page = _make_bill_list(None, None)
+    page.input["start"] = start
+    try:
+        page.process_item(_row_with_last_action(last_action_text))
+    except SkipItem:
+        return True
+    return False
+
+
+def test_start_row_before_start_is_skipped():
+    assert _is_skipped(CUTOFF_START, "11/20/2026")
+
+
+def test_start_row_on_start_date_is_not_skipped():
+    # a date-only row is midnight; start is later that same day, so the row is before start
+    # by the clock but a start of exactly midnight keeps it
+    assert not _is_skipped(datetime(2026, 11, 22), "11/22/2026")
+
+
+def test_start_row_after_start_is_not_skipped():
+    assert not _is_skipped(CUTOFF_START, "11/23/2026")
+
+
+def test_start_skip_message_names_the_row_and_the_date():
+    page = _make_bill_list(None, None)
+    page.input["start"] = CUTOFF_START
+    with pytest.raises(SkipItem) as excinfo:
+        page.process_item(_row_with_last_action("8/7/2026"))
+    assert "SB 22" in str(excinfo.value)
+    assert "8/7/2026" in str(excinfo.value)
+
+
+def test_no_start_skips_nothing():
+    assert not _is_skipped(None, "8/7/2026")
+
+
+def test_start_row_without_a_parseable_date_is_not_skipped():
+    assert not _is_skipped(CUTOFF_START, "")
+    assert not _is_skipped(CUTOFF_START, "no date here")
+    assert not _is_skipped(CUTOFF_START, "13/45/2026")
+
+
+def test_start_seven_days_earlier_processes_the_row_that_was_skipped():
+    # the central margin's effect: a row listed late (last action 3 days before start) is
+    # skipped at start, and read again once start is handed in 7 days earlier
+    last_action = (CUTOFF_START - timedelta(days=3)).strftime("%-m/%-d/%Y")
+    assert _is_skipped(CUTOFF_START, last_action)
+    assert not _is_skipped(CUTOFF_START - timedelta(days=7), last_action)
+    # a row older than the margin is still skipped at the lowered start
+    old = (CUTOFF_START - timedelta(days=10)).strftime("%-m/%-d/%Y")
+    assert _is_skipped(CUTOFF_START - timedelta(days=7), old)
+
+
 class _FakeSubjectPDF:
     instances = []
 
