@@ -133,7 +133,7 @@ class NewYork(State):
         for start_year in range(2007, end_year + 1, 2):
             try:
                 response = requests.get(
-                    f"https://legislation.nysenate.gov/api/3/bills/{start_year}?limit=1&offset=1&full=True&sort=&key={api_key}"
+                    f"https://legislation.nysenate.gov/api/3/bills/{start_year}?limit=1&offset=1&sort=&key={api_key}"
                 )
             except requests.RequestException as e:
                 # the exception text carries the request URL, and so the key: name the class only

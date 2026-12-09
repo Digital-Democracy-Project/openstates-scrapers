@@ -6,6 +6,12 @@ from collections import defaultdict
 
 # from OpenSSL.SSL import SysCallError
 
+# OPEN-1458: since 2026-12-01 the Senate API allows 10 requests a second and 4 in flight per key
+# (this scraper is single-threaded, so only the rate matters). One request per 0.11 s stays under it.
+MIN_REQUEST_INTERVAL = 0.11
+# a 429 is waited out (Retry-After) and retried this many times before giving up
+MAX_429_RETRIES = 5
+
 
 class BadAPIResponse(Exception):
     """
@@ -29,12 +35,21 @@ def check_response(method):
         response = method(self, *args, **kwargs)
         status = response.status_code
 
+        retries = 0
+        while status == 429 and retries < MAX_429_RETRIES:
+            retries += 1
+            self.handle_429(response, *args, **kwargs)
+            response = method(self, *args, **kwargs)
+            status = response.status_code
+
         if status >= 400:
-            if response.status_code == 429:
-                self.handle_429(response, *args, **kwargs)
-                return method(self, *args, **kwargs).json()
-            msg_args = (response, response.text, response.headers)
-            msg = "Bad api response: %r %r %r" % msg_args
+            # OPEN-1458: the body of a 400 names the rejected parameter (e.g. full=true). Never the
+            # URL (it carries the key), and the key is scrubbed from the body in case it is echoed.
+            body = (response.text or "")[:500]
+            key = getattr(self, "api_key", None)
+            if key:
+                body = body.replace(key, "<key>")
+            msg = "Bad api response: HTTP %s %s" % (status, body)
             raise BadAPIResponse(response, msg)
 
         return response.json()
@@ -50,10 +65,7 @@ class OpenLegislationAPIClient(object):
 
     root = "https://legislation.nysenate.gov/api/3/"
     resources = dict(
-        bills=(
-            "bills/{session_year}?limit={limit}&offset={offset}&full={full}"
-            "&sort={sort_order}"
-        ),
+        bills=("bills/{session_year}?limit={limit}&offset={offset}&sort={sort_order}"),
         bill=("bills/{session_year}/{bill_id}?summary={summary}&detail=" "{detail}"),
         bill_updates="bills/{session_year}/{bill_id}/updates?",
         updated_bills="bills/updates/{from_datetime}/{to_datetime}"
@@ -93,6 +105,17 @@ class OpenLegislationAPIClient(object):
     def __init__(self, scraper):
         self.scraper = scraper
         self.api_key = os.environ["NEW_YORK_API_KEY"]
+        self._last_request = None
+
+    def _pace(self):
+        """Keep requests at most 10 a second (OPEN-1458)."""
+        now = time.monotonic()
+        if self._last_request is not None:
+            wait = self._last_request + MIN_REQUEST_INTERVAL - now
+            if wait > 0:
+                time.sleep(wait)
+                now = time.monotonic()
+        self._last_request = now
 
     @check_response
     def get(
@@ -107,11 +130,13 @@ class OpenLegislationAPIClient(object):
         headers["Accept"] = "application/json"
         requests_kwargs["headers"] = headers
 
-        args = (url, requests_args, requests_kwargs)
+        # the URL carries the key: log it without
+        args = (url.replace(self.api_key, "<key>"), requests_args, requests_kwargs)
         self.scraper.info("API GET: %r, %r, %r" % args)
         response = None
         tries = 0
         while response is None and tries < num_bad_packets_allowed:
+            self._pace()
             response = self.scraper.get(url, *requests_args, **requests_kwargs)
             # except SysCallError as e:
             #     err, string = e.args
