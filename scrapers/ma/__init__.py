@@ -1,7 +1,7 @@
 import re
 import logging
 import requests
-from utils import checked_requests
+from utils import checked_requests, scrapable_from
 import lxml.html
 from openstates.scrape import State
 from .bills import MABillScraper
@@ -9,6 +9,17 @@ from .events import MAEventScraper
 from .votes import MAVoteScraper
 
 logger = logging.getLogger("openstates")
+
+# OPEN-1463: the 195th General Court (2027-2028) is listed now and becomes scrapable on its first day.
+# Start: the General Court assembles on the first Wednesday of January (Massachusetts Constitution;
+# the 193rd convened 2023-01-04, the 192nd 2021-01-06, both first Wednesdays), and the first Wednesday
+# of January 2027 is 2027-01-06. Not read from malegislature.gov (no reads of it from the Mac).
+# End 2028-07-31 is the joint-rule BOUND, not a read date: formal sessions end 31 July of the second
+# year (as in the 194th, 2026-07-31, and the 193rd, 2024-07-31); the legislature can extend by
+# suspending the rule (the 188th ended 2014-08-01), so replace it with the published date.
+# One constant drives start_date and the flag (read once per run, when this module is imported).
+SESSION_195_START = "2027-01-06"
+SESSION_195_STARTED = scrapable_from(SESSION_195_START)
 
 
 def get_fallback_hardcoded_sessions(url):
@@ -25,6 +36,7 @@ def get_fallback_hardcoded_sessions(url):
         "192nd",
         "193rd",
         "194th",
+        "195th",
     ]
     return list(hard_coded_session_list)
 
@@ -128,6 +140,15 @@ class Massachusetts(State):
             "start_date": "2025-01-01",
             "end_date": "2026-07-31",
             "active": True,
+        },
+        {
+            "_scraped_name": "195th",
+            "classification": "primary",
+            "identifier": "195th",
+            "name": "195th Legislature (2027-2028)",
+            "start_date": SESSION_195_START,
+            "end_date": "2028-07-31",  # joint-rule bound (formal sessions end 31 July), not a read date
+            "active": SESSION_195_STARTED,  # off until the start date, then on
         },
     ]
     ignored_scraped_sessions = ["185th"]
