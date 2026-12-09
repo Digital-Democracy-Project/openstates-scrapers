@@ -1,7 +1,16 @@
-from utils import url_xpath
+from utils import scrapable_from, url_xpath
 from openstates.scrape import State
 from .bills import MSBillScraper
 from .events import MSEventScraper
+
+# OPEN-1456: the 2027 Regular Session becomes the scraped one on its first day, and the 2026 sessions
+# stop being scraped the same day (only active sessions are walked, so without this the weekly run
+# would keep re-walking the finished 2026 sessions and never read 2027). The start date is the
+# legislature's own 2027 timetable (billstatus.ls.state.ms.us/htms/timetable2027.pdf, OPEN-1266):
+# the regular session convenes Tuesday 2027-01-05. One constant drives the 2027 entry's start_date
+# and all of the flags. Read once per run, when this module is imported.
+SESSION_2027_START = "2027-01-05"
+SESSION_2027_STARTED = scrapable_from(SESSION_2027_START)
 
 
 class Mississippi(State):
@@ -321,7 +330,7 @@ class Mississippi(State):
             "name": "2026 Regular Session",
             "start_date": "2026-01-06",
             "end_date": "2026-04-15",
-            "active": True,
+            "active": not SESSION_2027_STARTED,
         },
         {
             "_scraped_name": "2026 First Extraordinary Session",
@@ -331,7 +340,7 @@ class Mississippi(State):
             # OPEN-792: convened 07-15 under the Governor's call issued 07-14
             "start_date": "2026-07-15",
             "end_date": "2026-07-17",
-            "active": True,
+            "active": not SESSION_2027_STARTED,
         },
         # OPEN-1266: the 2026 Second Extraordinary Session, still going on 2026-12-03 (billstatus.ls.state.ms.us/20262E, read
         # 2026-12-03): its first Daily Action Report is 12/02/2026 (the House calendar of 12/03 is the "2nd CALENDAR DAY", the Senate's of
@@ -344,7 +353,7 @@ class Mississippi(State):
             "name": "2026 Second Extraordinary Session",
             "start_date": "2026-12-02",
             "end_date": "2026-12-03",  # provisional: last day with a Daily Action Report on 2026-12-03
-            "active": True,
+            "active": not SESSION_2027_STARTED,
         },
         # OPEN-1266: the legislature's own 2027 timetable (billstatus.ls.state.ms.us/htms/timetable2027.pdf, read 2026-12-03 by
         # Onboard New States): the regular session convenes Tuesday 2027-01-05 and "90th day Sun Apr 4 SINE DIE".
@@ -353,9 +362,9 @@ class Mississippi(State):
             "classification": "primary",
             "identifier": "2027",
             "name": "2027 Regular Session",
-            "start_date": "2027-01-05",
+            "start_date": SESSION_2027_START,
             "end_date": "2027-04-04",  # sine die (the 90th day)
-            "active": False,  # not started: switch on at the start date
+            "active": SESSION_2027_STARTED,  # off until the start date, then on (the 2026 sessions go off)
         },
     ]
     ignored_scraped_sessions = [

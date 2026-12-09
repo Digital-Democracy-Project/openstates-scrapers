@@ -39,6 +39,33 @@ import pytest
 INIT = os.path.join(os.path.dirname(__file__), "..", "scrapers", "ms", "__init__.py")
 
 
+def _literal_sessions(tree, node):
+    """OPEN-1456: MS switches its sessions by date, so "active" is a module constant (or its negation) and
+    start_date of 2027 is SESSION_2027_START. Strings named in the module are filled in; the date-switch
+    flags, which depend on today's date, are read as None (their wiring is tested in
+    test_session_classification.py)."""
+    consts = {
+        t.id: n.value.value
+        for n in ast.walk(tree)
+        if isinstance(n, ast.Assign)
+        and isinstance(n.value, ast.Constant)
+        and isinstance(n.value.value, str)
+        for t in n.targets
+        if isinstance(t, ast.Name)
+    }
+
+    class _Fill(ast.NodeTransformer):
+        def visit_Name(self, name):
+            return ast.copy_location(ast.Constant(consts.get(name.id)), name)
+
+        def visit_UnaryOp(self, op):
+            if isinstance(op.operand, ast.Name):
+                return ast.copy_location(ast.Constant(None), op)
+            return self.generic_visit(op)
+
+    return ast.literal_eval(_Fill().visit(node.value))
+
+
 def _sessions():
     tree = ast.parse(open(INIT).read())
     for node in ast.walk(tree):
@@ -46,7 +73,7 @@ def _sessions():
             isinstance(node, ast.Assign)
             and getattr(node.targets[0], "id", None) == "legislative_sessions"
         ):
-            return ast.literal_eval(node.value)
+            return _literal_sessions(tree, node)
     raise AssertionError("ms has no legislative_sessions")
 
 

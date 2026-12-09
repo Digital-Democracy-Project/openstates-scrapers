@@ -22,9 +22,35 @@ NEW = [
     ("ne", "110", "2027-01-06", "2027-06-04", "primary"),
     ("wy", "2027", "2027-01-12", "2027-03-10", "primary"),
     ("mo", "2027", "2027-01-06", "2027-05-30", "primary"),
-    ("ms", "2027", "2027-01-05", "2027-04-04", "primary"),
     ("me", "133R1", "2026-12-02", "2027-06-16", "primary"),
 ]
+
+
+def _literal_sessions(tree, node):
+    """OPEN-1456: MS switches its sessions by date, so "active" is a module constant (or its negation) and
+    start_date of 2027 is SESSION_2027_START. Strings named in the module are filled in; the date-switch
+    flags, which depend on today's date, are read as None (their wiring is tested in
+    test_session_classification.py)."""
+    consts = {
+        t.id: n.value.value
+        for n in ast.walk(tree)
+        if isinstance(n, ast.Assign)
+        and isinstance(n.value, ast.Constant)
+        and isinstance(n.value.value, str)
+        for t in n.targets
+        if isinstance(t, ast.Name)
+    }
+
+    class _Fill(ast.NodeTransformer):
+        def visit_Name(self, name):
+            return ast.copy_location(ast.Constant(consts.get(name.id)), name)
+
+        def visit_UnaryOp(self, op):
+            if isinstance(op.operand, ast.Name):
+                return ast.copy_location(ast.Constant(None), op)
+            return self.generic_visit(op)
+
+    return ast.literal_eval(_Fill().visit(node.value))
 
 
 def _sessions(state):
@@ -34,7 +60,7 @@ def _sessions(state):
             isinstance(node, ast.Assign)
             and getattr(node.targets[0], "id", None) == "legislative_sessions"
         ):
-            return ast.literal_eval(node.value)
+            return _literal_sessions(tree, node)
     raise AssertionError(f"{state} has no legislative_sessions")
 
 
@@ -82,5 +108,7 @@ def test_the_mississippi_second_extraordinary_session_is_switched_on_with_a_prov
     """MS 20262E is IN SESSION (first Daily Action Report 2026-12-02, read 2026-12-03), so like 20261E it is active; its
     end 2026-12-03 is the last day with a report so far, PROVISIONAL until the session adjourns."""
     (s,) = [s for s in _sessions("ms") if s["identifier"] == "20262E"]
-    assert s["active"] is True and s["classification"] == "special"
+    # OPEN-1456: "active" is now `not SESSION_2027_STARTED` (off from 2027-01-05), read as None here; the wiring is
+    # tested in test_session_classification.py
+    assert s["classification"] == "special"
     assert (s["start_date"], s["end_date"]) == ("2026-12-02", "2026-12-03")
