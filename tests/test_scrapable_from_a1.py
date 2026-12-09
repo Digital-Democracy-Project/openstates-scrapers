@@ -58,7 +58,6 @@ GATED_ROWS = [
     ("de", "153", "2027-01-12", False),
     ("de", "154", "2027-01-12", True),
     ("tx", "892", "2027-01-12", False),
-    ("tx", "90R", "2027-01-12", True),
     ("ar", "2026S1", "2027-01-11", False),
     ("sd", "2026", "2027-01-12", False),
     ("sd", "2027", "2027-01-12", True),
@@ -85,6 +84,14 @@ def test_each_gated_row_flips_on_its_old_date(
 def test_arkansas_2027_stays_a_literal_true(monkeypatch, day):
     # Arkansas 2027 is on from pre-filing (OPEN-1114), not from its start: the helper does not gate it.
     assert _sessions(monkeypatch, "ar", day)["2027"]["active"] is True
+
+
+@pytest.mark.parametrize(
+    "day", ["2026-12-09", "2027-01-11", "2027-01-12", "2029-01-01"]
+)
+def test_texas_90r_stays_a_literal_true(monkeypatch, day):
+    # Texas 90R is on from pre-filing (OPEN-1464), not from its start: the helper does not gate it.
+    assert _sessions(monkeypatch, "tx", day)["90R"]["active"] is True
 
 
 def test_the_started_constants_keep_their_names_and_follow_the_clock(monkeypatch):

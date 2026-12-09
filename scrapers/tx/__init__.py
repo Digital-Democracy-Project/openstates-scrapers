@@ -17,6 +17,9 @@ from .votes import TXVoteScraper
 # Legislative Council's Dates of Interest PDF, tlc.texas.gov/docs/legref/Dates-of-Interest.pdf, also
 # gives 2027-01-12 as its first day). If the legislature adjourns sine die earlier, the real date
 # replaces the 90R end.
+# OPEN-1464: the 90th's row is active now, not from its start date: capitol.texas.gov lists about
+# 1,500 pre-filed bills (filing opened 2026-11-09) and a run reads only active sessions. start_date
+# and end_date stay the scheduled ones; the 892 row still goes off on 2027-01-12.
 SESSION_90R_START = "2027-01-12"
 SESSION_90R_STARTED = scrapable_from(SESSION_90R_START)
 
@@ -243,7 +246,7 @@ class Texas(State):
             # scheduled start and end (see the LRL note above)
             "start_date": SESSION_90R_START,
             "end_date": "2027-05-31",
-            "active": SESSION_90R_STARTED,
+            "active": True,  # OPEN-1464: pre-filed bills are listed; scrape them before 2027-01-12
         },
         # TODO: Re-enable vote scraper when adding next regular session
     ]

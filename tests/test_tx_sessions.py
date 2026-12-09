@@ -51,9 +51,10 @@ def test_the_served_menu_names_the_90th(served_menu):
 
 def test_session_check_accepts_the_menu_with_the_90th(served_menu):
     active = check_session_list(tx.Texas())
-    # the 89th's 2nd Called Session stays the active one until the 90th starts, then 90R takes over
+    # OPEN-1464: 90R is active from its pre-filing; the 89th's 2nd Called Session stays active until
+    # the 90th's start date, then goes off
     started = date.today() >= date.fromisoformat(tx.SESSION_90R_START)
-    assert active == ({"90R"} if started else {"892"})
+    assert active == ({"90R"} if started else {"892", "90R"})
 
 
 def test_session_check_rejects_the_menu_when_the_90th_is_unknown(
@@ -92,21 +93,21 @@ def test_the_90th_is_a_regular_entry_following_the_88th_and_89th():
     assert len({s["identifier"] for s in tx.Texas.legislative_sessions}) == len(
         tx.Texas.legislative_sessions
     )
-    # exactly one session is active at a time
+    # OPEN-1464: 90R is always on; 892 is on only until the 90th's start date
     assert [
         s["identifier"] for s in tx.Texas.legislative_sessions if s.get("active")
-    ] in (["892"], ["90R"])
+    ] in (["892", "90R"], ["90R"])
 
 
 @pytest.mark.parametrize(
     "today,active",
     [
-        (date(2026, 11, 30), {"892"}),
-        (date(2027, 1, 11), {"892"}),
+        (date(2026, 11, 30), {"892", "90R"}),
+        (date(2027, 1, 11), {"892", "90R"}),
         (date(2027, 1, 12), {"90R"}),
     ],
 )
-def test_the_90th_takes_over_as_the_active_session_on_its_start_date(
+def test_the_90th_is_always_active_and_the_892_goes_off_on_its_start_date(
     monkeypatch, today, active
 ):
     class FakeDate(date):
