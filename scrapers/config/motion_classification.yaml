@@ -1284,7 +1284,13 @@ jurisdictions:
   #       labels them "amendment" after this block returns [] (wi/bills.py)
   #   "SHALL THE DECISION OF THE CHAIR STAND" 3, "CALL THE QUESTION" 1, "SUSPEND RULES" 1, "Report of Joint Survey Committee on
   #   Tax Exemptions received" 4        procedure: no label
-  # Unseen wordings (a bare "Third reading", "Ordered to a third reading", "Rules suspended", "Adopted", a veto vote) stay
+  # OPEN-1462: a resolution's "adopted" roll call is its final vote, so it is passage (Ramon 2026-12-09; as mo, ms, pa, ma).
+  #   "ADOPTION" (the vote page's motion: 9 Senate + 6 Assembly roll calls on SJR 1, 7, 48, 88, 89, 116, SR 1, 3, 5, AJR 10,
+  #   50, 102, 133, AR 1, 2 in the 2025 session of the replica), and the action lines it comes from: "Adopted, Ayes n, Noes n"
+  #   (14 of them) and "Read a third time and adopted, Ayes n, Noes n" (SJR 116). Only a resolution is adopted, so the text
+  #   says it; an amendment's adoption is "<Senate|Assembly> ... Amendment n adopted" and a committee's is "Report adoption ...",
+  #   neither of which these anchored rules match.
+  # Unseen wordings (a bare "Third reading", "Ordered to a third reading", "Rules suspended", a veto vote) stay
   # unlabelled, never passage. A tally's own "result" (yes > no) is not changed here: "Senate Amendment 8 ... rejected, Ayes 18,
   # Noes 15" is stored as a pass; its Ayes are the votes to reject.
   wi:
@@ -1293,9 +1299,11 @@ jurisdictions:
     passage:
       - '^passage$'
       - '^concurrence( as amended)?$'
-      - '^read a third time and (passed|concurred in)\b'
+      - '^read a third time and (passed|concurred in|adopted)\b'
       - '^passed,'
       - '^refused concurrence\b'
+      - '^adoption$'                             # OPEN-1462: the vote page's motion for a resolution's adoption
+      - '^adopted,'                              # OPEN-1462: the action line ("Adopted, Ayes 18, Noes 15")
     default: null
 
   # OPEN-1087 (Indiana, gate E). The scraper labelled every roll call "passage". The motion text is the bill line of the
