@@ -660,6 +660,78 @@ def test_matched_bill_nos_accumulates_across_paginated_list_pages():
     assert matched == {"HB53", "SB99"}
 
 
+# ═══════════════════════════════════════════════════════════════════════════
+# OPEN-1465: the start= cutoff on the bill list. flsenate.gov lists a bill days
+# after its last-action date, so a row older than start can be a bill we have
+# never imported; only rows older than start minus FL_START_LOOKBACK_DAYS are
+# skipped. Rows follow the real list's shape: th/a, then the title, committee
+# and last-action tds (the scraper reads the third td).
+# ═══════════════════════════════════════════════════════════════════════════
+
+from datetime import datetime, timedelta  # noqa: E402
+from fl.bills import FL_START_LOOKBACK_DAYS  # noqa: E402
+
+START = datetime(2026, 11, 22, 1, 0, 44)
+
+
+def _row_with_last_action(last_action_text):
+    html = (
+        "<table><tbody><tr>"
+        '<th><a href="/Session/Bill/2027/22">SB 22</a></th>'
+        "<td>A bill about testing</td><td>Some committee</td>"
+        "<td>{}</td></tr></tbody></table>"
+    ).format(last_action_text)
+    return lxml.html.fromstring(html).xpath("//th/a[contains(@href,'/Session/Bill/')]")[
+        0
+    ]
+
+
+def _list_with_start(start):
+    page = _make_bill_list(None, None)
+    page.input["start"] = start
+    return page
+
+
+def _is_skipped(start, last_action_text):
+    page = _list_with_start(start)
+    try:
+        page.process_item(_row_with_last_action(last_action_text))
+    except SkipItem:
+        return True
+    return False
+
+
+def test_start_row_before_start_but_within_the_margin_is_not_skipped():
+    # 12/4 is the real case: listed days late, two days before a 12/6 start.
+    assert not _is_skipped(datetime(2026, 12, 6, 2, 0, 0), "12/4/2026")
+    # The last day inside the margin is still read; one day further out is skipped.
+    inside = START - timedelta(days=FL_START_LOOKBACK_DAYS - 1)
+    outside = START - timedelta(days=FL_START_LOOKBACK_DAYS + 1)
+    assert not _is_skipped(START, inside.strftime("%-m/%-d/%Y"))
+    assert _is_skipped(START, outside.strftime("%-m/%-d/%Y"))
+
+
+def test_start_row_older_than_the_margin_is_skipped_and_the_message_names_it():
+    page = _list_with_start(START)
+    with pytest.raises(SkipItem) as excinfo:
+        page.process_item(_row_with_last_action("8/7/2026"))
+    assert str(FL_START_LOOKBACK_DAYS) in str(excinfo.value)
+    assert "8/7/2026" in str(excinfo.value)
+
+
+def test_start_row_after_start_is_not_skipped():
+    assert not _is_skipped(START, "12/7/2026")
+
+
+def test_no_start_skips_nothing():
+    assert not _is_skipped(None, "8/7/2026")
+
+
+def test_start_row_without_a_parseable_date_is_not_skipped():
+    assert not _is_skipped(START, "")
+    assert not _is_skipped(START, "no date here")
+
+
 class _FakeSubjectPDF:
     instances = []
 

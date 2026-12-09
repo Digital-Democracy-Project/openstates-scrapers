@@ -42,6 +42,10 @@ from .utils import (
 # The same logger the FL cookie provider writes to, so its lines sit together in the run's log
 logger = logging.getLogger("openstates")
 
+# OPEN-1465: with start=, the bill list walk skips a row only when its last action is more
+# than this many days older than start (see BillList.process_item).
+FL_START_LOOKBACK_DAYS = 14
+
 SPONSOR_RE = re.compile(
     r"by\s+(?P<sponsors>[^(]+)(\(CO-INTRODUCERS\)\s+(?P<cosponsors>[\s\S]+))?"
 )
@@ -244,9 +248,19 @@ class BillList(HtmlListPage):
                     last_action = datetime.datetime.strptime(
                         date_matches[0], "%m/%d/%Y"
                     )
-                    if last_action < start:
+                    # OPEN-1465: flsenate.gov lists a bill days after its last-action
+                    # date (publication lag), so a bill that first appears on the list
+                    # carries a last action older than the previous run's start. Skipping
+                    # on `< start` lost those bills for good. Only rows older than start
+                    # minus the margin are skipped; a row inside the margin is read again
+                    # and the importer no-ops a bill that has not changed, so the extra
+                    # cost is bounded by the bills with a last action in the last margin.
+                    if last_action < start - datetime.timedelta(
+                        days=FL_START_LOOKBACK_DAYS
+                    ):
                         raise SkipItem(
-                            f"{bill_id} last action {date_matches[0]} <= cutoff"
+                            f"{bill_id} last action {date_matches[0]} is more than "
+                            f"{FL_START_LOOKBACK_DAYS} days before cutoff"
                         )
                 except ValueError:
                     pass
