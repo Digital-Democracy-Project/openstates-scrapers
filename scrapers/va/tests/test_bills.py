@@ -395,3 +395,129 @@ def test_scraped_resolution_carries_its_label(monkeypatch):
         "SR1": ["resolution"],
         "HJ10": ["joint resolution"],
     }
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# OPEN-1468: pin the start= cutoff. A bill is skipped when its latest event is at or before
+# start. The collector (ddp-open-states OPEN-1467) hands every scraper a start lowered by a
+# margin (default 7 days); these tests pin what scrape() does with whatever start it gets,
+# so that margin keeps working: the same bill that is skipped at start is processed (and
+# the OPEN-220 guard stays quiet) when start is 7 days earlier.
+# start below is 2026-01-01.
+# ═══════════════════════════════════════════════════════════════════════════
+
+_CUTOFF_START = "2026-01-01T00:00:00"
+_START_7_DAYS_EARLIER = "2025-12-25T00:00:00"
+
+
+def _run_with_events(monkeypatch, events_by_id, start=_CUTOFF_START):
+    rows = [_bill_row(f"HB{i}", legislation_id=i) for i in events_by_id]
+    _mock_bill_list(monkeypatch, rows)
+    _mock_downstream(monkeypatch, events_by_id=events_by_id)
+    scraper = make_scraper()
+    kwargs = {"start": start} if start else {}
+    return [b.identifier for b in scraper.scrape(session="2026", **kwargs)]
+
+
+def test_start_bill_with_latest_event_before_start_is_skipped(monkeypatch):
+    # one newer bill keeps the guard quiet so the skip is visible in the output
+    ids = _run_with_events(
+        monkeypatch,
+        {
+            "1": [_event("2025-12-28T00:00:00")],
+            "2": [_event("2026-01-05T00:00:00")],
+        },
+    )
+
+    assert ids == ["HB2"]
+
+
+def test_start_bill_with_latest_event_exactly_at_start_is_skipped(monkeypatch):
+    ids = _run_with_events(
+        monkeypatch,
+        {
+            "1": [_event("2026-01-01T00:00:00")],
+            "2": [_event("2026-01-01T00:00:01")],
+        },
+    )
+
+    assert ids == ["HB2"]
+
+
+def test_start_newer_bill_is_processed_and_counted_so_no_empty_scrape(monkeypatch):
+    # newer_than_cutoff is what keeps the OPEN-220 guard from firing
+    ids = _run_with_events(monkeypatch, {"1": [_event("2026-01-05T00:00:00")]})
+
+    assert ids == ["HB1"]
+
+
+def test_start_guard_fires_when_every_candidate_is_at_or_before_start(monkeypatch):
+    with pytest.raises(EmptyScrape):
+        _run_with_events(
+            monkeypatch,
+            {
+                "1": [_event("2025-12-28T00:00:00")],
+                "2": [_event("2026-01-01T00:00:00")],
+            },
+        )
+
+
+def test_start_guard_does_not_fire_when_one_candidate_is_newer(monkeypatch):
+    ids = _run_with_events(
+        monkeypatch,
+        {
+            "1": [_event("2025-12-28T00:00:00")],
+            "2": [_event("2026-01-02T00:00:00")],
+        },
+    )
+
+    assert ids == ["HB2"]
+
+
+def test_start_latest_event_decides_not_the_first(monkeypatch):
+    ids = _run_with_events(
+        monkeypatch,
+        {"1": [_event("2025-01-01T00:00:00"), _event("2026-01-03T00:00:00")]},
+    )
+
+    assert ids == ["HB1"]
+
+
+def test_start_latest_event_is_by_date_not_by_list_position(monkeypatch):
+    # newest first: the last element is before start, the first is after it
+    ids = _run_with_events(
+        monkeypatch,
+        {"1": [_event("2026-01-03T00:00:00"), _event("2025-01-01T00:00:00")]},
+    )
+
+    assert ids == ["HB1"]
+
+
+def test_no_start_skips_nothing(monkeypatch):
+    ids = _run_with_events(
+        monkeypatch,
+        {
+            "1": [_event("2020-01-01T00:00:00")],
+            "2": [_event("2025-12-30T00:00:00")],
+        },
+        start=None,
+    )
+
+    assert sorted(ids) == ["HB1", "HB2"]
+
+
+def test_start_bill_with_no_events_passes_through(monkeypatch):
+    ids = _run_with_events(monkeypatch, {"1": []})
+
+    assert ids == ["HB1"]
+
+
+def test_start_seven_days_earlier_processes_the_bill_that_was_skipped(monkeypatch):
+    # last event 2025-12-28: at start (2026-01-01) it is skipped and, alone, trips the guard
+    events = {"1": [_event("2025-12-28T00:00:00")]}
+    with pytest.raises(EmptyScrape):
+        _run_with_events(monkeypatch, events)
+    # the same fixture with start 7 days earlier: processed, guard quiet
+    ids = _run_with_events(monkeypatch, events, start=_START_7_DAYS_EARLIER)
+
+    assert ids == ["HB1"]
