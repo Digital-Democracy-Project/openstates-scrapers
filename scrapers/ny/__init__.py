@@ -4,6 +4,7 @@ import requests
 from datetime import datetime
 from utils import scrapable_from
 from openstates.scrape import State
+from .apiclient import install_log_redaction
 from .bills import NYBillScraper
 from .events import NYEventScraper
 
@@ -130,6 +131,7 @@ class NewYork(State):
         listed_sessions = []
         statuses = {}
         api_key = os.environ["NEW_YORK_API_KEY"]
+        install_log_redaction()  # OPEN-1458: this runs before any API client exists
         for start_year in range(2007, end_year + 1, 2):
             try:
                 response = requests.get(

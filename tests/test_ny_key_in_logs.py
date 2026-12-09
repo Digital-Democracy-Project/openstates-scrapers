@@ -241,3 +241,22 @@ def test_redaction_installs_once_and_comes_off(client, logs):
     apiclient.remove_log_redaction()
     logging.getLogger("t").info("a ?key=%s", KEY)
     assert KEY in logs.records[-1].getMessage()
+
+
+def test_the_session_listing_turns_redaction_on_before_any_client_exists(
+    monkeypatch, logs
+):
+    import ny
+
+    monkeypatch.setenv("NEW_YORK_API_KEY", KEY)
+
+    def fake_get(url, *a, **k):
+        logging.getLogger("urllib3.connectionpool").debug('"GET %s HTTP/1.1" 400', url)
+        raise ny.requests.ConnectionError("failed: " + url)
+
+    monkeypatch.setattr(ny.requests, "get", fake_get)
+    try:
+        ny.NewYork().get_session_list()
+    except Exception as exc:  # the listing's own handling is tested elsewhere
+        _assert_no_key(logs, exc)
+    _assert_no_key(logs)
