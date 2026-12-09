@@ -923,3 +923,61 @@ def test_co_2027_switch_is_wired_to_the_start_date():
             ):
                 got[d["identifier"].value] = ast.unparse(d["active"])
     assert got == {"2026A": "not SESSION_2027_STARTED", "2027A": "SESSION_2027_STARTED"}
+
+
+# OPEN-1456 (Mississippi): the 2027 Regular Session switches on at its first day, 2027-01-05 (the
+# legislature's own 2027 timetable, billstatus.ls.state.ms.us/htms/timetable2027.pdf), and the three 2026
+# sessions switch off the same day, so the weekly run scrapes 2027 and stops re-walking 2026.
+def _ms_source_tree():
+    with open(os.path.join(SCRAPERS, "ms", "__init__.py")) as f:
+        return ast.parse(f.read())
+
+
+def test_ms_2027_regular_session_entry():
+    sessions = _sessions("ms")
+    (entry,) = [s for s in sessions if s["identifier"] == "2027"]
+    assert entry["_scraped_name"] == "2027 Regular Session"
+    assert entry["classification"] == "primary"
+    assert entry["end_date"] == "2027-04-04"  # sine die, the 90th day
+    consts = {
+        t.id: n.value.value
+        for n in ast.walk(_ms_source_tree())
+        if isinstance(n, ast.Assign) and isinstance(n.value, ast.Constant)
+        for t in n.targets
+        if isinstance(t, ast.Name)
+    }
+    assert consts["SESSION_2027_START"] == "2027-01-05"
+    assert entry["start_date"] is None  # read by name, not a literal
+
+
+def test_ms_2027_switch_is_wired_to_the_start_date():
+    tree = _ms_source_tree()
+    (flag,) = [
+        n.value
+        for n in ast.walk(tree)
+        if isinstance(n, ast.Assign)
+        and any(getattr(t, "id", None) == "SESSION_2027_STARTED" for t in n.targets)
+    ]
+    assert ast.unparse(flag) == "scrapable_from(SESSION_2027_START)"
+    got = {}
+    start = {}
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Dict):
+            d = {
+                k.value: v
+                for k, v in zip(n.keys, n.values)
+                if isinstance(k, ast.Constant)
+            }
+            if "identifier" in d and "active" in d:
+                got[d["identifier"].value] = ast.unparse(d["active"])
+                if "start_date" in d:
+                    start[d["identifier"].value] = ast.unparse(d["start_date"])
+    # exactly these four sessions are date-flipped; every older session stays a literal False
+    flipped = {k: v for k, v in got.items() if v != "False"}
+    assert flipped == {
+        "2026": "not SESSION_2027_STARTED",
+        "20261E": "not SESSION_2027_STARTED",
+        "20262E": "not SESSION_2027_STARTED",
+        "2027": "SESSION_2027_STARTED",
+    }
+    assert start["2027"] == "SESSION_2027_START"
