@@ -320,6 +320,7 @@ SPECIAL = {
         "131S1",
         "132S1",
     },
+    "ma": set(),  # OPEN-1463: every numbered General Court, 184th to 195th, is a regular session
     "ms": {
         "20091E",
         "20092E",
