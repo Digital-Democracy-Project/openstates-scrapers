@@ -483,6 +483,16 @@ def test_start_latest_event_decides_not_the_first(monkeypatch):
     assert ids == ["HB1"]
 
 
+def test_start_latest_event_is_by_date_not_by_list_position(monkeypatch):
+    # newest first: the last element is before start, the first is after it
+    ids = _run_with_events(
+        monkeypatch,
+        {"1": [_event("2026-01-03T00:00:00"), _event("2025-01-01T00:00:00")]},
+    )
+
+    assert ids == ["HB1"]
+
+
 def test_no_start_skips_nothing(monkeypatch):
     ids = _run_with_events(
         monkeypatch,

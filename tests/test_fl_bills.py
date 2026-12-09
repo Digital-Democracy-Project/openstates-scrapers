@@ -700,10 +700,16 @@ def test_start_row_before_start_is_skipped():
     assert _is_skipped(CUTOFF_START, "11/20/2026")
 
 
-def test_start_row_on_start_date_is_not_skipped():
-    # a date-only row is midnight; start is later that same day, so the row is before start
-    # by the clock but a start of exactly midnight keeps it
+def test_start_row_at_exactly_start_midnight_is_not_skipped():
+    # a date-only row counts as midnight; a start of exactly that midnight keeps it
     assert not _is_skipped(datetime(2026, 11, 22), "11/22/2026")
+
+
+def test_start_comparison_is_exact_datetime_not_calendar_date():
+    # a date-only row is midnight, so against a start later the same day it is already
+    # before start and is skipped (CUTOFF_START is 01:00:44). Pinned as the current rule;
+    # it is why the collector's margin matters for a bill listed on its last-action day.
+    assert _is_skipped(CUTOFF_START, "11/22/2026")
 
 
 def test_start_row_after_start_is_not_skipped():
