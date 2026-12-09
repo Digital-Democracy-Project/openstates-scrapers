@@ -182,7 +182,7 @@ class NYBillScraper(Scraper):
 
         return vote
 
-    def _generate_bills(self, session, window=None):
+    def _generate_bills(self, session, window=None, bill_no=None):
         self.logger.info("Generating bills.")
         bills = defaultdict(list)
 
@@ -192,8 +192,6 @@ class NYBillScraper(Scraper):
         # 1000 is the current maximum returned record limit for all Open
         # Legislature API calls that use the parameter.
         limit = 1000
-        # Flag whether to retrieve full bill data.
-        full = True
         while True:
             # Updating the offset before the page matters here.
             offset = limit * page + 1
@@ -232,7 +230,6 @@ class NYBillScraper(Scraper):
                     session_year=start_year,
                     limit=limit,
                     offset=offset,
-                    full=full,
                 )
 
             if (
@@ -244,19 +241,21 @@ class NYBillScraper(Scraper):
                 bills = response["result"]["items"]
 
             for bill in bills:
-                if window:
-                    # https://legislation.nysenate.gov/api/3/bills/2017/S8570
-                    # unfortunately the updated bills since N api doesn't offer
-                    # the full bill info, so get them individually
-                    resp = self.api_client.get(
-                        "bill",
-                        session_year=bill["item"]["session"],
-                        bill_id=bill["item"]["printNo"],
-                        summary=False,
-                        detail=True,
-                    )
-                    bill = resp["result"]
-                yield bill
+                # https://legislation.nysenate.gov/api/3/bills/2017/S8570
+                # Neither the updated-bills feed nor, since 2026-12-01 (OPEN-1458), the bill listing
+                # (it answers 400 to full=true) gives the full bill, so get each one singly.
+                ref = bill["item"] if window else bill
+                if bill_no and not window:
+                    if ref.get("basePrintNo", ref.get("printNo")) != bill_no.upper():
+                        continue
+                resp = self.api_client.get(
+                    "bill",
+                    session_year=ref["session"],
+                    bill_id=ref["printNo"],
+                    summary=False,
+                    detail=True,
+                )
+                yield resp["result"]
 
     def _scrape_bill(self, session, bill_data):
         details = self._parse_bill_details(bill_data)
@@ -629,7 +628,7 @@ class NYBillScraper(Scraper):
             window = self.window_from_start(start)
 
         found = 0
-        for bill in self._generate_bills(session, window):
+        for bill in self._generate_bills(session, window, bill_no):
             if bill_no:
                 if bill["basePrintNo"] == bill_no.upper():
                     yield from self._scrape_bill(session, bill)

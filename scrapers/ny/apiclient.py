@@ -1,10 +1,79 @@
 import string
 import os
+import re
+import math
 import time
+import logging
 import functools
+import contextlib
 from collections import defaultdict
 
+import requests
+
 # from OpenSSL.SSL import SysCallError
+
+# OPEN-1458: since 2026-12-01 the Senate API allows 10 requests a second and 4 in flight per key
+# (this scraper is single-threaded, so only the rate matters). One request per 0.11 s stays under it.
+MIN_REQUEST_INTERVAL = 0.11
+# a 429 is waited out (Retry-After) and retried this many times before giving up
+MAX_429_RETRIES = 5
+# Retry-After is honoured up to this many seconds (missing or unreadable: DEFAULT_RETRY_AFTER)
+MAX_RETRY_AFTER = 60
+DEFAULT_RETRY_AFTER = 5
+# a 5xx or a dropped connection is retried this many times, waiting 5, 10, 20 seconds
+MAX_TRANSIENT_RETRIES = 3
+TRANSIENT_WAIT = 5
+
+# OPEN-1458: the API takes its key as a "key=" query parameter, and scrapelib (INFO), urllib3
+# (DEBUG) and requests' own error texts all print the full URL, so the key must be cut out of
+# every log record and error text, not only out of this client's own "API GET" line.
+_KEY_PARAM = re.compile(r"([?&](?:api_?)?key=)[^&\s'\"]*", re.IGNORECASE)
+
+
+def scrub(text):
+    """Return text with the value of any key= query parameter (and the env key itself) removed."""
+    text = _KEY_PARAM.sub(r"\1<key>", str(text))
+    key = os.environ.get("NEW_YORK_API_KEY")
+    return text.replace(key, "<key>") if key else text
+
+
+_wrapped_factories = {}  # redacting factory -> the factory it wraps
+
+
+def _redacting(inner):
+    def factory(*args, **kwargs):
+        record = inner(*args, **kwargs)
+        # a record factory (not a Logger filter) because a logger's filter is skipped for records
+        # of its child loggers (urllib3.connectionpool) and a handler filter would miss handlers
+        # added later.
+        try:
+            record.msg = scrub(record.getMessage())
+        except Exception:  # a malformed log call: keep what it said, still without the key
+            record.msg = scrub(record.msg)
+        record.args = ()
+        if record.exc_info and record.exc_info[0] is not None:
+            record.exc_text = scrub(
+                logging.Formatter().formatException(record.exc_info)
+            )
+            record.exc_info = None
+        return record
+
+    _wrapped_factories[factory] = inner
+    return factory
+
+
+def install_log_redaction():
+    """Cut the key out of every log record made from now on, wrapping whatever record factory is
+    active. Safe to call again."""
+    current = logging.getLogRecordFactory()
+    if current not in _wrapped_factories:
+        logging.setLogRecordFactory(_redacting(current))
+
+
+def remove_log_redaction():
+    current = logging.getLogRecordFactory()
+    if current in _wrapped_factories:
+        logging.setLogRecordFactory(_wrapped_factories.pop(current))
 
 
 class BadAPIResponse(Exception):
@@ -29,12 +98,21 @@ def check_response(method):
         response = method(self, *args, **kwargs)
         status = response.status_code
 
+        retries = 0
+        while status == 429 and retries < MAX_429_RETRIES:
+            retries += 1
+            self.handle_429(response, *args, **kwargs)
+            response = method(self, *args, **kwargs)
+            status = response.status_code
+
         if status >= 400:
-            if response.status_code == 429:
-                self.handle_429(response, *args, **kwargs)
-                return method(self, *args, **kwargs).json()
-            msg_args = (response, response.text, response.headers)
-            msg = "Bad api response: %r %r %r" % msg_args
+            # OPEN-1458: the body of a 400 names the rejected parameter (e.g. full=true). Never the
+            # URL (it carries the key), and the key is scrubbed from the body in case it is echoed.
+            body = (response.text or "")[:500]
+            key = getattr(self, "api_key", None)
+            if key:
+                body = body.replace(key, "<key>")
+            msg = "Bad api response: HTTP %s %s" % (status, body)
             raise BadAPIResponse(response, msg)
 
         return response.json()
@@ -50,10 +128,7 @@ class OpenLegislationAPIClient(object):
 
     root = "https://legislation.nysenate.gov/api/3/"
     resources = dict(
-        bills=(
-            "bills/{session_year}?limit={limit}&offset={offset}&full={full}"
-            "&sort={sort_order}"
-        ),
+        bills=("bills/{session_year}?limit={limit}&offset={offset}&sort={sort_order}"),
         bill=("bills/{session_year}/{bill_id}?summary={summary}&detail=" "{detail}"),
         bill_updates="bills/{session_year}/{bill_id}/updates?",
         updated_bills="bills/updates/{from_datetime}/{to_datetime}"
@@ -93,6 +168,18 @@ class OpenLegislationAPIClient(object):
     def __init__(self, scraper):
         self.scraper = scraper
         self.api_key = os.environ["NEW_YORK_API_KEY"]
+        self._last_request = None
+        install_log_redaction()
+
+    def _pace(self):
+        """Keep requests at most 10 a second (OPEN-1458)."""
+        now = time.monotonic()
+        if self._last_request is not None:
+            wait = self._last_request + MIN_REQUEST_INTERVAL - now
+            if wait > 0:
+                time.sleep(wait)
+                now = time.monotonic()
+        self._last_request = now
 
     @check_response
     def get(
@@ -107,22 +194,47 @@ class OpenLegislationAPIClient(object):
         headers["Accept"] = "application/json"
         requests_kwargs["headers"] = headers
 
-        args = (url, requests_args, requests_kwargs)
+        # the URL carries the key: log it without
+        args = (url.replace(self.api_key, "<key>"), requests_args, requests_kwargs)
         self.scraper.info("API GET: %r, %r, %r" % args)
         response = None
         tries = 0
         while response is None and tries < num_bad_packets_allowed:
-            response = self.scraper.get(url, *requests_args, **requests_kwargs)
-            # except SysCallError as e:
-            #     err, string = e.args
-            #     if err != 104:
-            #         raise
-            #     tries += 1
-            #     if tries >= num_bad_packets_allowed:
-            #         print(err, string)
-            #         raise RuntimeError("Received too many bad packets from API.")
-
+            response = self._request(url, requests_args, requests_kwargs)
         return response
+
+    @contextlib.contextmanager
+    def _statuses_handled_here(self):
+        """scrapelib would raise on a 400/429 (naming the URL, so the key) and retry it itself,
+        unpaced; here a response comes back as it is and check_response decides."""
+        scraper = self.scraper
+        saved = (scraper.raise_errors, scraper.retry_attempts)
+        scraper.raise_errors, scraper.retry_attempts = False, 0
+        try:
+            yield
+        finally:
+            scraper.raise_errors, scraper.retry_attempts = saved
+
+    def _request(self, url, requests_args, requests_kwargs):
+        """One request, retrying a 5xx or a dropped connection a few times; every error leaving
+        here is scrubbed of the key (raised from None: no chained error carries the URL)."""
+        for attempt in range(MAX_TRANSIENT_RETRIES + 1):
+            self._pace()
+            problem = None
+            try:
+                with self._statuses_handled_here():
+                    response = self.scraper.get(url, *requests_args, **requests_kwargs)
+            except requests.RequestException as exc:
+                response = getattr(exc, "response", None)  # scrapelib.HTTPError has one
+                if response is None:
+                    problem = "%s: %s" % (type(exc).__name__, scrub(exc))
+            if response is not None and response.status_code < 500:
+                return response
+            if attempt < MAX_TRANSIENT_RETRIES:
+                time.sleep(TRANSIENT_WAIT * 2**attempt)
+        if response is None:
+            raise BadAPIResponse(None, "API request failed: %s" % problem) from None
+        return response  # a 5xx: check_response raises it
 
     def unpaginate(self, result):
         for data in result["items"]:
@@ -150,7 +262,13 @@ class OpenLegislationAPIClient(object):
         You should anticipate this in your API client for the smoothest user
         experience.'
         """
-        seconds = int(resp.headers["retry-after"])
+        try:
+            seconds = float(resp.headers["retry-after"])
+        except (KeyError, ValueError):
+            seconds = DEFAULT_RETRY_AFTER
+        if not math.isfinite(seconds):
+            seconds = DEFAULT_RETRY_AFTER
+        seconds = min(max(seconds, 1), MAX_RETRY_AFTER)
         self.scraper.info(
             "Got a 429: Sleeping %s seconds per retry-after header." % seconds
         )
