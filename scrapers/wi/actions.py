@@ -26,7 +26,10 @@ rules = (
     Rule(r"Report approved by the Governor on", "executive-signature"),
     Rule(r"Report vetoed by the Governor", "executive-veto"),
     Rule(r"R(ead (first time )?and r)?eferred to committee", "referral-committee"),
-    Rule(r"Read a third time and (passed|concurred)", "passage"),
+    Rule(r"Read a third time and (passed|adopted|concurred)", "passage"),
+    # A bill's own-chamber passage is sometimes a bare "Passed, Ayes N, Noes N"
+    # line after a plain "Read a third time" line (OPEN-1471).
+    Rule(r"^Passed, Ayes \d+, Noes \d+", "passage"),
     Rule(r"Adopted", "passage", flags=0),
     Rule(r"Presented to the Governor", "executive-receipt"),
     Rule(r"Introduced by", "introduction"),
