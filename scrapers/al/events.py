@@ -11,15 +11,15 @@ from openstates.scrape import Scraper, Event
 
 class ALEventScraper(Scraper, LXMLMixin):
     def scrape(self, start=None):
-        gql_url = "https://alison.legislature.state.al.us/graphql/"
+        gql_url = "https://alaleg.gov/graphql"
 
         headers = {
             "Accept": "*/*",
             "Accept-Language": "en-US,en;q=0.9",
             # "Authorization": "Bearer undefined",  # as of 12/4/25, this header causes "invalid token" error
             "Content-Type": "application/json",
-            "Origin": "https://alison.legislature.state.al.us",
-            "Referer": "https://alison.legislature.state.al.us/",
+            "Origin": "https://alaleg.gov",
+            "Referer": "https://alaleg.gov/",
         }
 
         if start is None:

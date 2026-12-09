@@ -113,7 +113,7 @@ class ALBillScraper(Scraper):
     vote_types = {"P": "not voting", "A": "abstain", "Y": "yes", "N": "no"}
     tz = pytz.timezone("US/Eastern")
     chamber_map_short = {"S": "upper", "H": "lower"}
-    gql_url = "https://alison.legislature.state.al.us/graphql"
+    gql_url = "https://alaleg.gov/graphql"
     session_year = ""
     session_type = ""
     session_identifier = ""
@@ -126,8 +126,8 @@ class ALBillScraper(Scraper):
         "Accept-Language": "en-US,en;q=0.9",
         # "Authorization": "Bearer undefined",  # as of 12/4/25, this header causes "invalid token" error
         "Content-Type": "application/json",
-        "Origin": "https://alison.legislature.state.al.us",
-        "Referer": "https://alison.legislature.state.al.us/",
+        "Origin": "https://alaleg.gov",
+        "Referer": "https://alaleg.gov/",
     }
 
     def gql(self, json_data: dict, what: str) -> dict:
