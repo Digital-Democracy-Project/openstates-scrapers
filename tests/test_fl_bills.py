@@ -711,6 +711,16 @@ def test_start_row_before_start_but_within_the_margin_is_not_skipped():
     assert _is_skipped(START, outside.strftime("%-m/%-d/%Y"))
 
 
+def test_start_margin_boundary_is_exact_datetime_arithmetic():
+    # A date-only row counts as midnight. Exactly margin days before a midnight start is
+    # read; the same date against a start a second past midnight is already "more than"
+    # the margin old and is skipped. Pinned so a change to the arithmetic is deliberate.
+    midnight = datetime(2026, 11, 22)
+    edge = (midnight - timedelta(days=FL_START_LOOKBACK_DAYS)).strftime("%-m/%-d/%Y")
+    assert not _is_skipped(midnight, edge)
+    assert _is_skipped(midnight + timedelta(seconds=1), edge)
+
+
 def test_start_row_older_than_the_margin_is_skipped_and_the_message_names_it():
     page = _list_with_start(START)
     with pytest.raises(SkipItem) as excinfo:
