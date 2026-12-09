@@ -395,3 +395,110 @@ def test_scraped_resolution_carries_its_label(monkeypatch):
         "SR1": ["resolution"],
         "HJ10": ["joint resolution"],
     }
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# OPEN-1466: the incremental cutoff has a lookback margin (VA_START_LOOKBACK_DAYS). The LIS
+# list can show a bill days after its last event, so a bill first listed after a later run's
+# cutoff had passed its last event date was skipped for good (13 bills of the 2027 session).
+# start below is 2026-01-01; the margin reaches back to 2025-12-18.
+# ═══════════════════════════════════════════════════════════════════════════
+
+_START = "2026-01-01T00:00:00"
+
+
+def _run_with_events(monkeypatch, events_by_id, start=_START):
+    rows = [_bill_row(f"HB{i}", legislation_id=i) for i in events_by_id]
+    _mock_bill_list(monkeypatch, rows)
+    _mock_downstream(monkeypatch, events_by_id=events_by_id)
+    scraper = make_scraper()
+    kwargs = {"start": start} if start else {}
+    return [b.identifier for b in scraper.scrape(session="2026", **kwargs)]
+
+
+def test_margin_is_fourteen_days():
+    from va.bills import VA_START_LOOKBACK_DAYS
+
+    assert VA_START_LOOKBACK_DAYS == 14
+
+
+def test_bill_before_start_but_inside_margin_is_processed(monkeypatch):
+    # last event 2025-12-28: before start (2026-01-01), inside the 14-day margin
+    ids = _run_with_events(monkeypatch, {"1": [_event("2025-12-28T00:00:00")]})
+
+    assert ids == ["HB1"]
+
+
+def test_bill_inside_margin_counts_as_newer_so_no_empty_scrape(monkeypatch):
+    # the OPEN-220 guard keeps its meaning: an in-margin bill is real work, not a no-op
+    ids = _run_with_events(monkeypatch, {"1": [_event("2025-12-20T00:00:00")]})
+
+    assert ids == ["HB1"]
+
+
+def test_bill_older_than_margin_is_skipped(monkeypatch):
+    # one inside, one older than the margin: only the inside one comes back
+    ids = _run_with_events(
+        monkeypatch,
+        {
+            "1": [_event("2025-12-28T00:00:00")],
+            "2": [_event("2025-12-01T00:00:00")],
+        },
+    )
+
+    assert ids == ["HB1"]
+
+
+def test_all_candidates_older_than_margin_still_raises_empty_scrape(monkeypatch):
+    with pytest.raises(EmptyScrape):
+        _run_with_events(
+            monkeypatch,
+            {
+                "1": [_event("2025-12-01T00:00:00")],
+                "2": [_event("2025-06-01T00:00:00")],
+            },
+        )
+
+
+def test_margin_boundary_is_inclusive_of_the_skip(monkeypatch):
+    # exactly start - 14 days is skipped (<=, as before); one second later is processed
+    with pytest.raises(EmptyScrape):
+        _run_with_events(monkeypatch, {"1": [_event("2025-12-18T00:00:00")]})
+    ids = _run_with_events(monkeypatch, {"1": [_event("2025-12-18T00:00:01")]})
+
+    assert ids == ["HB1"]
+
+
+def test_bill_newer_than_start_is_processed(monkeypatch):
+    ids = _run_with_events(monkeypatch, {"1": [_event("2026-01-05T00:00:00")]})
+
+    assert ids == ["HB1"]
+
+
+def test_bill_latest_event_decides_not_the_first(monkeypatch):
+    # an old first event with a recent last one is a changed bill
+    ids = _run_with_events(
+        monkeypatch,
+        {"1": [_event("2025-01-01T00:00:00"), _event("2025-12-30T00:00:00")]},
+    )
+
+    assert ids == ["HB1"]
+
+
+def test_without_start_nothing_is_skipped(monkeypatch):
+    ids = _run_with_events(
+        monkeypatch,
+        {
+            "1": [_event("2020-01-01T00:00:00")],
+            "2": [_event("2025-12-30T00:00:00")],
+        },
+        start=None,
+    )
+
+    assert sorted(ids) == ["HB1", "HB2"]
+
+
+def test_bill_with_no_events_passes_through_with_start(monkeypatch):
+    ids = _run_with_events(monkeypatch, {"1": []})
+
+    assert ids == ["HB1"]

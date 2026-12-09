@@ -1,3 +1,4 @@
+import datetime
 import re
 
 import dateutil
@@ -13,6 +14,10 @@ from classify_motion import classify_motion
 from utils.votes import safe_lookup
 from .actions import Categorizer
 from openstates.utils.transformers import fix_bill_id
+
+# OPEN-1466: with start=, scrape() skips a bill only when its latest event is more than this many
+# days older than start (see the cutoff check in scrape()).
+VA_START_LOOKBACK_DAYS = 14
 
 # OPEN-646 (PLAN-companion-lineage §5.3): Virginia states a bill's links inside its summary (the LIS feed's
 # LegislationSummary; there is no link field): "This bill is identical to SB 1." (553 bills of 2026), "This bill
@@ -221,7 +226,9 @@ class VaBillScraper(Scraper):
                         dateutil.parser.parse(d).replace(tzinfo=None)
                         for d in event_dates
                     )
-                    if latest <= start_dt:
+                    if latest <= start_dt - datetime.timedelta(
+                        days=VA_START_LOOKBACK_DAYS
+                    ):
                         # Nothing's changed since our cutoff -- skip this bill entirely rather
                         # than yielding a partially-populated one. Found 2026-07-28: yielding it
                         # anyway (with only actions + source set) handed the importer a bill
@@ -232,12 +239,23 @@ class VaBillScraper(Scraper):
                         # bug as ut/bills.py, fixed the same way; see
                         # ddp-open-states/PLAN-open-states.md for the full writeup). Not
                         # yielding at all leaves the existing database row untouched.
+                        #
+                        # OPEN-1466: "nothing changed since our cutoff" is judged with a margin
+                        # (VA_START_LOOKBACK_DAYS). The LIS list can show a bill days after its
+                        # last event, so a bill first listed after a later run's cutoff had
+                        # already passed its last event date was skipped here for good (13 bills
+                        # of the 2027 session were never imported). A bill inside the margin is
+                        # scraped in full, like a newer one (versions, sponsors, votes, so the
+                        # delete-protection above still holds), and the importer no-ops a bill
+                        # that has not changed; the extra cost is bounded by the bills with an
+                        # event in the last margin.
                         continue
 
                 # OPEN-220: reached only when this candidate was NOT skipped by the cutoff
-                # check above -- either because it has real events newer than start_dt, or
-                # because it has no event history to compare at all (in which case the
-                # existing code above already lets it through unconditionally).
+                # check above -- either because it has real events newer than start_dt minus
+                # the OPEN-1466 margin, or because it has no event history to compare at all
+                # (in which case the existing code above already lets it through
+                # unconditionally).
                 scrape_stats["newer_than_cutoff"] += 1
 
             self.add_versions(bill, row["LegislationID"])
@@ -286,7 +304,9 @@ class VaBillScraper(Scraper):
         #     that failure mode still falls through to do_scrape()'s normal ScrapeError
         #     rather than being mistaken for "nothing changed".
         #   - only when newer_than_cutoff is 0 -- i.e. every real candidate was genuinely
-        #     filtered out by the "nothing changed since start_dt" check. Deliberately NOT
+        #     filtered out by the "nothing changed since start_dt" check (which, since OPEN-1466,
+        #     has the VA_START_LOOKBACK_DAYS margin: a bill inside the margin counts as newer
+        #     and is scraped, so it is not a no-op). Deliberately NOT
         #     keyed on whether a bill was actually yielded: a real failure further down (in
         #     add_versions/add_sponsors/add_votes, all of which run after this counter is
         #     incremented) must still surface as a hard failure, not be swallowed here --
