@@ -88,6 +88,9 @@ class FakeSenateAPI:
 
 
 class FakeScraper:
+    raise_errors = True
+    retry_attempts = 3
+
     def __init__(self, api):
         self.api = api
 
@@ -102,6 +105,8 @@ class FakeScraper:
 def env(monkeypatch):
     monkeypatch.setenv("NEW_YORK_API_KEY", KEY)
     monkeypatch.setattr(apiclient.time, "sleep", lambda s: None)
+    yield
+    apiclient.remove_log_redaction()
 
 
 @pytest.fixture
