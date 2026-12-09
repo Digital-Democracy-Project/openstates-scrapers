@@ -22,9 +22,12 @@ The fixtures (tests/fixtures/nd_open746/), saved from ndlegis.gov on 2026-11-21:
 * ba1621_special.html: assembly/69-2025/special/bill-actions/ba1621.html cut to its two vote
   modals (House 01/22/2026, Senate 01/23/2026).
 """
+import datetime
+import importlib
 import json
 import os
 import sys
+from datetime import date
 
 import pytest
 
@@ -48,6 +51,29 @@ SPECIALS = {
     "69S1": ("2026-01-21", "2026-01-23", "69-2025", "202502"),
     "69S2": ("2026-09-02", "2026-09-04", "69-2025", "202503"),
 }
+
+
+def active_on(today):
+    """The identifiers `os-update` would scrape on `today`: the state module is imported under a fake
+    clock (utils.scrapable_from reads datetime.date.today() when nd is imported), then restored."""
+
+    class FakeDate(date):
+        @classmethod
+        def today(cls):
+            return today
+
+    real = datetime.date
+    datetime.date = FakeDate
+    try:
+        importlib.reload(nd)
+        return [
+            s["identifier"]
+            for s in nd.NorthDakota.legislative_sessions
+            if s.get("active")
+        ]
+    finally:
+        datetime.date = real
+        importlib.reload(nd)
 
 
 def session(identifier):
@@ -101,8 +127,11 @@ def test_every_special_session_has_its_own_entry_with_the_legislatures_dates():
         assert s["classification"] == "special"
         assert (s["start_date"], s["end_date"]) == (start, end)
         assert nd_bills.site_session(s) == (assembly, tag)
-        # Ramon 2026-11-21: switch both 2026 special sessions on; the older ones stay off
-        assert s["active"] is (identifier in ("69S1", "69S2"))
+        # Ramon 2026-11-21: both 2026 special sessions are on, until the 70th begins (OPEN-1100);
+        # the older ones stay off
+        assert (identifier in active_on(date(2026, 12, 8))) is (
+            identifier in ("69S1", "69S2")
+        )
 
 
 def test_regular_sessions_read_their_own_assembly_and_tag():
@@ -172,13 +201,13 @@ def test_the_source_is_the_assemblys_bill_list():
     )
 
 
-def test_a_nightly_run_scrapes_69_and_both_2026_specials_each_keeping_its_own(
+def test_before_the_70th_a_nightly_run_scrapes_69_and_both_2026_specials_each_keeping_its_own(
     monkeypatch,
 ):
     """With no session given, os-update scrapes every active session in turn (openstates-core
     cli/update.py, check_session_list then do_scrape). All three read the 69-2025 list; each
     keeps only its own bills and roll calls, and together they keep every bill exactly once."""
-    active = [s["identifier"] for s in SESSIONS if s.get("active")]
+    active = active_on(date(2026, 12, 8))
     assert sorted(active) == ["69", "69S1", "69S2"]
     kept = {}
     for identifier in active:
@@ -193,3 +222,31 @@ def test_a_nightly_run_scrapes_69_and_both_2026_specials_each_keeping_its_own(
     }
     listed = json.load(open(os.path.join(FIXTURES, "bills_69-2025.json")))["bills"]
     assert sorted(sum(kept.values(), [])) == sorted(b["name"] for b in listed.values())
+
+
+# OPEN-1100: the 70th Legislative Assembly's first day is Tuesday, January 5, 2027 (Legislative Council,
+# "2027 Legislative Deadlines", legislative day 1; ndlegis.gov/calendar/202701 "Session Begins"). The
+# end date is a placeholder, the memo's 80th legislative day (the constitution's 80-natural-day cap).
+@pytest.mark.parametrize(
+    "today,active",
+    [
+        (date(2026, 12, 8), ["69", "69S1", "69S2"]),
+        (date(2027, 1, 4), ["69", "69S1", "69S2"]),
+        (date(2027, 1, 5), ["70"]),
+        (date(2027, 4, 30), ["70"]),
+    ],
+)
+def test_70th_takes_over_from_69_and_its_specials_on_its_first_day(today, active):
+    assert sorted(active_on(today)) == active
+
+
+def test_the_70th_entry_has_the_legislatures_first_day_and_a_2027_end():
+    s = session("70")
+    assert s["start_date"] == "2027-01-05"
+    assert s["end_date"] == "2027-04-30"  # placeholder: 80th legislative day
+    assert s["classification"] == "primary"
+    assert s["_scraped_name"] == "70th Legislative Assembly (2027-28)"
+    # North Dakota meets in odd years: the session ends in its start year, and site_session()
+    # (which reads the assembly and tag from the start year) still gives 70-2027 / 202701
+    assert s["end_date"][:4] == s["start_date"][:4] == "2027"
+    assert nd_bills.site_session(s) == ("70-2027", "202701")

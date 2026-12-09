@@ -1,3 +1,4 @@
+from utils import scrapable_from
 from openstates.scrape import State
 from .bills import NDBillScraper
 from .events_web import NDEventScraper
@@ -9,6 +10,19 @@ settings = {
     "SCRAPELIB_RETRY_ATTEMPTS": 6,
     "SCRAPELIB_RETRY_WAIT_SECONDS": 30,
 }
+
+# OPEN-1100: the 70th Legislative Assembly is in the list before it meets. Its first day is Tuesday,
+# January 5, 2027 (legislative day 1, "Session begins"): the Legislative Council's "2027 Legislative
+# Deadlines" memo (ndlegis.gov/sites/default/files/resource/69-2025/committee-memorandum/
+# 27.9116.01000.pdf, September 2025, for the Legislative Procedure and Arrangements Committee) and
+# the legislature's own January 2027 calendar (ndlegis.gov/calendar/202701, "Session Begins"). The end
+# date is a PLACEHOLDER: the same memo's 80th legislative day, Friday, April 30, 2027 (Article IV,
+# section 7 of the constitution limits a regular session to 80 natural days); replace it with the
+# real sine die date after adjournment. North Dakota meets in odd years only, so the old 2028 end was
+# wrong. Read once per run: on the first day the 70th becomes the scraped session and the 69th and its
+# two special sessions (all of which read the 69-2025 bill list) switch off the same day.
+SESSION_70_START = "2027-01-05"
+SESSION_70_STARTED = scrapable_from(SESSION_70_START)
 
 
 class NorthDakota(State):
@@ -29,7 +43,8 @@ class NorthDakota(State):
     # only the bills tagged with its `site_session_id` (bills.py). A regular session's assembly is
     # "<identifier>-<start year>" and its tag "<start year>01"; a special session names both in
     # `extras`. Both 2026 special sessions are switched on (Ramon 2026-11-21, OPEN-746), so a
-    # nightly run scrapes 69, 69S1 and 69S2, each keeping only its own bills.
+    # nightly run scrapes 69, 69S1 and 69S2, each keeping only its own bills, until the 70th
+    # Assembly begins (OPEN-1100: SESSION_70_START, then only the 70th is scraped).
     legislative_sessions = [
         {
             "_scraped_name": "62nd Legislative Assembly (2011-12)",
@@ -141,7 +156,7 @@ class NorthDakota(State):
             "start_date": "2025-01-07",
             "end_date": "2025-05-02",
             "classification": "primary",
-            "active": True,
+            "active": not SESSION_70_STARTED,
         },
         {
             # ndlegis.gov/assembly/69-2025/special: convened Wednesday, January 21, 2026,
@@ -151,7 +166,7 @@ class NorthDakota(State):
             "start_date": "2026-01-21",
             "end_date": "2026-01-23",
             "classification": "special",
-            "active": True,
+            "active": not SESSION_70_STARTED,
             "extras": {"assembly": "69-2025", "site_session_id": "202502"},
         },
         {
@@ -162,17 +177,18 @@ class NorthDakota(State):
             "start_date": "2026-09-02",
             "end_date": "2026-09-04",
             "classification": "special",
-            "active": True,
+            "active": not SESSION_70_STARTED,
             "extras": {"assembly": "69-2025", "site_session_id": "202503"},
         },
         {
             "_scraped_name": "70th Legislative Assembly (2027-28)",
             "identifier": "70",
             "name": "70th Legislative Assembly (2027-28)",
-            "start_date": "2027-01-07",  # TODO approximate; get real date when closer
-            "end_date": "2028-05-02",  # TODO approximate; get real date when closer
+            "start_date": SESSION_70_START,
+            # placeholder: the 80th legislative day (see the note above)
+            "end_date": "2027-04-30",
             "classification": "primary",
-            "active": False,
+            "active": SESSION_70_STARTED,
         },
     ]
     ignored_scraped_sessions = [
