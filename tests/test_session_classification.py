@@ -868,3 +868,58 @@ def test_ny_2027_2028_is_listed_as_a_regular_session():
     (s,) = [s for s in _sessions("ny") if s["identifier"] == "2027-2028"]
     assert s["_scraped_name"] == "2027"
     assert s["classification"] == "primary"
+
+
+# OPEN-1455 (Colorado): the 2027 Regular Session is added before leg.colorado.gov lists it. Its first day
+# is the Legislative Council Staff's "General Assembly Convenes" date (HJR26-1031), January 11, not the
+# constitutional default (second Wednesday, January 13). The end date is a placeholder (120th legislative day).
+def test_co_2027_regular_session_entry():
+    sessions = _sessions("co")
+    (entry,) = [s for s in sessions if s["identifier"] == "2027A"]
+    assert entry["_scraped_name"] == "2027 Regular Session"
+    assert entry["classification"] == "primary"
+    assert entry["end_date"] == "2027-05-10"
+    # the start date and both "active" flags come from SESSION_2027_START / SESSION_2027_STARTED
+    with open(os.path.join(SCRAPERS, "co", "__init__.py")) as f:
+        tree = ast.parse(f.read())
+    consts = {
+        t.id: n.value.value
+        for n in ast.walk(tree)
+        if isinstance(n, ast.Assign) and isinstance(n.value, ast.Constant)
+        for t in n.targets
+        if isinstance(t, ast.Name)
+    }
+    assert consts["SESSION_2027_START"] == "2027-01-11"
+    # 2026A is the only other session whose "active" the date can flip
+    assert [s["identifier"] for s in sessions][-2:] == ["2026A", "2027A"]
+    assert entry["start_date"] is None  # read by name, not a literal
+
+
+def test_co_2027_switch_is_wired_to_the_start_date():
+    # The package cannot be imported in a plain test image, so read the wiring from the source: the flag
+    # is scrapable_from(SESSION_2027_START), 2027A is active exactly when it is true and 2026A exactly
+    # when it is not. The date logic itself (before / on / after the day) is tested for scrapable_from.
+    with open(os.path.join(SCRAPERS, "co", "__init__.py")) as f:
+        tree = ast.parse(f.read())
+    (flag,) = [
+        n.value
+        for n in ast.walk(tree)
+        if isinstance(n, ast.Assign)
+        and any(getattr(t, "id", None) == "SESSION_2027_STARTED" for t in n.targets)
+    ]
+    assert ast.unparse(flag) == "scrapable_from(SESSION_2027_START)"
+    got = {}
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Dict):
+            d = {
+                k.value: v
+                for k, v in zip(n.keys, n.values)
+                if isinstance(k, ast.Constant)
+            }
+            if (
+                "identifier" in d
+                and "active" in d
+                and getattr(d["identifier"], "value", None) in ("2026A", "2027A")
+            ):
+                got[d["identifier"].value] = ast.unparse(d["active"])
+    assert got == {"2026A": "not SESSION_2027_STARTED", "2027A": "SESSION_2027_STARTED"}
