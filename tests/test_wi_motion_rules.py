@@ -211,7 +211,6 @@ def test_action_lines(text, label):
         "Third reading",
         "Ordered to a third reading",
         "Rules suspended",
-        "Adopted, Ayes 60, Noes 30",
         "PASSAGE NOTWITHSTANDING THE OBJECTIONS OF THE GOVERNOR",
         "Concurrence in Assembly Amendment 1",
         "",
@@ -220,6 +219,46 @@ def test_action_lines(text, label):
 )
 def test_unseen_wordings_are_not_passage(text):
     assert "passage" not in vote_classification(text)
+
+
+# OPEN-1462: every distinct motion of the 15 stored 2025 roll calls that adopt a resolution (replica of 2026-09-11: the vote
+# page's "ADOPTION" 15 times; the action lines they come from are below), and the stored resolution/committee/amendment texts that
+# say "adopt" and must not become passage.
+RESOLUTION_ADOPTION = [
+    "ADOPTION",
+    "Adopted, Ayes 18, Noes 15",  # SJR 88, 89
+    "Adopted, Ayes 56, Noes 43",  # AJR 10
+    "Adopted, Ayes 98, Noes 0",  # AR 1
+    "Read a third time and adopted, Ayes 18, Noes 15",  # SJR 116
+]
+ADOPT_BUT_NOT_THE_FINAL_VOTE = [
+    "Senate Amendment 1 adopted, Ayes 18, Noes 14",
+    "Senate Amendment 26 to Senate Substitute Amendment 2 adopted, Ayes 20, Noes 13",
+    "Senate Substitute Amendment 2 adopted, Ayes 19, Noes 14",
+    "Assembly Substitute Amendment 3 concurred in, Ayes 18, Noes 15",
+    "Report adoption recommended by Committee on Judiciary, Ayes 5, Noes 1",
+    "Report adoption as amended of Assembly Joint Resolution 112 recommended by Committee on Judiciary, Ayes 5, Noes 3",
+    "Report Assembly Amendment 1 adoption recommended by Committee on Judiciary, Ayes 8, Noes 0",
+]
+
+
+@pytest.mark.parametrize("text", RESOLUTION_ADOPTION)
+def test_a_resolutions_adoption_is_passage(text):
+    assert vote_classification(text) == ["passage"]
+
+
+@pytest.mark.parametrize("text", ADOPT_BUT_NOT_THE_FINAL_VOTE)
+def test_an_amendment_or_committee_adoption_is_not_passage(text):
+    assert "passage" not in vote_classification(text)
+
+
+def test_the_adoption_of_a_resolution_page_is_stored_as_passage(monkeypatch):
+    v = _vote(
+        _scraper(monkeypatch, "ADOPTION"),
+        "Adopted, Ayes 18, Noes 15",
+        "https://x/related/votes/senate/sv0010",
+    )
+    assert v.motion_classification == ["passage"]
 
 
 def test_the_floor_votes_the_scraper_missed():
