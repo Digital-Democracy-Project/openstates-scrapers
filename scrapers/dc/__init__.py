@@ -78,6 +78,15 @@ class DistrictOfColumbia(State):
             "classification": "primary",
             "active": True,
         },
+        {
+            "_scraped_name": "27",
+            "identifier": "27",
+            "name": "27th Council Period (2027-2028)",
+            "start_date": "2027-01-02",
+            "end_date": "2028-12-31",
+            "classification": "primary",
+            "active": False,
+        },
     ]
     ignored_scraped_sessions = [
         "18",
@@ -104,6 +113,7 @@ class DistrictOfColumbia(State):
         resp = checked_requests.get(
             "https://lims.dccouncil.gov/api/v2/PublicData/CouncilPeriods",
             headers=headers,
+            timeout=60,
         )
         resp.raise_for_status()
         sessions = []
