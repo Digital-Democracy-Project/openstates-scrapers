@@ -12,21 +12,25 @@ from openstates.scrape import State
 # special) since 2026-11-05. As with Arizona's and New Mexico's 2027 sessions, 2027 becomes the
 # active session on its start date and 2026 stops being active then; until then 2026 stays the
 # only active one. Read once per run.
-# UNCONFIRMED end date: the list gives a start but no end. The end is the last Monday of March,
-# the rule behind 2013-03-25, 2015-03-30, 2017-03-27, 2021-03-29, 2023-03-27 and 2025-03-31 (the
-# odd-year sessions; 2019 ended on Friday 03-29, so the rule is not exact). The 102nd Session's
-# legislative calendar on sdlegislature.gov (exact URL not checked) would confirm it; not read,
-# no live request was made.
+# OPEN-1059 (end dates, read 2026-12-10 from the legislature's own documents, not from the Sessions
+# list, which has no end field): the 102nd Session (2027) runs 2027-01-12 to 2027-03-31: the Legislative
+# Research Council's press release of 2026-08-06 says "from January 12, 2027, to March 31, 2027", and the
+# adopted calendar (mylrc.sdlegislature.gov/api/Documents/306801.pdf, 38 legislative days, adopted
+# 2026-03-11) puts legislative day 38, "Reserved for consideration of gubernatorial vetoes", on
+# Wednesday 03-31. So the old "last Monday of March" guess (03-29, Easter Monday) was wrong.
 # OPEN-1059: every START date below is the StartDate of the same session in sdlegislature.gov's own
 # Sessions list (the saved list, tests/fixtures/sd_open1016/sessions.json, read 2026-11-29 and again
 # in the prod probe of 2026-11-30); five were wrong: 2015 was 01-13, 2026 was 01-14, 2025s was 09-03, and
 # the two 2021 special sessions had each other's start dates (the First, 2021r, began 2021-11-08; the Second,
 # 2021i, 2021-11-09. Their end dates are not in the list and were left as they were (2021r 11-09, 2021i 11-11), so they
 # are unconfirmed and may also belong the other way round.
-# The list has no END date field. 2025s's end was 2025-09-10, which is before its real start; it is now
-# a placeholder (2025-12-31, the last day before the 2026 session can start), NOT the legislature's
-# date: the core importer reads a session's end for legislator matching, so a placeholder too early
-# would narrow matching and a later one only widens it. Replace it with the session's real close.
+# The list has no END date field. 2025s (the First Special Session) was one legislative day: the
+# Senate calendar for Tuesday 2025-09-23 reads "1st Legislative Day" and ends "Adjourn Sine Die"
+# (mylrc.sdlegislature.gov/api/Documents/286118.pdf), so its end is 2025-09-23 (it was a 2025-12-31
+# placeholder). 2026's last day was Monday 03-30 (the 101st calendar, adopted 2025-03-11, reserves
+# legislative day 38 for gubernatorial vetoes on 03-30; the replica's last 2026 action is 03-30); it was 03-31.
+# Still unconfirmed from a primary record: the 2021 special sessions' ends (a news summary says the First,
+# 2021r, adjourned sine die 2021-11-10 and the Second, 2021i, lasted one day, 11-09; left as they were).
 SESSION_2027_START = "2027-01-12"
 SESSION_2027_STARTED = scrapable_from(SESSION_2027_START)
 
@@ -231,7 +235,7 @@ class SouthDakota(State):
             "identifier": "2025s",
             "name": "2025 First Special Session",
             "start_date": "2025-09-23",
-            "end_date": "2025-12-31",  # UNCONFIRMED placeholder, see the OPEN-1059 note above
+            "end_date": "2025-09-23",  # one legislative day, see the OPEN-1059 note above
             "active": False,
         },
         {
@@ -240,7 +244,7 @@ class SouthDakota(State):
             "identifier": "2026",
             "name": "2026 Regular Session",
             "start_date": "2026-01-13",
-            "end_date": "2026-03-31",
+            "end_date": "2026-03-30",
             "active": not SESSION_2027_STARTED,
         },
         {
@@ -248,9 +252,9 @@ class SouthDakota(State):
             "classification": "primary",
             "identifier": "2027",
             "name": "2027 Regular Session",
-            # start from the legislature's Sessions list; UNCONFIRMED end (see above)
+            # start from the legislature's Sessions list; end from its calendar (see above)
             "start_date": SESSION_2027_START,
-            "end_date": "2027-03-29",
+            "end_date": "2027-03-31",
             "active": SESSION_2027_STARTED,
         },
     ]
