@@ -6,6 +6,7 @@ import scrapelib
 import collections
 
 import lxml.html
+from openstates.exceptions import EmptyScrape
 from openstates.scrape import Scraper, VoteEvent
 
 from classify_motion import classify_motion
@@ -828,6 +829,29 @@ def get_journal_session_url_file_part(session, chamber):
     return session
 
 
+def get_journal_date_range(session_start_date, today):
+    """
+    Return the (first, last) calendar days to check for journals, or None if
+    the session has not started yet.
+
+    Journals are checked from the session start date through today, or through
+    Dec 31 of the session's year for a session that began in an earlier year.
+    A session with no start date in the metadata is an error, as before
+    (OPEN-1525 keeps it loud): without a start date nothing says whether
+    journals should exist.
+    """
+    today = datetime.datetime(today.year, today.month, today.day)
+    if not session_start_date:
+        raise ValueError("no start date in the session metadata")
+
+    start = datetime.datetime.strptime(session_start_date, "%Y-%m-%d")
+    if start > today:
+        return None
+    if start.year < today.year:
+        return start, datetime.datetime(start.year, 12, 31)
+    return start, today
+
+
 class TXVoteScraper(Scraper):
     def scrape(self, session=None, chamber=None, url_match=None):
         self._seen_vote_keys = set()
@@ -844,20 +868,22 @@ class TXVoteScraper(Scraper):
 
         chambers = [chamber] if chamber else ["upper", "lower"]
 
-        # go through every day this year before today
+        # go through every day of the session up to today
         # (or end of the year of the session, if prior year)
         # and see if there were any journals that day
         session_start_date = self.get_session_start_date_string(session)
-        today = datetime.datetime.today()
-        session_year = datetime.datetime.strptime(session_start_date, "%Y-%m-%d").year
-        if session_year != today.year:
-            today = today.replace(year=session_year, month=12, day=31)
-        today = datetime.datetime(today.year, today.month, today.day)
-        if session_start_date:
-            # we have the session start date, so let's start with that date instead of Jan 1
-            journal_day = datetime.datetime.strptime(session_start_date, "%Y-%m-%d")
-        else:
-            journal_day = datetime.datetime(today.year, 1, 1)
+        date_range = get_journal_date_range(
+            session_start_date, datetime.datetime.today()
+        )
+        if date_range is None:
+            # OPEN-1525: a session marked active for pre-filing before it convenes (90R, 2027-01-12)
+            # has no journals, so no votes. Core turns EmptyScrape into "no results" and the
+            # collector (OPEN-592) then publishes the bills. A session that has convened and finds
+            # no votes does not come here: it still ends in "no objects returned" and fails.
+            raise EmptyScrape(
+                f"Session {session} starts {session_start_date}; no journals yet"
+            )
+        journal_day, today = date_range
         day_num = 1
         urls_scraped = []
         urls_failed_on_exception = []
