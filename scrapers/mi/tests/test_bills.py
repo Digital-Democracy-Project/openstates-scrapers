@@ -1095,3 +1095,232 @@ def test_scrape_votes_keeps_each_roll_call_number(monkeypatch):
         ("2026-02-19", {"house-rollcall-num": "45"}),
         ("2026-02-19", {"house-rollcall-num": "47"}),
     ]
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# OPEN-1082: actions stored oldest day first; a bare roll-call row takes its motion from
+# the row before it.
+# The rows below are the stored rows of real 2025-2026 bills (Mac replica, 2026-12-09); the
+# page is rebuilt from them, because no saved bill page has these shapes and the site is not
+# read from the Mac.
+# ═══════════════════════════════════════════════════════════════════════════
+
+
+def _history_html(rows):
+    body = "".join(
+        f'<tr><td>{d}</td><td><a href="https://legislature.mi.gov/mileg.aspx?page=getObject&objectName=2025-{j}">{j}</a></td>'
+        f"<td>{a}</td></tr>"
+        for d, j, a in rows
+    )
+    return lxml.html.fromstring(
+        f'<html><body><div id="History"><table><tbody>{body}</tbody></table></div></body></html>'
+    )
+
+
+def _stub_roll_calls(monkeypatch, scraper, yes, no):
+    monkeypatch.setattr(
+        scraper,
+        "parse_roll_call",
+        lambda url, rc_num, session: {
+            "yes": [f"Y{i}" for i in range(yes)],
+            "no": [f"N{i}" for i in range(no)],
+            "other": [],
+        },
+    )
+
+
+def _bill(identifier="HB 0001"):
+    return Bill(identifier, "2025-2026", "t", chamber="lower", classification="bill")
+
+
+def test_actions_are_stored_oldest_day_first_and_keep_a_days_own_order():
+    # HB 4052: "PASSED BY HOUSE WITH IMMEDIATE EFFECT" is dated 02-19 but listed after
+    # "transmitted" (02-25). SB 888: both rows listed newest first.
+    scraper = _make_scraper()
+    bill = _bill("HB 4052")
+    scraper.scrape_actions(
+        bill,
+        _history_html(
+            [
+                ("02/18/2025", "HJ 9", "REFERRED TO COMMITTEE ON ELECTIONS"),
+                ("02/19/2025", "HJ 10", "PLACED ON ORDER OF THIRD READING"),
+                ("02/25/2025", "HJ 11", "transmitted"),
+                ("02/19/2025", "HJ 10", "PASSED BY HOUSE WITH IMMEDIATE EFFECT"),
+                ("02/19/2025", "HJ 10", "FULL TITLE AGREED TO"),
+            ]
+        ),
+    )
+    assert [a["description"] for a in bill.actions] == [
+        "REFERRED TO COMMITTEE ON ELECTIONS",
+        "PLACED ON ORDER OF THIRD READING",
+        "PASSED BY HOUSE WITH IMMEDIATE EFFECT",
+        "FULL TITLE AGREED TO",
+        "transmitted",
+    ]
+    dates = [a["date"] for a in bill.actions]
+    assert dates == sorted(dates)
+
+    newest_first = _bill("SB 888")
+    scraper.scrape_actions(
+        newest_first,
+        _history_html(
+            [
+                ("03/26/2026", "SJ 20", "INTRODUCED BY SENATOR JEFF IRWIN"),
+                ("03/25/2026", "SJ 19", "REFERRED TO COMMITTEE ON EDUCATION"),
+            ]
+        ),
+    )
+    assert [str(a["date"]) for a in newest_first.actions] == [
+        "2026-03-25",
+        "2026-03-26",
+    ]
+
+
+def _vote_labels(monkeypatch, rows, yes=22, no=14):
+    scraper = _make_scraper()
+    _stub_roll_calls(monkeypatch, scraper, yes, no)
+    bill = _bill()
+    return [
+        (v.motion_text.split(" ")[0], v.motion_classification, v.result)
+        for v in scraper.scrape_votes(bill, _history_html(rows))
+    ]
+
+
+def test_senate_roll_call_after_a_concurrence_row_is_passage(monkeypatch):
+    # SB 81, 2026-07-03 (Senate concurs in the House substitute: the bill's last vote).
+    got = _vote_labels(
+        monkeypatch,
+        [
+            ("07/03/2026", "SJ 80", "RULES SUSPENDED FOR IMMEDIATE CONSIDERATION"),
+            ("07/03/2026", "SJ 80", "HOUSE SUBSTITUTE (H-1) CONCURRED IN"),
+            (
+                "07/03/2026",
+                "SJ 80",
+                "ROLL CALL: ROLL CALL # 215 YEAS 23 NAYS 13 EXCUSED 2 NOT VOTING 0",
+            ),
+        ],
+    )
+    assert got == [("ROLL", ["passage"], "pass")]
+
+
+def test_house_roll_call_after_adopted_or_senate_concurrence_is_passage(monkeypatch):
+    got = _vote_labels(
+        monkeypatch,
+        [
+            ("05/14/2025", "HJ 50", "adopted"),
+            (
+                "05/14/2025",
+                "HJ 50",
+                "roll call Roll Call #117 Yeas 58 Nays 48 Excused 0 Not Voting 4",
+            ),
+            ("04/30/2026", "HJ 90", "Senate substitute (S-3) concurred in"),
+            (
+                "04/30/2026",
+                "HJ 90",
+                "roll call Roll Call #134 Yeas 105 Nays 0 Excused 0 Not Voting 5",
+            ),
+        ],
+        yes=58,
+        no=48,
+    )
+    assert [g[1] for g in got] == [["passage"], ["passage"]]
+
+
+def test_roll_call_after_nonconcurrence_or_rules_suspended_stays_unlabelled(
+    monkeypatch,
+):
+    got = _vote_labels(
+        monkeypatch,
+        [
+            ("10/01/2025", "HJ 70", "Senate substitute (S-1) nonconcurred in"),
+            (
+                "10/01/2025",
+                "HJ 70",
+                "roll call Roll Call #237 Yeas 21 Nays 10 Excused 0 Not Voting 0",
+            ),
+            ("06/24/2026", "SJ 60", "RULES SUSPENDED"),
+            (
+                "06/24/2026",
+                "SJ 60",
+                "ROLL CALL: ROLL CALL # 153 YEAS 36 NAYS 1 EXCUSED 1 NOT VOTING 0",
+            ),
+        ],
+    )
+    assert [g[1] for g in got] == [[], []]
+
+
+def test_defeated_roll_call_is_a_failed_passage_vote_even_with_more_yeas(monkeypatch):
+    # HB 4214 2025-06-26: "defeated Roll Call #167 Yeas 52 Nays 51" (stored as result pass before).
+    got = _vote_labels(
+        monkeypatch,
+        [
+            ("06/26/2025", "HJ 60", "substitute (H-3) adopted"),
+            (
+                "06/26/2025",
+                "HJ 60",
+                "defeated Roll Call #167 Yeas 52 Nays 51 Excused 0 Not Voting 7",
+            ),
+        ],
+        yes=52,
+        no=51,
+    )
+    assert got == [("defeated", ["passage"], "fail")]
+
+
+def test_a_roll_call_that_names_its_motion_ignores_the_row_before(monkeypatch):
+    # An adopted amendment before a "PASSED ... ROLL CALL" row does not change what the row decides, and a bare
+    # roll call after "substitute (S-1) adopted" is not passage.
+    got = _vote_labels(
+        monkeypatch,
+        [
+            ("12/18/2025", "SJ 5", "SUBSTITUTE (S-2) ADOPTED"),
+            (
+                "12/18/2025",
+                "SJ 5",
+                "PASSED ROLL CALL # 359 YEAS 30 NAYS 5 EXCUSED 2 NOT VOTING 0",
+            ),
+            ("12/19/2025", "SJ 6", "SUBSTITUTE (S-3) ADOPTED"),
+            (
+                "12/19/2025",
+                "SJ 6",
+                "ROLL CALL: ROLL CALL # 360 YEAS 30 NAYS 5 EXCUSED 2 NOT VOTING 0",
+            ),
+        ],
+        yes=30,
+        no=5,
+    )
+    assert [g[1] for g in got] == [["passage"], []]
+
+
+def test_bare_roll_call_after_not_adopted_is_a_failed_adoption(monkeypatch):
+    # HJR M, 2025-08-21: "not adopted", then the tally on its own row (70 yeas, 30 nays: short of the two thirds).
+    got = _vote_labels(
+        monkeypatch,
+        [
+            ("08/21/2025", "HJ 80", "not adopted"),
+            (
+                "08/21/2025",
+                "HJ 80",
+                "roll call Roll Call #180 Yeas 70 Nays 30 Excused 0 Not Voting 10",
+            ),
+        ],
+        yes=70,
+        no=30,
+    )
+    assert got == [("roll", ["passage"], "fail")]
+
+
+def test_bare_roll_call_as_the_first_row_does_not_crash(monkeypatch):
+    got = _vote_labels(
+        monkeypatch,
+        [
+            (
+                "01/08/2025",
+                "HJ 1",
+                "roll call Roll Call #2 Yeas 110 Nays 0 Excused 0 Not Voting 0",
+            )
+        ],
+        yes=110,
+        no=0,
+    )
+    assert got == [("roll", [], "pass")]

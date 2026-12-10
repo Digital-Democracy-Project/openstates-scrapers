@@ -248,8 +248,24 @@ jurisdictions:
     yes_is_against:
       - *me_ought_not_to_pass
 
+  # OPEN-1082 (2026-12-09): the 98 Michigan 2025-2026 votes that carried no label, read from the Mac replica (62 House "roll
+  # call Roll Call #N ...", 29 Senate "ROLL CALL: ROLL CALL # N ...", 5 "defeated Roll Call #N", 2 "not adopted ..."). 93 of them are labelled now. In most the
+  # tally is its own history row and the row before names the motion; the scraper passes that row as bill_action. Judged by
+  # what the vote decides: a chamber agreeing to the other chamber's changes ("... concurred in") or adopting a resolution
+  # ("adopted"), or failing to ("not adopted") is the bill's last floor vote (concurrence is passage, as above; the scorecard keeps only the final one);
+  # "defeated" / "not adopted" is the chamber's vote on passing or adopting and it failed; a failed vote counts. Left
+  # unlabelled (5 votes): "... nonconcurred in" (3 votes; refusing the changes sends the bill to conference, it does not decide it),
+  # roll call after "RULES SUSPENDED" (SCR 14, Senate 2026-06-24) and one after "AMENDMENT(S) ADOPTED" (SB 596 #301, an amendment vote): the row says nothing of a passage.
   mi:
+    bill_action:
+      passage:
+        - '^(house|senate) (substitute|amendment)[^:]*(?<!non)concurred in\b[^:]*: (roll call:?\s*)?roll call\s*#'
+        - '^(not )?adopted: (roll call:?\s*)?roll call\s*#'
+    not_passage:
+      - "nonconcurred in"                        # a stray "nonconcurred in" on the vote's own row is not matched by "concurred in" below
     passage:
+      - "^defeated roll call"                    # a failed vote on passing the bill (the chamber's word for it)
+      - "^not adopted"                           # a failed vote on adopting a joint resolution
       - "^passed"                                # roll call# embedded after the verb
       - "^passage"
       - "^the bill"

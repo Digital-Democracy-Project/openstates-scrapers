@@ -1101,3 +1101,36 @@ def test_wy(text, expected):
 )
 def test_nc_yes_is_against(text, expected):
     assert yes_is_against("nc", text) is expected
+
+
+# OPEN-1082: a Michigan tally on its own history row is labelled from the row before it (bill_action); the
+# texts are the real stored ones of the 98 unlabelled 2025-2026 votes.
+@pytest.mark.parametrize("prev,text,expected", [
+    ("HOUSE SUBSTITUTE (H-1) CONCURRED IN", "ROLL CALL: ROLL CALL # 215 YEAS 23 NAYS 13 EXCUSED 2 NOT VOTING 0", ["passage"]),
+    ("HOUSE AMENDMENT(S) TO SENATE SUBSTITUTE (S-2) CONCURRED IN AS AMENDED", "ROLL CALL: ROLL CALL # 301 YEAS 35 NAYS 0", ["passage"]),
+    ("Senate substitute (S-3) concurred in", "roll call Roll Call #134 Yeas 105 Nays 0 Excused 0 Not Voting 5", ["passage"]),
+    ("Senate substitute (S-4) concurred in as substituted (H-3)", "roll call Roll Call #284 Yeas 30 Nays 6", ["passage"]),
+    ("Senate amendment(s) to house amendment(s) concurred in", "roll call Roll Call #316 Yeas 56 Nays 50", ["passage"]),
+    ("adopted", "roll call Roll Call #117 Yeas 58 Nays 48 Excused 0 Not Voting 4", ["passage"]),
+    ("not adopted", "roll call Roll Call #180 Yeas 70 Nays 30 Excused 0 Not Voting 10", ["passage"]),
+    # refusing the other chamber's changes does not decide the bill
+    ("Senate substitute (S-1) nonconcurred in", "roll call Roll Call #237 Yeas 21 Nays 10", []),
+    ("HOUSE SUBSTITUTE (H-1) NONCONCURRED IN", "ROLL CALL: ROLL CALL # 168 YEAS 20 NAYS 10", []),
+    ("RULES SUSPENDED", "ROLL CALL: ROLL CALL # 153 YEAS 36 NAYS 1", []),
+    ("read a third time", "roll call Roll Call #5 Yeas 56 Nays 50", []),
+    # the row before only matters for a bare roll call
+    ("adopted", "Amendment adopted ROLL CALL # 12 YEAS 60 NAYS 40", []),
+])
+def test_mi_bare_roll_call_takes_its_motion_from_the_row_before(prev, text, expected):
+    assert classify_motion("mi", text, prev) == expected
+    # without the row before, a bare roll call stays unlabelled (the scraper only passes it for a bare one)
+    assert classify_motion("mi", text) == []
+
+
+@pytest.mark.parametrize("text", [
+    "defeated Roll Call #167 Yeas 52 Nays 51 Excused 0 Not Voting 7",
+    "not adopted Roll Call #79 Yeas 58 Nays 48 Excused 0 Not Voting 4",
+    "not adopted by 2/3 vote Roll Call #170 Yeas 52 Nays 54 Excused 0 Not Voting 4",
+])
+def test_mi_failed_passage_votes_are_passage(text):
+    assert classify_motion("mi", text) == ["passage"]

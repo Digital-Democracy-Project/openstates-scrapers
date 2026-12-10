@@ -346,6 +346,31 @@ def categorize_action(action: str) -> str:
             return atype
 
 
+def _history_rows(page: lxml.html.HtmlElement) -> list:
+    """The bill page's History rows, oldest day first (OPEN-1082).
+
+    The site lists rows in its own sequence, and that sequence is not always in date order: a row
+    the House or Senate re-dated or posted late sits out of place (HB 4052's "PASSED BY HOUSE WITH
+    IMMEDIATE EFFECT" dated 02-19 after "transmitted" on 02-25; SB 888's, SR 14's and SR 135's
+    "INTRODUCED" dated a day after the action listed before it). Bill stages and the latest action
+    read the stored order, so sort by day. The sort is stable, so a day's own sequence is kept.
+    Actions and votes both read this list, so a vote's "row before" is the same row as the
+    action's.
+    """
+    rows = page.xpath("//div[@id='History']/table/tbody/tr")
+    return sorted(
+        rows, key=lambda row: dateutil.parser.parse(row.xpath("td[1]/text()")[0]).date()
+    )
+
+
+# A roll-call row whose own text names no motion: Michigan prints the motion on the row before
+# ("HOUSE SUBSTITUTE (H-1) CONCURRED IN", "adopted") and then the tally on its own row
+# ("ROLL CALL: ROLL CALL # 215 YEAS 23 ..." in the Senate, "roll call Roll Call #117 Yeas 58 ..."
+# in the House). The row before decides what the vote was on (OPEN-1082).
+_BARE_ROLL_CALL = re.compile(r"^(roll call:?\s*)?roll call\s*#", re.IGNORECASE)
+_FAILED_ROLL_CALL = re.compile(r"(defeated|not adopted)\b", re.IGNORECASE)
+
+
 class MIBillScraper(MIResilientScraperMixin, MIWafCircuitBreakerMixin, Scraper):
     headers = {}
 
@@ -771,7 +796,7 @@ class MIBillScraper(MIResilientScraperMixin, MIWafCircuitBreakerMixin, Scraper):
         # there can be multiple substitute printings with the same name,
         # but different text
         seen_subs = {}
-        for row in page.xpath("//div[@id='History']/table/tbody/tr"):
+        for row in _history_rows(page):
             when = row.xpath("td[1]/text()")[0]
             when = dateutil.parser.parse(when).date()
 
@@ -839,12 +864,14 @@ class MIBillScraper(MIResilientScraperMixin, MIWafCircuitBreakerMixin, Scraper):
     def scrape_votes(self, bill: Bill, page: lxml.html.HtmlElement):
 
         # Iterate through vote history table rows
-        for row in page.xpath("//div[@id='History']/table/tbody/tr"):
+        previous_action = None
+        for row in _history_rows(page):
             # Extract vote metadata
             when = row.xpath("td[1]/text()")[0]
             when = dateutil.parser.parse(when).date()
             action = row.xpath("string(td[3])").strip()
             journal = row.xpath("string(td[2])").strip()
+            row_before, previous_action = previous_action, action
 
             # Determine chamber from journal reference
             if "HJ" in journal:
@@ -892,14 +919,28 @@ class MIBillScraper(MIResilientScraperMixin, MIWafCircuitBreakerMixin, Scraper):
                 )
 
                 if results is not None:
-                    vote_passed = len(results["yes"]) > len(results["no"])
+                    # "defeated" / "not adopted" is the chamber's own word for a vote that failed
+                    # even with more yeas than nays (it needs a majority of the members elected,
+                    # or two thirds): HB 4214 "defeated ... Yeas 52 Nays 51" (OPEN-1082)
+                    # (a bare roll call row takes this from the row before: HJR M "not adopted", then the tally)
+                    vote_passed = len(results["yes"]) > len(results["no"]) and not (
+                        _FAILED_ROLL_CALL.match(
+                            (row_before or "")
+                            if _BARE_ROLL_CALL.match(action)
+                            else action
+                        )
+                    )
                     vote = VoteEvent(
                         start_date=when,
                         chamber=actor,
                         bill=bill,
                         motion_text=action,
                         result="pass" if vote_passed else "fail",
-                        classification=classify_motion("mi", action),
+                        classification=classify_motion(
+                            "mi",
+                            action,
+                            row_before if _BARE_ROLL_CALL.match(action) else None,
+                        ),
                     )
 
                     # Verify vote count matching the expected count in the action string
