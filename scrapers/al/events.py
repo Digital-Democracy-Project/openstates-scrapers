@@ -22,6 +22,8 @@ class ALEventScraper(Scraper, LXMLMixin):
             "Content-Type": "application/json",
             "Origin": "https://alaleg.gov",
             "Referer": "https://alaleg.gov/",
+            # OPEN-1541: the site refuses the POST with an empty 403 without this; its own front end sends it
+            "X-Requested-With": "XMLHttpRequest",
         }
 
         if start is None:
