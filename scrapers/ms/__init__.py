@@ -77,7 +77,10 @@ class Mississippi(State):
             "identifier": "20101E",
             "name": "2010, 1st Extraordinary Session",
             "start_date": "2010-04-22",
-            "end_date": "2010-05-04",
+            # Last day anyone met: HB1 and SB2001 sat 04-22 to 04-23 (no sine die resolution
+            # exists; 05-04 is only the day the Senate signed the enrolled bill). Source:
+            # https://billstatus.ls.state.ms.us/20101E/pdf/history/HB/HB0001.xml
+            "end_date": "2010-04-23",
         },
         {
             "_scraped_name": "2010 Second Extraordinary Session",
@@ -289,9 +292,10 @@ class Mississippi(State):
             "classification": "special",
             "identifier": "20241E",
             "name": "2024 First Extraordinary Session",
-            "start_date": "2024-01-19",
-            # TODO: real end date
-            "end_date": "2024-01-26",
+            # Called for Thursday 2024-01-18; the House adjourned sine die that afternoon. Source:
+            # https://billstatus.ls.state.ms.us/2024/pdf/house_weekly_summary/Week_of_January_15_2024.pdf
+            "start_date": "2024-01-18",
+            "end_date": "2024-01-18",
             "active": False,
         },
         {
@@ -299,9 +303,10 @@ class Mississippi(State):
             "classification": "special",
             "identifier": "20242E",
             "name": "2024 Second Extraordinary Session",
-            "start_date": "2024-02-01",
-            # TODO: real end date
-            "end_date": "2024-02-02",
+            # Called for Thursday 2024-01-25; the House adjourned sine die that afternoon. Source:
+            # https://billstatus.ls.state.ms.us/2024/pdf/house_weekly_summary/Week_of_January_22_2024.pdf
+            "start_date": "2024-01-25",
+            "end_date": "2024-01-25",
             "active": False,
         },
         {

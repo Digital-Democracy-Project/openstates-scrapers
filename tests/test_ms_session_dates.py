@@ -141,3 +141,16 @@ def _overlapping_pairs():
 
 def test_no_session_overlaps_another_except_the_named_pairs():
     assert _overlapping_pairs() == {tuple(sorted(p)) for p in KNOWN_OVERLAPS}
+
+
+def test_2024_and_2010_special_sessions_carry_the_legislatures_dates():
+    # OPEN-1410: 20241E and 20242E each sat one Thursday (House weekly summaries, weeks of
+    # 2024-01-15 and 2024-01-22); 20101E's last sitting was 2010-04-23 (HB1 history).
+    expected = {
+        "20241E": ("2024-01-18", "2024-01-18"),
+        "20242E": ("2024-01-25", "2024-01-25"),
+        "20101E": ("2010-04-22", "2010-04-23"),
+    }
+    by_id = {s["identifier"]: s for s in SESSIONS}
+    for identifier, dates in expected.items():
+        assert (by_id[identifier]["start_date"], by_id[identifier]["end_date"]) == dates
