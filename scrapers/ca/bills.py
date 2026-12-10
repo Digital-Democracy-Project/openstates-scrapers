@@ -336,8 +336,8 @@ class CABillScraper(Scraper, LXMLMixin):
                 "billNavClient.xhtml?bill_id=%s"
             ) % bill.bill_id
 
+            # The status page is the bill's source only; it is not bill text, so it is not a version (OPEN-1488).
             fsbill.add_source(source_url)
-            fsbill.add_version_link(bill_id, source_url, media_type="text/html")
 
             title = ""
             type_ = ["bill"]
