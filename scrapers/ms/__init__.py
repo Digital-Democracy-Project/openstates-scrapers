@@ -355,6 +355,19 @@ class Mississippi(State):
             "end_date": "2026-12-03",  # provisional: last day with a Daily Action Report on 2026-12-03
             "active": not SESSION_2027_STARTED,
         },
+        # OPEN-1486: the 2026 Third Extraordinary Session (billstatus.ls.state.ms.us/20263E, read once by State
+        # Specific Handling): two measures, House JR 1 and Senate JR 201 (reapportionment), first actions 12/09/2026, both
+        # adopted-stage actions that day. Start date = that first day. end_date provisional: the last day with a report so far,
+        # the 20093E rule (OPEN-759) as for 20262E above; update when the legislature adjourns (OPEN-1486).
+        {
+            "_scraped_name": "2026 Third Extraordinary Session",
+            "classification": "special",
+            "identifier": "20263E",
+            "name": "2026 Third Extraordinary Session",
+            "start_date": "2026-12-09",
+            "end_date": "2026-12-09",  # provisional: last day with a report so far (12/09)
+            "active": not SESSION_2027_STARTED,
+        },
         # OPEN-1266: the legislature's own 2027 timetable (billstatus.ls.state.ms.us/htms/timetable2027.pdf, read 2026-12-03 by
         # Onboard New States): the regular session convenes Tuesday 2027-01-05 and "90th day Sun Apr 4 SINE DIE".
         {
