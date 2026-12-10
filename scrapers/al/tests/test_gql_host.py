@@ -10,6 +10,8 @@ from al.events import ALEventScraper
 URL = "https://alaleg.gov/graphql"
 ORIGIN = "https://alaleg.gov"
 REFERER = "https://alaleg.gov/"
+# OPEN-1541: without this header the site answers the POST with an empty 403
+REQUESTED_WITH = "XMLHttpRequest"
 
 
 class StopAfterPost(Exception):
@@ -45,6 +47,7 @@ class TestGqlHost(unittest.TestCase):
             headers = call[1]["headers"]
             self.assertEqual(headers["Origin"], ORIGIN)
             self.assertEqual(headers["Referer"], REFERER)
+            self.assertEqual(headers["X-Requested-With"], REQUESTED_WITH)
 
     def test_bill_list_request(self):
         post = recording_post()
@@ -84,3 +87,6 @@ class TestGqlHost(unittest.TestCase):
     def test_no_request_url_or_header_names_the_old_host(self):
         self.assertNotIn("alison", ALBillScraper.gql_url)
         self.assertNotIn("alison", " ".join(ALBillScraper.gql_headers.values()))
+
+    def test_bill_headers_carry_requested_with(self):
+        self.assertEqual(ALBillScraper.gql_headers["X-Requested-With"], REQUESTED_WITH)
