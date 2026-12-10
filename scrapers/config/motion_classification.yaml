@@ -712,6 +712,12 @@ jurisdictions:
       # 2023 (legis.la.gov): House "PASS BILL SUBSEQUENT TO VETO (#40)" ("Veto overridden by two-thirds vote of
       # the elected members"), Senate "PASS SUBSEQUENT TO VETO (#5)".
       - "^pass (bill )?subsequent to veto$"
+    # OPEN-1508: a Senate roll call titled only "SB 243 BY KLEINPETER (#67)" is the bill's passage vote when the
+    # history line of that chamber and day states a passage vote with the same yeas and nays (the scraper passes
+    # that line, "passed by a vote of 31 yeas and 0 nays", as the bill action; no line, no label).
+    bill_action:
+      passage:
+        - "^passed by a vote of \\d+ yeas and \\d+ nays: [a-z]{1,4} ?\\d+ by "
     # Left unclassified (default): "REJECT" / "REJECT SENATE AMENDMENTS" (refuse the other chamber's
     # amendments, a conference follows), "CO-AUTHORS", "MODIFY TIME LIMITS" and other procedure.
     default: null
