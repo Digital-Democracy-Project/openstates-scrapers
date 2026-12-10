@@ -368,6 +368,12 @@ class Mississippi(State):
         },
     ]
     ignored_scraped_sessions = [
+        # OPEN-1486: the state's session page began listing a third 2026 extraordinary session on 2026-12-10 and core's
+        # check_session_list stopped the nightly run on it. IGNORED, provisionally: nothing we can read says when it
+        # convened, whether it has bills or what its folder code is (not on the Mac replica, not in upstream), and dates
+        # are not guessed. REVISIT: when billstatus.ls.state.ms.us can be read, list it (identifier 20263E expected) with
+        # its real dates, as 20262E was (OPEN-1266), and remove this line.
+        "2026 Third Extraordinary Session",
         "2022 Extraordinary Session",
         "2008 First Extraordinary Session",
         "2007 Regular Session",
