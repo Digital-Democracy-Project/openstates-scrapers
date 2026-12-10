@@ -3,8 +3,8 @@ scrapers/config/motion_classification.yaml.
 
 tests/fixtures/ny_open1145/motion_texts.json is the v110 probe sample (3 bills, 5 roll calls, all Senate; prod's read
 of 2026-12-01, notes/ops-handoff): each motion text as the scraper stored it, with the label it was stored with
-(passage for all five, which was wrong for the three committee votes). No Assembly roll call is in the sample, so the
-Assembly side is not classified by this block (it keeps its hard-coded "passage").
+(passage for all five, which was wrong for the three committee votes). OPEN-1439: the Assembly side goes through the
+same block; its real heading ("Assembly Vote", read from nyassembly.gov 2026-12-09) is tested below.
 """
 import json
 import os
@@ -43,6 +43,9 @@ def test_a_sample_floor_vote_is_passage_and_a_committee_vote_is_committee_passag
     [
         ("Floor Vote", ["passage"]),
         ("Floor Vote - Version: A", ["passage"]),
+        # OPEN-1439: the Assembly page's real heading, and the second vote on one bill
+        ("Assembly Vote", ["passage"]),
+        ("Assembly Vote - Vote 2", ["passage"]),
         ("Health Vote", ["committee-passage"]),
         ("Civil Service And Pensions Vote", ["committee-passage"]),
         ("Health Vote - Version: B", ["committee-passage"]),
@@ -51,6 +54,8 @@ def test_a_sample_floor_vote_is_passage_and_a_committee_vote_is_committee_passag
         ("Third Reading", []),
         ("Floor Vote of the Assembly extra", []),
         ("Vote", []),
+        ("Motion:Third Reading", []),
+        ("Assembly Vote extra", []),
         ("", []),
     ],
 )
