@@ -1,6 +1,8 @@
 import datetime
 import ftplib
+import random
 import re
+import socket
 import time
 from urllib import parse as urlparse
 import xml.etree.cElementTree as etree
@@ -27,23 +29,61 @@ class TXBillScraper(Scraper, LXMLMixin):
 
     categorizer = Categorizer()
 
+    # OPEN-1513: one reset while listing a folder ended the 892 scrape after 601 of 692 bills.
+    _FTP_ATTEMPTS = 4
+    _FTP_TIMEOUT = 60
+    _FTP_RETRY_ERRORS = (
+        ConnectionResetError,
+        TimeoutError,
+        socket.timeout,
+        EOFError,
+        ftplib.error_temp,
+        ftplib.error_proto,
+    )
+
+    def _read_ftp_folder(self, dir_):
+        """Connect, log in, cd and LIST ONE folder; return its lines.
+
+        Retries a dropped or stalled connection up to _FTP_ATTEMPTS times (waits of 2, 4, 8 s plus
+        0 to 1 s of jitter), reconnecting each time. The whole folder is read before anything is
+        yielded, so a retry repeats only this folder. A permanent error (ftplib.error_perm, e.g. a
+        missing folder) is raised at once.
+        """
+        for attempt in range(1, self._FTP_ATTEMPTS + 1):
+            try:
+                return self._list_ftp_folder_once(dir_)
+            except self._FTP_RETRY_ERRORS as e:
+                if attempt == self._FTP_ATTEMPTS:
+                    raise ScrapeError(
+                        "Texas FTP folder {} could not be listed after {} attempts: {!r}".format(
+                            dir_, attempt, e
+                        )
+                    ) from e
+                wait = 2**attempt + random.uniform(0, 1)
+                self.warning(
+                    "FTP folder {} failed on attempt {} ({!r}); retrying in {:.1f} s".format(
+                        dir_, attempt, e, wait
+                    )
+                )
+                time.sleep(wait)
+
+    def _list_ftp_folder_once(self, dir_):
+        ftp = None
+        try:
+            ftp = ftplib.FTP(self._FTP_ROOT, timeout=self._FTP_TIMEOUT)
+            ftp.login()
+            ftp.cwd("/" + dir_)
+            self.info("Searching an FTP folder for files ({})".format(dir_))
+            lines = []
+            ftp.retrlines("LIST", lines.append)
+            return lines
+        finally:
+            if ftp is not None:
+                ftp.close()
+
     def _get_ftp_files(self, dir_):
         """Recursively traverse an FTP directory, returning all files"""
-        for i in range(3):
-            try:
-                ftp = ftplib.FTP(self._FTP_ROOT)
-                break
-            except (EOFError, ftplib.error_temp):
-                time.sleep(2**i)
-        else:
-            raise Exception
-
-        ftp.login()
-        ftp.cwd("/" + dir_)
-        self.info("Searching an FTP folder for files ({})".format(dir_))
-
-        lines = []
-        ftp.retrlines("LIST", lines.append)
+        lines = self._read_ftp_folder(dir_)
         for line in lines:
             (_date, _time, is_dir, _file_size, name) = re.search(
                 r"""(?x)
