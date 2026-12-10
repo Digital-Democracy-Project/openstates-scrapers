@@ -524,11 +524,10 @@ class NYBillScraper(Scraper):
                     motion_text=motion,
                     bill=bill,
                     result="pass" if passed else "fail",
-                    classification="passage",
+                    classification=classify_motion("ny", motion),
                 )
 
-                # OPEN-1439: keep the heading the Assembly page gave, for motion rules written once
-                # real Assembly texts are seen. Extras only: the label above is unchanged.
+                # OPEN-1439: keep the heading the Assembly page gave next to the label it earned
                 vote.extras["ny_assembly_heading"] = " ".join(
                     " ".join(spanText[2:4]).split()
                 )

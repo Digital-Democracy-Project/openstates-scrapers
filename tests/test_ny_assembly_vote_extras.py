@@ -1,7 +1,8 @@
-"""OPEN-1439: the New York Assembly vote keeps the heading text the page gave, in extras.
+"""OPEN-1439: the New York Assembly vote keeps the heading text the page gave in extras, and its label comes from
+the "ny" block of motion_classification.yaml (as the Senate's does), not from a constant.
 
-The page HTML below is hand-built from the selectors scrape_assembly_votes reads (caption spans, vote-name divs);
-no real Assembly page with votes has been seen yet. The label stays "passage" (rules wait for real texts).
+PAGE has the caption structure of a real nyassembly.gov votes page (A8805, term 2023, read 2026-12-09: spans DATE:,
+04/18/2024, "Assembly Vote", a non-breaking space, then "YEA/NAY: 120/29"); the vote-name divs are shortened.
 """
 import os
 import sys
@@ -14,9 +15,9 @@ from openstates.scrape import Bill  # noqa: E402
 PAGE = """<html><body>Floor Votes:
 <div class="floor-vote-container">
 <table><caption>
-<span>DATE:</span><span>03/04/2025</span>
-<span>Motion:  </span><span>  Third   Reading </span>
-<span>Ayes/Nays: <span>Total:100/40</span></span>
+<span>DATE:</span><span>04/18/2024</span>
+<span>Assembly Vote</span><span>&nbsp;</span>
+<span>YEA/NAY: <span>YEA/NAY: 120/29</span></span>
 </caption></table>
 <div class="vote-name"><div class="vote">Yes</div><div class="name">Smith</div></div>
 <div class="vote-name"><div class="vote">No</div><div class="name">Jones</div></div>
@@ -24,12 +25,13 @@ PAGE = """<html><body>Floor Votes:
 
 
 class _Resp:
-    text = PAGE
+    def __init__(self, text):
+        self.text = text
 
 
-def _events(monkeypatch):
+def _events(monkeypatch, page=PAGE):
     scraper = NYBillScraper.__new__(NYBillScraper)
-    monkeypatch.setattr(scraper, "get", lambda url: _Resp(), raising=False)
+    monkeypatch.setattr(scraper, "get", lambda url: _Resp(page), raising=False)
     bill = Bill("A1", "2025", "t", chamber="lower")
     return list(
         scraper.scrape_assembly_votes(
@@ -40,12 +42,19 @@ def _events(monkeypatch):
 
 def test_the_assembly_heading_is_kept_in_extras(monkeypatch):
     (vote,) = _events(monkeypatch)
-    assert vote.extras["ny_assembly_heading"] == "Motion: Third Reading"
-    assert "Third Reading" in vote.extras["ny_assembly_caption"]
+    assert vote.extras["ny_assembly_heading"] == "Assembly Vote"
+    assert "Assembly Vote" in vote.extras["ny_assembly_caption"]
 
 
-def test_label_motion_text_and_counts_are_unchanged(monkeypatch):
+def test_the_real_heading_is_labelled_passage_through_the_ny_block(monkeypatch):
     (vote,) = _events(monkeypatch)
     assert vote.motion_classification == ["passage"]
-    assert vote.motion_text == "Motion:Third   Reading"
-    assert vote.counts[0]["value"] == 100
+    assert vote.motion_text == "Assembly Vote"
+    assert vote.counts[0]["value"] == 120
+
+
+def test_an_unseen_heading_stays_unlabelled_never_passage(monkeypatch):
+    page = PAGE.replace("Assembly Vote", "Motion to Recommit")
+    (vote,) = _events(monkeypatch, page)
+    assert vote.motion_classification == []
+    assert vote.extras["ny_assembly_heading"] == "Motion to Recommit"

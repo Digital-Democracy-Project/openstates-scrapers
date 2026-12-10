@@ -1172,14 +1172,21 @@ jurisdictions:
   # Measured (v110 probe, 3 bills, 5 Senate roll calls; prod note 12-01): "Floor Vote" 2, "Health Vote" 2,
   # "Civil Service And Pensions Vote" 1. A floor vote is the third-reading vote on the bill: passage. A committee vote
   # is the committee reporting the bill: committee-passage, never passage. Derived from the code, not measured: the
-  # "- Version:" suffix and other committee names. The Assembly side (scrape_assembly_votes) is NOT run through this
-  # block: its text is scraped from the Assembly page and no Assembly roll call has been seen, so it keeps its
-  # hard-coded "passage" until a sample shows the texts. Anything else stays unlabelled.
+  # "- Version:" suffix and other committee names. (The Assembly side was first left out of this block; see OPEN-1439
+  # below.) Anything else stays unlabelled.
+  # OPEN-1439: the Assembly side now goes through this block too. Measured 2026-12-09, 24 polite loads of nyassembly.gov
+  # votes pages (term 2023): 5 pages listed a vote, all 5 with the heading "Assembly Vote" (the second heading span is
+  # blank), so the stored text is "Assembly Vote" (plus " - Vote 2" etc. when a bill has more than one). The page lists
+  # floor votes only (Floor Votes=Y), so "Assembly Vote" is the Senate's "Floor Vote": passage. It must be excluded from
+  # the committee pattern below, which would otherwise read "<x> Vote" as a committee. Any other Assembly heading
+  # (none seen) stays unlabelled, never passage. Judgement: a second floor vote on one bill (a re-passage or a
+  # concurrence) counts as passage like a second Senate "Floor Vote"; not measured. No NY events exist on the replica yet.
   ny:
     committee_passage:
-      - '^(?!floor vote)[^\n]+ vote( - version: .+)?$'         # "<committee name> Vote"; a floor vote is excluded first
+      - '^(?!(floor|assembly) vote)[^\n]+ vote( - version: .+)?$'  # "<committee name> Vote"; a floor vote is excluded first
     passage:
       - '^floor vote( - version: .+)?$'                        # "Floor Vote", "Floor Vote - Version: A"
+      - '^assembly vote( - vote \d+)?$'                         # Assembly page heading "Assembly Vote", "Assembly Vote - Vote 2"
     default: null
 
   # OPEN-1145 (District of Columbia, gate E). The Council is one house, so there is no second chamber to pass a bill:
