@@ -133,7 +133,9 @@ class Colorado(State):
             "identifier": "2021A",
             "name": "2021 Regular Session",
             "start_date": "2021-01-13",
-            "end_date": "2022-06-08",
+            # OPEN-1177: the 73rd General Assembly's first regular session ended in June 2021 (the Senate's final
+            # status sheet, "FIRST REGULAR SESSION - June, 2021"); the 2022 in the old row was a year typo.
+            "end_date": "2021-06-08",
             "active": False,
         },
         {
@@ -159,8 +161,9 @@ class Colorado(State):
             "classification": "special",
             "identifier": "2023B",
             "name": "2023 First Extraordinary Session",
-            "start_date": "2023-11-18",
-            "end_date": "2023-11-14",
+            # OPEN-1177: Senate Journal, 1st Legislative Day Friday 2023-11-17; adjourned sine die Monday 2023-11-20.
+            "start_date": "2023-11-17",
+            "end_date": "2023-11-20",
             "active": False,
         },
         {
@@ -176,10 +179,11 @@ class Colorado(State):
             "_scraped_name": "2024 Extraordinary Session",
             "classification": "special",
             "identifier": "2024B",
-            "name": "2024 First Extraordinary Session",
+            # OPEN-1177: the Senate Journal calls it the Second Extraordinary Session of the 74th General Assembly (the 2023
+            # one was the First); 1st Legislative Day Monday 2024-08-26, adjourned sine die Thursday 2024-08-29.
+            "name": "2024 Second Extraordinary Session",
             "start_date": "2024-08-26",
-            # TODO
-            "end_date": "2024-08-30",
+            "end_date": "2024-08-29",
             "active": False,
         },
         {
@@ -196,9 +200,10 @@ class Colorado(State):
             "classification": "special",
             "identifier": "2025B",
             "name": "2025 First Extraordinary Session",
-            "start_date": "2025-08-26",
-            # TODO
-            "end_date": "2025-08-30",
+            # OPEN-1177: Senate Journal, 1st Legislative Day Thursday 2025-08-21 (six legislative days); adjourned
+            # sine die Tuesday 2025-08-26.
+            "start_date": "2025-08-21",
+            "end_date": "2025-08-26",
             "active": False,
         },
         {

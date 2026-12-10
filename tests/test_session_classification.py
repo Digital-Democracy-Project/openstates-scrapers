@@ -34,10 +34,10 @@ read on 2026-11-17:
   2020-11-30 to 2020-12-02) was stored primary by mistake and is now special. 2013A is labelled
   "2013 Regular/Special Session" and stays regular: it is the 2013 regular session (January to
   May 2013, and the scraper's name for it is "2013 Regular Session"); the legislature's own page
-  for it was not read, so the "Special" in that label is not confirmed. Dates are unchanged and
-  were not checked against the legislature. Not checked: 2023B's start (2023-11-18) is after its
-  end (2023-11-14), 2021A ends 2022-06-08 and 2017B's "_scraped_name" reads "8017 ..."; all are
-  upstream's and left for a source-backed fix.
+  for it was not read, so the "Special" in that label is not confirmed. The dates of 2020B, 2021A,
+  2023B, 2024B and 2025B were read from the Senate's own journals and final status sheet on
+  2026-12-10 (OPEN-1177; tests/test_co_session_dates.py); the other sessions' dates were not
+  checked. Not checked: 2017B's "_scraped_name" reads "8017 ..." (the site's own typo, kept).
 * Delaware (OPEN-1058, from the scraper's own saved "_scraped_name"s; no legislature page was
   read, no live request): the billSearchGARefiner menu on legis.delaware.gov (the page
   get_session_list reads) offers only two-year General Assemblies, each labelled like "2024 - 2026
