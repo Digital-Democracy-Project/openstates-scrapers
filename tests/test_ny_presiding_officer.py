@@ -93,3 +93,8 @@ def test_a_session_the_manifest_does_not_list_leaves_the_title_and_warns_once(ma
 def test_no_ny_entry_at_all_leaves_the_title(manifest):
     manifest("la:\n  votes:\n    house_speaker_by_session:\n      '2025': Someone\n")
     assert _voters()["Mr. Speaker"][1] == {"name": "Mr. Speaker"}
+
+
+def test_the_name_comes_from_the_manifest_not_the_code(manifest):
+    manifest(NY.replace("Carl Heastie", "Some Other Speaker"))
+    assert _voters()["Mr. Speaker"][1] == {"name": "Some Other Speaker"}
