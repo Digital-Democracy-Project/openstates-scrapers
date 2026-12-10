@@ -84,6 +84,7 @@ class DistrictOfColumbia(State):
             "name": "27th Council Period (2027-2028)",
             "start_date": "2027-01-02",
             "end_date": "2028-12-31",
+            "classification": "primary",
             "active": False,
         },
     ]
