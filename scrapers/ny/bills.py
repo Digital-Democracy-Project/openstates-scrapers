@@ -8,11 +8,17 @@ from openstates.exceptions import EmptyScrape
 from openstates.scrape import Scraper, Bill, VoteEvent
 
 from classify_motion import classify_motion
+from utils import presiding_officers
 
 from .apiclient import OpenLegislationAPIClient
 from .actions import Categorizer
 
 eastern = pytz.timezone("US/Eastern")
+
+# OPEN-1530: Assembly floor roll calls list the presiding Speaker as "Mr. Speaker"; who that is
+# comes from the manifest's votes.house_speaker_by_session (utils/presiding_officers.py, as
+# Oklahoma OPEN-790 and Louisiana OPEN-764). The Senate roll calls name every voter.
+PRESIDING_OFFICERS = {"Mr. Speaker": ("lower", "house_speaker_by_session")}
 
 # OPEN-1185: how much further back than start= an incremental window reaches
 START_MARGIN = datetime.timedelta(hours=6)
@@ -495,6 +501,7 @@ class NYBillScraper(Scraper):
         ):
             vote_motions = []
             additional_votes_on_motion = 2
+            warned_officers = self.__dict__.setdefault("_warned_officers", set())
             for table in doc.xpath("//table"):
 
                 date = table.xpath('caption/span[contains(., "DATE:")]')
@@ -573,7 +580,23 @@ class NYBillScraper(Scraper):
 
                 for vote_pair in votes:
                     vote_val, name = vote_pair
-                    vote.vote(vote_dictionary[vote_val], name)
+                    unnamed = presiding_officers.add_voter(
+                        vote,
+                        vote_dictionary[vote_val],
+                        name,
+                        "lower",
+                        session,
+                        "ny",
+                        PRESIDING_OFFICERS,
+                    )
+                    if unnamed and (unnamed, session) not in warned_officers:
+                        warned_officers.add((unnamed, session))
+                        self.warning(
+                            "OPEN-1530: manifest ny.votes.%s has no %s; %r left as printed",
+                            unnamed,
+                            session,
+                            name,
+                        )
                     if vote_val == "AB":
                         absent_count += 1
                     elif vote_val == "ER":
