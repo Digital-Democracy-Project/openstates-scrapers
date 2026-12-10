@@ -342,6 +342,7 @@ SPECIAL = {
         "20251E",
         "20261E",
         "20262E",
+        "20263E",
     },
     "mo": {"2019S1", "2020S1", "2020S2", "2021S1", "2022S1", "2025S1", "2025S2"},
     "mt": {"2017s1"},
@@ -973,12 +974,13 @@ def test_ms_2027_switch_is_wired_to_the_start_date():
                 got[d["identifier"].value] = ast.unparse(d["active"])
                 if "start_date" in d:
                     start[d["identifier"].value] = ast.unparse(d["start_date"])
-    # exactly these four sessions are date-flipped; every older session stays a literal False
+    # exactly these five sessions are date-flipped; every older session stays a literal False
     flipped = {k: v for k, v in got.items() if v != "False"}
     assert flipped == {
         "2026": "not SESSION_2027_STARTED",
         "20261E": "not SESSION_2027_STARTED",
         "20262E": "not SESSION_2027_STARTED",
+        "20263E": "not SESSION_2027_STARTED",
         "2027": "SESSION_2027_STARTED",
     }
     assert start["2027"] == "SESSION_2027_START"
