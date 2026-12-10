@@ -1,0 +1,162 @@
+[
+ {
+  "identifier": "SB1",
+  "session": "20252026",
+  "title": "Personal income taxes: exclusion: Military Services Retirement and Surviving Spouse Benefit Payment Act.",
+  "impact_clause": "An act to add and repeal Sections 17132.9 and 17132.10 of the Revenue and Taxation Code, relating to taxation, to take effect immediately, tax levy.",
+  "versions": [
+   {
+    "version_id": "20250SB199INT",
+    "date": "2024-12-02",
+    "action": "Introduced"
+   },
+   {
+    "version_id": "20250SB198AMD",
+    "date": "2025-02-20",
+    "action": "Amended Senate"
+   }
+  ],
+  "expected_pdf_urls": [
+   "https://leginfo.legislature.ca.gov/faces/billPdf.xhtml?bill_id=202520260SB1&version=20250SB199INT",
+   "https://leginfo.legislature.ca.gov/faces/billPdf.xhtml?bill_id=202520260SB1&version=20250SB198AMD"
+  ]
+ },
+ {
+  "identifier": "SB100",
+  "session": "20252026",
+  "title": "Budget Acts of 2023 and 2024.",
+  "impact_clause": "An act to amend the Budget Act of 2023 (Chapters 12, 38, and 189 of the Statutes of 2023) by amending Items 5227-122-0001 and 7502-495 of Section 2.00 of, and amending Section 39.10 of, that act, and to amend the Budget Act of 2024 (Chs. 22, 35, and 994, Stats. 2024) by amending Items 0690-001-0001, 0690-101-0001, 0690-103-0001, 0840-001-3268, 3900-101-0001, 3900-101-3119, 3900-101-3122, 3940-001-0001, 4260-101-0001, 4260-101-0890, 5180-001-0131, 5180-011-0001, 5227-122-0001, 6100-488, and 6360-001-0407 of, and adding Items 0555-492, 3940-492, 3960-012-0557, 4260-101-8140, and 4260-491 to, Section 2.00 of, by amending Sections 15.14, 39.10, 90.00, 90.01, and 99.50 of, and by adding Section 15.00 to, that act,\n\t\t  relating to the state budget, and making an appropriation therefor, to take effect immediately, budget bill.",
+  "versions": [
+   {
+    "version_id": "20250SB10099INT",
+    "date": "2025-01-23",
+    "action": "Introduced"
+   },
+   {
+    "version_id": "20250SB10098AMD",
+    "date": "2025-04-07",
+    "action": "Amended Assembly"
+   }
+  ],
+  "expected_pdf_urls": [
+   "https://leginfo.legislature.ca.gov/faces/billPdf.xhtml?bill_id=202520260SB100&version=20250SB10099INT",
+   "https://leginfo.legislature.ca.gov/faces/billPdf.xhtml?bill_id=202520260SB100&version=20250SB10098AMD"
+  ]
+ },
+ {
+  "identifier": "SB1004",
+  "session": "20252026",
+  "title": "Law enforcement: masks.",
+  "impact_clause": "An act to amend Section 7289 of the Government Code, and to amend Section 185.5 of the Penal Code, relating to law enforcement.",
+  "versions": [
+   {
+    "version_id": "20250SB100499INT",
+    "date": "2026-02-09",
+    "action": "Introduced"
+   },
+   {
+    "version_id": "20250SB100498AMD",
+    "date": "2026-04-16",
+    "action": "Amended Senate"
+   },
+   {
+    "version_id": "20250SB100497AMD",
+    "date": "2026-05-14",
+    "action": "Amended Senate"
+   },
+   {
+    "version_id": "20250SB100496AMD",
+    "date": "2026-06-25",
+    "action": "Amended Assembly"
+   },
+   {
+    "version_id": "20250SB100495AMD",
+    "date": "2026-08-13",
+    "action": "Amended Assembly"
+   },
+   {
+    "version_id": "20250SB100494ENR",
+    "date": "2026-08-30",
+    "action": "Enrolled"
+   },
+   {
+    "version_id": "20250SB100493CHP",
+    "date": "2026-09-29",
+    "action": "Chaptered"
+   }
+  ],
+  "expected_pdf_urls": [
+   "https://leginfo.legislature.ca.gov/faces/billPdf.xhtml?bill_id=202520260SB1004&version=20250SB100499INT",
+   "https://leginfo.legislature.ca.gov/faces/billPdf.xhtml?bill_id=202520260SB1004&version=20250SB100498AMD",
+   "https://leginfo.legislature.ca.gov/faces/billPdf.xhtml?bill_id=202520260SB1004&version=20250SB100497AMD",
+   "https://leginfo.legislature.ca.gov/faces/billPdf.xhtml?bill_id=202520260SB1004&version=20250SB100496AMD",
+   "https://leginfo.legislature.ca.gov/faces/billPdf.xhtml?bill_id=202520260SB1004&version=20250SB100495AMD",
+   "https://leginfo.legislature.ca.gov/faces/billPdf.xhtml?bill_id=202520260SB1004&version=20250SB100494ENR",
+   "https://leginfo.legislature.ca.gov/faces/billPdf.xhtml?bill_id=202520260SB1004&version=20250SB100493CHP"
+  ]
+ },
+ {
+  "identifier": "SB1009",
+  "session": "20252026",
+  "title": "Juveniles: detention.",
+  "impact_clause": "An act to amend Sections 635, 636, 726, 730, and 875 of, and to add Section 636.3 to, the Welfare and Institutions Code, relating to juveniles.",
+  "versions": [
+   {
+    "version_id": "20250SB100999INT",
+    "date": "2026-02-10",
+    "action": "Introduced"
+   },
+   {
+    "version_id": "20250SB100998AMD",
+    "date": "2026-03-18",
+    "action": "Amended Senate"
+   },
+   {
+    "version_id": "20250SB100997AMD",
+    "date": "2026-04-07",
+    "action": "Amended Senate"
+   },
+   {
+    "version_id": "20250SB100996AMD",
+    "date": "2026-05-14",
+    "action": "Amended Senate"
+   },
+   {
+    "version_id": "20250SB100995AMD",
+    "date": "2026-06-25",
+    "action": "Amended Assembly"
+   },
+   {
+    "version_id": "20250SB100994AMD",
+    "date": "2026-08-13",
+    "action": "Amended Assembly"
+   },
+   {
+    "version_id": "20250SB100993AMD",
+    "date": "2026-08-17",
+    "action": "Amended Assembly"
+   },
+   {
+    "version_id": "20250SB100992ENR",
+    "date": "2026-09-04",
+    "action": "Enrolled"
+   },
+   {
+    "version_id": "20250SB100991CHP",
+    "date": "2026-09-30",
+    "action": "Chaptered"
+   }
+  ],
+  "expected_pdf_urls": [
+   "https://leginfo.legislature.ca.gov/faces/billPdf.xhtml?bill_id=202520260SB1009&version=20250SB100999INT",
+   "https://leginfo.legislature.ca.gov/faces/billPdf.xhtml?bill_id=202520260SB1009&version=20250SB100998AMD",
+   "https://leginfo.legislature.ca.gov/faces/billPdf.xhtml?bill_id=202520260SB1009&version=20250SB100997AMD",
+   "https://leginfo.legislature.ca.gov/faces/billPdf.xhtml?bill_id=202520260SB1009&version=20250SB100996AMD",
+   "https://leginfo.legislature.ca.gov/faces/billPdf.xhtml?bill_id=202520260SB1009&version=20250SB100995AMD",
+   "https://leginfo.legislature.ca.gov/faces/billPdf.xhtml?bill_id=202520260SB1009&version=20250SB100994AMD",
+   "https://leginfo.legislature.ca.gov/faces/billPdf.xhtml?bill_id=202520260SB1009&version=20250SB100993AMD",
+   "https://leginfo.legislature.ca.gov/faces/billPdf.xhtml?bill_id=202520260SB1009&version=20250SB100992ENR",
+   "https://leginfo.legislature.ca.gov/faces/billPdf.xhtml?bill_id=202520260SB1009&version=20250SB100991CHP"
+  ]
+ }
+]
