@@ -77,6 +77,12 @@ STATED_OUTCOME_RE = r"roll called[^.]*\.\s*The resolution was (adopted|rejected)
 # and day, states the same yeas and nays (config/motion_classification.yaml, la bill_action).
 STATED_PASSAGE_RE = r"passed by a vote of (\d+) yeas and (\d+) nays"
 
+# OPEN-1510: the House clerk's history line for a bill's passage roll call states the legislature's own verdict
+# ("... roll called on final passage, yeas 68, nays 29. The bill, not having received two-thirds vote of the elected
+# members, failed to pass."). The roll call PDF carries no verdict, so the stored result follows this line when
+# the same chamber and day state the same yeas and nays; with no such line the computed rule in scrape_vote stays.
+STATED_VERDICT_RE = r"roll called on final passage, yeas (\d+), nays (\d+)\.[^.]*?\b(failed to pass|finally passed)\b"
+
 
 class LABillScraper(Scraper, LXMLMixin):
     categorizer = Categorizer()
@@ -288,17 +294,46 @@ class LABillScraper(Scraper, LXMLMixin):
                 ] = said.group(0)
         return dict(found)
 
-    def scrape_votes(self, bill, url, outcomes=None, stated_passage=None):
+    def stated_verdicts(self, page):
+        """{(chamber, date): {(yeas, nays): "pass" | "fail"}} from the bill page's history: the verdicts the
+        clerk's lines state for a passage roll call (OPEN-1510)."""
+        found = defaultdict(dict)
+        for action in page.xpath("//table[.//th[contains(text(),'Journal')]]//tr")[1:]:
+            cells = [x.text for x in action.xpath(".//td")]
+            if len(cells) < 4 or not cells[0] or not cells[1] or not cells[3]:
+                continue
+            said = re.search(STATED_VERDICT_RE, cells[3], re.I)
+            chamber = self._chambers.get(cells[1])
+            if said and chamber:
+                day = dt.datetime.strptime(
+                    "{}/{}".format(cells[0], self.start_year), "%m/%d/%Y"
+                )
+                verdict = (
+                    "fail" if said.group(3).lower() == "failed to pass" else "pass"
+                )
+                key = (int(said.group(1)), int(said.group(2)))
+                day_key = (chamber, day.strftime("%Y-%m-%d"))
+                # two lines with the same tally and different verdicts say nothing sure: no verdict (old rule)
+                if found[day_key].get(key, verdict) != verdict:
+                    verdict = None
+                found[day_key][key] = verdict
+        return {k: {t: v for t, v in d.items() if v} for k, d in found.items()}
+
+    def scrape_votes(
+        self, bill, url, outcomes=None, stated_passage=None, verdicts=None
+    ):
         text = self.get(url).text
         page = lxml.html.fromstring(text)
         page.make_links_absolute(url)
 
         for a in page.xpath("//a[contains(@href, 'ViewDocument.aspx')]"):
             yield from self.scrape_vote(
-                bill, a.text, a.attrib["href"], outcomes, stated_passage
+                bill, a.text, a.attrib["href"], outcomes, stated_passage, verdicts
             )
 
-    def scrape_vote(self, bill, name, url, outcomes=None, stated_passage=None):
+    def scrape_vote(
+        self, bill, name, url, outcomes=None, stated_passage=None, verdicts=None
+    ):
         match = re.match("^(Senate|House) Vote on [^,]*,(.*)$", name)
 
         if not match:
@@ -384,6 +419,15 @@ class LABillScraper(Scraper, LXMLMixin):
             )
             if stated_line:
                 type = classify_motion("la", motion, stated_line)
+
+        # OPEN-1510: a passage roll call takes the verdict the history states for this chamber, day and tally
+        verdict = (
+            (verdicts or {})
+            .get((chamber, start_date.strftime("%Y-%m-%d")), {})
+            .get((yes_count, no_count))
+        )
+        if verdict and "passage" in (type or []):
+            passed = verdict == "pass"
 
         vote = VoteEvent(
             chamber=chamber,
@@ -545,6 +589,7 @@ class LABillScraper(Scraper, LXMLMixin):
                 votes_link.attrib["href"],
                 self.stated_outcomes(page),
                 self.stated_passage_votes(page),
+                self.stated_verdicts(page),
             )
 
         self.scrape_actions(bill, page)
