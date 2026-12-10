@@ -30,7 +30,11 @@ UNSEEN_PASSED = "Read 3rd time & passed on a roll call Passed -- Needed 76 of 15
 
 
 def scrape_votes(
-    full_status, chamber_code="H", previous_action=None, request_line=None
+    full_status,
+    chamber_code="H",
+    previous_action=None,
+    request_line=None,
+    members=None,
 ):
     pages = {
         "loadBillsReleased": {
@@ -62,7 +66,8 @@ def scrape_votes(
             ]
         },
         "loadBillRollCallDetails": {
-            "data": [
+            "data": members
+            or [
                 {"MemberName": "Maguire of Rutland City", "MemberVote": "Yea"},
                 {"MemberName": "Smith of Elsewhere", "MemberVote": "Nay"},
             ]

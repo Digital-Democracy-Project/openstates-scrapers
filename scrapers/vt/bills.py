@@ -6,6 +6,7 @@ import lxml.etree
 from openstates.scrape import Scraper, Bill, VoteEvent
 from classify_motion import classify_motion
 from . import actions
+from .voter_names import voters
 from utils import LXMLMixin
 
 # the action that only records who asked for a roll call ("Roll Call, Requested by Sen. White"); the vote itself is
@@ -343,16 +344,16 @@ class VTBillScraper(Scraper, LXMLMixin):
                 roll_call_yea = []
                 roll_call_nay = []
                 roll_call_not_voting = []
-                for member in roll_call:
-                    (member_name, _district) = member["MemberName"].split(" of ")
-                    member_name = member_name.strip()
-
-                    if member["MemberVote"] == "Yea":
-                        roll_call_yea.append(member_name)
-                    elif member["MemberVote"] == "Nay":
-                        roll_call_nay.append(member_name)
+                # a surname printed twice in one roll call (two sitting members) is kept with
+                # its town and a voter id from the legislature's PersonID (OPEN-1490)
+                for option, member_name, voter_id in voters(roll_call):
+                    member = (member_name, voter_id)
+                    if option == "Yea":
+                        roll_call_yea.append(member)
+                    elif option == "Nay":
+                        roll_call_nay.append(member)
                     else:
-                        roll_call_not_voting.append(member_name)
+                        roll_call_not_voting.append(member)
 
                 if (
                     "Passed -- " in vote["FullStatus"]
@@ -403,12 +404,15 @@ class VTBillScraper(Scraper, LXMLMixin):
                 vote_to_add.set_count("no", nay_count)
                 vote_to_add.set_count("not voting", len(roll_call_not_voting))
 
-                for member in roll_call_yea:
-                    vote_to_add.yes(member)
-                for member in roll_call_nay:
-                    vote_to_add.no(member)
-                for member in roll_call_not_voting:
-                    vote_to_add.vote("not voting", member)
+                for option, members in (
+                    ("yes", roll_call_yea),
+                    ("no", roll_call_nay),
+                    ("not voting", roll_call_not_voting),
+                ):
+                    for member_name, voter_id in members:
+                        vote_to_add.vote(option, member_name)
+                        if voter_id:
+                            vote_to_add.votes[-1]["voter_id"] = voter_id
 
                 yield vote_to_add
 
