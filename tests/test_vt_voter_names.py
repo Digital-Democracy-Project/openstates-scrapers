@@ -24,6 +24,10 @@ LONG_K = ("43336", "Long of Milton")  # Kumulia Long, Chittenden-Franklin
 LONG_E = ("24012", "Long of Newfane")  # Emily Long, Windham-5
 WHITE_K = ("34694", "White of Bethel")  # Kirk White, Windsor-Addison
 WHITE_C = ("40431", "White of Waitsfield")  # Candice White, Washington-2
+HOOPER_B = ("30948", "Hooper of Brattleboro")  # Bob Hooper, Windham-4
+HOOPER_J = ("27174", "Hooper of Randolph")  # Jay Hooper, Orange-Washington-Addison
+TAYLOR_C = ("37400", "Taylor of Barre")  # Chris Taylor
+TAYLOR_V = ("41956", "Taylor of Colchester")  # Valorie Taylor
 SINGLE = ("37362", "Arsenault of Williston")
 
 PEOPLE_LINKS = {
@@ -37,6 +41,10 @@ PEOPLE_LINKS = {
         "https://legislature.vermont.gov/people/single/2022/24012",
         "https://legislature.vermont.gov/people/single/2026/24012",
     ],
+    "Bob Hooper": ["https://legislature.vermont.gov/people/single/2026/30948"],
+    "Jay Hooper": ["https://legislature.vermont.gov/people/single/2026/27174"],
+    "Chris Taylor": ["https://legislature.vermont.gov/people/single/2026/37400"],
+    "Valorie Taylor": ["https://legislature.vermont.gov/people/single/2026/41956"],
     "Kirk White": ["https://legislature.vermont.gov/people/single/2026/34694"],
     "Candice White": ["https://legislature.vermont.gov/people/single/2026/40431"],
     # a Senate White whose 2022 link ends in another member's digits: no cross-match
@@ -64,6 +72,8 @@ def who(voter_id):
         ((CASEY_J, CASEY_C), ["Jim Casey", "Conor Casey"]),
         ((LONG_K, LONG_E), ["Kumulia Long", "Emily Long"]),
         ((WHITE_K, WHITE_C), ["Kirk White", "Candice White"]),
+        ((HOOPER_B, HOOPER_J), ["Bob Hooper", "Jay Hooper"]),
+        ((TAYLOR_C, TAYLOR_V), ["Chris Taylor", "Valorie Taylor"]),
     ],
 )
 def test_a_shared_surname_keeps_its_printed_form_and_picks_its_own_person(pair, people):
@@ -119,4 +129,18 @@ def test_the_scraped_vote_carries_the_voter_ids_only_for_the_shared_surnames():
     assert [by_name[n]["option"] for n in ("Casey of Montpelier", "Arsenault")] == [
         "no",
         "no",
+    ]
+
+
+def test_a_roll_call_with_no_shared_surname_is_emitted_exactly_as_before():
+    members = [
+        row(SINGLE, "Yea"),
+        row(("1", "Maguire of Rutland City"), "Nay"),
+        row(("2", "Smith of Elsewhere"), "Absent"),
+    ]
+    (vote,) = scrape_votes(DISAGREED, members=members)
+    assert [(v["option"], v["voter_name"], v["voter_id"]) for v in vote.votes] == [
+        ("yes", "Arsenault", '~{"name": "Arsenault"}'),
+        ("no", "Maguire", '~{"name": "Maguire"}'),
+        ("not voting", "Smith", '~{"name": "Smith"}'),
     ]
