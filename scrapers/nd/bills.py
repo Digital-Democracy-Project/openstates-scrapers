@@ -109,6 +109,55 @@ def override_votes(bill_id, bill_chamber, actions, action_url, session):
         yield vote
 
 
+# OPEN-1474: a chamber's last passage vote after a conference report or a concurrence (or a vote the site
+# gives no modal) is published only as a bill action with its tally and a journal page ("Second reading,
+# failed to pass, yeas 5 nays 39", HJ/SJ page link), with no roll call and so no names. Without it the
+# chamber's earlier roll call stayed its counted vote: HB 1377 Senate counted 46-1 passed when the Senate's
+# last vote failed 5-39. Same shape as the veto overrides above, so the same count-only vote.
+SECOND_READING_ACTION = re.compile(
+    r"^Second reading, (?P<word>passed|adopted|failed)\b.*?\byeas (?P<yes>\d+) nays (?P<no>\d+)\b",
+    re.I,
+)
+
+
+def second_reading_votes(
+    bill_id, bill_chamber, actions, roll_calls, action_url, session
+):
+    """One count-only passage vote per "Second reading" action on a day this chamber has no roll call on the
+    page (`roll_calls` holds the chamber and day of each). A day that has one is left to it: the site's
+    action row and its roll call disagreeing on a tally (SB 2018 House 04/24) is not a missing vote."""
+    seen = set()
+    for action in actions:
+        match = SECOND_READING_ACTION.match(action["description"].strip())
+        if not match or not action["chamber"]:
+            continue
+        chamber = "lower" if action["chamber"] == "House" else "upper"
+        date = parser.parse(action["date"]).date()
+        yes, no = int(match["yes"]), int(match["no"])
+        if (chamber, date) in roll_calls:
+            continue
+        key = (chamber, date, yes, no)
+        if key in seen:
+            continue
+        seen.add(key)
+        motion = f"Motion for Final Passage on {bill_id}"
+        vote = VoteEvent(
+            chamber=chamber,
+            start_date=date.isoformat(),
+            motion_text=motion,
+            result="pass" if match["word"].lower() in ("passed", "adopted") else "fail",
+            legislative_session=session,
+            classification=vote_classification(motion),
+            bill=bill_id,
+            bill_chamber=bill_chamber,
+        )
+        vote.dedupe_key = f"{action_url}#second-reading-{chamber}-{date}-{yes}-{no}"
+        vote.add_source(action_url)
+        vote.set_count("yes", yes)
+        vote.set_count("no", no)
+        yield vote
+
+
 def site_session(session):
     """OPEN-746: the Legislative Assembly whose bill list holds a session's bills on ndlegis.gov
     ("69-2025") and the tag the site gives each of that session's bills (`session_id`, "202502"
@@ -301,6 +350,7 @@ class BillList(JsonPage):
                 '//div[@aria-labelledby="vote-modal"]//div[@class="modal-content"]'
             )
             votes_seen_for_bill = []
+            roll_calls = set()
             for vote_modal in votes_list:
                 motion_text = (
                     vote_modal.xpath('.//h5[@class="modal-title"]')[0]
@@ -392,6 +442,7 @@ class BillList(JsonPage):
                     vote.result = row_result
                 vote.set_count("yes", int(yes_count))
                 vote.set_count("no", int(no_count))
+                roll_calls.add((chamber, start_date.date()))
                 vote.set_count("other", int(other_count))
                 for vote_link in vote_modal.xpath(
                     './/div[@class="modal-body"]/div[./h6[contains(., "Yea")]]//a'
@@ -414,6 +465,14 @@ class BillList(JsonPage):
 
                 yield vote
 
+            yield from second_reading_votes(
+                bill_id,
+                "lower" if bill_id[0] == "H" else "upper",
+                action_list,
+                roll_calls,
+                action_url,
+                self.input.get("session"),
+            )
             yield from override_votes(
                 bill_id,
                 "lower" if bill_id[0] == "H" else "upper",

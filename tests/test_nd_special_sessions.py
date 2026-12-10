@@ -170,8 +170,16 @@ def test_each_bill_lands_in_its_own_session_only(identifier, bills, monkeypatch)
 
 
 def test_the_august_2016_bill_lands_in_64S1_not_64(monkeypatch):
-    regular = scrape("64", "bills_64-2015.json", monkeypatch)
-    special = scrape("64S1", "bills_64-2015.json", monkeypatch)
+    regular = [
+        o
+        for o in scrape("64", "bills_64-2015.json", monkeypatch)
+        if isinstance(o, Bill)
+    ]
+    special = [
+        o
+        for o in scrape("64S1", "bills_64-2015.json", monkeypatch)
+        if isinstance(o, Bill)
+    ]
     assert [b.identifier for b in regular] == ["SB 2378"]
     assert [(b.identifier, b.legislative_session) for b in special] == [
         ("SB 2379", "64S1")
@@ -182,14 +190,18 @@ def test_a_special_session_bills_roll_calls_are_filed_under_it(monkeypatch):
     votes = [
         o
         for o in scrape("69S1", "bills_69-2025.json", monkeypatch)
-        if isinstance(o, VoteEvent)
+        if isinstance(o, VoteEvent) and "#second-reading-" not in o.dedupe_key
     ]
     assert [(v.legislative_session, str(v.start_date)[:10]) for v in votes] == [
         ("69S1", "2026-01-22"),
         ("69S1", "2026-01-23"),
     ]
     regular = scrape("69", "bills_69-2025.json", monkeypatch)
-    assert not [o for o in regular if isinstance(o, VoteEvent)]
+    assert not [
+        o
+        for o in regular
+        if isinstance(o, VoteEvent) and "#second-reading-" not in o.dedupe_key
+    ]
 
 
 def test_the_source_is_the_assemblys_bill_list():

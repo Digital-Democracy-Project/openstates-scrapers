@@ -1,0 +1,4533 @@
+{
+ "bills": {
+  "1377": {
+   "name": "HB 1377",
+   "number": "1377",
+   "summary": "Relating to campaign disclosure statements; to amend and reenact sections 15.1\u201109\u201108, 15.1\u201109\u201119, and 16.1\u201101\u201112, subdivision b of subsection\u00a02 of section 16.1\u201110\u201102, section 16.1\u201110\u201104.1, subdivision\u00a0f of subsection\u00a08 of section 51\u201128\u201101, subsection\u00a011 of section 54\u201166\u201101, and section 54\u201166\u201102 of the North Dakota Century Code, relating to campaign disclosure statements, authorized use of state property for political purposes, and inflationary adjustments for campaign finance reporting thresholds; to repeal chapter 16.1\u201108.1 of the North Dakota Century Code, relating to campaign disclosure statements; to provide a penalty; to provide for application; and to provide an effective date.",
+   "title": "A BILL for an Act to create and enact chapter 16.1-08.2 of the North Dakota Century Code, relating to campaign disclosure statements; to amend and reenact sections 15.1-09-08, 15.1-09-19, and 16.1-01-12, subdivision b of subsection 2 of section 16.1-10-02, section 16.1-10-04.1, subdivision f of subsection 8 of section 51-28-01, subsection 11 of section 54-66-01, and section 54-66-02 of the North Dakota Century Code, relating to campaign disclosure statements, authorized use of state property for political purposes, and inflationary adjustments for campaign finance reporting thresholds; to repeal chapter 16.1-08.1 of the North Dakota Century Code, relating to campaign disclosure statements; to provide a penalty; to provide for application; and to provide an effective date.",
+   "chamber": "House",
+   "session_id": "202501",
+   "session_name": "2025 Regular Session",
+   "url": "https://ndlegis.gov/assembly/69-2025/regular/bill-overview/bo1377.html",
+   "versions_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-index/bi1377.html",
+   "actions_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-actions/ba1377.html",
+   "video_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-video/bv1377.html",
+   "hearing_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-hearings/bh1377.html",
+   "testimony_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-testimony/bt1377.html",
+   "current_status": "Failed in Senate",
+   "last_action": "Second reading, failed to pass, yeas 5 nays 39",
+   "passed": false,
+   "agency": null,
+   "sponsors": [],
+   "actions": [
+    {
+     "id": 470084,
+     "description": "Introduced, first reading, referred Finance and Taxation Committee",
+     "date": "2025-01-13T23:59:59",
+     "category": "Introduced",
+     "chamber": "House",
+     "bill_version": "25.0517.02000",
+     "roll_call": {}
+    },
+    {
+     "id": 470574,
+     "description": "Committee Hearing 09:30",
+     "date": "2025-01-20T09:30:00",
+     "category": "Committee hearing",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 471386,
+     "description": "Reported back amended, do pass, amendment placed on calendar 12 0 2",
+     "date": "2025-01-21T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": "25.0517.02001",
+     "roll_call": {}
+    },
+    {
+     "id": 471521,
+     "description": "Amendment adopted, placed on calendar",
+     "date": "2025-01-22T23:59:59",
+     "category": "Amendment adopted",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 471857,
+     "description": "Second reading, passed, yeas 91 nays 0",
+     "date": "2025-01-23T23:59:59",
+     "category": "Passed",
+     "chamber": "House",
+     "bill_version": "25.0517.03000",
+     "roll_call": {
+      "id": "202501H00125",
+      "chamber": "House",
+      "date": "2025-01-23T13:30:48",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 91,
+      "total_nays": 0,
+      "total_absent": 3
+     }
+    },
+    {
+     "id": 472019,
+     "description": "Received from House",
+     "date": "2025-01-24T23:59:59",
+     "category": "Received from House",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 474745,
+     "description": "Introduced, first reading, referred State and Local Government Committee",
+     "date": "2025-02-13T23:59:59",
+     "category": "Introduced",
+     "chamber": "Senate",
+     "bill_version": "25.0517.03000",
+     "roll_call": {}
+    },
+    {
+     "id": 477164,
+     "description": "Committee Hearing 09:30",
+     "date": "2025-03-13T09:30:00",
+     "category": "Committee hearing",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 483819,
+     "description": "Reported back amended, do pass, amendment placed on calendar 6 0 0",
+     "date": "2025-04-23T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": "25.0517.03002",
+     "roll_call": {}
+    },
+    {
+     "id": 483820,
+     "description": "Amendment adopted, placed on calendar",
+     "date": "2025-04-23T23:59:59",
+     "category": "Amendment adopted",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 483821,
+     "description": "Second reading, passed as amended, yeas 46 nays 1",
+     "date": "2025-04-23T23:59:59",
+     "category": "Passed",
+     "chamber": "Senate",
+     "bill_version": "25.0517.04000",
+     "roll_call": {
+      "id": "202501S01011",
+      "chamber": "Senate",
+      "date": "2025-04-23T12:47:43",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 46,
+      "total_nays": 1,
+      "total_absent": 0
+     }
+    },
+    {
+     "id": 483822,
+     "description": "Returned to House (12)",
+     "date": "2025-04-23T23:59:59",
+     "category": "Returned to House",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 483994,
+     "description": "Refused to concur",
+     "date": "2025-04-24T23:59:59",
+     "category": "Not concurred",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 483995,
+     "description": "Conference committee appointed Porter Dockter Schauer",
+     "date": "2025-04-24T23:59:59",
+     "category": "Conference committee",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484150,
+     "description": "Conference committee appointed Roers Barta Castaneda",
+     "date": "2025-04-25T23:59:59",
+     "category": "Conference committee",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484591,
+     "description": "Appoint Rep. Hagert to replace Rep. Schauer on conference committee",
+     "date": "2025-05-01T23:59:59",
+     "category": "Miscellaneous",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484854,
+     "description": "Reported back from conference committee, in place of, placed on calendar",
+     "date": "2025-05-02T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": "25.0517.03005",
+     "roll_call": {}
+    },
+    {
+     "id": 484855,
+     "description": "Conference committee report rejected",
+     "date": "2025-05-02T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484856,
+     "description": "New conference committee appointed Steiner Schauer Vetter",
+     "date": "2025-05-02T23:59:59",
+     "category": "Conference committee",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484971,
+     "description": "Reported back from conference committee, in place of, placed on calendar",
+     "date": "2025-05-02T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": "25.0517.03008",
+     "roll_call": {}
+    },
+    {
+     "id": 484972,
+     "description": "Conference committee report adopted",
+     "date": "2025-05-02T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484973,
+     "description": "Second reading, passed, yeas 64 nays 25",
+     "date": "2025-05-02T23:59:59",
+     "category": "Passed",
+     "chamber": "House",
+     "bill_version": "25.0517.06000",
+     "roll_call": {}
+    },
+    {
+     "id": 484857,
+     "description": "Reported back from conference committee, in place of, placed on calendar",
+     "date": "2025-05-02T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": "25.0517.03008",
+     "roll_call": {}
+    },
+    {
+     "id": 484858,
+     "description": "Conference committee report adopted",
+     "date": "2025-05-02T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484859,
+     "description": "Second reading, failed to pass, yeas 5 nays 39",
+     "date": "2025-05-02T23:59:59",
+     "category": "Failed",
+     "chamber": "Senate",
+     "bill_version": "25.0517.06000",
+     "roll_call": {}
+    }
+   ],
+   "versions": [],
+   "hearings": []
+  },
+  "2225": {
+   "name": "SB 2225",
+   "number": "2225",
+   "summary": "",
+   "title": "A BILL for an Act to provide an appropriation to the department of commerce for a housing for opportunity, mobility, and empowerment program; to provide for a legislative management report; and to declare an emergency.",
+   "chamber": "Senate",
+   "session_id": "202501",
+   "session_name": "2025 Regular Session",
+   "url": "https://ndlegis.gov/assembly/69-2025/regular/bill-overview/bo2225.html",
+   "versions_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-index/bi2225.html",
+   "actions_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-actions/ba2225.html",
+   "video_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-video/bv2225.html",
+   "hearing_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-hearings/bh2225.html",
+   "testimony_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-testimony/bt2225.html",
+   "current_status": "Failed in Senate",
+   "last_action": "Second reading, failed to pass, yeas 20 nays 26",
+   "passed": false,
+   "agency": null,
+   "sponsors": [],
+   "actions": [
+    {
+     "id": 470974,
+     "description": "Introduced, first reading, (emergency), referred Appropriations Committee",
+     "date": "2025-01-17T23:59:59",
+     "category": "Introduced (emergency)",
+     "chamber": "Senate",
+     "bill_version": "25.1186.01000",
+     "roll_call": {}
+    },
+    {
+     "id": 471611,
+     "description": "Committee Hearing 02:00",
+     "date": "2025-01-27T14:00:00",
+     "category": "Committee hearing",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 472965,
+     "description": "Reported back amended, do pass, amendment placed on calendar 13 0 3",
+     "date": "2025-01-30T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": "25.1186.01002",
+     "roll_call": {}
+    },
+    {
+     "id": 473120,
+     "description": "Amendment adopted, placed on calendar",
+     "date": "2025-01-31T23:59:59",
+     "category": "Amendment adopted",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 473255,
+     "description": "Laid over one legislative day",
+     "date": "2025-02-03T23:59:59",
+     "category": "Laid over",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 473377,
+     "description": "Second reading, passed, yeas 37 nays 9, Emergency clause carried",
+     "date": "2025-02-04T23:59:59",
+     "category": "Passed",
+     "chamber": "Senate",
+     "bill_version": "25.1186.02000",
+     "roll_call": {
+      "id": "202501S00196",
+      "chamber": "Senate",
+      "date": "2025-02-04T13:46:12",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 37,
+      "total_nays": 9,
+      "total_absent": 1
+     }
+    },
+    {
+     "id": 473563,
+     "description": "Received from Senate",
+     "date": "2025-02-05T23:59:59",
+     "category": "Received from Senate",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 475537,
+     "description": "Introduced, first reading, (emergency), referred Appropriations Committee",
+     "date": "2025-02-18T23:59:59",
+     "category": "Introduced (emergency)",
+     "chamber": "House",
+     "bill_version": "25.1186.02000",
+     "roll_call": {}
+    },
+    {
+     "id": 476394,
+     "description": "Request return from committee",
+     "date": "2025-02-24T23:59:59",
+     "category": "Request return from committee",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 476395,
+     "description": "Rereferred to Political Subdivisions",
+     "date": "2025-02-24T23:59:59",
+     "category": "Rereferred",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 477134,
+     "description": "Committee Hearing 10:00",
+     "date": "2025-03-13T10:00:00",
+     "category": "Committee hearing",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 480901,
+     "description": "Reported back amended, do pass, amendment placed on calendar 10 0 3",
+     "date": "2025-03-28T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": "25.1186.02002",
+     "roll_call": {}
+    },
+    {
+     "id": 481046,
+     "description": "Amendment adopted",
+     "date": "2025-03-31T23:59:59",
+     "category": "Amendment adopted",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 481047,
+     "description": "Rereferred to Appropriations",
+     "date": "2025-03-31T23:59:59",
+     "category": "Rereferred",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 483186,
+     "description": "Reported back amended, do pass, amendment placed on calendar 22 0 1",
+     "date": "2025-04-17T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": "25.1186.02005",
+     "roll_call": {}
+    },
+    {
+     "id": 483360,
+     "description": "Amendment adopted, placed on calendar",
+     "date": "2025-04-18T23:59:59",
+     "category": "Amendment adopted",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 483599,
+     "description": "Second reading, passed as amended, yeas 65 nays 28",
+     "date": "2025-04-21T23:59:59",
+     "category": "Passed",
+     "chamber": "House",
+     "bill_version": "25.1186.04000",
+     "roll_call": {
+      "id": "202501H01094",
+      "chamber": "House",
+      "date": "2025-04-21T08:35:29",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 65,
+      "total_nays": 28,
+      "total_absent": 1
+     }
+    },
+    {
+     "id": 483600,
+     "description": "Emergency clause carried",
+     "date": "2025-04-21T23:59:59",
+     "category": "Emergency clause carried",
+     "chamber": "House",
+     "bill_version": "25.1186.04000",
+     "roll_call": {}
+    },
+    {
+     "id": 483601,
+     "description": "Returned to Senate (12)",
+     "date": "2025-04-21T23:59:59",
+     "category": "Returned to Senate",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 483769,
+     "description": "Refused to concur",
+     "date": "2025-04-22T23:59:59",
+     "category": "Not concurred",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 483770,
+     "description": "Conference committee appointed Erbele Dwyer Wanzek",
+     "date": "2025-04-22T23:59:59",
+     "category": "Conference committee",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484340,
+     "description": "Appoint Sen. Sickler to replace Sen. Erbele on conference committee",
+     "date": "2025-04-28T23:59:59",
+     "category": "Miscellaneous",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484341,
+     "description": "Conference committee appointed Louser B. Anderson Motschenbacher",
+     "date": "2025-04-28T23:59:59",
+     "category": "Conference committee",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484685,
+     "description": "Reported back from conference committee, in place of, placed on calendar",
+     "date": "2025-05-01T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": "25.1186.02007",
+     "roll_call": {}
+    },
+    {
+     "id": 484686,
+     "description": "Conference committee report adopted",
+     "date": "2025-05-01T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484687,
+     "description": "Second reading, passed, yeas 35 nays 11, Emergency clause carried",
+     "date": "2025-05-01T23:59:59",
+     "category": "Passed",
+     "chamber": "Senate",
+     "bill_version": "25.1186.05000",
+     "roll_call": {
+      "id": "202501S01064",
+      "chamber": "Senate",
+      "date": "2025-05-01T08:38:00",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 35,
+      "total_nays": 11,
+      "total_absent": 1
+     }
+    },
+    {
+     "id": 484689,
+     "description": "Reported back from conference committee, in place of, placed on calendar",
+     "date": "2025-05-01T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": "25.1186.02007",
+     "roll_call": {}
+    },
+    {
+     "id": 484688,
+     "description": "Conference committee report rejected",
+     "date": "2025-05-01T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484950,
+     "description": "Reported back from conference committee, in place of, placed on calendar",
+     "date": "2025-05-02T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": "25.1186.02009",
+     "roll_call": {}
+    },
+    {
+     "id": 484951,
+     "description": "Conference committee report adopted",
+     "date": "2025-05-02T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484952,
+     "description": "Second reading, failed to pass, yeas 20 nays 26",
+     "date": "2025-05-02T23:59:59",
+     "category": "Failed",
+     "chamber": "Senate",
+     "bill_version": "25.1186.06000",
+     "roll_call": {}
+    }
+   ],
+   "versions": [],
+   "hearings": []
+  },
+  "1013": {
+   "name": "HB 1013",
+   "number": "1013",
+   "summary": "Relating to the collection of free or reduced-price meal eligibility information; to amend and reenact sections 15.1\u201102\u201102 and 15.1\u201127\u201116 of the North Dakota Century Code, relating to the salary of the superintendent of public instruction and administrative cost-sharing; to provide for a transfer; to provide a report; to provide an exemption; and to provide an effective date.",
+   "title": "AN ACT to provide an appropriation for defraying the expenses of the department of public instruction, the center for distance education, the state library, the school for the deaf, and North Dakota vision services - school for the blind; to create and enact a new section to chapter 15.1-07 of the North Dakota Century Code, relating to the collection of free or reduced-price meal eligibility information; to amend and reenact sections 15.1-02-02 and 15.1-27-16 of the North Dakota Century Code, relating to the salary of the superintendent of public instruction and administrative cost-sharing; to provide for a transfer; to provide a report; to provide an exemption; and to provide an effective date.",
+   "chamber": "House",
+   "session_id": "202501",
+   "session_name": "2025 Regular Session",
+   "url": "https://ndlegis.gov/assembly/69-2025/regular/bill-overview/bo1013.html",
+   "versions_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-index/bi1013.html",
+   "actions_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-actions/ba1013.html",
+   "video_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-video/bv1013.html",
+   "hearing_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-hearings/bh1013.html",
+   "testimony_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-testimony/bt1013.html",
+   "current_status": "Governor signed",
+   "last_action": "Filed with Secretary Of State 05/12",
+   "passed": true,
+   "agency": null,
+   "sponsors": [],
+   "actions": [
+    {
+     "id": 469343,
+     "description": "Introduced, first reading, referred Appropriations Committee",
+     "date": "2025-01-07T23:59:59",
+     "category": "Introduced",
+     "chamber": "House",
+     "bill_version": "25.0157.01000",
+     "roll_call": {}
+    },
+    {
+     "id": 469136,
+     "description": "Committee Hearing 08:30",
+     "date": "2025-01-16T08:30:00",
+     "category": "Committee hearing",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 469137,
+     "description": "Committee Hearing 10:30",
+     "date": "2025-01-16T10:30:00",
+     "category": "Committee hearing",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 469138,
+     "description": "Committee Hearing 11:15",
+     "date": "2025-01-16T11:15:00",
+     "category": "Committee hearing",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 470834,
+     "description": "Committee Hearing 02:00",
+     "date": "2025-01-16T14:00:00",
+     "category": "Committee hearing",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 473147,
+     "description": "Committee Hearing 02:35",
+     "date": "2025-01-16T14:35:00",
+     "category": "Committee hearing",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 473148,
+     "description": "Committee Hearing 03:22",
+     "date": "2025-01-16T15:22:00",
+     "category": "Committee hearing",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 471444,
+     "description": "Committee Hearing 09:00",
+     "date": "2025-01-24T09:00:00",
+     "category": "Committee hearing",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 471648,
+     "description": "Committee Hearing 09:00",
+     "date": "2025-01-27T09:00:00",
+     "category": "Committee hearing",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 476657,
+     "description": "Reported back amended, do pass, amendment placed on calendar 22 0 1",
+     "date": "2025-02-25T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": "25.0157.01004",
+     "roll_call": {}
+    },
+    {
+     "id": 476658,
+     "description": "Amendment adopted, placed on calendar",
+     "date": "2025-02-25T23:59:59",
+     "category": "Amendment adopted",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 476659,
+     "description": "Second reading, passed, yeas 72 nays 17",
+     "date": "2025-02-25T23:59:59",
+     "category": "Passed",
+     "chamber": "House",
+     "bill_version": "25.0157.02000",
+     "roll_call": {
+      "id": "202501H00668",
+      "chamber": "House",
+      "date": "2025-02-25T21:25:03",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 72,
+      "total_nays": 17,
+      "total_absent": 4
+     }
+    },
+    {
+     "id": 476660,
+     "description": "Received from House",
+     "date": "2025-02-25T23:59:59",
+     "category": "Received from House",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 477261,
+     "description": "Introduced, first reading, referred Appropriations Committee",
+     "date": "2025-03-07T23:59:59",
+     "category": "Introduced",
+     "chamber": "Senate",
+     "bill_version": "25.0157.02000",
+     "roll_call": {}
+    },
+    {
+     "id": 476940,
+     "description": "Committee Hearing 08:30",
+     "date": "2025-03-10T08:30:00",
+     "category": "Committee hearing",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 476941,
+     "description": "Committee Hearing 02:00",
+     "date": "2025-03-10T14:00:00",
+     "category": "Committee hearing",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 482717,
+     "description": "Reported back amended, do pass, amendment placed on calendar 14 0 2",
+     "date": "2025-04-15T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": "25.0157.02005",
+     "roll_call": {}
+    },
+    {
+     "id": 482951,
+     "description": "Amendment adopted, placed on calendar",
+     "date": "2025-04-16T23:59:59",
+     "category": "Amendment adopted",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 482952,
+     "description": "Second reading, passed as amended, yeas 45 nays 2",
+     "date": "2025-04-16T23:59:59",
+     "category": "Passed",
+     "chamber": "Senate",
+     "bill_version": "25.0157.03000",
+     "roll_call": {
+      "id": "202501S00943",
+      "chamber": "Senate",
+      "date": "2025-04-16T13:17:46",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 45,
+      "total_nays": 2,
+      "total_absent": 0
+     }
+    },
+    {
+     "id": 482953,
+     "description": "Returned to House (12)",
+     "date": "2025-04-16T23:59:59",
+     "category": "Returned to House",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 483085,
+     "description": "Refused to concur",
+     "date": "2025-04-17T23:59:59",
+     "category": "Not concurred",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 483086,
+     "description": "Conference committee appointed Richter Nathe Louser",
+     "date": "2025-04-17T23:59:59",
+     "category": "Conference committee",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 483230,
+     "description": "Conference committee appointed Schaible Sorvaag Conley",
+     "date": "2025-04-18T23:59:59",
+     "category": "Conference committee",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484783,
+     "description": "Reported back from conference committee, in place of, placed on calendar",
+     "date": "2025-05-02T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": "25.0157.02007",
+     "roll_call": {}
+    },
+    {
+     "id": 484778,
+     "description": "Conference committee report adopted",
+     "date": "2025-05-02T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484785,
+     "description": "Second reading, passed, yeas 60 nays 28",
+     "date": "2025-05-02T23:59:59",
+     "category": "Passed",
+     "chamber": "House",
+     "bill_version": "25.0157.05000",
+     "roll_call": {
+      "id": "202501H01224",
+      "chamber": "House",
+      "date": "2025-05-02T21:36:51",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 60,
+      "total_nays": 28,
+      "total_absent": 6
+     }
+    },
+    {
+     "id": 484779,
+     "description": "Emergency clause failed",
+     "date": "2025-05-02T23:59:59",
+     "category": "Emergency clause failed",
+     "chamber": "House",
+     "bill_version": "25.0157.06000",
+     "roll_call": {}
+    },
+    {
+     "id": 484784,
+     "description": "Reported back from conference committee, in place of, placed on calendar",
+     "date": "2025-05-02T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": "25.0157.02008",
+     "roll_call": {}
+    },
+    {
+     "id": 484780,
+     "description": "Conference committee report adopted",
+     "date": "2025-05-02T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484781,
+     "description": "Second reading, passed as amended, yeas 46 nays 0",
+     "date": "2025-05-02T23:59:59",
+     "category": "Passed",
+     "chamber": "Senate",
+     "bill_version": "25.0157.06000",
+     "roll_call": {}
+    },
+    {
+     "id": 484782,
+     "description": "Signed by President",
+     "date": "2025-05-02T23:59:59",
+     "category": "President signed",
+     "chamber": "Senate",
+     "bill_version": "25.0157.07000",
+     "roll_call": {}
+    },
+    {
+     "id": 484777,
+     "description": "Signed by Speaker",
+     "date": "2025-05-02T23:59:59",
+     "category": "Speaker signed",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484980,
+     "description": "Sent to Governor",
+     "date": "2025-05-17T23:59:59",
+     "category": "Delivered to Governor",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484981,
+     "description": "Signed by Governor 05/12",
+     "date": "2025-05-17T23:59:59",
+     "category": "Governor signed",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 485019,
+     "description": "Filed with Secretary Of State 05/12",
+     "date": "2025-06-11T09:40:43",
+     "category": "Filed with Secretary of State",
+     "chamber": null,
+     "bill_version": null,
+     "roll_call": {}
+    }
+   ],
+   "versions": [],
+   "hearings": []
+  },
+  "1015": {
+   "name": "HB 1015",
+   "number": "1015",
+   "summary": "Relating to a state facility maintenance fund; to amend and reenact subsection\u00a01 of section 10\u201130.5\u201102 of the North Dakota Century Code and section\u00a09 of House Bill No.\u00a01012, as approved by the sixty-ninth Legislative Assembly, relating to the North Dakota development fund and infant and toddler care provider support payments; to repeal section 11\u201138\u201108 of the North Dakota Century Code, relating to county achievement days; to provide for a transfer; to authorize a line of credit; to provide an exemption; to provide for a report; and to declare an emergency.",
+   "title": "AN ACT to provide an appropriation for defraying the expenses of the various divisions under the supervision of the director of the office of management and budget; to create and enact a new section to chapter 54-44 of the North Dakota Century Code, relating to a state facility maintenance fund; to amend and reenact subsection 1 of section 10-30.5-02 of the North Dakota Century Code and section 9 of House Bill No. 1012, as approved by the sixty-ninth Legislative Assembly, relating to the North Dakota development fund and infant and toddler care provider support payments; to repeal section 11-38-08 of the North Dakota Century Code, relating to county achievement days; to provide for a transfer; to authorize a line of credit; to provide an exemption; to provide for a report; and to declare an emergency.",
+   "chamber": "House",
+   "session_id": "202501",
+   "session_name": "2025 Regular Session",
+   "url": "https://ndlegis.gov/assembly/69-2025/regular/bill-overview/bo1015.html",
+   "versions_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-index/bi1015.html",
+   "actions_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-actions/ba1015.html",
+   "video_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-video/bv1015.html",
+   "hearing_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-hearings/bh1015.html",
+   "testimony_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-testimony/bt1015.html",
+   "current_status": "Governor signed",
+   "last_action": "Filed with Secretary Of State 05/12",
+   "passed": true,
+   "agency": null,
+   "sponsors": [],
+   "actions": [
+    {
+     "id": 469345,
+     "description": "Introduced, first reading, referred Appropriations Committee",
+     "date": "2025-01-07T23:59:59",
+     "category": "Introduced",
+     "chamber": "House",
+     "bill_version": "25.0159.01000",
+     "roll_call": {}
+    },
+    {
+     "id": 469218,
+     "description": "Committee Hearing 02:00",
+     "date": "2025-01-16T14:00:00",
+     "category": "Committee hearing",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 470516,
+     "description": "Committee Hearing 10:15",
+     "date": "2025-01-22T10:15:00",
+     "category": "Committee hearing",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 471687,
+     "description": "Committee Hearing 02:00",
+     "date": "2025-01-28T14:00:00",
+     "category": "Committee hearing",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 472714,
+     "description": "Committee Hearing 02:00",
+     "date": "2025-02-05T14:00:00",
+     "category": "Committee hearing",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 476661,
+     "description": "Reported back amended, do pass, amendment placed on calendar 21 1 1",
+     "date": "2025-02-25T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": "25.0159.01005",
+     "roll_call": {}
+    },
+    {
+     "id": 476662,
+     "description": "Amendment adopted, placed on calendar",
+     "date": "2025-02-25T23:59:59",
+     "category": "Amendment adopted",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 476663,
+     "description": "Second reading, passed, yeas 83 nays 6, Emergency clause carried",
+     "date": "2025-02-25T23:59:59",
+     "category": "Passed",
+     "chamber": "House",
+     "bill_version": "25.0159.02000",
+     "roll_call": {
+      "id": "202501H00671",
+      "chamber": "House",
+      "date": "2025-02-25T22:13:41",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 83,
+      "total_nays": 6,
+      "total_absent": 4
+     }
+    },
+    {
+     "id": 476664,
+     "description": "Received from House",
+     "date": "2025-02-25T23:59:59",
+     "category": "Received from House",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 477262,
+     "description": "Introduced, first reading, (emergency), referred Appropriations Committee",
+     "date": "2025-03-07T23:59:59",
+     "category": "Introduced (emergency)",
+     "chamber": "Senate",
+     "bill_version": "25.0159.02000",
+     "roll_call": {}
+    },
+    {
+     "id": 477174,
+     "description": "Committee Hearing 02:00",
+     "date": "2025-03-12T14:00:00",
+     "category": "Committee hearing",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 483653,
+     "description": "Reported back amended, do pass, amendment placed on calendar 13 3 0",
+     "date": "2025-04-22T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": "25.0159.02012",
+     "roll_call": {}
+    },
+    {
+     "id": 483654,
+     "description": "Division of amendment",
+     "date": "2025-04-22T23:59:59",
+     "category": "Division of amendment",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 483655,
+     "description": "Division A lost",
+     "date": "2025-04-22T23:59:59",
+     "category": "Division * lost",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {
+      "id": "202501S01000",
+      "chamber": "Senate",
+      "date": "2025-04-22T13:47:01",
+      "description": "Consideration of Amendments",
+      "division": "A",
+      "passed": false,
+      "total_yeas": 23,
+      "total_nays": 24,
+      "total_absent": 0
+     }
+    },
+    {
+     "id": 483656,
+     "description": "Division B adopted",
+     "date": "2025-04-22T23:59:59",
+     "category": "Division * adopted",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {
+      "id": "202501S01001",
+      "chamber": "Senate",
+      "date": "2025-04-22T13:47:46",
+      "description": "Consideration of Amendments",
+      "division": "B",
+      "passed": true,
+      "total_yeas": 32,
+      "total_nays": 15,
+      "total_absent": 0
+     }
+    },
+    {
+     "id": 483657,
+     "description": "Amendment adopted, placed on calendar",
+     "date": "2025-04-22T23:59:59",
+     "category": "Amendment adopted",
+     "chamber": "Senate",
+     "bill_version": "25.0159.02017",
+     "roll_call": {}
+    },
+    {
+     "id": 483658,
+     "description": "Second reading, passed as amended, yeas 31 nays 16",
+     "date": "2025-04-22T23:59:59",
+     "category": "Passed",
+     "chamber": "Senate",
+     "bill_version": "25.0159.04000",
+     "roll_call": {
+      "id": "202501S01002",
+      "chamber": "Senate",
+      "date": "2025-04-22T14:04:38",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 31,
+      "total_nays": 16,
+      "total_absent": 0
+     }
+    },
+    {
+     "id": 483795,
+     "description": "Returned to House (12)",
+     "date": "2025-04-23T23:59:59",
+     "category": "Returned to House",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484104,
+     "description": "Refused to concur",
+     "date": "2025-04-25T23:59:59",
+     "category": "Not concurred",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484105,
+     "description": "Conference committee appointed Vigesaa Bosch Weisz",
+     "date": "2025-04-25T23:59:59",
+     "category": "Conference committee",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484106,
+     "description": "Conference committee appointed Bekkedahl Wanzek Hogue",
+     "date": "2025-04-25T23:59:59",
+     "category": "Conference committee",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484268,
+     "description": "Appoint Rep. Lefor to replace Rep. Bosch on conference committee",
+     "date": "2025-04-28T23:59:59",
+     "category": "Miscellaneous",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484786,
+     "description": "Reported back from conference committee, in place of, placed on calendar",
+     "date": "2025-05-02T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": "25.0159.02028",
+     "roll_call": {}
+    },
+    {
+     "id": 484787,
+     "description": "Conference committee report adopted",
+     "date": "2025-05-02T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484788,
+     "description": "Second reading, passed, yeas 76 nays 9, Emergency clause carried",
+     "date": "2025-05-02T23:59:59",
+     "category": "Passed",
+     "chamber": "House",
+     "bill_version": "25.0159.05000",
+     "roll_call": {}
+    },
+    {
+     "id": 484789,
+     "description": "Reported back from conference committee, in place of, placed on calendar",
+     "date": "2025-05-02T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": "25.0159.02028",
+     "roll_call": {}
+    },
+    {
+     "id": 484790,
+     "description": "Conference committee report adopted",
+     "date": "2025-05-02T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484791,
+     "description": "Second reading, passed as amended, yeas 40 nays 6",
+     "date": "2025-05-02T23:59:59",
+     "category": "Passed",
+     "chamber": "Senate",
+     "bill_version": "25.0159.05000",
+     "roll_call": {}
+    },
+    {
+     "id": 484792,
+     "description": "Emergency clause carried",
+     "date": "2025-05-02T23:59:59",
+     "category": "Emergency clause carried",
+     "chamber": "Senate",
+     "bill_version": "25.0159.05000",
+     "roll_call": {}
+    },
+    {
+     "id": 484984,
+     "description": "Signed by President",
+     "date": "2025-05-17T23:59:59",
+     "category": "President signed",
+     "chamber": "Senate",
+     "bill_version": "25.0159.06000",
+     "roll_call": {}
+    },
+    {
+     "id": 484982,
+     "description": "Signed by Speaker",
+     "date": "2025-05-17T23:59:59",
+     "category": "Speaker signed",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484983,
+     "description": "Sent to Governor",
+     "date": "2025-05-17T23:59:59",
+     "category": "Delivered to Governor",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484985,
+     "description": "Signed by Governor 05/12",
+     "date": "2025-05-17T23:59:59",
+     "category": "Governor signed",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 485020,
+     "description": "Filed with Secretary Of State 05/12",
+     "date": "2025-06-11T09:40:46",
+     "category": "Filed with Secretary of State",
+     "chamber": null,
+     "bill_version": null,
+     "roll_call": {}
+    }
+   ],
+   "versions": [],
+   "hearings": []
+  },
+  "1053": {
+   "name": "HB 1053",
+   "number": "1053",
+   "summary": "Relating to the length of the state highway system.",
+   "title": "AN ACT to amend and reenact section 24-01-01.2 of the North Dakota Century Code, relating to the length of the state highway system.",
+   "chamber": "House",
+   "session_id": "202501",
+   "session_name": "2025 Regular Session",
+   "url": "https://ndlegis.gov/assembly/69-2025/regular/bill-overview/bo1053.html",
+   "versions_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-index/bi1053.html",
+   "actions_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-actions/ba1053.html",
+   "video_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-video/bv1053.html",
+   "hearing_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-hearings/bh1053.html",
+   "testimony_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-testimony/bt1053.html",
+   "current_status": "Governor signed",
+   "last_action": "Filed with Secretary Of State 04/23",
+   "passed": true,
+   "agency": "Department of Transportation",
+   "sponsors": [],
+   "actions": [
+    {
+     "id": 469388,
+     "description": "Introduced, first reading, referred Transportation Committee",
+     "date": "2025-01-07T23:59:59",
+     "category": "Introduced",
+     "chamber": "House",
+     "bill_version": "25.8041.01000",
+     "roll_call": {}
+    },
+    {
+     "id": 469044,
+     "description": "Committee Hearing 10:00",
+     "date": "2025-01-10T10:00:00",
+     "category": "Committee hearing",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 469897,
+     "description": "Reported back amended, do pass, amendment placed on calendar 14 0 0",
+     "date": "2025-01-13T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": "25.8041.01001",
+     "roll_call": {}
+    },
+    {
+     "id": 470203,
+     "description": "Amendment adopted, placed on calendar",
+     "date": "2025-01-14T23:59:59",
+     "category": "Amendment adopted",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 470327,
+     "description": "Second reading, passed, yeas 93 nays 0",
+     "date": "2025-01-15T23:59:59",
+     "category": "Passed",
+     "chamber": "House",
+     "bill_version": "25.8041.02000",
+     "roll_call": {
+      "id": "202501H00049",
+      "chamber": "House",
+      "date": "2025-01-15T13:18:39",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 93,
+      "total_nays": 0,
+      "total_absent": 1
+     }
+    },
+    {
+     "id": 470695,
+     "description": "Received from House",
+     "date": "2025-01-16T23:59:59",
+     "category": "Received from House",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 473433,
+     "description": "Introduced, first reading, referred Transportation Committee",
+     "date": "2025-02-05T23:59:59",
+     "category": "Introduced",
+     "chamber": "Senate",
+     "bill_version": "25.8041.02000",
+     "roll_call": {}
+    },
+    {
+     "id": 473683,
+     "description": "Committee Hearing 09:30",
+     "date": "2025-02-13T09:30:00",
+     "category": "Committee hearing",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 477287,
+     "description": "Reported back amended, do pass, amendment placed on calendar 5 1 0",
+     "date": "2025-03-07T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": "25.8041.02001",
+     "roll_call": {}
+    },
+    {
+     "id": 477288,
+     "description": "Amendment adopted, placed on calendar",
+     "date": "2025-03-07T23:59:59",
+     "category": "Amendment adopted",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 477654,
+     "description": "Second reading, passed as amended, yeas 44 nays 1",
+     "date": "2025-03-10T23:59:59",
+     "category": "Passed",
+     "chamber": "Senate",
+     "bill_version": "25.8041.03000",
+     "roll_call": {
+      "id": "202501S00516",
+      "chamber": "Senate",
+      "date": "2025-03-10T13:23:22",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 44,
+      "total_nays": 1,
+      "total_absent": 2
+     }
+    },
+    {
+     "id": 477812,
+     "description": "Returned to House (12)",
+     "date": "2025-03-11T23:59:59",
+     "category": "Returned to House",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 479399,
+     "description": "Refused to concur",
+     "date": "2025-03-19T23:59:59",
+     "category": "Not concurred",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 479400,
+     "description": "Conference committee appointed Dressler D. Johnston Frelich",
+     "date": "2025-03-19T23:59:59",
+     "category": "Conference committee",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 480943,
+     "description": "Conference committee appointed Hogan Rummel Cory",
+     "date": "2025-03-28T23:59:59",
+     "category": "Conference committee",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 482291,
+     "description": "Reported back from conference committee, placed on calendar (Senate reject)",
+     "date": "2025-04-10T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 482381,
+     "description": "Conference committee report adopted",
+     "date": "2025-04-11T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 482548,
+     "description": "Reported back from conference committee, placed on calendar (Senate reject)",
+     "date": "2025-04-14T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 482958,
+     "description": "Conference committee report adopted",
+     "date": "2025-04-16T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 482959,
+     "description": "Second reading, passed, yeas 45 nays 2",
+     "date": "2025-04-16T23:59:59",
+     "category": "Passed",
+     "chamber": "Senate",
+     "bill_version": "25.8041.02000",
+     "roll_call": {}
+    },
+    {
+     "id": 483463,
+     "description": "Signed by President",
+     "date": "2025-04-21T23:59:59",
+     "category": "President signed",
+     "chamber": "Senate",
+     "bill_version": "25.8041.04000",
+     "roll_call": {}
+    },
+    {
+     "id": 483666,
+     "description": "Signed by Speaker",
+     "date": "2025-04-22T23:59:59",
+     "category": "Speaker signed",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 483667,
+     "description": "Sent to Governor",
+     "date": "2025-04-22T23:59:59",
+     "category": "Delivered to Governor",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 483968,
+     "description": "Signed by Governor 04/23",
+     "date": "2025-04-24T23:59:59",
+     "category": "Governor signed",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484080,
+     "description": "Filed with Secretary Of State 04/23",
+     "date": "2025-04-25T09:50:24",
+     "category": "Filed with Secretary of State",
+     "chamber": null,
+     "bill_version": null,
+     "roll_call": {}
+    }
+   ],
+   "versions": [],
+   "hearings": []
+  },
+  "1139": {
+   "name": "HB 1139",
+   "number": "1139",
+   "summary": "Relating to a sales tax exemption for fire departments; and to provide an effective date.",
+   "title": "AN ACT to create and enact a new subsection to section 57-39.2-04 of the North Dakota Century Code, relating to a sales tax exemption for fire departments; and to provide an effective date.",
+   "chamber": "House",
+   "session_id": "202501",
+   "session_name": "2025 Regular Session",
+   "url": "https://ndlegis.gov/assembly/69-2025/regular/bill-overview/bo1139.html",
+   "versions_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-index/bi1139.html",
+   "actions_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-actions/ba1139.html",
+   "video_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-video/bv1139.html",
+   "hearing_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-hearings/bh1139.html",
+   "testimony_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-testimony/bt1139.html",
+   "current_status": "Governor signed",
+   "last_action": "Filed with Secretary Of State 04/23",
+   "passed": true,
+   "agency": null,
+   "sponsors": [],
+   "actions": [
+    {
+     "id": 469481,
+     "description": "Introduced, first reading, referred Finance and Taxation Committee",
+     "date": "2025-01-07T23:59:59",
+     "category": "Introduced",
+     "chamber": "House",
+     "bill_version": "25.0099.02000",
+     "roll_call": {}
+    },
+    {
+     "id": 469162,
+     "description": "Committee Hearing 09:00",
+     "date": "2025-01-13T09:00:00",
+     "category": "Committee hearing",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 474364,
+     "description": "Reported back, do not pass, placed on calendar 8 5 1",
+     "date": "2025-02-12T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": "25.0099.02000",
+     "roll_call": {}
+    },
+    {
+     "id": 474636,
+     "description": "Second reading, passed, yeas 49 nays 38",
+     "date": "2025-02-13T23:59:59",
+     "category": "Passed",
+     "chamber": "House",
+     "bill_version": "25.0099.02000",
+     "roll_call": {
+      "id": "202501H00381",
+      "chamber": "House",
+      "date": "2025-02-13T12:45:18",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 49,
+      "total_nays": 38,
+      "total_absent": 7
+     }
+    },
+    {
+     "id": 475012,
+     "description": "Received from House",
+     "date": "2025-02-14T23:59:59",
+     "category": "Received from House",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 475150,
+     "description": "Introduced, first reading, referred Finance and Taxation Committee",
+     "date": "2025-02-17T23:59:59",
+     "category": "Introduced",
+     "chamber": "Senate",
+     "bill_version": "25.0099.02000",
+     "roll_call": {}
+    },
+    {
+     "id": 476971,
+     "description": "Committee Hearing 10:30",
+     "date": "2025-03-11T10:30:00",
+     "category": "Committee hearing",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 478028,
+     "description": "Reported back amended, do pass, amendment placed on calendar 6 0 0",
+     "date": "2025-03-12T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": "25.0099.02001",
+     "roll_call": {}
+    },
+    {
+     "id": 478445,
+     "description": "Amendment adopted, placed on calendar",
+     "date": "2025-03-13T23:59:59",
+     "category": "Amendment adopted",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 478620,
+     "description": "Second reading, passed as amended, yeas 47 nays 0",
+     "date": "2025-03-14T23:59:59",
+     "category": "Passed",
+     "chamber": "Senate",
+     "bill_version": "25.0099.03000",
+     "roll_call": {
+      "id": "202501S00594",
+      "chamber": "Senate",
+      "date": "2025-03-14T12:52:24",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 47,
+      "total_nays": 0,
+      "total_absent": 0
+     }
+    },
+    {
+     "id": 478851,
+     "description": "Returned to House (12)",
+     "date": "2025-03-17T23:59:59",
+     "category": "Returned to House",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 479408,
+     "description": "Refused to concur",
+     "date": "2025-03-19T23:59:59",
+     "category": "Not concurred",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 479409,
+     "description": "Conference committee appointed D. Anderson J. Olson Grueneich",
+     "date": "2025-03-19T23:59:59",
+     "category": "Conference committee",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 482112,
+     "description": "Conference committee appointed Weber Powers Walen",
+     "date": "2025-03-28T23:59:59",
+     "category": "Conference committee",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 481945,
+     "description": "Reported back from conference committee, placed on calendar (Senate reject)",
+     "date": "2025-04-07T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 482295,
+     "description": "Conference committee report adopted",
+     "date": "2025-04-10T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 482393,
+     "description": "Reported back from conference committee, placed on calendar (Senate reject)",
+     "date": "2025-04-11T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 482963,
+     "description": "Conference committee report adopted",
+     "date": "2025-04-16T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 482964,
+     "description": "Second reading, passed, yeas 47 nays 0",
+     "date": "2025-04-16T23:59:59",
+     "category": "Passed",
+     "chamber": "Senate",
+     "bill_version": "25.0099.02000",
+     "roll_call": {}
+    },
+    {
+     "id": 483468,
+     "description": "Signed by President",
+     "date": "2025-04-21T23:59:59",
+     "category": "President signed",
+     "chamber": "Senate",
+     "bill_version": "25.0099.04000",
+     "roll_call": {}
+    },
+    {
+     "id": 483673,
+     "description": "Signed by Speaker",
+     "date": "2025-04-22T23:59:59",
+     "category": "Speaker signed",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 483674,
+     "description": "Sent to Governor",
+     "date": "2025-04-22T23:59:59",
+     "category": "Delivered to Governor",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 483971,
+     "description": "Signed by Governor 04/23",
+     "date": "2025-04-24T23:59:59",
+     "category": "Governor signed",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484083,
+     "description": "Filed with Secretary Of State 04/23",
+     "date": "2025-04-25T09:50:44",
+     "category": "Filed with Secretary of State",
+     "chamber": null,
+     "bill_version": null,
+     "roll_call": {}
+    }
+   ],
+   "versions": [],
+   "hearings": []
+  },
+  "1020": {
+   "name": "HB 1020",
+   "number": "1020",
+   "summary": "Relating to the northwest area water supply biota water treatment plant operating fund; to amend and reenact subsection\u00a01 of section 54\u201112\u201108 and sections 54\u201135\u201102.7 and 61\u201102\u201179 of the North Dakota Century Code, relating to state agency employment of attorneys, the powers and duties of the water topics overview committee, and a Bank of North Dakota line of credit; to provide legislative intent; to provide for a report; to provide for a study; to provide a continuing appropriation; to provide for a transfer; to provide an exemption; and to declare an emergency.",
+   "title": "AN ACT to provide an appropriation for defraying the expenses of the department of water resources; to create and enact a new section to chapter 61-24.6 of the North Dakota Century Code, relating to the northwest area water supply biota water treatment plant operating fund; to amend and reenact subsection 1 of section 54-12-08 and sections 54-35-02.7 and 61-02-79 of the North Dakota Century Code, relating to state agency employment of attorneys, the powers and duties of the water topics overview committee, and a Bank of North Dakota line of credit; to provide legislative intent; to provide for a report; to provide for a study; to provide a continuing appropriation; to provide for a transfer; to provide an exemption; and to declare an emergency.",
+   "chamber": "House",
+   "session_id": "202501",
+   "session_name": "2025 Regular Session",
+   "url": "https://ndlegis.gov/assembly/69-2025/regular/bill-overview/bo1020.html",
+   "versions_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-index/bi1020.html",
+   "actions_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-actions/ba1020.html",
+   "video_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-video/bv1020.html",
+   "hearing_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-hearings/bh1020.html",
+   "testimony_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-testimony/bt1020.html",
+   "current_status": "Governor signed",
+   "last_action": "Filed with Secretary Of State 05/12",
+   "passed": true,
+   "agency": null,
+   "sponsors": [],
+   "actions": [
+    {
+     "id": 469350,
+     "description": "Introduced, first reading, referred Appropriations Committee",
+     "date": "2025-01-07T23:59:59",
+     "category": "Introduced",
+     "chamber": "House",
+     "bill_version": "25.0164.01000",
+     "roll_call": {}
+    },
+    {
+     "id": 469143,
+     "description": "Committee Hearing 02:00",
+     "date": "2025-01-15T14:00:00",
+     "category": "Committee hearing",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 471651,
+     "description": "Committee Hearing 02:00",
+     "date": "2025-01-28T14:00:00",
+     "category": "Committee hearing",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 471652,
+     "description": "Committee Hearing 10:00",
+     "date": "2025-01-30T10:00:00",
+     "category": "Committee hearing",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 476229,
+     "description": "Reported back amended, do pass, amendment placed on calendar 22 0 1",
+     "date": "2025-02-24T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": "25.0164.01011",
+     "roll_call": {}
+    },
+    {
+     "id": 476668,
+     "description": "Amendment adopted, placed on calendar",
+     "date": "2025-02-25T23:59:59",
+     "category": "Amendment adopted",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 476669,
+     "description": "Second reading, passed, yeas 89 nays 0, Emergency clause carried",
+     "date": "2025-02-25T23:59:59",
+     "category": "Passed",
+     "chamber": "House",
+     "bill_version": "25.0164.02000",
+     "roll_call": {
+      "id": "202501H00649",
+      "chamber": "House",
+      "date": "2025-02-25T18:17:21",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 89,
+      "total_nays": 0,
+      "total_absent": 4
+     }
+    },
+    {
+     "id": 476670,
+     "description": "Received from House",
+     "date": "2025-02-25T23:59:59",
+     "category": "Received from House",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 477264,
+     "description": "Introduced, first reading, (emergency), referred Appropriations Committee",
+     "date": "2025-03-07T23:59:59",
+     "category": "Introduced (emergency)",
+     "chamber": "Senate",
+     "bill_version": "25.0164.02000",
+     "roll_call": {}
+    },
+    {
+     "id": 477229,
+     "description": "Committee Hearing 08:30",
+     "date": "2025-03-11T08:30:00",
+     "category": "Committee hearing",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 477802,
+     "description": "Committee Hearing 02:30",
+     "date": "2025-03-11T14:30:00",
+     "category": "Committee hearing",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 482544,
+     "description": "Reported back amended, do pass, amendment placed on calendar 14 1 1",
+     "date": "2025-04-14T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": "25.0164.02001",
+     "roll_call": {}
+    },
+    {
+     "id": 482720,
+     "description": "Amendment adopted, placed on calendar",
+     "date": "2025-04-15T23:59:59",
+     "category": "Amendment adopted",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 482721,
+     "description": "Second reading, passed as amended, yeas 45 nays 0",
+     "date": "2025-04-15T23:59:59",
+     "category": "Passed",
+     "chamber": "Senate",
+     "bill_version": "25.0164.03000",
+     "roll_call": {
+      "id": "202501S00921",
+      "chamber": "Senate",
+      "date": "2025-04-15T13:56:34",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 45,
+      "total_nays": 0,
+      "total_absent": 2
+     }
+    },
+    {
+     "id": 482722,
+     "description": "Emergency clause carried",
+     "date": "2025-04-15T23:59:59",
+     "category": "Emergency clause carried",
+     "chamber": "Senate",
+     "bill_version": "25.0164.03000",
+     "roll_call": {}
+    },
+    {
+     "id": 482723,
+     "description": "Returned to House (12)",
+     "date": "2025-04-15T23:59:59",
+     "category": "Returned to House",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 482956,
+     "description": "Refused to concur",
+     "date": "2025-04-16T23:59:59",
+     "category": "Not concurred",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 482957,
+     "description": "Conference committee appointed Swiontek Nathe Louser",
+     "date": "2025-04-16T23:59:59",
+     "category": "Conference committee",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 483090,
+     "description": "Conference committee appointed Sorvaag Thomas Bekkedahl",
+     "date": "2025-04-17T23:59:59",
+     "category": "Conference committee",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484806,
+     "description": "Reported back from conference committee, in place of, placed on calendar",
+     "date": "2025-05-02T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": "25.0164.02004",
+     "roll_call": {}
+    },
+    {
+     "id": 484799,
+     "description": "Conference committee report adopted",
+     "date": "2025-05-02T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484800,
+     "description": "Second reading, passed, yeas 79 nays 9, Emergency clause carried",
+     "date": "2025-05-02T23:59:59",
+     "category": "Passed",
+     "chamber": "House",
+     "bill_version": "25.0164.04000",
+     "roll_call": {
+      "id": "202501H01223",
+      "chamber": "House",
+      "date": "2025-05-02T21:19:00",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 79,
+      "total_nays": 9,
+      "total_absent": 6
+     }
+    },
+    {
+     "id": 484805,
+     "description": "Reported back from conference committee, in place of, placed on calendar",
+     "date": "2025-05-02T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": "25.0164.02004",
+     "roll_call": {}
+    },
+    {
+     "id": 484801,
+     "description": "Conference committee report adopted",
+     "date": "2025-05-02T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484802,
+     "description": "Second reading, passed as amended, yeas 45 nays 0",
+     "date": "2025-05-02T23:59:59",
+     "category": "Passed",
+     "chamber": "Senate",
+     "bill_version": "25.0164.04000",
+     "roll_call": {}
+    },
+    {
+     "id": 484803,
+     "description": "Emergency clause carried",
+     "date": "2025-05-02T23:59:59",
+     "category": "Emergency clause carried",
+     "chamber": "Senate",
+     "bill_version": "25.0164.04000",
+     "roll_call": {}
+    },
+    {
+     "id": 484804,
+     "description": "Signed by President",
+     "date": "2025-05-02T23:59:59",
+     "category": "President signed",
+     "chamber": "Senate",
+     "bill_version": "25.0164.05000",
+     "roll_call": {}
+    },
+    {
+     "id": 484798,
+     "description": "Signed by Speaker",
+     "date": "2025-05-02T23:59:59",
+     "category": "Speaker signed",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484988,
+     "description": "Sent to Governor",
+     "date": "2025-05-17T23:59:59",
+     "category": "Delivered to Governor",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484989,
+     "description": "Signed by Governor 05/12",
+     "date": "2025-05-17T23:59:59",
+     "category": "Governor signed",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 485023,
+     "description": "Filed with Secretary Of State 05/12",
+     "date": "2025-06-11T09:41:05",
+     "category": "Filed with Secretary of State",
+     "chamber": null,
+     "bill_version": null,
+     "roll_call": {}
+    }
+   ],
+   "versions": [],
+   "hearings": []
+  },
+  "1369": {
+   "name": "HB 1369",
+   "number": "1369",
+   "summary": "Relating to the determination of state aid, boarding care costs, the coal development trust fund, the school construction assistance revolving loan fund, public improvement construction, bonds from contractors for public improvements, and school district levies; and to provide an effective date.",
+   "title": "AN ACT to amend and reenact sections 15.1-27-04.1, 15.1-32-19, 15.1-36-02, 48-01.2-02.1, 48-01.2-10, and 57-15-14.2 of the North Dakota Century Code, and section 15.1-36-08 as amended by section 1 of Senate Bill No. 2149, as approved by the sixty-ninth legislative assembly, relating to the determination of state aid, boarding care costs, the coal development trust fund, the school construction assistance revolving loan fund, public improvement construction, bonds from contractors for public improvements, and school district levies; and to provide an effective date.",
+   "chamber": "House",
+   "session_id": "202501",
+   "session_name": "2025 Regular Session",
+   "url": "https://ndlegis.gov/assembly/69-2025/regular/bill-overview/bo1369.html",
+   "versions_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-index/bi1369.html",
+   "actions_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-actions/ba1369.html",
+   "video_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-video/bv1369.html",
+   "hearing_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-hearings/bh1369.html",
+   "testimony_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-testimony/bt1369.html",
+   "current_status": "Governor signed",
+   "last_action": "Filed with Secretary Of State 05/12",
+   "passed": true,
+   "agency": null,
+   "sponsors": [],
+   "actions": [
+    {
+     "id": 470076,
+     "description": "Introduced, first reading, referred Education Committee",
+     "date": "2025-01-13T23:59:59",
+     "category": "Introduced",
+     "chamber": "House",
+     "bill_version": "25.0716.02000",
+     "roll_call": {}
+    },
+    {
+     "id": 470491,
+     "description": "Committee Hearing 09:00",
+     "date": "2025-01-29T09:00:00",
+     "category": "Committee hearing",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 473745,
+     "description": "Reported back amended, do pass, amendment placed on calendar 13 0 1",
+     "date": "2025-02-06T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": "25.0716.02001",
+     "roll_call": {}
+    },
+    {
+     "id": 473897,
+     "description": "Amendment adopted",
+     "date": "2025-02-07T23:59:59",
+     "category": "Amendment adopted",
+     "chamber": "House",
+     "bill_version": "25.0716.03000",
+     "roll_call": {}
+    },
+    {
+     "id": 473898,
+     "description": "Rereferred to Appropriations",
+     "date": "2025-02-07T23:59:59",
+     "category": "Rereferred",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 476281,
+     "description": "Reported back amended, do pass, amendment placed on calendar 20 0 3",
+     "date": "2025-02-24T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": "25.0716.03001",
+     "roll_call": {}
+    },
+    {
+     "id": 476725,
+     "description": "Amendment adopted, placed on calendar",
+     "date": "2025-02-25T23:59:59",
+     "category": "Amendment adopted",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 476726,
+     "description": "Second reading, passed, yeas 78 nays 12",
+     "date": "2025-02-25T23:59:59",
+     "category": "Passed",
+     "chamber": "House",
+     "bill_version": "25.0716.04000",
+     "roll_call": {
+      "id": "202501H00667",
+      "chamber": "House",
+      "date": "2025-02-25T21:03:36",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 78,
+      "total_nays": 12,
+      "total_absent": 3
+     }
+    },
+    {
+     "id": 476727,
+     "description": "Received from House",
+     "date": "2025-02-25T23:59:59",
+     "category": "Received from House",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 477432,
+     "description": "Introduced, first reading, referred Education Committee",
+     "date": "2025-03-07T23:59:59",
+     "category": "Introduced",
+     "chamber": "Senate",
+     "bill_version": "25.0716.04000",
+     "roll_call": {}
+    },
+    {
+     "id": 478185,
+     "description": "Committee Hearing 09:00",
+     "date": "2025-03-17T09:00:00",
+     "category": "Committee hearing",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 480683,
+     "description": "Reported back amended, do pass, amendment placed on calendar 6 0 0",
+     "date": "2025-03-27T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": "25.0716.04002",
+     "roll_call": {}
+    },
+    {
+     "id": 480840,
+     "description": "Amendment adopted",
+     "date": "2025-03-28T23:59:59",
+     "category": "Amendment adopted",
+     "chamber": "Senate",
+     "bill_version": "25.0716.05000",
+     "roll_call": {}
+    },
+    {
+     "id": 480841,
+     "description": "Rereferred to Appropriations",
+     "date": "2025-03-28T23:59:59",
+     "category": "Rereferred",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 482783,
+     "description": "Reported back amended, do pass, amendment placed on calendar 15 0 1",
+     "date": "2025-04-15T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": "25.0716.04003",
+     "roll_call": {}
+    },
+    {
+     "id": 482976,
+     "description": "Amendment adopted, placed on calendar",
+     "date": "2025-04-16T23:59:59",
+     "category": "Amendment adopted",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 482977,
+     "description": "Second reading, passed as amended, yeas 44 nays 3",
+     "date": "2025-04-16T23:59:59",
+     "category": "Passed",
+     "chamber": "Senate",
+     "bill_version": "25.0716.06000",
+     "roll_call": {
+      "id": "202501S00942",
+      "chamber": "Senate",
+      "date": "2025-04-16T13:01:16",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 44,
+      "total_nays": 3,
+      "total_absent": 0
+     }
+    },
+    {
+     "id": 483708,
+     "description": "Returned to House (12)",
+     "date": "2025-04-22T23:59:59",
+     "category": "Returned to House",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 483992,
+     "description": "Refused to concur",
+     "date": "2025-04-24T23:59:59",
+     "category": "Not concurred",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 483993,
+     "description": "Conference committee appointed Nathe Richter Heinert",
+     "date": "2025-04-24T23:59:59",
+     "category": "Conference committee",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484149,
+     "description": "Conference committee appointed Schaible Sorvaag Beard",
+     "date": "2025-04-25T23:59:59",
+     "category": "Conference committee",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484590,
+     "description": "Appoint Rep. Vigesaa to replace Rep. Heinert on conference committee",
+     "date": "2025-05-01T23:59:59",
+     "category": "Miscellaneous",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484853,
+     "description": "Reported back from conference committee, in place of, placed on calendar",
+     "date": "2025-05-02T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": "25.0716.04007",
+     "roll_call": {}
+    },
+    {
+     "id": 484846,
+     "description": "Conference committee report adopted",
+     "date": "2025-05-02T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484847,
+     "description": "Second reading, passed, yeas 61 nays 27",
+     "date": "2025-05-02T23:59:59",
+     "category": "Passed",
+     "chamber": "House",
+     "bill_version": "25.0716.07000",
+     "roll_call": {
+      "id": "202501H01226",
+      "chamber": "House",
+      "date": "2025-05-02T21:52:31",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 61,
+      "total_nays": 27,
+      "total_absent": 6
+     }
+    },
+    {
+     "id": 484848,
+     "description": "Emergency clause failed",
+     "date": "2025-05-02T23:59:59",
+     "category": "Emergency clause failed",
+     "chamber": "House",
+     "bill_version": "25.0716.08000",
+     "roll_call": {}
+    },
+    {
+     "id": 484849,
+     "description": "Reported back from conference committee, in place of, placed on calendar",
+     "date": "2025-05-02T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": "25.0716.04008",
+     "roll_call": {}
+    },
+    {
+     "id": 484850,
+     "description": "Conference committee report adopted",
+     "date": "2025-05-02T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484851,
+     "description": "Second reading, passed as amended, yeas 44 nays 2",
+     "date": "2025-05-02T23:59:59",
+     "category": "Passed",
+     "chamber": "Senate",
+     "bill_version": "25.0716.08000",
+     "roll_call": {}
+    },
+    {
+     "id": 484852,
+     "description": "Signed by President",
+     "date": "2025-05-02T23:59:59",
+     "category": "President signed",
+     "chamber": "Senate",
+     "bill_version": "25.0716.09000",
+     "roll_call": {}
+    },
+    {
+     "id": 484845,
+     "description": "Signed by Speaker",
+     "date": "2025-05-02T23:59:59",
+     "category": "Speaker signed",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484994,
+     "description": "Sent to Governor",
+     "date": "2025-05-17T23:59:59",
+     "category": "Delivered to Governor",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484995,
+     "description": "Signed by Governor 05/12",
+     "date": "2025-05-17T23:59:59",
+     "category": "Governor signed",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 485036,
+     "description": "Filed with Secretary Of State 05/12",
+     "date": "2025-06-11T09:50:12",
+     "category": "Filed with Secretary of State",
+     "chamber": null,
+     "bill_version": null,
+     "roll_call": {}
+    }
+   ],
+   "versions": [],
+   "hearings": []
+  },
+  "1440": {
+   "name": "HB 1440",
+   "number": "1440",
+   "summary": "Relating to cigar lounges.",
+   "title": "AN ACT to amend and reenact subdivision d of subsection 3 of section 23-12-10 of the North Dakota Century Code, relating to cigar lounges.",
+   "chamber": "House",
+   "session_id": "202501",
+   "session_name": "2025 Regular Session",
+   "url": "https://ndlegis.gov/assembly/69-2025/regular/bill-overview/bo1440.html",
+   "versions_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-index/bi1440.html",
+   "actions_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-actions/ba1440.html",
+   "video_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-video/bv1440.html",
+   "hearing_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-hearings/bh1440.html",
+   "testimony_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-testimony/bt1440.html",
+   "current_status": "Governor signed",
+   "last_action": "Filed with Secretary Of State 04/28",
+   "passed": true,
+   "agency": null,
+   "sponsors": [],
+   "actions": [
+    {
+     "id": 470367,
+     "description": "Introduced, first reading, referred Finance and Taxation Committee",
+     "date": "2025-01-15T23:59:59",
+     "category": "Introduced",
+     "chamber": "House",
+     "bill_version": "25.0298.01000",
+     "roll_call": {}
+    },
+    {
+     "id": 470592,
+     "description": "Committee Hearing 11:00",
+     "date": "2025-01-20T11:00:00",
+     "category": "Committee hearing",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 471060,
+     "description": "Reported back amended, do pass, amendment placed on calendar 10 2 2",
+     "date": "2025-01-20T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": "25.0298.01002",
+     "roll_call": {}
+    },
+    {
+     "id": 471389,
+     "description": "Amendment adopted, placed on calendar",
+     "date": "2025-01-21T23:59:59",
+     "category": "Amendment adopted",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 471525,
+     "description": "Second reading, passed, yeas 81 nays 13",
+     "date": "2025-01-22T23:59:59",
+     "category": "Passed",
+     "chamber": "House",
+     "bill_version": "25.0298.02000",
+     "roll_call": {
+      "id": "202501H00112",
+      "chamber": "House",
+      "date": "2025-01-22T13:40:26",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 81,
+      "total_nays": 13,
+      "total_absent": 0
+     }
+    },
+    {
+     "id": 471863,
+     "description": "Received from House",
+     "date": "2025-01-23T23:59:59",
+     "category": "Received from House",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 474773,
+     "description": "Introduced, first reading, referred Finance and Taxation Committee",
+     "date": "2025-02-13T23:59:59",
+     "category": "Introduced",
+     "chamber": "Senate",
+     "bill_version": "25.0298.02000",
+     "roll_call": {}
+    },
+    {
+     "id": 474560,
+     "description": "Committee Hearing 02:30",
+     "date": "2025-02-17T14:30:00",
+     "category": "Committee hearing",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 477452,
+     "description": "Reported back amended, do pass, amendment placed on calendar 4 2 0",
+     "date": "2025-03-07T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": "25.0298.02001",
+     "roll_call": {}
+    },
+    {
+     "id": 477453,
+     "description": "Amendment adopted, placed on calendar",
+     "date": "2025-03-07T23:59:59",
+     "category": "Amendment adopted",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 477729,
+     "description": "Second reading, passed as amended, yeas 39 nays 6",
+     "date": "2025-03-10T23:59:59",
+     "category": "Passed",
+     "chamber": "Senate",
+     "bill_version": "25.0298.03000",
+     "roll_call": {
+      "id": "202501S00515",
+      "chamber": "Senate",
+      "date": "2025-03-10T13:22:02",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 39,
+      "total_nays": 6,
+      "total_absent": 2
+     }
+    },
+    {
+     "id": 477863,
+     "description": "Returned to House (12)",
+     "date": "2025-03-11T23:59:59",
+     "category": "Returned to House",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 479431,
+     "description": "Refused to concur",
+     "date": "2025-03-19T23:59:59",
+     "category": "Not concurred",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 479432,
+     "description": "Conference committee appointed Dockter Motschenbacher Dressler",
+     "date": "2025-03-19T23:59:59",
+     "category": "Conference committee",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 480946,
+     "description": "Conference committee appointed Powers Marcellais Rummel",
+     "date": "2025-03-28T23:59:59",
+     "category": "Conference committee",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 482794,
+     "description": "Reported back from conference committee, in place of, placed on calendar",
+     "date": "2025-04-15T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": "25.0298.02002",
+     "roll_call": {}
+    },
+    {
+     "id": 482981,
+     "description": "Conference committee report adopted",
+     "date": "2025-04-16T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 482982,
+     "description": "Second reading, passed, yeas 75 nays 17",
+     "date": "2025-04-16T23:59:59",
+     "category": "Passed",
+     "chamber": "House",
+     "bill_version": "25.0298.04000",
+     "roll_call": {
+      "id": "202501H01054",
+      "chamber": "House",
+      "date": "2025-04-16T12:49:15",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 75,
+      "total_nays": 17,
+      "total_absent": 2
+     }
+    },
+    {
+     "id": 483279,
+     "description": "Reported back from conference committee, in place of, placed on calendar",
+     "date": "2025-04-18T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": "25.0298.02002",
+     "roll_call": {}
+    },
+    {
+     "id": 483505,
+     "description": "Conference committee report adopted",
+     "date": "2025-04-21T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 483506,
+     "description": "Second reading, passed as amended, yeas 39 nays 8",
+     "date": "2025-04-21T23:59:59",
+     "category": "Passed",
+     "chamber": "Senate",
+     "bill_version": "25.0298.04000",
+     "roll_call": {}
+    },
+    {
+     "id": 483710,
+     "description": "Signed by President",
+     "date": "2025-04-22T23:59:59",
+     "category": "President signed",
+     "chamber": "Senate",
+     "bill_version": "25.0298.05000",
+     "roll_call": {}
+    },
+    {
+     "id": 484156,
+     "description": "Signed by Speaker",
+     "date": "2025-04-25T23:59:59",
+     "category": "Speaker signed",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484157,
+     "description": "Sent to Governor",
+     "date": "2025-04-25T23:59:59",
+     "category": "Delivered to Governor",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484415,
+     "description": "Signed by Governor 04/28",
+     "date": "2025-04-29T23:59:59",
+     "category": "Governor signed",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484519,
+     "description": "Filed with Secretary Of State 04/28",
+     "date": "2025-04-30T09:33:08",
+     "category": "Filed with Secretary of State",
+     "chamber": null,
+     "bill_version": null,
+     "roll_call": {}
+    }
+   ],
+   "versions": [],
+   "hearings": []
+  },
+  "1448": {
+   "name": "HB 1448",
+   "number": "1448",
+   "summary": "Relating to the advanced technology review committee, advanced technology grant program, and advanced technology grant fund.",
+   "title": "AN ACT to create and enact a new chapter to title 54 of the North Dakota Century Code, relating to the advanced technology review committee, advanced technology grant program, and advanced technology grant fund.",
+   "chamber": "House",
+   "session_id": "202501",
+   "session_name": "2025 Regular Session",
+   "url": "https://ndlegis.gov/assembly/69-2025/regular/bill-overview/bo1448.html",
+   "versions_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-index/bi1448.html",
+   "actions_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-actions/ba1448.html",
+   "video_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-video/bv1448.html",
+   "hearing_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-hearings/bh1448.html",
+   "testimony_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-testimony/bt1448.html",
+   "current_status": "Governor signed",
+   "last_action": "Filed with Secretary Of State 05/02",
+   "passed": true,
+   "agency": null,
+   "sponsors": [],
+   "actions": [
+    {
+     "id": 470375,
+     "description": "Introduced, first reading, referred Industry, Business and Labor Committee",
+     "date": "2025-01-15T23:59:59",
+     "category": "Introduced",
+     "chamber": "House",
+     "bill_version": "25.0883.01000",
+     "roll_call": {}
+    },
+    {
+     "id": 470665,
+     "description": "Committee Hearing 10:30",
+     "date": "2025-01-20T10:30:00",
+     "category": "Committee hearing",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 472563,
+     "description": "Reported back, do pass  9 3 2",
+     "date": "2025-01-29T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 472564,
+     "description": "Rereferred to Appropriations",
+     "date": "2025-01-29T23:59:59",
+     "category": "Rereferred",
+     "chamber": "House",
+     "bill_version": "25.0883.01000",
+     "roll_call": {}
+    },
+    {
+     "id": 476302,
+     "description": "Reported back amended, do pass, amendment placed on calendar 20 0 3",
+     "date": "2025-02-24T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": "25.0883.01003",
+     "roll_call": {}
+    },
+    {
+     "id": 476748,
+     "description": "Amendment adopted, placed on calendar",
+     "date": "2025-02-25T23:59:59",
+     "category": "Amendment adopted",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 476749,
+     "description": "Second reading, passed, yeas 88 nays 0",
+     "date": "2025-02-25T23:59:59",
+     "category": "Passed",
+     "chamber": "House",
+     "bill_version": "25.0883.02000",
+     "roll_call": {
+      "id": "202501H00659",
+      "chamber": "House",
+      "date": "2025-02-25T19:55:30",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 88,
+      "total_nays": 0,
+      "total_absent": 5
+     }
+    },
+    {
+     "id": 476750,
+     "description": "Received from House",
+     "date": "2025-02-25T23:59:59",
+     "category": "Received from House",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 477455,
+     "description": "Introduced, first reading, referred Industry and Business Committee",
+     "date": "2025-03-07T23:59:59",
+     "category": "Introduced",
+     "chamber": "Senate",
+     "bill_version": "25.0883.02000",
+     "roll_call": {}
+    },
+    {
+     "id": 480653,
+     "description": "Committee Hearing 09:00",
+     "date": "2025-04-01T09:00:00",
+     "category": "Committee hearing",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 481512,
+     "description": "Reported back amended, do pass, amendment placed on calendar 5 0 0",
+     "date": "2025-04-03T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": "25.0883.02001",
+     "roll_call": {}
+    },
+    {
+     "id": 481687,
+     "description": "Amendment adopted",
+     "date": "2025-04-04T23:59:59",
+     "category": "Amendment adopted",
+     "chamber": "Senate",
+     "bill_version": "25.0883.03000",
+     "roll_call": {}
+    },
+    {
+     "id": 481688,
+     "description": "Rereferred to Appropriations",
+     "date": "2025-04-04T23:59:59",
+     "category": "Rereferred",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 482316,
+     "description": "Reported back amended, do pass, amendment placed on calendar 16 0 0",
+     "date": "2025-04-10T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": "25.0883.02002",
+     "roll_call": {}
+    },
+    {
+     "id": 482427,
+     "description": "Amendment adopted, placed on calendar",
+     "date": "2025-04-11T23:59:59",
+     "category": "Amendment adopted",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 482428,
+     "description": "Second reading, passed as amended, yeas 46 nays 0",
+     "date": "2025-04-11T23:59:59",
+     "category": "Passed",
+     "chamber": "Senate",
+     "bill_version": "25.0883.04000",
+     "roll_call": {
+      "id": "202501S00897",
+      "chamber": "Senate",
+      "date": "2025-04-11T13:25:04",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 46,
+      "total_nays": 0,
+      "total_absent": 1
+     }
+    },
+    {
+     "id": 482429,
+     "description": "Returned to House (12)",
+     "date": "2025-04-11T23:59:59",
+     "category": "Returned to House",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 483280,
+     "description": "Refused to concur",
+     "date": "2025-04-18T23:59:59",
+     "category": "Not concurred",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 483281,
+     "description": "Conference committee appointed Warrey Nathe Ostlie",
+     "date": "2025-04-18T23:59:59",
+     "category": "Conference committee",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 483509,
+     "description": "Conference committee appointed Barta Kessel Sorvaag",
+     "date": "2025-04-21T23:59:59",
+     "category": "Conference committee",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484160,
+     "description": "Reported back from conference committee, placed on calendar (Senate reject)",
+     "date": "2025-04-25T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484295,
+     "description": "Conference committee report adopted",
+     "date": "2025-04-28T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484296,
+     "description": "Reported back from conference committee, placed on calendar (Senate reject)",
+     "date": "2025-04-28T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484417,
+     "description": "Conference committee report adopted",
+     "date": "2025-04-29T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484418,
+     "description": "Second reading, passed, yeas 47 nays 0",
+     "date": "2025-04-29T23:59:59",
+     "category": "Passed",
+     "chamber": "Senate",
+     "bill_version": "25.0883.04000",
+     "roll_call": {}
+    },
+    {
+     "id": 484419,
+     "description": "Signed by President",
+     "date": "2025-04-29T23:59:59",
+     "category": "President signed",
+     "chamber": "Senate",
+     "bill_version": "25.0883.05000",
+     "roll_call": {}
+    },
+    {
+     "id": 484420,
+     "description": "Signed by Speaker",
+     "date": "2025-04-29T23:59:59",
+     "category": "Speaker signed",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484421,
+     "description": "Sent to Governor",
+     "date": "2025-04-29T23:59:59",
+     "category": "Delivered to Governor",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484863,
+     "description": "Signed by Governor 05/01",
+     "date": "2025-05-02T23:59:59",
+     "category": "Governor signed",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 485037,
+     "description": "Filed with Secretary Of State 05/02",
+     "date": "2025-06-11T09:52:02",
+     "category": "Filed with Secretary of State",
+     "chamber": null,
+     "bill_version": null,
+     "roll_call": {}
+    }
+   ],
+   "versions": [],
+   "hearings": []
+  },
+  "2014": {
+   "name": "SB 2014",
+   "number": "2014",
+   "summary": "Relating to a rail revolving loan fund and uses of the abandoned oil and gas well plugging and site reclamation fund; to amend and reenact subsection\u00a07 of section 6\u201108.1\u201102 and sections 6\u201109\u201135, 6\u201109\u201146.2, 6\u201109.7\u201105, 6\u201109.14\u201104, and 49\u201117.1\u201102.1, subsection\u00a01 of section 54\u201117\u201140, and subdivision\u00a0a of subsection\u00a04 of section 54\u201117.7\u201104 of the North Dakota Century Code, and section\u00a015 of chapter\u00a014 of the 2023 Session Laws, relating to confidential and exempt records of the Bank of North Dakota, the rebuilders loan program, loan guarantees through the strategic investment and improvements fund, interest rate buydown limits for the partnership in assisting community expansion fund, department of transportation review and approval of rail projects, uses of the housing incentive fund, North Dakota pipeline borrowing authority, and a salt cavern underground energy storage research project; to repeal section\u00a03 of Senate Bill No.\u00a02188, as approved by the sixty-ninth legislative assembly, relating to a transfer from the strategic investment and improvements fund to the clean sustainable energy fund; to provide a deficiency appropriation; to provide for a transfer; to provide an exemption; to provide for a legislative management study; to provide for a legislative management report; to provide for a report; to provide an effective date; and to declare an emergency.",
+   "title": "AN ACT to provide an appropriation for defraying the expenses of the industrial commission and the agencies under its control; to create and enact a new section to chapter 6-09 and a new subdivision to subsection 2 of section 38-08-04.5 of the North Dakota Century Code, relating to a rail revolving loan fund and uses of the abandoned oil and gas well plugging and site reclamation fund; to amend and reenact subsection 7 of section 6-08.1-02 and sections 6-09-35, 6-09-46.2, 6-09.7-05, 6-09.14-04, and 49-17.1-02.1, subsection 1 of section 54-17-40, and subdivision a of subsection 4 of section 54-17.7-04 of the North Dakota Century Code, and section 15 of chapter 14 of the 2023 Session Laws, relating to confidential and exempt records of the Bank of North Dakota, the rebuilders loan program, loan guarantees through the strategic investment and improvements fund, interest rate buydown limits for the partnership in assisting community expansion fund, department of transportation review and approval of rail projects, uses of the housing incentive fund, North Dakota pipeline borrowing authority, and a salt cavern underground energy storage research project; to repeal section 3 of Senate Bill No. 2188, as approved by the sixty-ninth legislative assembly, relating to a transfer from the strategic investment and improvements fund to the clean sustainable energy fund; to provide a deficiency appropriation; to provide for a transfer; to provide an exemption; to provide for a legislative management study; to provide for a legislative management report; to provide for a report; to provide an effective date; and to declare an emergency.",
+   "chamber": "Senate",
+   "session_id": "202501",
+   "session_name": "2025 Regular Session",
+   "url": "https://ndlegis.gov/assembly/69-2025/regular/bill-overview/bo2014.html",
+   "versions_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-index/bi2014.html",
+   "actions_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-actions/ba2014.html",
+   "video_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-video/bv2014.html",
+   "hearing_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-hearings/bh2014.html",
+   "testimony_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-testimony/bt2014.html",
+   "current_status": "Governor signed (Item veto)",
+   "last_action": "Filed with Secretary Of State 05/19",
+   "passed": true,
+   "agency": null,
+   "sponsors": [],
+   "actions": [
+    {
+     "id": 469548,
+     "description": "Introduced, first reading, referred Appropriations Committee",
+     "date": "2025-01-07T23:59:59",
+     "category": "Introduced",
+     "chamber": "Senate",
+     "bill_version": "25.0181.01000",
+     "roll_call": {}
+    },
+    {
+     "id": 469180,
+     "description": "Committee Hearing 10:00",
+     "date": "2025-01-14T10:00:00",
+     "category": "Committee hearing",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 469181,
+     "description": "Committee Hearing 10:30",
+     "date": "2025-01-14T10:30:00",
+     "category": "Committee hearing",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 469182,
+     "description": "Committee Hearing 01:30",
+     "date": "2025-01-14T13:30:00",
+     "category": "Committee hearing",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 469183,
+     "description": "Committee Hearing 02:30",
+     "date": "2025-01-14T14:30:00",
+     "category": "Committee hearing",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 469184,
+     "description": "Committee Hearing 03:30",
+     "date": "2025-01-14T15:30:00",
+     "category": "Committee hearing",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 470616,
+     "description": "Committee Hearing 09:00",
+     "date": "2025-01-24T09:00:00",
+     "category": "Committee hearing",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 470617,
+     "description": "Committee Hearing 09:45",
+     "date": "2025-01-24T09:45:00",
+     "category": "Committee hearing",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 472670,
+     "description": "Committee Hearing 09:00",
+     "date": "2025-02-04T09:00:00",
+     "category": "Committee hearing",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 476122,
+     "description": "Reported back amended, do pass, amendment placed on calendar 15 0 1",
+     "date": "2025-02-21T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": "25.0181.01007",
+     "roll_call": {}
+    },
+    {
+     "id": 476377,
+     "description": "Amendment adopted, placed on calendar",
+     "date": "2025-02-24T23:59:59",
+     "category": "Amendment adopted",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 476378,
+     "description": "Second reading, passed, yeas 46 nays 0",
+     "date": "2025-02-24T23:59:59",
+     "category": "Passed",
+     "chamber": "Senate",
+     "bill_version": "25.0181.02000",
+     "roll_call": {
+      "id": "202501S00412",
+      "chamber": "Senate",
+      "date": "2025-02-24T11:25:26",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 46,
+      "total_nays": 0,
+      "total_absent": 1
+     }
+    },
+    {
+     "id": 476826,
+     "description": "Received from Senate",
+     "date": "2025-02-25T23:59:59",
+     "category": "Received from Senate",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 477519,
+     "description": "Introduced, first reading, referred Appropriations Committee",
+     "date": "2025-03-07T23:59:59",
+     "category": "Introduced",
+     "chamber": "House",
+     "bill_version": "25.0181.02000",
+     "roll_call": {}
+    },
+    {
+     "id": 477056,
+     "description": "Committee Hearing 08:30",
+     "date": "2025-03-12T08:30:00",
+     "category": "Committee hearing",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 477057,
+     "description": "Committee Hearing 02:30",
+     "date": "2025-03-12T14:30:00",
+     "category": "Committee hearing",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 478214,
+     "description": "Committee Hearing 10:00",
+     "date": "2025-03-20T10:00:00",
+     "category": "Committee hearing",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 478215,
+     "description": "Committee Hearing 02:30",
+     "date": "2025-03-20T14:30:00",
+     "category": "Committee hearing",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 479607,
+     "description": "Committee Hearing 02:30",
+     "date": "2025-03-27T14:30:00",
+     "category": "Committee hearing",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 483850,
+     "description": "Reported back amended, do pass, amendment placed on calendar 21 1 1",
+     "date": "2025-04-23T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": "25.0181.02007",
+     "roll_call": {}
+    },
+    {
+     "id": 484023,
+     "description": "Amendment adopted, placed on calendar",
+     "date": "2025-04-24T23:59:59",
+     "category": "Amendment adopted",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484024,
+     "description": "Second reading, passed as amended, yeas 71 nays 19",
+     "date": "2025-04-24T23:59:59",
+     "category": "Passed",
+     "chamber": "House",
+     "bill_version": "25.0181.03000",
+     "roll_call": {
+      "id": "202501H01161",
+      "chamber": "House",
+      "date": "2025-04-24T19:38:00",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 71,
+      "total_nays": 19,
+      "total_absent": 4
+     }
+    },
+    {
+     "id": 484202,
+     "description": "Returned to Senate (12)",
+     "date": "2025-04-25T23:59:59",
+     "category": "Returned to Senate",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484203,
+     "description": "Refused to concur",
+     "date": "2025-04-25T23:59:59",
+     "category": "Not concurred",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484204,
+     "description": "Conference committee appointed Schaible Sorvaag Bekkedahl",
+     "date": "2025-04-25T23:59:59",
+     "category": "Conference committee",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484205,
+     "description": "Conference committee appointed Kempenich Monson Bosch",
+     "date": "2025-04-25T23:59:59",
+     "category": "Conference committee",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484974,
+     "description": "Reported back from conference committee, in place of, placed on calendar",
+     "date": "2025-05-01T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": "25.0181.02009",
+     "roll_call": {}
+    },
+    {
+     "id": 484642,
+     "description": "Conference committee report rejected",
+     "date": "2025-05-01T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484927,
+     "description": "Reported back from conference committee, in place of, placed on calendar",
+     "date": "2025-05-02T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": "25.0181.02011",
+     "roll_call": {}
+    },
+    {
+     "id": 484928,
+     "description": "Conference committee report adopted",
+     "date": "2025-05-02T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484929,
+     "description": "Second reading, passed, yeas 42 nays 3, Emergency clause carried",
+     "date": "2025-05-02T23:59:59",
+     "category": "Passed",
+     "chamber": "Senate",
+     "bill_version": "25.0181.05000",
+     "roll_call": {
+      "id": "202501S01088",
+      "chamber": "Senate",
+      "date": "2025-05-02T23:58:06",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 42,
+      "total_nays": 3,
+      "total_absent": 2
+     }
+    },
+    {
+     "id": 484930,
+     "description": "Reported back from conference committee, in place of, placed on calendar",
+     "date": "2025-05-02T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": "25.0181.02011",
+     "roll_call": {}
+    },
+    {
+     "id": 484931,
+     "description": "Conference committee report adopted",
+     "date": "2025-05-02T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484932,
+     "description": "Second reading, passed as amended, yeas 74 nays 15",
+     "date": "2025-05-02T23:59:59",
+     "category": "Passed",
+     "chamber": "House",
+     "bill_version": "25.0181.05000",
+     "roll_call": {}
+    },
+    {
+     "id": 484933,
+     "description": "Emergency clause carried",
+     "date": "2025-05-02T23:59:59",
+     "category": "Emergency clause carried",
+     "chamber": "House",
+     "bill_version": "25.0181.05000",
+     "roll_call": {}
+    },
+    {
+     "id": 484934,
+     "description": "Signed by Speaker",
+     "date": "2025-05-02T23:59:59",
+     "category": "Speaker signed",
+     "chamber": "House",
+     "bill_version": "25.0181.06000",
+     "roll_call": {}
+    },
+    {
+     "id": 484925,
+     "description": "Signed by President",
+     "date": "2025-05-02T23:59:59",
+     "category": "President signed",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484926,
+     "description": "Sent to Governor",
+     "date": "2025-05-02T23:59:59",
+     "category": "Delivered to Governor",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 485005,
+     "description": "Signed by Governor, but item veto 05/19",
+     "date": "2025-05-17T23:59:59",
+     "category": "Governor signed (Item veto)",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 485053,
+     "description": "Filed with Secretary Of State 05/19",
+     "date": "2025-06-11T09:57:28",
+     "category": "Filed with Secretary of State",
+     "chamber": null,
+     "bill_version": null,
+     "roll_call": {}
+    }
+   ],
+   "versions": [],
+   "hearings": []
+  },
+  "2201": {
+   "name": "SB 2201",
+   "number": "2201",
+   "summary": "Relating to the primary residence credit; to provide for application; to provide a retroactive effective date; to provide an expiration date; and to declare an emergency.",
+   "title": "AN ACT to amend and reenact section 57-02-08.9 of the North Dakota Century Code, relating to the primary residence credit; to provide for application; to provide a retroactive effective date; to provide an expiration date; and to declare an emergency.",
+   "chamber": "Senate",
+   "session_id": "202501",
+   "session_name": "2025 Regular Session",
+   "url": "https://ndlegis.gov/assembly/69-2025/regular/bill-overview/bo2201.html",
+   "versions_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-index/bi2201.html",
+   "actions_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-actions/ba2201.html",
+   "video_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-video/bv2201.html",
+   "hearing_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-hearings/bh2201.html",
+   "testimony_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-testimony/bt2201.html",
+   "current_status": "Governor signed",
+   "last_action": "Filed with Secretary Of State 02/18",
+   "passed": true,
+   "agency": null,
+   "sponsors": [],
+   "actions": [
+    {
+     "id": 470276,
+     "description": "Introduced, first reading, (emergency), referred Finance and Taxation Committee",
+     "date": "2025-01-14T23:59:59",
+     "category": "Introduced (emergency)",
+     "chamber": "Senate",
+     "bill_version": "25.0308.04000",
+     "roll_call": {}
+    },
+    {
+     "id": 470439,
+     "description": "Committee Hearing 09:01",
+     "date": "2025-01-20T09:01:00",
+     "category": "Committee hearing",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 471554,
+     "description": "Reported back amended, do pass, amendment placed on calendar 6 0 0",
+     "date": "2025-01-22T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": "25.0308.04001",
+     "roll_call": {}
+    },
+    {
+     "id": 471555,
+     "description": "Amendment adopted",
+     "date": "2025-01-22T23:59:59",
+     "category": "Amendment adopted",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 471556,
+     "description": "Rereferred to Appropriations",
+     "date": "2025-01-22T23:59:59",
+     "category": "Rereferred",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 472055,
+     "description": "Reported back, do pass, place on calendar 16 0 0",
+     "date": "2025-01-24T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": "25.0308.05000",
+     "roll_call": {}
+    },
+    {
+     "id": 472244,
+     "description": "Amendment proposed on floor",
+     "date": "2025-01-27T23:59:59",
+     "category": "Amended on floor",
+     "chamber": "Senate",
+     "bill_version": "25.0308.05001",
+     "roll_call": {}
+    },
+    {
+     "id": 472245,
+     "description": "Amendment adopted",
+     "date": "2025-01-27T23:59:59",
+     "category": "Amendment adopted",
+     "chamber": "Senate",
+     "bill_version": "25.0308.05001",
+     "roll_call": {}
+    },
+    {
+     "id": 472246,
+     "description": "Second reading, passed, yeas 47 nays 0, Emergency clause carried",
+     "date": "2025-01-27T23:59:59",
+     "category": "Passed",
+     "chamber": "Senate",
+     "bill_version": "25.0308.06000",
+     "roll_call": {
+      "id": "202501S00123",
+      "chamber": "Senate",
+      "date": "2025-01-27T13:35:08",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 47,
+      "total_nays": 0,
+      "total_absent": 0
+     }
+    },
+    {
+     "id": 472374,
+     "description": "Received from Senate",
+     "date": "2025-01-28T23:59:59",
+     "category": "Received from Senate",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 472375,
+     "description": "Introduced, first reading, (emergency), referred Finance and Taxation Committee",
+     "date": "2025-01-28T23:59:59",
+     "category": "Introduced (emergency)",
+     "chamber": "House",
+     "bill_version": "25.0308.06000",
+     "roll_call": {}
+    },
+    {
+     "id": 472814,
+     "description": "Committee Hearing 09:00",
+     "date": "2025-02-03T09:00:00",
+     "category": "Committee hearing",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 473373,
+     "description": "Reported back amended, do pass, amendment placed on calendar 14 0 0",
+     "date": "2025-02-04T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": "25.0308.06001",
+     "roll_call": {}
+    },
+    {
+     "id": 473558,
+     "description": "Amendment adopted",
+     "date": "2025-02-05T23:59:59",
+     "category": "Amendment adopted",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 473559,
+     "description": "Rereferred to Appropriations",
+     "date": "2025-02-05T23:59:59",
+     "category": "Rereferred",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 474308,
+     "description": "Reported back, do pass, place on calendar 20 0 3",
+     "date": "2025-02-11T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": "25.0308.07000",
+     "roll_call": {}
+    },
+    {
+     "id": 474309,
+     "description": "Second reading, passed as amended, yeas 88 nays 0",
+     "date": "2025-02-11T23:59:59",
+     "category": "Passed",
+     "chamber": "House",
+     "bill_version": "25.0308.07000",
+     "roll_call": {}
+    },
+    {
+     "id": 474310,
+     "description": "Emergency clause carried",
+     "date": "2025-02-11T23:59:59",
+     "category": "Emergency clause carried",
+     "chamber": "House",
+     "bill_version": "25.0308.07000",
+     "roll_call": {}
+    },
+    {
+     "id": 474467,
+     "description": "Returned to Senate (12)",
+     "date": "2025-02-12T23:59:59",
+     "category": "Returned to Senate",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 474942,
+     "description": "Concurred",
+     "date": "2025-02-13T23:59:59",
+     "category": "Concurred",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 474943,
+     "description": "Second reading, passed, yeas 47 nays 0, Emergency clause carried",
+     "date": "2025-02-13T23:59:59",
+     "category": "Passed",
+     "chamber": "Senate",
+     "bill_version": "25.0308.07000",
+     "roll_call": {}
+    },
+    {
+     "id": 475094,
+     "description": "Signed by Speaker",
+     "date": "2025-02-14T23:59:59",
+     "category": "Speaker signed",
+     "chamber": "House",
+     "bill_version": "25.0308.08000",
+     "roll_call": {}
+    },
+    {
+     "id": 475276,
+     "description": "Signed by President",
+     "date": "2025-02-17T23:59:59",
+     "category": "President signed",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 475277,
+     "description": "Sent to Governor",
+     "date": "2025-02-17T23:59:59",
+     "category": "Delivered to Governor",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 475525,
+     "description": "Signed by Governor 02/18",
+     "date": "2025-02-18T23:59:59",
+     "category": "Governor signed",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 477965,
+     "description": "Filed with Secretary Of State 02/18",
+     "date": "2025-03-12T16:16:50",
+     "category": "Filed with Secretary of State",
+     "chamber": null,
+     "bill_version": null,
+     "roll_call": {}
+    }
+   ],
+   "versions": [],
+   "hearings": []
+  },
+  "2018": {
+   "name": "SB 2018",
+   "number": "2018",
+   "summary": "Relating to department of commerce grant reporting requirements; to amend and reenact subsection\u00a01 of section\u00a010\u201130.5\u201102, sections 54\u201160\u201109, 54\u201160\u201119, 54\u201160\u201128, 54\u201160\u201129, 54\u201160\u201129.1, and 54\u201160\u201131 of the North Dakota Century Code, relating to the purpose of the North Dakota development fund, duties and talent strategy of the division of workforce development, the uncrewed aircraft systems program, the uncrewed aircraft systems program fund, the beyond visual line of sight uncrewed aircraft system program, and changing the name of the office of legal immigration to the global talent office; to authorize a Bank of North Dakota line of credit; to provide for a transfer; to provide an application; to provide an exemption; and to provide for a legislative management report.",
+   "title": "AN ACT to provide an appropriation for defraying the expenses of the department of commerce; to provide an appropriation to the attorney general; to provide an appropriation to the department of career and technical education; to provide an appropriation to the state fair association; to provide a contingent appropriation; to create and enact a new section to chapter 54-60 of the North Dakota Century Code, relating to department of commerce grant reporting requirements; to amend and reenact subsection 1 of section 10-30.5-02, sections 54-60-09, 54-60-19, 54-60-28, 54-60-29, 54-60-29.1, and 54-60-31 of the North Dakota Century Code, relating to the purpose of the North Dakota development fund, duties and talent strategy of the division of workforce development, the uncrewed aircraft systems program, the uncrewed aircraft systems program fund, the beyond visual line of sight uncrewed aircraft system program, and changing the name of the office of legal immigration to the global talent office; to authorize a Bank of North Dakota line of credit; to provide for a transfer; to provide an application; to provide an exemption; and to provide for a legislative management report.",
+   "chamber": "Senate",
+   "session_id": "202501",
+   "session_name": "2025 Regular Session",
+   "url": "https://ndlegis.gov/assembly/69-2025/regular/bill-overview/bo2018.html",
+   "versions_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-index/bi2018.html",
+   "actions_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-actions/ba2018.html",
+   "video_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-video/bv2018.html",
+   "hearing_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-hearings/bh2018.html",
+   "testimony_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-testimony/bt2018.html",
+   "current_status": "Governor signed (Item veto)",
+   "last_action": "Filed with Secretary Of State 05/19",
+   "passed": true,
+   "agency": null,
+   "sponsors": [],
+   "actions": [
+    {
+     "id": 469552,
+     "description": "Introduced, first reading, referred Appropriations Committee",
+     "date": "2025-01-07T23:59:59",
+     "category": "Introduced",
+     "chamber": "Senate",
+     "bill_version": "25.0185.01000",
+     "roll_call": {}
+    },
+    {
+     "id": 470321,
+     "description": "Committee Hearing 02:00",
+     "date": "2025-01-15T14:00:00",
+     "category": "Committee hearing",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 476380,
+     "description": "Reported back amended, do pass, amendment placed on calendar 14 1 1",
+     "date": "2025-02-24T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": "25.0185.01002",
+     "roll_call": {}
+    },
+    {
+     "id": 476830,
+     "description": "Amendment adopted, placed on calendar",
+     "date": "2025-02-25T23:59:59",
+     "category": "Amendment adopted",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 476831,
+     "description": "Second reading, passed, yeas 36 nays 9",
+     "date": "2025-02-25T23:59:59",
+     "category": "Passed",
+     "chamber": "Senate",
+     "bill_version": "25.0185.02000",
+     "roll_call": {
+      "id": "202501S00449",
+      "chamber": "Senate",
+      "date": "2025-02-25T08:55:13",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 36,
+      "total_nays": 9,
+      "total_absent": 2
+     }
+    },
+    {
+     "id": 476832,
+     "description": "Received from Senate",
+     "date": "2025-02-25T23:59:59",
+     "category": "Received from Senate",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 477521,
+     "description": "Introduced, first reading, referred Appropriations Committee",
+     "date": "2025-03-07T23:59:59",
+     "category": "Introduced",
+     "chamber": "House",
+     "bill_version": "25.0185.02000",
+     "roll_call": {}
+    },
+    {
+     "id": 478219,
+     "description": "Committee Hearing 10:30",
+     "date": "2025-03-17T10:30:00",
+     "category": "Committee hearing",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 478220,
+     "description": "Committee Hearing 02:00",
+     "date": "2025-03-17T14:00:00",
+     "category": "Committee hearing",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 483759,
+     "description": "Reported back amended, do pass, amendment placed on calendar 20 0 3",
+     "date": "2025-04-22T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": "25.0185.02014",
+     "roll_call": {}
+    },
+    {
+     "id": 483852,
+     "description": "Division of amendment",
+     "date": "2025-04-23T23:59:59",
+     "category": "Division of amendment",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 483857,
+     "description": "Division A adopted",
+     "date": "2025-04-23T23:59:59",
+     "category": "Division * adopted",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {
+      "id": "202501H01134",
+      "chamber": "House",
+      "date": "2025-04-23T13:34:26",
+      "description": "Consideration Of Amendments",
+      "division": "A",
+      "passed": true,
+      "total_yeas": 53,
+      "total_nays": 40,
+      "total_absent": 1
+     }
+    },
+    {
+     "id": 483856,
+     "description": "Division B adopted",
+     "date": "2025-04-23T23:59:59",
+     "category": "Division * adopted",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {
+      "id": "202501H01135",
+      "chamber": "House",
+      "date": "2025-04-23T13:46:22",
+      "description": "Consideration Of Amendments",
+      "division": "B",
+      "passed": true,
+      "total_yeas": 48,
+      "total_nays": 44,
+      "total_absent": 2
+     }
+    },
+    {
+     "id": 483853,
+     "description": "Division C lost",
+     "date": "2025-04-23T23:59:59",
+     "category": "Division * lost",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {
+      "id": "202501H01136",
+      "chamber": "House",
+      "date": "2025-04-23T14:08:31",
+      "description": "Consideration Of Amendments",
+      "division": "C",
+      "passed": false,
+      "total_yeas": 26,
+      "total_nays": 66,
+      "total_absent": 2
+     }
+    },
+    {
+     "id": 483855,
+     "description": "Division D adopted",
+     "date": "2025-04-23T23:59:59",
+     "category": "Division * adopted",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {
+      "id": "202501H01137",
+      "chamber": "House",
+      "date": "2025-04-23T14:37:57",
+      "description": "Consideration Of Amendments",
+      "division": "D",
+      "passed": true,
+      "total_yeas": 55,
+      "total_nays": 37,
+      "total_absent": 2
+     }
+    },
+    {
+     "id": 483854,
+     "description": "Amendment adopted, placed on calendar",
+     "date": "2025-04-23T23:59:59",
+     "category": "Amendment adopted",
+     "chamber": "House",
+     "bill_version": "25.0185.02015",
+     "roll_call": {
+      "id": "202501H01138",
+      "chamber": "House",
+      "date": "2025-04-23T14:39:13",
+      "description": "Consideration Of Amendments",
+      "division": null,
+      "passed": true,
+      "total_yeas": 58,
+      "total_nays": 34,
+      "total_absent": 2
+     }
+    },
+    {
+     "id": 484025,
+     "description": "Division of bill",
+     "date": "2025-04-24T23:59:59",
+     "category": "Division of bill",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484026,
+     "description": "Division D passed",
+     "date": "2025-04-24T23:59:59",
+     "category": "Division * passed",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {
+      "id": "202501H01156",
+      "chamber": "House",
+      "date": "2025-04-24T18:02:36",
+      "description": "Final Passage",
+      "division": "D",
+      "passed": true,
+      "total_yeas": 51,
+      "total_nays": 41,
+      "total_absent": 2
+     }
+    },
+    {
+     "id": 484027,
+     "description": "Division E passed",
+     "date": "2025-04-24T23:59:59",
+     "category": "Division * passed",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {
+      "id": "202501H01157",
+      "chamber": "House",
+      "date": "2025-04-24T18:35:24",
+      "description": "Final Passage",
+      "division": "E",
+      "passed": true,
+      "total_yeas": 52,
+      "total_nays": 40,
+      "total_absent": 2
+     }
+    },
+    {
+     "id": 484028,
+     "description": "Division F passed",
+     "date": "2025-04-24T23:59:59",
+     "category": "Division * passed",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {
+      "id": "202501H01158",
+      "chamber": "House",
+      "date": "2025-04-24T18:47:49",
+      "description": "Final Passage",
+      "division": "F",
+      "passed": true,
+      "total_yeas": 63,
+      "total_nays": 29,
+      "total_absent": 2
+     }
+    },
+    {
+     "id": 484029,
+     "description": "Second reading, passed as amended, yeas 61 nays 31",
+     "date": "2025-04-24T23:59:59",
+     "category": "Passed",
+     "chamber": "House",
+     "bill_version": "25.0185.02016",
+     "roll_call": {}
+    },
+    {
+     "id": 484030,
+     "description": "Emergency clause failed",
+     "date": "2025-04-24T23:59:59",
+     "category": "Emergency clause failed",
+     "chamber": "House",
+     "bill_version": "25.0185.05000",
+     "roll_call": {}
+    },
+    {
+     "id": 484206,
+     "description": "Returned to Senate (12)",
+     "date": "2025-04-25T23:59:59",
+     "category": "Returned to Senate",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484207,
+     "description": "Refused to concur",
+     "date": "2025-04-25T23:59:59",
+     "category": "Not concurred",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484208,
+     "description": "Conference committee appointed Dwyer Hogue Bekkedahl",
+     "date": "2025-04-25T23:59:59",
+     "category": "Conference committee",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484209,
+     "description": "Conference committee appointed Nathe Martinson Swiontek",
+     "date": "2025-04-25T23:59:59",
+     "category": "Conference committee",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484652,
+     "description": "Reported back from conference committee, in place of, placed on calendar",
+     "date": "2025-05-01T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": "25.0185.02018",
+     "roll_call": {}
+    },
+    {
+     "id": 484649,
+     "description": "Conference committee report adopted",
+     "date": "2025-05-01T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484650,
+     "description": "Second reading, passed, yeas 27 nays 17",
+     "date": "2025-05-01T23:59:59",
+     "category": "Passed",
+     "chamber": "Senate",
+     "bill_version": "25.0185.06000",
+     "roll_call": {
+      "id": "202501S01072",
+      "chamber": "Senate",
+      "date": "2025-05-01T18:36:49",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 27,
+      "total_nays": 17,
+      "total_absent": 3
+     }
+    },
+    {
+     "id": 484651,
+     "description": "Reported back from conference committee, in place of, placed on calendar",
+     "date": "2025-05-01T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": "25.0185.02018",
+     "roll_call": {}
+    },
+    {
+     "id": 484940,
+     "description": "Conference committee report adopted",
+     "date": "2025-05-02T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484941,
+     "description": "Second reading, passed as amended, yeas 66 nays 22",
+     "date": "2025-05-02T23:59:59",
+     "category": "Passed",
+     "chamber": "House",
+     "bill_version": "25.0185.06000",
+     "roll_call": {
+      "id": "202501H01214",
+      "chamber": "House",
+      "date": "2025-05-02T08:15:03",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 66,
+      "total_nays": 22,
+      "total_absent": 6
+     }
+    },
+    {
+     "id": 484942,
+     "description": "Signed by Speaker",
+     "date": "2025-05-02T23:59:59",
+     "category": "Speaker signed",
+     "chamber": "House",
+     "bill_version": "25.0185.07000",
+     "roll_call": {}
+    },
+    {
+     "id": 484938,
+     "description": "Signed by President",
+     "date": "2025-05-02T23:59:59",
+     "category": "President signed",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 484939,
+     "description": "Sent to Governor",
+     "date": "2025-05-02T23:59:59",
+     "category": "Delivered to Governor",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 485007,
+     "description": "Signed by Governor, but item veto 05/19",
+     "date": "2025-05-17T23:59:59",
+     "category": "Governor signed (Item veto)",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 485055,
+     "description": "Filed with Secretary Of State 05/19",
+     "date": "2025-06-11T09:57:41",
+     "category": "Filed with Secretary of State",
+     "chamber": null,
+     "bill_version": null,
+     "roll_call": {}
+    }
+   ],
+   "versions": [],
+   "hearings": []
+  },
+  "1118": {
+   "name": "HB 1118",
+   "number": "1118",
+   "summary": "Relating to display of temporary registration permits; and to provide a penalty.",
+   "title": "AN ACT to amend and reenact sections 39-04-11, 39-04-12, 39-04-36, 39-04-37, and 39-04-56 of the North Dakota Century Code, relating to display of temporary registration permits; and to provide a penalty.",
+   "chamber": "House",
+   "session_id": "202501",
+   "session_name": "2025 Regular Session",
+   "url": "https://ndlegis.gov/assembly/69-2025/regular/bill-overview/bo1118.html",
+   "versions_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-index/bi1118.html",
+   "actions_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-actions/ba1118.html",
+   "video_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-video/bv1118.html",
+   "hearing_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-hearings/bh1118.html",
+   "testimony_url": "https://ndlegis.gov/assembly/69-2025/regular/bill-testimony/bt1118.html",
+   "current_status": "Governor signed",
+   "last_action": "Filed with Secretary Of State 03/26",
+   "passed": true,
+   "agency": "Highway Patrol",
+   "sponsors": [],
+   "actions": [
+    {
+     "id": 469460,
+     "description": "Introduced, first reading, referred Transportation Committee",
+     "date": "2025-01-07T23:59:59",
+     "category": "Introduced",
+     "chamber": "House",
+     "bill_version": "25.8075.01000",
+     "roll_call": {}
+    },
+    {
+     "id": 469097,
+     "description": "Committee Hearing 09:45",
+     "date": "2025-01-09T09:45:00",
+     "category": "Committee hearing",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 473009,
+     "description": "Reported back amended, do pass, amendment placed on calendar 13 0 1",
+     "date": "2025-01-31T23:59:59",
+     "category": "Committee report",
+     "chamber": "House",
+     "bill_version": "25.8075.01002",
+     "roll_call": {}
+    },
+    {
+     "id": 473174,
+     "description": "Amendment adopted, placed on calendar",
+     "date": "2025-02-03T23:59:59",
+     "category": "Amendment adopted",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 473469,
+     "description": "Second reading, passed, yeas 92 nays 0",
+     "date": "2025-02-05T23:59:59",
+     "category": "Passed",
+     "chamber": "House",
+     "bill_version": "25.8075.02000",
+     "roll_call": {}
+    },
+    {
+     "id": 473716,
+     "description": "Received from House",
+     "date": "2025-02-06T23:59:59",
+     "category": "Received from House",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 474625,
+     "description": "Introduced, first reading, referred Transportation Committee",
+     "date": "2025-02-13T23:59:59",
+     "category": "Introduced",
+     "chamber": "Senate",
+     "bill_version": "25.8075.02000",
+     "roll_call": {}
+    },
+    {
+     "id": 474547,
+     "description": "Committee Hearing 11:00",
+     "date": "2025-02-20T11:00:00",
+     "category": "Committee hearing",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 477350,
+     "description": "Reported back amended, do pass, amendment placed on calendar 6 0 0",
+     "date": "2025-03-07T23:59:59",
+     "category": "Committee report",
+     "chamber": "Senate",
+     "bill_version": "25.8075.02001",
+     "roll_call": {}
+    },
+    {
+     "id": 477349,
+     "description": "Amendment adopted, placed on calendar",
+     "date": "2025-03-07T23:59:59",
+     "category": "Amendment adopted",
+     "chamber": "Senate",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 477803,
+     "description": "Second reading, passed as amended, yeas 45 nays 0",
+     "date": "2025-03-10T23:59:59",
+     "category": "Passed",
+     "chamber": "Senate",
+     "bill_version": "25.8075.03000",
+     "roll_call": {
+      "id": "202501S00513",
+      "chamber": "Senate",
+      "date": "2025-03-10T13:17:12",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 45,
+      "total_nays": 0,
+      "total_absent": 2
+     }
+    },
+    {
+     "id": 477825,
+     "description": "Returned to House (12)",
+     "date": "2025-03-11T23:59:59",
+     "category": "Returned to House",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 479054,
+     "description": "Concurred",
+     "date": "2025-03-18T23:59:59",
+     "category": "Concurred",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 479055,
+     "description": "Second reading, passed, yeas 92 nays 1",
+     "date": "2025-03-18T23:59:59",
+     "category": "Passed",
+     "chamber": "House",
+     "bill_version": "25.8075.03000",
+     "roll_call": {
+      "id": "202501H00789",
+      "chamber": "House",
+      "date": "2025-03-18T13:42:07",
+      "description": "Final Passage",
+      "division": null,
+      "passed": true,
+      "total_yeas": 92,
+      "total_nays": 1,
+      "total_absent": 1
+     }
+    },
+    {
+     "id": 479836,
+     "description": "Signed by President",
+     "date": "2025-03-21T23:59:59",
+     "category": "President signed",
+     "chamber": "Senate",
+     "bill_version": "25.8075.04000",
+     "roll_call": {}
+    },
+    {
+     "id": 480018,
+     "description": "Signed by Speaker",
+     "date": "2025-03-24T23:59:59",
+     "category": "Speaker signed",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 480019,
+     "description": "Sent to Governor",
+     "date": "2025-03-24T23:59:59",
+     "category": "Delivered to Governor",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 480441,
+     "description": "Signed by Governor 03/25",
+     "date": "2025-03-26T23:59:59",
+     "category": "Governor signed",
+     "chamber": "House",
+     "bill_version": null,
+     "roll_call": {}
+    },
+    {
+     "id": 480643,
+     "description": "Filed with Secretary Of State 03/26",
+     "date": "2025-03-27T10:50:38",
+     "category": "Filed with Secretary of State",
+     "chamber": null,
+     "bill_version": null,
+     "roll_call": {}
+    }
+   ],
+   "versions": [],
+   "hearings": []
+  }
+ }
+}

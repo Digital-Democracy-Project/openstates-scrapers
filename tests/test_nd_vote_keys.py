@@ -59,7 +59,12 @@ def votes(monkeypatch):
     bill_list.response = _Response(
         open(os.path.join(FIXTURES, "bills_69-2025.json"), "rb").read()
     )
-    return [o for o in bill_list.process_page() if isinstance(o, VoteEvent)]
+    # OPEN-1474's count-only votes (tests/test_nd_second_reading_votes.py) are not roll calls: left out here
+    return [
+        o
+        for o in bill_list.process_page()
+        if isinstance(o, VoteEvent) and "#second-reading-" not in o.dedupe_key
+    ]
 
 
 def import_match_key(vote):
