@@ -415,6 +415,10 @@ class VTBillScraper(Scraper, LXMLMixin):
                     legislative_session=session,
                 )
                 vote_to_add.add_source(roll_call_url)
+                # OPEN-1494: the legislature's own address for this roll call is the vote's key (the
+                # address carries the biennium; the 151 stored House and Senate roll calls all have a
+                # distinct one), so the importer matches on it and not on the motion text.
+                vote_to_add.dedupe_key = roll_call_url
 
                 vote_to_add.set_count("yes", yea_count)
                 vote_to_add.set_count("no", nay_count)

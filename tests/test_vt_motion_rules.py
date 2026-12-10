@@ -35,6 +35,7 @@ def scrape_votes(
     previous_action=None,
     request_line=None,
     members=None,
+    header_id="14",
 ):
     pages = {
         "loadBillsReleased": {
@@ -61,7 +62,7 @@ def scrape_votes(
                     "ChamberCode": chamber_code,
                     "StatusDate": "03/12/2025",
                     "keywords": "",
-                    "VoteHeaderID": "14",
+                    "VoteHeaderID": header_id,
                 }
             ]
         },
