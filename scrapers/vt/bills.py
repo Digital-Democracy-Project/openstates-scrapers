@@ -27,6 +27,34 @@ def action_before_roll_call(actions, i):
     return None
 
 
+def visible_link_text(link):
+    # the legislature's links carry a screen-reader-only span ("Opens in a new
+    # window") that text_content() would append to the name
+    return "".join(
+        link.xpath(
+            "./descendant::text()[not(ancestor::*[contains("
+            "concat(' ', normalize-space(@class), ' '), ' sr-only ')])]"
+        )
+    ).strip()
+
+
+def version_links(doc):
+    """(note, url) for each version link on a bill's status page."""
+    out = []
+    for link in doc.xpath("//ul[contains(@class,'bill-path')]/li/div/a"):
+        version_name = visible_link_text(link)
+
+        # links are either directly to the item ("As Introduced")
+        # or a div with the version name "As Introduced" followed by
+        # multiple links named "Official" and "Unofficial"
+        if "official" in version_name.lower():
+            printing_name = link.xpath("parent::div/text()")[0].strip()
+            version_name = f"{printing_name} ({version_name})"
+
+        out.append((version_name, link.xpath("@href")[0]))
+    return out
+
+
 class VTBillScraper(Scraper, LXMLMixin):
     def scrape(self, session=None):
         HTML_TAGS_RE = r"<.*?>"
@@ -165,19 +193,7 @@ class VTBillScraper(Scraper, LXMLMixin):
                         chamber=chamber,
                     )
 
-            version_links = doc.xpath("//ul[contains(@class,'bill-path')]/li/div/a")
-
-            for link in version_links:
-                version_name = link.text_content().strip()
-
-                # links are either directly to the item ("As Introduced")
-                # or a div with the version name "As Introduced" followed by
-                # multiple links named "Official" and "Unofficial"
-                if "official" in version_name.lower():
-                    printing_name = link.xpath("parent::div/text()")[0].strip()
-                    version_name = f"{printing_name} ({version_name})"
-
-                version_url = link.xpath("@href")[0]
+            for version_name, version_url in version_links(doc):
                 bill.add_version_link(
                     note=version_name,
                     url=version_url,
