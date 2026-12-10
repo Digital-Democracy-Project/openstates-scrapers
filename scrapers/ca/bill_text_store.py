@@ -22,7 +22,9 @@ _warned_not_configured = False
 
 
 def stored_text_address(version_id):
-    return "https://{}/pubinfo_load.zip?bill_version_id={}".format(DUMP_HOST, version_id)
+    return "https://{}/pubinfo_load.zip?bill_version_id={}".format(
+        DUMP_HOST, version_id
+    )
 
 
 def stored_text_key(prefix, version_id):

@@ -64,7 +64,9 @@ def test_the_xml_is_stored_under_the_agreed_key_and_listed_as_text_xml_beside_th
     put = s3.puts[0]
     assert put["Bucket"] == "mem"
     assert put["Key"] == "prod/ca/_bill_text/202520260AB1_INT.xml"
-    assert put["Body"] == VERSION.bill_xml.encode("utf-8")  # the text as the dump has it, UTF-8
+    assert put["Body"] == VERSION.bill_xml.encode(
+        "utf-8"
+    )  # the text as the dump has it, UTF-8
     # one version holding both links
     assert len(bill.versions) == 1
     links = {(ln["media_type"], ln["url"]) for ln in bill.versions[0]["links"]}
@@ -87,7 +89,9 @@ def test_the_text_link_address_is_the_one_core_resolves():
     )
 
 
-@pytest.mark.parametrize("env", [{}, {"MEMORY_BUCKET": "mem"}, {"MEMORY_PREFIX": "prod"}])
+@pytest.mark.parametrize(
+    "env", [{}, {"MEMORY_BUCKET": "mem"}, {"MEMORY_PREFIX": "prod"}]
+)
 def test_without_the_store_settings_nothing_is_stored_and_no_text_link_is_listed(env):
     bill, s3 = _bill(), FakeS3()
     _add(bill, s3, env=env)
@@ -109,5 +113,10 @@ def test_the_scraper_lists_every_version_through_this_helper():
     """bills.py's version loop must go through add_version_links (it needs the whole scraper's database to run)."""
     with open(os.path.join(HERE, "..", "scrapers", "ca", "bills.py")) as fh:
         source = fh.read()
-    assert "add_version_links(fsbill, version, version_name, version_date.date())" in source
-    assert "billPdf.xhtml" not in source  # the one place that writes the address is the helper
+    assert (
+        "add_version_links(fsbill, version, version_name, version_date.date())"
+        in source
+    )
+    assert (
+        "billPdf.xhtml" not in source
+    )  # the one place that writes the address is the helper
