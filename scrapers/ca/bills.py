@@ -10,6 +10,7 @@ from classify_motion import classify_motion
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
 from openstates.scrape import Scraper, Bill, VoteEvent
+from .bill_text_store import add_version_links
 from .models import CABill
 from .actions import CACategorizer
 
@@ -372,18 +373,8 @@ class CABillScraper(Scraper, LXMLMixin):
                     version_date_human, version.bill_version_action
                 )
 
-                version_base = "https://leginfo.legislature.ca.gov/faces"
-
-                version_url_pdf = "{}/billPdf.xhtml?bill_id={}&version={}".format(
-                    version_base, version.bill_id, version.bill_version_id
-                )
-
-                fsbill.add_version_link(
-                    version_name,
-                    version_url_pdf,
-                    media_type="application/pdf",
-                    date=version_date.date(),
-                )
+                # The billPdf link and the text/xml link the archive reads (OPEN-1496).
+                add_version_links(fsbill, version, version_name, version_date.date())
 
                 # CA is inconsistent in that some bills have a short title
                 # that is longer, more descriptive than title.
