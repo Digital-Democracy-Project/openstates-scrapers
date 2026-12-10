@@ -360,13 +360,27 @@ jurisdictions:
   # Conference on its part?"), so it is passage, a failed adoption too. Its roll-call text is the same "Which was
   # agreed to / disagreed to on a Roll Call" as a committee-relief or an amendment vote, so only the action just
   # before the roll call in the bill's action list ("Committee of Conference report adopted (House bill)") tells.
+  # OPEN-1492: the first full scrape (vt-aeb6b252ac6f, 151 roll calls, 12-10) showed three Senate families the 10-bill
+  # sample did not, all stored as passage by the default: "Recommendation of amendment by Committee on X agreed to on
+  # roll call" (11, a vote on a committee's amendment), "... motion to commit / amend ... disagreed to on roll call"
+  # (2), and a bare "Roll Call, requested by Senator X, Passed|Failed" (27) whose text does not say what was voted
+  # on. The bare one is told only by the action before it (vt/bills.py passes it, past the "Roll Call, Requested by
+  # Sen. X" request line): after "Committee of Conference report adopted" (3) or "House proposal of amendment
+  # concurred in" (2, the Senate's final vote on its own bill, as "Read 3rd time & passed in concurrence" below) it
+  # is passage; after anything else (a proposal of amendment, a motion, a rules suspension, a point of order: the
+  # other 22) it is not, and stays unlabelled. A rule matches "<previous action>: <motion>", lowercased.
   vt:
     bill_action:
       passage:
         - '^committee of conference report (adopted|not adopted)\b[^:]*: which was (dis)?agreed to on a roll call'
+        - '^(committee of conference report (adopted|not adopted)|house proposal of amendment concurred in)\b[^:]*: roll call, requested by senator'
     not_passage:
       - "^which was (dis)?agreed to on a roll call"
       - "^proposal of amendment\\b"
+      - "^recommendation of amendment\\b"
+      - "\\bmotion to (re)?commit\\b"
+      - "\\bmotion to amend\\b"
+      - "^roll call, requested by senator\\b"
     default: passage
 
   # OPEN-689 (Kentucky, gate E). The motion text is the motion line of one page of a bill's vote_history.pdf

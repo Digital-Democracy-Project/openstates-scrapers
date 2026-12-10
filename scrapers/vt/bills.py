@@ -8,6 +8,23 @@ from classify_motion import classify_motion
 from . import actions
 from utils import LXMLMixin
 
+# the action that only records who asked for a roll call ("Roll Call, Requested by Sen. White"); the vote itself is
+# a separate action, "Roll Call, requested by Senator White, Failed -- ..." (OPEN-1492)
+ROLL_CALL_REQUEST_RE = re.compile(r"^roll call, requested by sen\.", re.IGNORECASE)
+
+
+def action_before_roll_call(actions, i):
+    """The action just before the roll call at actions[i], passing over a roll-call request line.
+
+    The Senate lists the request line either side of the vote, and a bare "Roll Call, requested by Senator X"
+    text does not say what was voted on, so the classifier needs the action the vote was taken on (OPEN-1393, OPEN-1492).
+    """
+    for earlier in reversed(actions[:i]):
+        text = re.sub(r"<.*?>", "", earlier.get("FullStatus") or "").strip()
+        if not ROLL_CALL_REQUEST_RE.match(text):
+            return text
+    return None
+
 
 class VTBillScraper(Scraper, LXMLMixin):
     def scrape(self, session=None):
@@ -312,14 +329,9 @@ class VTBillScraper(Scraper, LXMLMixin):
                 if not vote.get("VoteHeaderID"):
                     continue
                 # the action just before the roll call: a conference report's adoption is told apart from a
-                # committee-relief or amendment vote only by it (OPEN-1393)
-                previous_action = (
-                    re.sub(
-                        HTML_TAGS_RE, "", these_actions[i - 1].get("FullStatus") or ""
-                    )
-                    if i > 0
-                    else None
-                )
+                # committee-relief or amendment vote only by it (OPEN-1393), and so is a bare Senate "Roll Call,
+                # requested by Senator X" (OPEN-1492)
+                previous_action = action_before_roll_call(these_actions, i)
                 roll_call_id = vote["VoteHeaderID"]
                 roll_call_url = (
                     "http://legislature.vermont.gov/bill/"
