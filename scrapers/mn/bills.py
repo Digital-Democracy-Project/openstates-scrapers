@@ -19,6 +19,9 @@ from urllib3.exceptions import InsecureRequestWarning
 
 requests.packages.urllib3.disable_warnings(InsecureRequestWarning)
 
+# OPEN-1518: the extras key the broker reads (any key ending "rollcall-num", OPEN-685) as a vote's order within a day
+SENATE_ORDER_KEY = "senate-rollcall-num"
+
 # Base URL for the details of a given bill.
 BILL_DETAIL_URL_BASE = "https://www.revisor.mn.gov/bills/"
 BILL_DETAIL_URL = "https://www.revisor.mn.gov/bills/bill.php" "?b=%s&f=%s&ssn=0&y=%s"
@@ -651,9 +654,42 @@ class MNBillScraper(Scraper, LXMLMixin):
                     )
                     vote = None
                 if vote:
+                    # OPEN-1518: the vote's place in the Senate's action list (oldest first, so the order the chamber took
+                    # its votes) is the order key the broker reads, from the extras key ending "rollcall-num", to pick the
+                    # latest of two same-day passage votes (OPEN-685). A journal page cannot do it: two roll calls can
+                    # share a page; the position cannot tie.
+                    vote.extras[SENATE_ORDER_KEY] = len(bill_actions)
                     votes.append(vote)
 
-        return bill_actions, votes
+        return bill_actions, self._one_entry_per_roll_call(bill, votes)
+
+    def _one_entry_per_roll_call(self, bill, votes):
+        """OPEN-1518: the history lists one roll call twice when the chamber adopted a conference report and repassed the
+        bill on it (HF 2432, SF 4612: 34-33 on 2025-05-18, journal pages 5780 and 5781). Two entries on the same day with
+        the same tally AND the same voters are one roll call: keep the later entry. Counts-only votes (no names) cannot be
+        compared, so they stay (the order key still separates them)."""
+        kept = []
+        at = {}
+        for vote in votes:
+            data = vote.as_dict()
+            voters = tuple(
+                sorted((v["option"], v["voter_name"]) for v in data["votes"])
+            )
+            if not voters:
+                kept.append(vote)
+                continue
+            counts = tuple(sorted((c["option"], c["value"]) for c in data["counts"]))
+            key = (str(data["start_date"]), counts, voters)
+            if key in at:
+                self.warning(
+                    f"{bill.identifier}: Senate vote of {data['start_date']} listed twice with the same tally and "
+                    f"voters; stored once"
+                )
+                kept[at[key]] = vote
+                continue
+            at[key] = len(kept)
+            kept.append(vote)
+        return kept
 
     # MN provides data in two parts,
     # the session law (or chaptered law), which makes the list of changes legal until a new code is printed
