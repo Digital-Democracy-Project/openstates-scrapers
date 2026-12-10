@@ -5,11 +5,13 @@ import lxml
 import re
 import dateutil
 import requests
+import scrapelib
 from openstates.scrape import Scraper, Bill, VoteEvent
 from openstates.exceptions import EmptyScrape
 from utils.media import get_media_type
 from classify_motion import classify_motion
 from .actions import Categorizer
+from .common import log_refusal
 
 # OPEN-527: a "Motion to Adopt" on a history row that names an amendment or substitute (amdSub)
 # adopts that amendment; without one it adopts a resolution, which classify_motion() calls passage.
@@ -138,7 +140,13 @@ class ALBillScraper(Scraper):
         such a body this logs the status, content type and first 500 characters, waits and
         tries again, then fails naming the request (`what`)."""
         for attempt in range(1, GQL_ATTEMPTS + 1):
-            response = self.post(self.gql_url, headers=self.gql_headers, json=json_data)
+            try:
+                response = self.post(
+                    self.gql_url, headers=self.gql_headers, json=json_data
+                )
+            except scrapelib.HTTPError as error:
+                log_refusal(self, error, self.gql_headers, what)  # OPEN-1538
+                raise
             try:
                 return json.loads(response.content)
             except ValueError:

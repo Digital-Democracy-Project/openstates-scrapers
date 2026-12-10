@@ -1,12 +1,14 @@
 import datetime
 import dateutil.parser
 import json
+import scrapelib
 
 from utils import LXMLMixin
 from utils.events import match_coordinates
 from utils.media import get_media_type
 from openstates.exceptions import EmptyScrape
 from openstates.scrape import Scraper, Event
+from .common import log_refusal
 
 
 class ALEventScraper(Scraper, LXMLMixin):
@@ -40,7 +42,11 @@ class ALEventScraper(Scraper, LXMLMixin):
             },
         }
 
-        page = self.post(gql_url, headers=headers, json=json_data)
+        try:
+            page = self.post(gql_url, headers=headers, json=json_data)
+        except scrapelib.HTTPError as error:
+            log_refusal(self, error, headers, "the meetings list")  # OPEN-1538
+            raise
         page = json.loads(page.content)
 
         if len(page["data"]["meetings"]["data"]) == 0:
