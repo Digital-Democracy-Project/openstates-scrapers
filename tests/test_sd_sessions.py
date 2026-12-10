@@ -76,9 +76,9 @@ def test_2027_is_a_regular_session_starting_on_the_legislatures_date():
     # the start is the list's own StartDate (a date, the offset is the legislature's time zone)
     assert new["start_date"] == row["StartDate"][:10] == sd.SESSION_2027_START
     assert new["start_date"] < new["end_date"]
-    # OPEN-1016 changes no date of any other session (2026's end is as before; its start is OPEN-1059's)
+    # OPEN-1016 changes no date of any other session (2026's start and end are OPEN-1059's)
     old = by_id["2026"]
-    assert (old["start_date"], old["end_date"]) == ("2026-01-13", "2026-03-31")
+    assert (old["start_date"], old["end_date"]) == ("2026-01-13", "2026-03-30")
     assert len(by_id) == len(sd.SouthDakota.legislative_sessions)
     # exactly one of the two is active at a time
     assert old["active"] != new["active"]
@@ -173,10 +173,12 @@ def test_no_session_ends_before_it_starts():
     assert bad == []
 
 
-def test_the_end_dates_other_than_2025s_are_as_before():
-    # the list has no end dates: OPEN-1059 changed none except 2025s's, which was before its real start
+def test_the_end_dates_that_are_confirmed_and_those_left_as_before():
+    # the list has no end dates; the 2021 specials' ends are still unconfirmed and left as they were
     by_id = {s["identifier"]: s for s in sd.SouthDakota.legislative_sessions}
     assert by_id["2021r"]["end_date"] == "2021-11-09"
     assert by_id["2021i"]["end_date"] == "2021-11-11"
-    assert by_id["2026"]["end_date"] == "2026-03-31"
-    assert by_id["2027"]["end_date"] == "2027-03-29"
+    # OPEN-1059 (2026-12-10), each from the legislature's own calendar or press release (see scrapers/sd)
+    assert by_id["2025s"]["end_date"] == "2025-09-23"  # one legislative day
+    assert by_id["2026"]["end_date"] == "2026-03-30"  # veto day, legislative day 38
+    assert by_id["2027"]["end_date"] == "2027-03-31"  # veto day, legislative day 38
