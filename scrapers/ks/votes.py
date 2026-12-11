@@ -8,6 +8,24 @@ from classify_motion import classify_motion, yes_is_against
 from openstates.scrape import Scraper, VoteEvent
 
 
+# OPEN-1609 (Ramon 2026-12-11, "Bills and constitutional amendments only"): the scorecard counts bills (HB, SB) and the
+# concurrent resolutions that propose an amendment to the Kansas constitution; every other resolution (a convention-of-
+# states application, the joint rules, a tribute, a disaster-emergency ratification) and every single-chamber resolution
+# (HR, SR: chamber rules, gaming-compact approvals) is not counted. An amendment-proposing resolution and a statement
+# have the same roll-call wording ("Final Action - Adopted"), so only the title tells them apart. The four wordings of
+# the 2025-2026 titles: "Proposing an amendment to section 1 of article 5 of the constitution ..." (HCR 5004),
+# "Proposing to amend section 1 of article 11 of the constitution ..." (HCR 5008, 5011, SCR 1603, 1616), "Proposing to
+# amend the Kansas Constitution to repeal ..." (SCR 1609), "Proposing a constitutional amendment to provide ..." (SCR 1611).
+# The title is the vote page's short title; a roll call whose page shows something else (a Committee of the Whole
+# amendment) is not a vote the action rule labels passage anyway, and a title nobody read stays unlabelled.
+CONCURRENT_RESOLUTION = re.compile(r"^[HS]CR\b", re.IGNORECASE)
+SINGLE_CHAMBER_RESOLUTION = re.compile(r"^[HS]R\b", re.IGNORECASE)
+AMENDMENT_PROPOSING_TITLE = re.compile(
+    r"^proposing (?:(?:an amendment to|to amend)\b.*\bconstitution\b|a constitutional amendment\b)",
+    re.IGNORECASE,
+)
+
+
 class KSVoteScraper(Scraper):
     BASE_URL = "https://www.kslegislature.gov"
 
@@ -95,7 +113,27 @@ class KSVoteScraper(Scraper):
             r"\s*Motion to override veto prevailed\b", action or "", re.IGNORECASE
         ):
             return "pass"
+        # OPEN-1609: a rejected conference report is a failed vote whatever the tally says (a constitutional
+        # amendment's report needs two thirds: SCR 1603, House 69-54, "Conference Committee Report not adopted")
+        if re.match(
+            r"\s*Conference Committee Report not adopted\b", action or "", re.IGNORECASE
+        ):
+            return "fail"
         return "pass" if yes_count > no_count else "fail"
+
+    @staticmethod
+    def vote_labels(bill, title, action):
+        """The vote's motion_classification: the list's Action text decides (motion_classification.yaml, "ks"), except that
+        a resolution is passage only when it proposes a constitutional amendment (OPEN-1609, see above)."""
+        labels = classify_motion("ks", action)
+        bill = (bill or "").strip()
+        if SINGLE_CHAMBER_RESOLUTION.match(bill):
+            return []
+        if CONCURRENT_RESOLUTION.match(bill) and not AMENDMENT_PROPOSING_TITLE.match(
+            (title or "").strip()
+        ):
+            return []
+        return labels
 
     def parse_vote(self, bill, link, session, action=""):
         response = None
@@ -233,12 +271,12 @@ class KSVoteScraper(Scraper):
             motion_text=motion_text,
             legislative_session=session,
             result=self.vote_result(action, yes_count, no_count),
-            classification=classify_motion("ks", action),
+            classification=self.vote_labels(bill, motion_text, action),
         )
 
         # A YES on the report's rejection is a vote against the bill (Maine, North
         # Carolina): the broker's scorecards turn each member's round for it.
-        if yes_is_against("ks", action):
+        if vote.motion_classification and yes_is_against("ks", action):
             vote.extras["ddp_yes_is_against"] = True
 
         vote.dedupe_key = link

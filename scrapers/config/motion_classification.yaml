@@ -329,12 +329,18 @@ jurisdictions:
       - "^motion to advance to emergency final action"      # procedural: moves the bill to the vote, is not the vote
       - "^final action - appointment confirmed"             # a Senate confirmation of an appointment (measure "No. 1580"), not a bill
       - '^motion to override .*line.?item'                   # only a whole-bill override counts (Ramon); no line-item wording seen yet, so a text that names one is never passage
+      # OPEN-1609 (Ramon 2026-12-11, "Count only a whole-bill vote"): Kansas Joint Rule 3(b) makes the origin chamber's CONCUR
+      # in the other chamber's amendments "action on the final passage of the bill", so a vote that concurred (below) is that
+      # chamber's passage vote. A vote that did NOT concur ("Motion to concur with amendments failed;", HCR 5008 House 59-62
+      # of 2026-04-10, the only one) is not a whole-bill vote: it sends the bill to a conference and never replaces the
+      # passage vote. Only the observed failed wording is named; any other "Motion to concur" text is unseen and stays unlabelled (no passage rule matches it).
+      - "^motion to concur with amendments failed"
     passage:
       - '^(emergency )?final action\b'                       # Final Action - Passed / Passed as amended / Failed; Emergency Final Action - Adopted as amended ...
       - "^conference committee report was adopted"           # the vote that decides a conference bill
       - "^motion to not adopt conference committee report"   # the vote on the report, direction reversed: yes_is_against below (Ramon: Maine BROKER-564, NC OPEN-926)
-      - "^motion to concur with amendments"                  # passed or failed: the vote on the other chamber's amendments
-      - "^concurred with amendments"                         # the same vote, in the bill's own action wording
+      - "^conference committee report not adopted"           # OPEN-1609 (Ramon 2026-12-11, conference reports: adoption AND rejection count): the chamber rejecting the report is its failed vote on the bill, a passage-kind vote with result fail (the in, oh, ak, co and sd convention); a YES is for the report here, so no yes_is_against (the "Motion to not adopt" wording above is the reversed one). The scraper stores result fail whatever the tally (a constitutional amendment's report needs two thirds)
+      - "^concurred with amendments"                         # OPEN-1609: the origin chamber concurring, plain or "in conference" = its whole-bill passage vote (Joint Rule 3(b), above)
       - "^consent calendar passed"                           # the Senate's roll call passing one bill on the consent calendar (as Kentucky's consent passage)
       - "^motion to override veto"                           # a whole-bill override
     default: null
