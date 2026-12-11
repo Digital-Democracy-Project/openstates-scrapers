@@ -10,6 +10,8 @@ import fitz
 
 from openstates.scrape import Scraper, VoteEvent as Vote
 
+from classify_motion import classify_motion
+
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 
@@ -27,6 +29,28 @@ def roll_call_header_text(pdf_text, first_voter_start):
     head = pdf_text if first_voter_start is None else pdf_text[:first_voter_start]
     lines = [" ".join(line.split()) for line in head.splitlines()]
     return "\n".join(line for line in lines if line)[:HEADER_TEXT_LIMIT]
+
+
+def roll_call_label(pdf_text):
+    """What the PDF says was voted: the words after "Taken on 5/6" ("PASS", "ADOPT SENATE AMD A LCO 5904",
+    "AS AMENDED", ...); empty when the line carries none (the House's amendment votes, 76 Senate bill votes)."""
+    match = re.search(r"Taken\s+on\s+\d+/\s?\d+[ \t]*([^\n]*)", pdf_text)
+    return " ".join(match.group(1).split()) if match else ""
+
+
+def ct_motion_text(url, roll_call, bill_id, label, necessary_for):
+    """OPEN-1598: the vote's text for the `ct` rules in config/motion_classification.yaml.
+
+    "<Chamber> Roll Call Vote <N> on <bill id>: <label> (Necessary for <Passage|Adoption>)". The label and the
+    necessary-for word are what tell a bill's passage vote from an amendment, certification or appeal vote.
+    """
+    text = "Senate Roll Call Vote" if "SV" in url else "House Roll Call Vote"
+    if roll_call:
+        text += f" {roll_call}"
+    detail = " ".join(
+        part for part in (label, f"(Necessary for {necessary_for})") if part
+    )
+    return f"{text} on {bill_id}: {detail}"
 
 
 class CTVoteScraper(Scraper):
@@ -106,19 +130,22 @@ class CTVoteScraper(Scraper):
         date_match_text = date
         date = date.replace(" ", "")
         date = datetime.datetime.strptime(date + " " + session, "%m/%d %Y").date()
-        motion_text = "Senate Roll Call Vote" if "SV" in url else "House Roll Call Vote"
         # a bill can have several roll calls on the same day with identical rolls,
         # so include the roll call number to tell them apart
         roll_call = re.search(r"[SH]V-0*(\d+)-", url)
-        if roll_call:
-            motion_text += f" {roll_call.group(1)}"
+        roll_call_num = roll_call.group(1) if roll_call else None
+        necessary_for = " ".join(needs["classification"].split())[:NECESSARY_FOR_LIMIT]
+        motion_text = ct_motion_text(
+            url, roll_call_num, bill_id, roll_call_label(pdf_text), necessary_for
+        )
 
         vote = Vote(
             chamber=vote_chamber,
             start_date=date,
             motion_text=motion_text,
-            result="pass" if yes_count > need_count else "fail",
-            classification="passage",
+            # Connecticut passes a vote at exactly the necessary number (HB 5350, Senate 18-17, necessary 18)
+            result="pass" if yes_count >= need_count else "fail",
+            classification=classify_motion("ct", motion_text),
             bill=bill_id,
             bill_chamber="upper" if bill_id[0] == "S" else "lower",
             legislative_session=session,
@@ -128,11 +155,13 @@ class CTVoteScraper(Scraper):
         vote.extras["ct_roll_call_header"] = roll_call_header_text(
             pdf_text, voter_matches[0].start() if voter_matches else None
         )
-        vote.extras["ct_necessary_for"] = " ".join(needs["classification"].split())[
-            :NECESSARY_FOR_LIMIT
-        ]
+        vote.extras["ct_necessary_for"] = necessary_for
         vote.extras["ct_necessary_count"] = need_count
         vote.extras["ct_taken_on"] = date_match_text
+        if roll_call_num:
+            # the broker reads a key ending "rollcall-num" into Motion.rollcall_num to order same-day votes
+            chamber_word = "senate" if vote_chamber == "upper" else "house"
+            vote.extras[f"{chamber_word}-rollcall-num"] = roll_call_num
         vote.set_count("yes", yes_count)
         vote.set_count("no", no_count)
         vote.set_count("absent", other_count)
