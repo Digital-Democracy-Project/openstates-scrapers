@@ -1219,6 +1219,12 @@ jurisdictions:
     passage:
       - '^passage$'                                            # the bill's passage vote
       - '^final passage$'                                      # the third-reading vote
+      # OPEN-1611 (the owner, 2026-12-11): the whole chamber's vote on a conference committee report counts, adopted (pass) or
+      # refused (fail: SB 10, House, 2025-09-02, 60-71): the motion is always "adopt the conference committee report on <bill>."
+      # and the result says which. Anchored on the start so a concurrence or any other motion that names a report never matches.
+      - '^adopt the conference committee report on\b'
+    # Concurrence ("concur in the House amendment to SB 8.") is a vote on the other chamber's amendment, not on the bill (the
+    # owner, 2026-12-11): no passage pattern matches it, so it stays unlabelled. No rule reads the word "concur".
     default: null                                              # anything not seen stays unclassified, never passage
 
   # OPEN-1598 (Connecticut, gate E). Every Connecticut roll call used to be stored `passage` with the text "Senate Roll Call

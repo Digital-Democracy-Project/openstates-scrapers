@@ -40,20 +40,22 @@ PROBE_ROWS = [
 
 @pytest.mark.parametrize("text,passed,expected", PROBE_ROWS)
 def test_probe_texts(text, passed, expected):
-    assert identify_classification(text, passed) == expected
+    assert identify_classification(text, passed, "SB 10") == expected
 
 
 def test_a_failed_passage_vote_is_still_passage():
     # the old rule gave a failed vote no label at all
-    assert identify_classification("passage", False) == ["passage"]
-    assert identify_classification("final passage", False) == ["passage"]
+    assert identify_classification("passage", False, "SB 10") == ["passage"]
+    assert identify_classification("final passage", False, "SB 10") == ["passage"]
 
 
 def test_a_passed_amendment_is_not_passage():
     # the old rule labelled anything that passed "passage"
-    assert identify_classification("adoption of amendment", True) == []
+    assert identify_classification("adoption of amendment", True, "SB 10") == []
     assert (
-        identify_classification("adoption of Floor Amendment No. 1 by Smith", True)
+        identify_classification(
+            "adoption of Floor Amendment No. 1 by Smith", True, "SB 10"
+        )
         == []
     )
 
