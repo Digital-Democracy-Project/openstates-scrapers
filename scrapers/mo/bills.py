@@ -30,6 +30,10 @@ TIMEZONE = pytz.timezone("America/Chicago")
 # three runs of consecutive list positions, to fetch failures that were logged and skipped.
 SENATE_OUTAGE_WAITS = (60, 180, 600)
 
+# OPEN-1604: the title of a bill whose page or file gives no title text at all. The Bill schema
+# needs a title of at least one character, and one blank title ended a whole 2 h 30 min run.
+NO_TITLE_TEXT = "No title provided by the state website"
+
 
 def is_committee_report(action):
     # "Reported Do Pass (H)", "HCS Reported Do Pass (H)", "Reported Do Not Pass (H)", ...
@@ -191,6 +195,19 @@ class MOBillScraper(Scraper, LXMLMixin):
                 bill_id = bill_id.text_content().strip()
                 self._subjects[bill_id].append(subject)
 
+    def _title_or_fallback(self, title, summary, bill_id, where):
+        """OPEN-1604: the saver strips every string and the Bill schema rejects a title shorter
+        than one character, so a blank title ended a whole run. Take the stripped title, else the
+        summary text, else NO_TITLE_TEXT, and log one warning naming the bill."""
+        if title:
+            return title
+        chosen = summary or NO_TITLE_TEXT
+        self.warning(
+            f"Blank title for {bill_id} ({where}): using "
+            f"{'the summary text' if summary else 'the fallback title'}"
+        )
+        return chosen
+
     def _parse_senate_billpage(
         self, bill_url, bill_identifier, bill_sponsor_link, year
     ):
@@ -199,9 +216,11 @@ class MOBillScraper(Scraper, LXMLMixin):
         bill_id_and_meta_string = bill_page.xpath(
             '//div[contains(@class, "detail-grid__item") and contains(string(.), "Title")]/div[1]'
         )[0].text_content()
-        bill_title = bill_page.xpath(
-            '//div[contains(@class,"main-header-description")]'
-        )[0].text_content()
+        bill_title = (
+            bill_page.xpath('//div[contains(@class,"main-header-description")]')[0]
+            .text_content()
+            .strip()
+        )
 
         bill_desc = ""
         summary_nodes = bill_page.xpath(
@@ -217,6 +236,10 @@ class MOBillScraper(Scraper, LXMLMixin):
                 '//div[contains(@class,"card")][.//div[@aria-controls="billSummaryBody"]]//div[contains(@class,"card__body")]//p/text()'
             )
             bill_desc = fallback[0].strip() if fallback else None
+
+        save_title = self._title_or_fallback(
+            bill_title, bill_desc, bill_identifier, bill_url
+        )
 
         bill_lr = bill_page.xpath(
             '//div[contains(@class, "detail-grid__item") and contains(string(.), "LR Number")]/div[1]'
@@ -239,7 +262,7 @@ class MOBillScraper(Scraper, LXMLMixin):
 
         bill = Bill(
             bill_identifier,
-            title=bill_title,
+            title=save_title,
             chamber="upper",
             legislative_session=self._session_id,
             classification=bill_type,
@@ -447,10 +470,18 @@ class MOBillScraper(Scraper, LXMLMixin):
 
     def parse_house_bill(self, response, bill_id, bill_year, bill_code, session):
         official_title = response.xpath("//BillInformation/CurrentBillString/text()")[0]
+        official_title = official_title.strip()
         try:
-            bill_desc = response.xpath("//BillInformation/Title/LongTitle/text()")[0]
+            bill_text = response.xpath("//BillInformation/Title/LongTitle/text()")[0]
         except IndexError:
-            bill_desc = "No title provided by the state website"
+            bill_desc = NO_TITLE_TEXT
+        else:
+            bill_desc = bill_text.strip()
+            if bill_text and not bill_desc:
+                # whitespace only: an empty string stays with the blank-title rules below
+                bill_desc = self._title_or_fallback(
+                    bill_desc, None, bill_id, official_title
+                )
         bill_type = "bill"
         triplet = bill_id[:3]
         if triplet in bill_types:
@@ -480,7 +511,8 @@ class MOBillScraper(Scraper, LXMLMixin):
             classification=bill_type,
         )
 
-        bill.add_title(official_title, note="official")
+        if official_title:
+            bill.add_title(official_title, note="official")
         bill_url = f"https://www.house.mo.gov/BillContent.aspx?bill={bid}&year={bill_year}&code={bill_code}&style=new"
         bill.add_source(bill_url)
 
