@@ -11,7 +11,7 @@ from openstates.exceptions import EmptyScrape
 from utils.media import get_media_type
 from classify_motion import classify_motion
 from .actions import Categorizer
-from .common import log_refusal
+from .common import log_refusal, require_gql_data
 
 # OPEN-527: a "Motion to Adopt" on a history row that names an amendment or substitute (amdSub)
 # adopts that amendment; without one it adopts a resolution, which classify_motion() calls passage.
@@ -150,7 +150,7 @@ class ALBillScraper(Scraper):
                 log_refusal(self, error, self.gql_headers, what)  # OPEN-1538
                 raise
             try:
-                return json.loads(response.content)
+                parsed = json.loads(response.content)
             except ValueError:
                 body = response.content[:500]
                 self.warning(
@@ -162,6 +162,8 @@ class ALBillScraper(Scraper):
                 if attempt == GQL_ATTEMPTS:
                     raise
                 time.sleep(GQL_RETRY_SECONDS * attempt)
+            else:
+                return require_gql_data(self, response, parsed, what)  # OPEN-1545
 
     def scrape(self, session):
         scraper_ids = self.jurisdiction.get_scraper_ids(session)
