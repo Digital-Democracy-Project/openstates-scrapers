@@ -2,10 +2,13 @@ import re
 import datetime
 
 import lxml.html
+import requests
+import scrapelib
 
 from openstates.scrape import Scraper, VoteEvent
 
 from classify_motion import classify_motion
+from .bills import BILL_DETAIL_URL_BASE, SITE_IDS
 
 
 SESSION_SOURCE_IDS = {
@@ -22,6 +25,42 @@ SESSION_SOURCE_IDS = {
     "2025-2026": "302",
     "2025s1": "304",
 }
+
+
+# OPEN-1597: a House bill needs a majority of all its members, not just more yeas than nays (HF 24: 67-66 was
+# "Bill was not passed"). The bill's own House action line says which, so the result is read from it.
+NOT_PASSED_RE = re.compile(r"^bill was not (re)?passed\b", re.I)
+PASSED_RE = re.compile(
+    r"^(bill (was )?|third reading )(re)?passed\b|, bill (re)?passed\b", re.I
+)
+
+
+def passage_result_from_actions(doc, vote_date):
+    """The result the legislature recorded for a House passage vote, or None.
+
+    Reads the House actions of the bill page that fall on the vote's date; "Bill was not passed" (also "...as
+    amended") is fail and the "passed" / "repassed" wordings are pass. None when no such action exists or the
+    day's actions disagree, so the caller keeps its own tally-based result."""
+    verdicts = set()
+    for row in doc.cssselect(".house table.actions tr"):
+        cells = row.xpath("td")
+        divs = row.xpath("td[2]/div/div")
+        if len(cells) != 2 or not divs:
+            continue
+        try:
+            action_date = datetime.datetime.strptime(
+                cells[0].text_content().strip(), "%m/%d/%Y"
+            ).date()
+        except ValueError:
+            continue
+        if action_date != vote_date:
+            continue
+        text = re.sub(r"\s+", " ", divs[0].text_content()).strip()
+        if NOT_PASSED_RE.search(text):
+            verdicts.add("fail")
+        elif PASSED_RE.search(text):
+            verdicts.add("pass")
+    return verdicts.pop() if len(verdicts) == 1 else None
 
 
 # Please note: this only supports the MN House, not the Senate. Senate votes are scraped in bills.py
@@ -49,11 +88,31 @@ class MNVoteScraper(Scraper):
             bill_id = f"{bill_id_match.group(1)} {bill_id_match.group(2)}"
             yield from self.scrape_votes(session, bill_id, bill_id_with_leading)
 
+    def bill_page(self, session, bill_id):
+        """The revisor's page for the bill (its action list), or None when it cannot be read."""
+        site_id = SITE_IDS.get(session)
+        bill_type, number = bill_id.split(" ")
+        if not site_id:
+            return None
+        url = (
+            f"{BILL_DETAIL_URL_BASE}{site_id[1:3]}/{site_id[-4:]}/{site_id[0]}/"
+            f"{bill_type}/{number}?body=House"
+        )
+        try:
+            return lxml.html.fromstring(self.get(url).text)
+        except (scrapelib.HTTPError, requests.exceptions.RequestException) as err:
+            self.warning(
+                f"OPEN-1597: could not read {url} ({err}); keeping yeas > nays"
+            )
+            return None
+
     def scrape_votes(self, session, bill_id, bill_id_for_url):
         # URL looks like https://www.house.mn.gov/Votes/Details?SessionKey=302&BillNumber=HF0003
         link_url = f"https://www.house.mn.gov/Votes/Details?SessionKey={SESSION_SOURCE_IDS.get(session)}&BillNumber={bill_id_for_url}"
         html = self.get(link_url).text
         doc = lxml.html.fromstring(html)
+        bill_doc = None
+        bill_doc_read = False
         for vote_container in doc.xpath('//div[contains(@class, "collapsible-panel")]'):
             # Parse Vote Event metadata
             header_table_cells = vote_container.xpath(
@@ -98,12 +157,28 @@ class MNVoteScraper(Scraper):
             if amendment_number:
                 identifier += f", {amendment_number}"
 
+            result = "pass" if yes_votes > no_votes else "fail"
+            # OPEN-1597: a passage vote that looks like a pass by the tally is checked against the bill's own
+            # action line (one page read per bill, only for these votes)
+            if result == "pass" and "passage" in motion_classification:
+                if not bill_doc_read:
+                    bill_doc = self.bill_page(session, bill_id)
+                    bill_doc_read = True
+                if bill_doc is not None:
+                    recorded = passage_result_from_actions(bill_doc, date)
+                    if recorded is None:
+                        self.warning(
+                            f"OPEN-1597: {bill_id} {date}: no single passage wording on that day; "
+                            "keeping yeas > nays"
+                        )
+                    result = recorded or result
+
             vote = VoteEvent(
                 identifier=identifier,
                 chamber="lower",
                 start_date=date,
                 motion_text=motion_text,
-                result="pass" if yes_votes > no_votes else "fail",
+                result=result,
                 classification=motion_classification,
                 legislative_session=session,
                 bill=bill_id,
