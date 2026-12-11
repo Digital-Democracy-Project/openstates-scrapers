@@ -20,6 +20,24 @@ eastern = pytz.timezone("US/Eastern")
 # Oklahoma OPEN-790 and Louisiana OPEN-764). The Senate roll calls name every voter.
 PRESIDING_OFFICERS = {"Mr. Speaker": ("lower", "house_speaker_by_session")}
 
+# OPEN-1610 (the owner, 2026-12-11): passage is only ever a bill's roll call (a Senate S bill or an Assembly A bill; a
+# constitutional amendment is stored as one of these, so the prefix covers it). Every resolution (J, K, R, E, B, C) is
+# not counted, whatever its motion says: "Floor Vote" and "Assembly Vote" are worded the same on a bill and a resolution.
+COUNTED_BILL_PREFIXES = ("S", "A")
+
+
+def counts_for_passage(bill):
+    """True when the bill's identifier starts with a counted prefix ("S 1234", "A1234B"); a missing one is not."""
+    return (bill.identifier or "").strip().upper().startswith(COUNTED_BILL_PREFIXES)
+
+
+def classify_ny_vote(motion, bill):
+    classification = classify_motion("ny", motion)
+    if "passage" in classification and not counts_for_passage(bill):
+        classification = [c for c in classification if c != "passage"]
+    return classification
+
+
 # OPEN-1185: how much further back than start= an incremental window reaches
 START_MARGIN = datetime.timedelta(hours=6)
 
@@ -124,7 +142,7 @@ class NYBillScraper(Scraper):
             chamber="upper",
             start_date=vote_datetime.strftime("%Y-%m-%d"),
             motion_text=motion,
-            classification=classify_motion("ny", motion),
+            classification=classify_ny_vote(motion, bill),
             result="fail",
             bill=bill,
         )
@@ -531,7 +549,7 @@ class NYBillScraper(Scraper):
                     motion_text=motion,
                     bill=bill,
                     result="pass" if passed else "fail",
-                    classification=classify_motion("ny", motion),
+                    classification=classify_ny_vote(motion, bill),
                 )
 
                 # OPEN-1439: keep the heading the Assembly page gave next to the label it earned

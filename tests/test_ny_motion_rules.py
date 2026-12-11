@@ -93,3 +93,37 @@ def test_the_scraper_labels_the_roll_call_it_builds(
         _vote_data(vote_type, committee, version), bill, "http://x/y"
     )
     assert vote.motion_classification == expected
+
+
+# OPEN-1610: passage only on an S or A bill; a resolution's floor vote is not passage
+@pytest.mark.parametrize(
+    "identifier,expected",
+    [
+        ("S 11", ["passage"]),
+        ("S1234A", ["passage"]),
+        ("A 1234", ["passage"]),
+        ("A1234B", ["passage"]),
+        ("J 100", []),
+        ("K 17", []),
+        ("R 55", []),
+        ("E 3", []),
+        ("B 438", []),
+        ("C 151", []),
+        ("", []),
+    ],
+)
+def test_passage_only_on_an_s_or_a_bill(identifier, expected):
+    s = NYBillScraper.__new__(NYBillScraper)
+    bill = Bill(identifier or "X 1", legislative_session="2025-2026", title="t")
+    bill.identifier = identifier
+    vote = s._parse_senate_votes(_vote_data("FLOOR"), bill, "http://x/y")
+    assert vote.motion_classification == expected
+
+
+@pytest.mark.parametrize("identifier", ["R 55", "C 151", "E 3"])
+def test_a_resolutions_committee_vote_keeps_its_label(identifier):
+    s = NYBillScraper.__new__(NYBillScraper)
+    bill = Bill("S 1", legislative_session="2025-2026", title="t")
+    bill.identifier = identifier
+    vote = s._parse_senate_votes(_vote_data("COMMITTEE", "Rules"), bill, "http://x/y")
+    assert vote.motion_classification == ["committee-passage"]

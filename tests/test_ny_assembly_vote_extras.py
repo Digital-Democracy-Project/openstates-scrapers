@@ -58,3 +58,32 @@ def test_an_unseen_heading_stays_unlabelled_never_passage(monkeypatch):
     (vote,) = _events(monkeypatch, page)
     assert vote.motion_classification == []
     assert vote.extras["ny_assembly_heading"] == "Motion to Recommit"
+
+
+def _events_for(monkeypatch, identifier, page=PAGE):
+    scraper = NYBillScraper.__new__(NYBillScraper)
+    monkeypatch.setattr(scraper, "get", lambda url: _Resp(page), raising=False)
+    bill = Bill(identifier, "2025", "t", chamber="lower")
+    return list(
+        scraper.scrape_assembly_votes(
+            "2025", bill, "https://nyassembly.gov/x?a=1", identifier
+        )
+    )
+
+
+def test_an_assembly_vote_on_an_a_bill_is_passage(monkeypatch):
+    (vote,) = _events_for(monkeypatch, "A1234B")
+    assert vote.motion_classification == ["passage"]
+
+
+def test_an_assembly_vote_on_a_senate_bill_is_passage(monkeypatch):
+    (vote,) = _events_for(monkeypatch, "S1234")
+    assert vote.motion_classification == ["passage"]
+
+
+def test_an_assembly_vote_on_a_resolution_is_not_passage(monkeypatch):
+    # OPEN-1610: E (Assembly resolution), J, K, R, B, C
+    for identifier in ("E3", "J100", "K17", "R55", "B438", "C151"):
+        (vote,) = _events_for(monkeypatch, identifier)
+        assert vote.motion_classification == [], identifier
+        assert vote.motion_text == "Assembly Vote"
