@@ -4,6 +4,7 @@ from urllib import parse as urlparse
 import datetime
 import scrapelib
 import collections
+from typing import Optional
 
 import lxml.html
 from openstates.exceptions import EmptyScrape
@@ -233,10 +234,23 @@ def first_int(res):
         return int(next(group for group in res.groups() if group is not None))
 
 
-def identify_classification(motion_text: str, passed: bool) -> list[str]:
+# OPEN-1611 (the owner, 2026-12-11): Texas counts a bill (HB, SB) and a constitutional amendment (HJR, SJR: in Texas a joint
+# resolution is one). Concurrent (HCR, SCR) and simple (HR, SR) resolutions are not counted, whatever their motion says.
+COUNTED_BILL_TYPE = re.compile(r"^(?:CS)?[HS](?:B|JR)\s*\d+\b", re.IGNORECASE)
+
+
+def identify_classification(
+    motion_text: str, passed: bool, bill_id: Optional[str]
+) -> list[str]:
     # OPEN-1210: which motions are passage is the tx block of config/motion_classification.yaml, whether the vote
     # passed or failed (a failed final passage is still the bill's vote); `passed` no longer decides the label.
     classifications = list(classify_motion("tx", motion_text))
+    # OPEN-1611: passage is only ever a bill's or a constitutional amendment's roll call; a resolution's, or one whose
+    # bill id is missing or not one of those, is not (every scanner has a bill id before it makes an event).
+    if "passage" in classifications and not COUNTED_BILL_TYPE.match(
+        (bill_id or "").strip()
+    ):
+        classifications.remove("passage")
     if "third reading" in motion_text.lower():
         classifications.append("reading-3")
 
@@ -317,6 +331,13 @@ class MaybeVote(BaseVote):
         r"the amendment to|amendment no\.?\s*\d+", re.IGNORECASE
     )
     motion_text_pattern = re.compile(r"moved (?:that|to|the) (.+)$", re.IGNORECASE)
+    # OPEN-1611: "The motion to adopt the conference committee report on SB 10 was lost by (Record 139): 60 Yeas, ..."
+    # (SB 10, House, 2025-09-02). The sentence names the motion itself, so it does not depend on a "moved to ..." paragraph
+    # two elements before the vote, which the SB 10 refusal did not match (stored as "other").
+    conference_report_pattern = re.compile(
+        r"the motion to (adopt the conference committee report on [A-Z]+[\s\xa0]+\d+)\b",
+        re.IGNORECASE,
+    )
     # e.g. "The bill was read third time and was passed by the following
     # vote: ..." or "... read second time and was passed to engrossment ..."
     reading_motion_pattern = re.compile(
@@ -405,6 +426,11 @@ class MaybeVote(BaseVote):
             if action == "passed to engrossment":
                 return "passage to engrossment"
             return "final passage" if ordinal == "third" else "passage"
+
+        # OPEN-1611: a chamber's vote on a conference committee report, adopted or refused, is one motion text
+        conference = self.conference_report_pattern.search(self.text)
+        if conference:
+            return " ".join(conference.group(1).split()) + "."
 
         # e.g. "The amendment to HB 900 was read and failed of adoption
         # by the following vote: Yeas 12, Nays 19."
@@ -584,7 +610,7 @@ def record_votes_with_short_count_notation(root, session, chamber, claimed_parag
             start_date=None,
             motion_text=motion_text,
             result="pass" if mv.passed else "fail",
-            classification=identify_classification(motion_text, mv.passed),
+            classification=identify_classification(motion_text, mv.passed, mv.bill_id),
             legislative_session=session,
             bill=mv.bill_id,
             bill_chamber=mv.chamber,
@@ -655,7 +681,7 @@ def local_calendar_votes(root, session, chamber, claimed_paragraphs):
                 start_date=None,
                 motion_text=motion_text,
                 result="pass" if passed else "fail",
-                classification=identify_classification(motion_text, passed),
+                classification=identify_classification(motion_text, passed, bill_id),
                 legislative_session=session,
                 bill=bill_id,
                 bill_chamber=bill_chamber,
@@ -709,7 +735,7 @@ def record_votes_with_yeas(root, session, chamber, claimed_paragraphs):
             start_date=None,
             motion_text=motion_text,
             result="pass" if mv.passed else "fail",
-            classification=identify_classification(motion_text, mv.passed),
+            classification=identify_classification(motion_text, mv.passed, mv.bill_id),
             legislative_session=session,
             bill=mv.bill_id,
             bill_chamber=mv.chamber,
@@ -801,7 +827,7 @@ def viva_voce_votes(root, session, chamber, claimed_paragraphs):
             start_date=None,
             motion_text=motion_text,
             result="pass" if mv.passed else "fail",
-            classification=identify_classification(motion_text, mv.passed),
+            classification=identify_classification(motion_text, mv.passed, mv.bill_id),
             legislative_session=session,
             bill=mv.bill_id,
             bill_chamber=mv.chamber,

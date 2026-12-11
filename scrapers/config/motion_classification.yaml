@@ -1219,6 +1219,12 @@ jurisdictions:
     passage:
       - '^passage$'                                            # the bill's passage vote
       - '^final passage$'                                      # the third-reading vote
+      # OPEN-1611 (the owner, 2026-12-11): the whole chamber's vote on a conference committee report counts, adopted (pass) or
+      # refused (fail: SB 10, House, 2025-09-02, 60-71): the motion is always "adopt the conference committee report on <bill>."
+      # and the result says which. Anchored on the start so a concurrence or any other motion that names a report never matches.
+      - '^adopt the conference committee report on\b'
+    # Concurrence ("concur in the House amendment to SB 8.") is a vote on the other chamber's amendment, not on the bill (the
+    # owner, 2026-12-11): no passage pattern matches it, so it stays unlabelled. No rule reads the word "concur".
     default: null                                              # anything not seen stays unclassified, never passage
 
   # OPEN-1598 (Connecticut, gate E). Every Connecticut roll call used to be stored `passage` with the text "Senate Roll Call
@@ -1362,11 +1368,15 @@ jurisdictions:
   # and concurrent resolutions) keeps its result and counts but gets no passage label, whatever its text ("OTP", "ITL",
   # "Adopted"). Ramon 2026-12-11: New Hampshire counts HB, SB, CACR and HJR/SJR only; House Rules: joint resolutions have the
   # force of law, concurrent and simple resolutions do not. Every other prefix (HB, SB, CACR, HJR, SJR) is labelled by the rules below.
+  # OPEN-1612: "Concur" is NOT passage. A New Hampshire concurrence is the chamber's vote on the other chamber's AMENDMENT
+  # to the bill, not its whole-bill vote (Ramon 2026-12-11: a concurrence counts only when it is the chamber's whole-bill
+  # passage vote, never an amendment vote). The earlier '^concur$' rule is removed; "Concur" (14 events on the replica:
+  # 9 House, 5 Senate, 2 failed) now falls to default null and is unlabelled, like every other amendment vote. Nothing is
+  # added for "Nonconcur" or "Concur with ..." (none stored; unseen wordings stay unlabelled).
   nh:
     passage:
       - '^(otpa?|ought to pass( w/amendment)?)$'
       - &nh_itl '^(itl|inexpedient to legislate)$'     # a YES is against the bill
-      - '^concur$'
       - '^adopt cofc report$'
       - &nh_veto '^(veto override|veto message - roll call required)$'
     default: null
