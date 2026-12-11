@@ -1067,7 +1067,7 @@ jurisdictions:
   tn:
     not_passage:
       - 'motion to (adopt|reconsider|table|lay|withdraw|postpone)'   # amendment adoption, reconsideration, tabling
-      - 'amendment'
+      - '(?<!for passage with )(?<!for passage w/)amendment'        # an amendment vote; not the committee report "recommended for passage with amendment/s" or "w/amendment" (OPEN-1552)
       - 'lay on the table'
     committee_passage:
       - '\brec(ommended|\.)? for pass'                             # "Rec. for pass; ref to Calendar", "Recommended for passage, refer to ..."
