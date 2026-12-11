@@ -73,7 +73,29 @@ class INBillScraper(Scraper):
 
         return url_template.format(session, url_segment, bill_number)
 
-    def _process_votes(self, rollcalls, bill_id, original_chamber, session, client):
+    @staticmethod
+    def _roll_call_actions(actions):
+        """{(chamber, roll call number): [action descriptions]} for the bill's actions that name a roll call.
+
+        OPEN-1599: the vote PDF's own text is bare ("HB 1002 - Shonkwiler"), but the bill action it belongs to
+        ("Rules Suspended. Conference Committee Report 1: adopted by the House; Roll Call 77: yeas ...") names the kind of vote.
+        """
+        found = {}
+        for action in actions:
+            desc = action.get("description") or ""
+            number = re.search(r"\bRoll Call (\d+)\b", desc)
+            # House or Senate only: any other chamber value is left out, so its vote stays unpaired
+            chamber = {"house": "lower", "senate": "upper"}.get(
+                ((action.get("chamber") or {}).get("name") or "").lower()
+            )
+            if number and chamber:
+                found.setdefault((chamber, int(number.group(1))), []).append(desc)
+        return found
+
+    def _process_votes(
+        self, rollcalls, bill_id, original_chamber, session, client, actions=()
+    ):
+        roll_call_actions = self._roll_call_actions(actions)
         result_types = {
             "FAILED": False,
             "DEFEATED": False,
@@ -168,6 +190,17 @@ class INBillScraper(Scraper):
                     break
             motion = " ".join(lines[line_num].split()[:-2]).strip()
 
+            # The bill action of this roll call (same chamber, same "Roll Call N" as the PDF header). Exactly one, or none:
+            # a vote that cannot be paired is classified by its own text alone (OPEN-1599).
+            bill_action = None
+            header_number = re.search(r"Roll Call (\d+)", " ".join(lines[:6]))
+            if header_number:
+                paired = roll_call_actions.get(
+                    (chamber, int(header_number.group(1))), []
+                )
+                if len(paired) == 1:
+                    bill_action = paired[0]
+
             yeas, nays, excused, not_voting = [""] * 4
             for line in lines[4:10]:
                 if "Yea " in line:
@@ -191,7 +224,7 @@ class INBillScraper(Scraper):
                 start_date=vote_date,
                 motion_text=motion,
                 result="pass" if passed else "fail",
-                classification=classify_motion("in", motion),
+                classification=classify_motion("in", motion, bill_action=bill_action),
             )
 
             # Historically we've counted yeas/nays/excused/NV from parsing the PDF
@@ -506,6 +539,7 @@ class INBillScraper(Scraper):
                 original_chamber,
                 session,
                 client,
+                actions,
             )
 
             for v in bill_json["versions"]:
