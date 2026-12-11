@@ -16,6 +16,20 @@ from .legacyBills import NHLegacyBillScraper
 import feedparser
 
 
+# OPEN-1612 (Ramon 2026-12-11): New Hampshire counts bills, constitutional amendments (CACR) and joint
+# resolutions (HJR/SJR) only. Simple and concurrent resolutions have no force of law (House Rules), so their
+# floor votes keep their vote but carry no passage label. The broker counts passage-labelled votes.
+NH_UNLABELLED_PREFIXES = {"HR", "SR", "HCR", "SCR"}
+
+
+def nh_motion_classification(bill_id, motion):
+    """classify_motion("nh", ...) except no label for a simple or concurrent resolution (HR, SR, HCR, SCR)."""
+    prefix = re.match(r"[A-Za-z]+", bill_id.strip())
+    if prefix and prefix.group(0).upper() in NH_UNLABELLED_PREFIXES:
+        return []
+    return classify_motion("nh", motion)
+
+
 def vote_result(motion, yeas, nays):
     """ "pass" or "fail" for one NH roll call.
 
@@ -837,7 +851,7 @@ class NHBillScraper(Scraper):
                     result=vote_result(motion, yeas, nays),
                     # OPEN-1399: the nh block of config/motion_classification.yaml decides; an
                     # amendment, tabling or interim study vote is no longer "passage"
-                    classification=classify_motion("nh", motion),
+                    classification=nh_motion_classification(bill_id, motion),
                     bill=self.bills_by_id[bill_id],
                 )
                 # a YES on "Inexpedient to Legislate" is a vote against the bill (BROKER-564)

@@ -1358,6 +1358,10 @@ jurisdictions:
   # every amendment vote ("Adopt Amendment", "Adopt Floor Amendment", "Floor Amendment", "Committee Amendment"), table,
   # reconsider, interim study and indefinitely postpone motions. An unseen text stays unlabelled (default null).
   # Not decided here: a veto override needs two thirds, and the scraper still passes on yeas > nays (see the PR).
+  # OPEN-1612: by BILL PREFIX (nh/bills.py nh_motion_classification, not this block): a vote on HR, SR, HCR or SCR (simple
+  # and concurrent resolutions) keeps its result and counts but gets no passage label, whatever its text ("OTP", "ITL",
+  # "Adopted"). Ramon 2026-12-11: New Hampshire counts HB, SB, CACR and HJR/SJR only; House Rules: joint resolutions have the
+  # force of law, concurrent and simple resolutions do not. HB, SB, CACR, HJR and SJR are labelled by the rules below.
   nh:
     passage:
       - '^(otpa?|ought to pass( w/amendment)?)$'
