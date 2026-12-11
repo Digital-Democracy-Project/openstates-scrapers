@@ -807,10 +807,25 @@ def test_ks_special_sessions_have_their_own_sourced_dates():
 # OPEN-1576 (Kansas): the 2025-2026 regular session's official close. The House Journal of 2026-04-10
 # (kslegislature.gov, b2025_26 journals, read 2026-12-11) says "I do now declare the House adjourned sine die"
 # and the Governor's veto-message entry says "The Legislature having adjourned sine die on April 10, 2026".
-# 2015-2016's start (stored 2013-01-14) and a 2027-2028 entry are NOT changed: no page read states them.
+# OPEN-1576 part 2: 2015-2016 starts 2015-01-12 ("First day of 2015 session; convene at 2:00 p.m." under "Monday,
+# January 12th", the legislature's 2015 deadlines calendar) and the 2027-2028 entry starts 2027-01-11 ("2027 KANSAS
+# LEGISLATIVE SESSION Starts January 11, 2027", kslegislature.gov notice); both read 2026-12-11. No page states the
+# 2027-2028 end; core's schema requires an end_date, so 2028-12-31 is a labelled PLACEHOLDER (see the entry).
 def test_ks_2025_2026_ends_at_the_sine_die_of_2026_04_10():
     got = {s["identifier"]: (s["start_date"], s["end_date"]) for s in _sessions("ks")}
     assert got["2025-2026"] == ("2025-01-13", "2026-04-10")
+
+
+def test_ks_2015_2016_start_and_2027_2028_entry_are_the_sourced_ones():
+    got = {s["identifier"]: s for s in _sessions("ks")}
+    assert got["2015-2016"]["start_date"] == "2015-01-12"
+    new = got["2027-2028"]
+    assert (new["start_date"], new["end_date"], new["classification"]) == (
+        "2027-01-11",
+        "2028-12-31",  # placeholder, not a stated date
+        "primary",
+    )
+    assert new["active"] is False
 
 
 def test_ks_every_session_starts_on_or_before_it_ends():

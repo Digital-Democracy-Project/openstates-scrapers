@@ -40,7 +40,11 @@ class Kansas(State):
             "classification": "primary",
             "identifier": "2015-2016",
             "name": "2015-2016 Regular Session",
-            "start_date": "2013-01-14",
+            # OPEN-1576: was 2013-01-14 (a copy of the session before it). The legislature's own 2015 deadlines
+            # calendar says "First day of 2015 session; convene at 2:00 p.m." under "Monday, January 12th"
+            # (read 2026-12-11):
+            # https://www.kslegislature.gov/li_2016/m/pdf/2015_house_deadlines_calendar.pdf
+            "start_date": "2015-01-12",
             "end_date": "2016-06-01",
         },
         {
@@ -102,6 +106,23 @@ class Kansas(State):
             "start_date": "2025-01-13",
             "end_date": "2026-04-10",
             "active": True,
+        },
+        {
+            # OPEN-1576: start from the legislature's own notice "2027 KANSAS LEGISLATIVE SESSION Starts January 11,
+            # 2027" (read 2026-12-11):
+            # https://kslegislature.gov/static/docs/session_work_info.d9fd712093f3.pdf
+            # No page read states the end. openstates-core's jurisdiction schema REQUIRES an end_date (an entry
+            # without one fails validation), so 2028-12-31 is a PLACEHOLDER (the end of the two-year biennium, as
+            # Wisconsin's 2027 entry does), NOT a stated date: replace it with the sine die date of the journals
+            # once the session adjourns. The "_scraped_name" follows the site's b2025_26 pattern and is not yet
+            # listed by the site. Not active until switched on in its own PR.
+            "_scraped_name": "b2027_28",
+            "classification": "primary",
+            "identifier": "2027-2028",
+            "name": "2027-2028 Regular Session",
+            "start_date": "2027-01-11",
+            "end_date": "2028-12-31",
+            "active": False,
         },
     ]
     ignored_scraped_sessions = [
