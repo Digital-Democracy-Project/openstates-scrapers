@@ -1,7 +1,7 @@
 import os
 from utils import checked_requests
 from openstates.scrape import State
-from .bills import DCBillScraper
+from .bills import DCBillScraper, require_api_key
 from .events import DCEventScraper
 
 
@@ -103,7 +103,7 @@ class DistrictOfColumbia(State):
     ]
 
     def get_session_list(self):
-        apikey = os.environ["DC_API_KEY"]
+        apikey = require_api_key()
         useragent = os.getenv("USER_AGENT", "openstates")
         headers = {
             "Authorization": apikey,
