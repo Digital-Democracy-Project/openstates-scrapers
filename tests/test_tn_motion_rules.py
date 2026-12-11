@@ -22,6 +22,14 @@ COMMITTEE = [
     "Senate State & Local Government Committee of Extraordinary Session: Recommended for passage, refer to Calendar and Rules",
     "Senate Finance, Ways and Means Committee of Extraordinary Session: Rec. for pass; ref to Calendar",
 ]
+# OPEN-1552: real Senate wordings of the 114th (govbot, dates and vote counts shortened); "amendment" in them is the
+# committee's own report, not an amendment vote, so they are committee-passage, not unlabelled.
+COMMITTEE_WITH_AMENDMENT = [
+    "SENATE JUDICIARY COMMITTEE: Recommended for passage with amendment/s, refer to Senate Calendar Committee Ayes 8, Nays 0 PNV 1",
+    "SENATE JUDICIARY COMMITTEE: Recommended for passage with amendment, refer to Senate Calendar Committee 3/4/2025 Passed",
+    "SENATE STATE & LOCAL GOVERNMENT COMMITTEE: Recommended for passage with amendment/s to Finance, Ways & Means Committee Ayes 7, Nays 2, PNV 0",
+    "SENATE STATE & LOCAL GOVERNMENT COMMITTEE: Recommended for passage w/amendment, refer to Senate Finance, Ways & Means Committee 3/11/2025 Passed",
+]
 PASSAGE = [
     "FLOOR VOTE: REGULAR CALENDAR - PASSAGE ON THIRD CONSIDERATION",
     "FLOOR VOTE: Third Consideration 1/29/2025 Passed",
@@ -30,6 +38,10 @@ PASSAGE = [
     "FLOOR VOTE: Third Consideration 1/29/2025 Failed",  # a lost passage vote still counts
 ]
 NOT_PASSAGE = [
+    # OPEN-1552: "with amendment" outside the committee's "recommended for passage" report is still an amendment wording
+    # (constructed; unchanged by the fix: a broader "with amendment" exemption would turn these into passage)
+    "FLOOR VOTE: PASSAGE ON THIRD CONSIDERATION WITH AMENDMENT 1/29/2025",
+    "FLOOR VOTE: PASSAGE ON THIRD CONSIDERATION W/AMENDMENT 1/29/2025",
     "FLOOR VOTE: REGULAR CALENDAR - MOTION TO ADOPT AMENDMENT # 1 BY SMITH",
     "FLOOR VOTE: Motion to Adopt 1/30/2025 Passed",
     "FLOOR VOTE: LAY ON THE TABLE AMENDMENT # 2 1/29/2025",
@@ -45,6 +57,11 @@ def test_tn_is_a_known_jurisdiction():
 
 def test_committee_recommendations_are_committee_passage():
     for text in COMMITTEE:
+        assert classify_motion("tn", text) == ["committee-passage"], text
+
+
+def test_committee_recommended_with_amendment_is_committee_passage():
+    for text in COMMITTEE_WITH_AMENDMENT:
         assert classify_motion("tn", text) == ["committee-passage"], text
 
 
