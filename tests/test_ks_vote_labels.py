@@ -49,6 +49,13 @@ def run(list_html):
     return list(scraper.scrape(session="2025-2026")), urls
 
 
+def as_bills(html):
+    """These tests read the Action wording, and every row is given the one saved roll-call page (a bill's title). A resolution
+    row (HCR 5008, SCR 1616, ...) would be judged on that bill title since OPEN-1609, so the row's measure is made a bill here:
+    the title rule has its own tests (test_open1609_ks_resolutions_concurrence_reports.py)."""
+    return re.sub(r">\s*[HS]C?R \d+", ">HB 2000", html)
+
+
 # the list's 20 rows in page order: (Action as printed, label)
 LIST_ROWS = [
     ("Conference Committee Report was adopted;", ["passage"]),
@@ -56,7 +63,7 @@ LIST_ROWS = [
         "Motion to not adopt Conference Committee Report passed; (Bill is killed)",
         ["passage"],
     ),
-    ("Motion to concur with amendments failed;", ["passage"]),
+    ("Motion to concur with amendments failed;", []),  # OPEN-1609: never replaces the passage vote
     ("Conference Committee Report was adopted;", ["passage"]),
     ("Conference Committee Report was adopted;", ["passage"]),
     ("Conference Committee Report was adopted;", ["passage"]),
@@ -81,7 +88,7 @@ LIST_ROWS = [
 
 
 def test_each_saved_list_row_is_labelled_from_its_action():
-    votes, _ = run(read("votes_list_page1.html"))
+    votes, _ = run(as_bills(read("votes_list_page1.html")))
 
     assert len(votes) == 20
     assert [v.motion_classification for v in votes] == [
@@ -115,7 +122,7 @@ def test_a_row_without_an_action_stays_unlabelled():
         flags=re.S,
     )
 
-    votes, _ = run(html)
+    votes, _ = run(as_bills(html))
 
     assert votes[0].motion_classification == []
     assert [v.motion_classification for v in votes[1:]] == [l for _, l in LIST_ROWS[1:]]
@@ -138,7 +145,8 @@ def test_a_row_without_an_action_stays_unlabelled():
         ("Conference Committee Report was adopted;", ["passage"]),
         ("Concurred with amendments;", ["passage"]),
         ("Concurred with amendments in conference;", ["passage"]),
-        ("Motion to concur with amendments failed;", ["passage"]),
+        # OPEN-1609: a concurrence that failed is not the chamber's vote on the bill (it sends the bill to conference)
+        ("Motion to concur with amendments failed;", []),
         # a whole-bill veto override
         ("Motion to override veto prevailed;", ["passage"]),
         # constructed (no line-item wording is in the saved sample): an override that names a line item is not passage
@@ -171,7 +179,7 @@ NOT_ADOPT = "Motion to not adopt Conference Committee Report"
 
 
 def test_only_the_reports_rejection_is_marked_yes_is_against():
-    votes, _ = run(read("votes_list_page1.html"))
+    votes, _ = run(as_bills(read("votes_list_page1.html")))
 
     marked = [
         action
@@ -222,7 +230,7 @@ def normal(action):
 def regular_session_rows():
     for page in REGULAR_SESSION_PAGES:
         html = read(f"votes_list_page{page}.html")
-        votes, _ = run(html)
+        votes, _ = run(as_bills(html))
         actions = [
             re.sub(
                 r"\s+", " ", row.xpath("string(.//td[@data-label='Action'])")
