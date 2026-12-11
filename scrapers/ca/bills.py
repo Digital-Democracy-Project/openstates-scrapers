@@ -273,6 +273,31 @@ def last_passage_action_with_tally(measure_type, action_log, chamber, date, yes,
     return last if counts == (yes, no) else None
 
 
+def same_day_passage_action_with_count(
+    measure_type, action_log, chamber, date, yes, no
+):
+    """OPEN-1593: a same-day, same-chamber "Read third time. [Urgency clause adopted.] Passed." action whose
+    "(Ayes N. Noes M." equals this vote's yes/no count, else None.
+
+    The count is what ties a floor vote to the legislature's own passage action when the vote's text names no reading
+    ("2nd Reading AB825 ... By Becker", "SB 851 ... Senate Second Reading By Pellerin"). Only bills (AB/SB) have one."""
+    if measure_type not in ("AB", "SB"):
+        return None
+    for act_actor, act, act_date in action_log:
+        if (
+            act_actor == chamber
+            and act_date == date
+            and re.match(
+                r"read third time\.( urgency clause adopted\.)? passed\.",
+                act.strip().lower(),
+            )
+        ):
+            tally = re.search(r"\(ayes (\d+)\.\s*noes (\d+)\.", act, flags=re.I)
+            if tally and (int(tally.group(1)), int(tally.group(2))) == (yes, no):
+                return act
+    return None
+
+
 class CABillScraper(Scraper, LXMLMixin):
     categorizer = CACategorizer()
 
@@ -683,8 +708,21 @@ class CABillScraper(Scraper, LXMLMixin):
                         vote_ayes,
                         vote_noes,
                     )
+                    # OPEN-1593: the same-day passage action with this vote's count, for a floor vote whose text names no reading
+                    count_action = same_day_passage_action_with_count(
+                        bill.measure_type,
+                        action_log,
+                        vote_chamber,
+                        vote.vote_date_time.date(),
+                        vote_ayes,
+                        vote_noes,
+                    )
                     vtype = classify_motion(
-                        "ca", strip_session_suffix(motion), passed_action, tally_action
+                        "ca",
+                        strip_session_suffix(motion),
+                        passed_action,
+                        tally_action,
+                        count_action,
                     )
 
                     motion = motion.strip()

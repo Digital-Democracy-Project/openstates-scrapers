@@ -64,6 +64,7 @@ def classify_motion(
     motion_text: str,
     bill_action: str = None,
     tally_action: str = None,
+    count_action: str = None,
 ) -> list:
     """Return an OpenStates motion_classification list for a vote event.
 
@@ -79,6 +80,10 @@ def classify_motion(
                       vote count equals this roll call's, found by the scraper; None when no
                       action has the same count. Patterns under tally_action.passage are
                       matched on "<action>: <motion>", before not_passage.
+        count_action: Optional (California, OPEN-1593): the bill's same-day passage action whose
+                      vote count equals this roll call's (any, not only after a reconsideration);
+                      None when no action has the same count. Patterns under count_action.passage
+                      are matched on "<action>: <motion>", before not_passage.
 
     Returns:
         A list such as ["passage"], ["committee-passage"], or [].
@@ -105,6 +110,11 @@ def classify_motion(
     if tally_action and (ta_cfg := cfg.get("tally_action")):
         a = tally_action.strip().lower()
         if any(re.search(p, f"{a}: {t}") for p in ta_cfg.get("passage", [])):
+            return ["passage"]
+
+    if count_action and (ca_cfg := cfg.get("count_action")):
+        a = count_action.strip().lower()
+        if any(re.search(p, f"{a}: {t}") for p in ca_cfg.get("passage", [])):
             return ["passage"]
 
     if any(re.search(p, t) for p in cfg.get("not_passage", [])):
