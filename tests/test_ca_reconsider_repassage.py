@@ -81,13 +81,19 @@ def test_a_resolution_never_gets_one():
 
 
 def test_an_action_without_a_count_matches_nothing():
-    log = [("upper", "Read third time. Passed.", DAY)]
+    log = [
+        ("upper", "Reconsideration granted. (Ayes 39. Noes 0.)", DAY),
+        ("upper", "Read third time. Passed.", DAY),
+    ]
     assert last_passage_action_with_tally("SB", log, "upper", DAY, 26, 10) is None
 
 
 def test_urgency_clause_passage_action_is_read_too():
     act = "Read third time. Urgency clause adopted. Passed. (Ayes 30. Noes 5. Page 9.)"
-    log = [("upper", act, DAY)]
+    log = [
+        ("upper", "Reconsideration granted. (Ayes 39. Noes 0.)", DAY),
+        ("upper", act, DAY),
+    ]
     assert last_passage_action_with_tally("AB", log, "upper", DAY, 30, 5) == act
 
 
