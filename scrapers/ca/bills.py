@@ -198,6 +198,13 @@ def get_committee_name_regex():
     return _committee_abbr_regex
 
 
+def strip_session_suffix(motion):
+    """The motion text without its trailing " Regular Session" / " Extraordinary Session", for classifying (OPEN-1549)."""
+    return re.sub(
+        r"\s+(Regular|Extraordinary)\s+Session$", "", motion.strip(), flags=re.I
+    )
+
+
 def same_day_passage_action(measure_type, seen_actions, chamber, date):
     """OPEN-1426: the bill's own same-day, same-chamber "Read third time. [Urgency clause adopted.] Passed." action.
 
@@ -604,7 +611,11 @@ class CABillScraper(Scraper, LXMLMixin):
                         vote_chamber,
                         vote.vote_date_time.date(),
                     )
-                    vtype = classify_motion("ca", motion, passed_action)
+                    # OPEN-1549: classify the text without its " Regular Session" ending, so the consent-calendar rule
+                    # sees "... Consent Calendar Second Day"; the stored motion text below is cleaned as before.
+                    vtype = classify_motion(
+                        "ca", strip_session_suffix(motion), passed_action
+                    )
 
                     motion = motion.strip()
                     motion = re.compile(

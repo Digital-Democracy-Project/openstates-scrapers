@@ -117,7 +117,9 @@ def test_other_and_unseen_wordings_stay_unlabelled(text):
 def test_the_scraper_uses_the_rules_and_keeps_no_text_test_of_its_own():
     src = open(os.path.join(HERE, "..", "scrapers", "ca", "bills.py")).read()
     assert src.count('classify_motion("ca", motion)') == 1  # the pre-2010 branch
-    assert src.count('classify_motion("ca", motion, passed_action)') == 1  # OPEN-1426
+    assert src.count('classify_motion("ca", motion, passed_action)') == 0
+    # OPEN-1426 passes the same-day action; OPEN-1549 classifies the text without its " Regular Session" ending
+    assert src.count('"ca", strip_session_suffix(motion), passed_action') == 1
     assert '"Do Pass" in motion' not in src
     assert '"Third Reading" in motion' not in src
 
