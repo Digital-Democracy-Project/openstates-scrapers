@@ -16,7 +16,7 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scrapers"))
 
 from classify_motion import classify_motion  # noqa: E402
-from ca.bills import same_day_passage_action  # noqa: E402
+from ca.bills import same_day_passage_action, strip_session_suffix  # noqa: E402
 
 HERE = os.path.dirname(__file__)
 with open(
@@ -176,3 +176,54 @@ def test_a_bill_gets_its_same_day_same_chamber_passage_action(measure_type):
         same_day_passage_action(measure_type, seen, "upper", datetime.date(2026, 8, 28))
         is None
     )
+
+
+# OPEN-1549: the scraper classifies the motion text after its " Regular Session" ending is removed (real raw texts, 2025-26)
+NIELLO = "SB 1082 Niello Consent Calendar Second Day Regular Session"
+NIELLO_ACT = (
+    "Read third time. Passed. (Ayes 71. Noes 0. Page 6086.) Ordered to the Senate."
+)
+
+
+def classify_as_scraper(raw, action=None):
+    return classify_motion("ca", strip_session_suffix(raw), action)
+
+
+def test_second_house_consent_calendar_second_day_with_session_suffix_is_passage():
+    # the raw text, as the scraper used to pass it, is refused: this is the bug
+    assert classify_motion("ca", NIELLO, NIELLO_ACT) == []
+    assert classify_as_scraper(NIELLO, NIELLO_ACT) == ["passage"]
+
+
+def test_extraordinary_session_suffix_is_stripped_too():
+    raw = "SB 1 Smith Consent Calendar Second Day Extraordinary Session"
+    assert classify_as_scraper(raw, NIELLO_ACT) == ["passage"]
+
+
+def test_session_suffix_without_a_same_day_passage_action_is_still_not_passage():
+    assert classify_as_scraper(NIELLO) == []
+    assert classify_as_scraper(NIELLO, "Assembly amendments concurred in.") == []
+
+
+@pytest.mark.parametrize(
+    "word",
+    [
+        "Amend",
+        "Concurrence",
+        "Appeal the Decision of the Speaker",
+        "Table",
+        "Reconsider",
+        "Withdrawn",
+    ],
+)
+def test_the_refused_consent_texts_stay_refused_with_the_suffix(word):
+    raw = "SB 1082 Niello Consent Calendar Second Day %s By Lee Regular Session" % word
+    assert classify_as_scraper(raw, NIELLO_ACT) == []
+
+
+@pytest.mark.parametrize(
+    "raw", ["Consent Calendar 2nd", "Special Consent SB9 X et al."]
+)
+def test_the_other_two_wordings_behave_as_before(raw):
+    assert classify_as_scraper(raw, NIELLO_ACT) == ["passage"]
+    assert classify_as_scraper(raw + " Regular Session", NIELLO_ACT) == ["passage"]
