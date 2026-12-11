@@ -226,6 +226,33 @@ def same_day_passage_action(measure_type, seen_actions, chamber, date):
     )
 
 
+def last_passage_action_with_tally(measure_type, action_log, chamber, date, yes, no):
+    """OPEN-1595: the bill's LAST same-day, same-chamber "Read third time. [Urgency clause adopted.] Passed." action, but only
+    when its "(Ayes N. Noes M." equals this vote's yes/no count; None otherwise.
+
+    After "Reconsideration granted" the chamber passes the bill again the same day, so one day can hold two such actions
+    (27-10, then 26-10) and three votes whose texts all end "Reconsider". The last action is the chamber's real passage."""
+    if measure_type not in ("AB", "SB"):
+        return None
+    last = next(
+        (
+            act
+            for (act_actor, act, act_date) in reversed(action_log)
+            if act_actor == chamber
+            and act_date == date
+            and re.match(
+                r"read third time\.( urgency clause adopted\.)? passed\.",
+                act.strip().lower(),
+            )
+        ),
+        None,
+    )
+    tally = re.search(r"\(ayes (\d+)\.\s*noes (\d+)\.", last or "", flags=re.I)
+    if tally and (int(tally.group(1)), int(tally.group(2))) == (yes, no):
+        return last
+    return None
+
+
 class CABillScraper(Scraper, LXMLMixin):
     categorizer = CACategorizer()
 
@@ -460,6 +487,9 @@ class CABillScraper(Scraper, LXMLMixin):
                 # fsbill.sponsorships[-1]['extras'] = {'official_type': author.contribution}
 
             seen_actions = set()
+            action_log = (
+                []
+            )  # the same actions in the legislature's order (seen_actions is a set)
             for action in bill.actions:
                 if not action.action:
                     # NULL action text seems to be an error on CA's part,
@@ -567,6 +597,7 @@ class CABillScraper(Scraper, LXMLMixin):
                 for committee in kwargs.get("committees", []):
                     action.add_related_entity(committee, entity_type="organization")
                 seen_actions.add((actor, act_str, date))
+                action_log.append((actor, act_str, date))
 
             source_url = (
                 "http://leginfo.legislature.ca.gov/faces/billVotesClient.xhtml?"
@@ -613,8 +644,28 @@ class CABillScraper(Scraper, LXMLMixin):
                     )
                     # OPEN-1549: classify the text without its " Regular Session" ending, so the consent-calendar rule
                     # sees "... Consent Calendar Second Day"; the stored motion text below is cleaned as before.
+                    # OPEN-1595: the vote's own yes/no count, so a same-day re-passage after a reconsideration can be told
+                    # from the reconsideration vote itself (equal to the day's last "Read third time. Passed." tally)
+                    vote_ayes = len(
+                        {r.legislator_name for r in vote.votes if r.vote_code == "AYE"}
+                    )
+                    vote_noes = len(
+                        {
+                            r.legislator_name
+                            for r in vote.votes
+                            if r.vote_code.startswith("NO")
+                        }
+                    )
+                    tally_action = last_passage_action_with_tally(
+                        bill.measure_type,
+                        action_log,
+                        vote_chamber,
+                        vote.vote_date_time.date(),
+                        vote_ayes,
+                        vote_noes,
+                    )
                     vtype = classify_motion(
-                        "ca", strip_session_suffix(motion), passed_action
+                        "ca", strip_session_suffix(motion), passed_action, tally_action
                     )
 
                     motion = motion.strip()

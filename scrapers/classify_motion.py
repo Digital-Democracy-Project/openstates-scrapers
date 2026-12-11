@@ -60,7 +60,10 @@ def yes_is_against(jurisdiction: str, motion_text: str) -> bool:
 
 
 def classify_motion(
-    jurisdiction: str, motion_text: str, bill_action: str = None
+    jurisdiction: str,
+    motion_text: str,
+    bill_action: str = None,
+    tally_action: str = None,
 ) -> list:
     """Return an OpenStates motion_classification list for a vote event.
 
@@ -72,6 +75,10 @@ def classify_motion(
                       committee-passage from floor-passage via the
                       LegislationActionDescription field. Vermont (OPEN-1393) passes
                       the action just before the roll call, for a conference report.
+        tally_action: Optional (California, OPEN-1595): the bill's same-day action whose own
+                      vote count equals this roll call's, found by the scraper; None when no
+                      action has the same count. Patterns under tally_action.passage are
+                      matched on "<action>: <motion>", before not_passage.
 
     Returns:
         A list such as ["passage"], ["committee-passage"], or [].
@@ -93,6 +100,11 @@ def classify_motion(
         # OPEN-1393: patterns on "<bill action>: <motion>" for a motion whose own text cannot say what it
         # decides; checked before not_passage, so one can win back a text that not_passage would drop
         if any(re.search(p, f"{a}: {t}") for p in ba_cfg.get("passage", [])):
+            return ["passage"]
+
+    if tally_action and (ta_cfg := cfg.get("tally_action")):
+        a = tally_action.strip().lower()
+        if any(re.search(p, f"{a}: {t}") for p in ta_cfg.get("passage", [])):
             return ["passage"]
 
     if any(re.search(p, t) for p in cfg.get("not_passage", [])):
