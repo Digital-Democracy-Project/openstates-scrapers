@@ -179,3 +179,38 @@ def test_the_count_may_come_before_ordered_to_in_the_action_text():
 
 def test_a_passage_before_the_reconsideration_is_never_the_repassage():
     assert last_passage_action_with_tally("SB", LOG[:2], "upper", DAY, 27, 10) is None
+
+
+# AB2764 (Ahrens), Senate, 2026-08-26, real actions in order: passed 39-0, reconsideration granted 40-0, passed again 40-0.
+# The "... Motion to Reconsider Reconsider" roll call (40-0) is the reconsideration vote; the real re-passage is the separate
+# plain "3rd Reading AB2764 ..." roll call (40-0, already passage by its text). The reconsideration vote must stay unlabelled.
+AB2764_LOG = [
+    (
+        "upper",
+        "Read third time. Passed. Ordered to the Assembly. (Ayes 39. Noes 0. Page 5904.).",
+        datetime.date(2026, 8, 26),
+    ),
+    (
+        "upper",
+        "Reconsideration granted. (Ayes 40. Noes 0. Page 5921.)",
+        datetime.date(2026, 8, 26),
+    ),
+    (
+        "upper",
+        "Read third time. Passed. Ordered to the Assembly. (Ayes 40. Noes 0. Page 5921.).",
+        datetime.date(2026, 8, 26),
+    ),
+]
+
+
+def test_a_vote_with_the_reconsideration_count_is_not_labelled_even_when_it_equals_the_repassage():
+    day = datetime.date(2026, 8, 26)
+    assert last_passage_action_with_tally("AB", AB2764_LOG, "upper", day, 40, 0) is None
+    text = (
+        "3rd Reading AB2764 Ahrens et al. By Menjivar Motion to Reconsider Reconsider"
+    )
+    assert classify_motion("ca", text, None, None) == []
+    # the real re-passage and the first passage keep their label from their own text
+    assert classify_motion("ca", "3rd Reading AB2764 Ahrens et al. By Menjivar") == [
+        "passage"
+    ]

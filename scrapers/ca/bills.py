@@ -232,7 +232,7 @@ def last_passage_action_with_tally(measure_type, action_log, chamber, date, yes,
 
     After "Reconsideration granted" the chamber passes the bill again the same day, so one day can hold two such actions
     (27-10, then 26-10) and three votes whose texts all end "Reconsider". The last action is the chamber's real passage.
-    Without a passage after the reconsideration (AB1741: passed 40-0, reconsideration granted 40-0, nothing after) the
+    A vote with the reconsideration's own count is never it (AB2764: both 40-0). Without a passage after it (AB1741: passed 40-0, reconsideration granted 40-0, nothing after) the
     reconsideration vote may carry the same count as the earlier passage, so a count alone proves nothing: None."""
     if measure_type not in ("AB", "SB"):
         return None
@@ -251,14 +251,25 @@ def last_passage_action_with_tally(measure_type, action_log, chamber, date, yes,
     if not passed:
         return None
     last = today[passed[-1]]
-    if not any(
-        act.lower().startswith("reconsideration granted") for act in today[: passed[-1]]
-    ):
+    granted = [
+        act
+        for act in today[: passed[-1]]
+        if act.lower().startswith("reconsideration granted")
+    ]
+    if not granted:
         return None
-    tally = re.search(r"\(ayes (\d+)\.\s*noes (\d+)\.", last, flags=re.I)
-    if tally and (int(tally.group(1)), int(tally.group(2))) == (yes, no):
-        return last
-    return None
+    tally_re = r"\(ayes (\d+)\.\s*noes (\d+)\."
+    tally = re.search(tally_re, last, flags=re.I)
+    if not tally:
+        return None
+    counts = (int(tally.group(1)), int(tally.group(2)))
+    # the reconsideration vote has its own count; a vote with that count cannot be told from it (AB2764: reconsideration
+    # 40-0, re-passage 40-0, and the re-passage is the vote whose text does not end "Reconsider"), so it is left alone
+    for act in granted:
+        found = re.search(tally_re, act, flags=re.I)
+        if found and (int(found.group(1)), int(found.group(2))) == (yes, no):
+            return None
+    return last if counts == (yes, no) else None
 
 
 class CABillScraper(Scraper, LXMLMixin):
