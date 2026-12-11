@@ -1119,10 +1119,17 @@ jurisdictions:
   # "Concurred in House amendments" (the Senate bills' form) is NOT in the sample: written by symmetry, same rule.
   # default: passage keeps every wording not yet seen as it was (passage), so this block changes no stored label; add a
   # not_passage line when a non-final wording (a reconsideration, a veto vote) is read.
+  # OPEN-1149 (Ramon 2026-12-11, conference reports: adoption AND rejection count): "Conference report agreed to" is the
+  # whole chamber adopting a conference committee's report (4 on the Mac replica: HB 96 and SB 56, one in each chamber).
+  # The API tags two of them with the conference committee's name, so the scraper stored committee-passage (HB 96 Senate
+  # 2025-06-26, SB 56 House 2025-11-20) and the other two passage. Now all are passage; the scraper lets this line win
+  # over the committee flag for conference-report text only. A rejected report is passage with result fail (as ak, co, sd
+  # label a lost vote); its Ohio wording is not stored yet, any "Conference report ..." text takes the same label.
   oh:
     committee_passage:
       - '^reported$'                                           # a committee's report (31 of 31 carry the committee flag)
     passage:
+      - '^conference report\b'                                 # the chamber adopting (or rejecting) a conference report
       - '^passed$'                                             # the chamber's vote on the bill
       - '^concurred in (senate|house) amendments$'             # the vote on the other chamber's amendments
     default: passage                                           # an unseen wording stays as the scraper labelled it
