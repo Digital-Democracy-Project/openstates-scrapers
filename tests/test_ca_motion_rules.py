@@ -244,3 +244,30 @@ def test_a_resolution_committee_report_to_third_reading_is_not_passage(text):
 )
 def test_the_floor_third_reading_of_a_resolution_or_bill_is_still_passage(text):
     assert classify_motion("ca", text) == ["passage"]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "3rd Reading AB1741 Pacheco By Rubio Reconsider",
+        "3rd Reading SB734 Caballero Reconsider",
+        "3rd Reading SB274 Cervantes Motion to Reconsider",
+        "3rd Reading AB2764 Ahrens et al. By Menjivar Motion to Reconsider Reconsider",
+        "3RD READING AB1 SMITH RECONSIDER",
+    ],
+)
+def test_a_third_reading_reconsideration_re_vote_is_not_passage(text):
+    """OPEN-1555: the re-vote sits beside the same day's real third-reading vote, so it must not be a second passage."""
+    assert classify_motion("ca", text) == []
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "3rd Reading AB1741 Pacheco By Rubio",
+        "3rd Reading SB734 Caballero",
+        "3rd Reading SB274 Cervantes",
+    ],
+)
+def test_the_same_third_reading_without_reconsider_is_still_passage(text):
+    assert classify_motion("ca", text) == ["passage"]
