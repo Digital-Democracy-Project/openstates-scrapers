@@ -1214,6 +1214,33 @@ jurisdictions:
       - '^final passage$'                                      # the third-reading vote
     default: null                                              # anything not seen stays unclassified, never passage
 
+  # OPEN-1598 (Connecticut, gate E). Every Connecticut roll call used to be stored `passage` with the text "Senate Roll Call
+  # Vote N" / "House Roll Call Vote N", so a bill's passage vote, an amendment vote, an emergency-certification vote and an appeal
+  # of the chair could not be told apart. The ct scraper (ct_motion_text() in ct/votes.py) now writes
+  # "<Chamber> Roll Call Vote <N> on <bill id>: <the PDF's 'Taken on' label> (Necessary for <Passage|Adoption>)"; the rules read that.
+  # Measured on the Mac replica, 2026-12-11 (session 2026, 751 votes, 30 header shapes; the PDF header is OPEN-1434's extra).
+  # What counts (Ramon, 2026-12-11): a chamber's whole-bill vote, a failed one too, including the first chamber's re-vote after
+  # the other chamber amended the bill (the House's "Necessary for Passage" vote, labelled "AS AMENDED"; the Senate's "PASS AS
+  # AMENDED BY SEN A"); the whole chamber's adoption of a conference committee report AND its rejection (a rejected report defeats
+  # the bill; none is stored yet, so the "conference" wording is a shape rule NOT verified on a real PDF). Never: a vote on an
+  # amendment ("ADOPT SENATE AMD A LCO 5904", or a House bill vote that is "Necessary for Adoption": the House's bill passage
+  # says "Necessary for Passage"), the Speaker's emergency-certification vote ("Necessary for Adoption"), an appeal of the chair's
+  # ruling. No rule reads the word "concur". Only the Senate's bill votes (which say "Necessary for Adoption" whatever they
+  # decide) need a not_passage list: any amendment (amd, amendment) or appeal wording. The House's amendment and certification votes match
+  # no passage rule and stay unlabelled by the null default (76 Senate bill votes have a blank label: passage by the 2026-12-11
+  # action-line check). A resolution's adoption (HJ, HR, SJ, SR, consent calendar included) stays passage, as stored today; which
+  # resolutions the scorecard counts (nominations) is the broker rule's decision, not this label's.
+  ct:
+    not_passage:
+      - '\bappeal\b'                             # "APPEAL THE RULING OF THE CHAIR"
+      - '\b(amd|amendment)\b'                    # "ADOPT SENATE AMD A LCO 5904"; "PASS AS AMENDED BY SEN A" has neither word
+    passage:
+      - '\bconference (committee )?report\b'     # adoption or rejection, whole chamber (unseen in 2026)
+      - '\(necessary for passage\)'              # the House's bill vote, re-vote after the other chamber's amendment included
+      - '^senate roll call vote \d+ on [hs]b\d+:'  # the Senate's bill vote (everything else was dropped above)
+      - '^(house|senate) roll call vote \d+ on (hj|hr|sj|sr)\d+:'
+    default: null
+
   # OPEN-1252 (Delaware, gate E). The de scraper takes a roll call's motion text from the roll call PDF's header
   # ("Motion:" / "Reason Taken:") and falls back to "Passage" when the header names none (scrape_vote_motion() in
   # de/bills.py). Measured on the two 12-03 probes (v117 and v119, 100 bills each, identical rows; prod notes 895e584

@@ -64,7 +64,8 @@ def test_existing_fields_unchanged():
     (vote,), _ = run()
     d = vote.as_dict()
     assert d["motion_classification"] == ["passage"]
-    assert d["motion_text"] == "Senate Roll Call Vote 12"
+    # OPEN-1598: the text now carries the bill and the necessary-for word; a Senate bill vote with no label is passage
+    assert d["motion_text"] == "Senate Roll Call Vote 12 on HB5001: (Necessary for Adoption)"
     assert d["result"] == "pass"
     assert d["start_date"] == datetime.date(2026, 2, 4)
     assert vote.dedupe_key == URL
@@ -97,4 +98,5 @@ def test_necessary_for_is_capped_and_the_keys_are_always_set():
         "ct_necessary_for",
         "ct_necessary_count",
         "ct_taken_on",
+        "senate-rollcall-num",  # OPEN-1598
     }
