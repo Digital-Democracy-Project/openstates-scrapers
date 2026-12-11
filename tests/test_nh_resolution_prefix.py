@@ -109,3 +109,10 @@ def test_scraper_keeps_resolution_result_and_counts_without_a_label():
     assert votes["1"].result == "pass"
     assert [c["value"] for c in votes["1"].counts if c["option"] == "yes"] == [10]
     assert votes["2"].motion_classification == ["passage"]
+
+
+def test_only_the_passage_label_is_removed(monkeypatch):
+    # a non-passage label from the nh block would survive for a resolution (the block has none today)
+    monkeypatch.setattr("nh.bills.classify_motion", lambda j, m: ["passage", "other"])
+    assert nh_motion_classification("HR19", "OTP") == ["other"]
+    assert nh_motion_classification("HB1", "OTP") == ["passage", "other"]

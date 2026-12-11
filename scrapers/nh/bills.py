@@ -23,11 +23,12 @@ NH_UNLABELLED_PREFIXES = {"HR", "SR", "HCR", "SCR"}
 
 
 def nh_motion_classification(bill_id, motion):
-    """classify_motion("nh", ...) except no label for a simple or concurrent resolution (HR, SR, HCR, SCR)."""
+    """classify_motion("nh", ...) minus the passage label for a simple or concurrent resolution (HR, SR, HCR, SCR)."""
+    classification = classify_motion("nh", motion)
     prefix = re.match(r"[A-Za-z]+", bill_id.strip())
     if prefix and prefix.group(0).upper() in NH_UNLABELLED_PREFIXES:
-        return []
-    return classify_motion("nh", motion)
+        return [c for c in classification if c != "passage"]
+    return classification
 
 
 def vote_result(motion, yeas, nays):

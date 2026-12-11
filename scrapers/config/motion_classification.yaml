@@ -1361,7 +1361,7 @@ jurisdictions:
   # OPEN-1612: by BILL PREFIX (nh/bills.py nh_motion_classification, not this block): a vote on HR, SR, HCR or SCR (simple
   # and concurrent resolutions) keeps its result and counts but gets no passage label, whatever its text ("OTP", "ITL",
   # "Adopted"). Ramon 2026-12-11: New Hampshire counts HB, SB, CACR and HJR/SJR only; House Rules: joint resolutions have the
-  # force of law, concurrent and simple resolutions do not. HB, SB, CACR, HJR and SJR are labelled by the rules below.
+  # force of law, concurrent and simple resolutions do not. Every other prefix (HB, SB, CACR, HJR, SJR) is labelled by the rules below.
   nh:
     passage:
       - '^(otpa?|ought to pass( w/amendment)?)$'
