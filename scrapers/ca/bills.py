@@ -232,8 +232,9 @@ def last_passage_action_with_tally(measure_type, action_log, chamber, date, yes,
 
     After "Reconsideration granted" the chamber passes the bill again the same day, so one day can hold two such actions
     (27-10, then 26-10) and three votes whose texts all end "Reconsider". The last action is the chamber's real passage.
-    A vote with the reconsideration's own count is never it (AB2764: both 40-0). Without a passage after it (AB1741: passed 40-0, reconsideration granted 40-0, nothing after) the
-    reconsideration vote may carry the same count as the earlier passage, so a count alone proves nothing: None."""
+    A vote with the reconsideration's own count is never it (AB2764: both 40-0).
+    Without a passage after it (AB1741: passed 40-0, reconsideration granted 40-0, nothing after) the reconsideration
+    vote may carry the same count as the earlier passage, so a count alone proves nothing: None."""
     if measure_type not in ("AB", "SB"):
         return None
     today = [
@@ -506,9 +507,8 @@ class CABillScraper(Scraper, LXMLMixin):
                 # fsbill.sponsorships[-1]['extras'] = {'official_type': author.contribution}
 
             seen_actions = set()
-            action_log = (
-                []
-            )  # the same actions in the legislature's order (seen_actions is a set)
+            # the same actions in the legislature's order (seen_actions is a set)
+            action_log = []
             for action in bill.actions:
                 if not action.action:
                     # NULL action text seems to be an error on CA's part,
