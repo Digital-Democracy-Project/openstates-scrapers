@@ -318,6 +318,7 @@ class COBillScraper(Scraper, LXMLMixin):
         return vtype
 
     def scrape_votes(self, bill: Bill, page: lxml.html.HtmlElement, chamber: str):
+        keys_seen = set()
         # committee votes are slightly differently formatted
         for parent in page.cssselect("div#bill-activity-committees div.gen-accordion"):
             # "04/27/2026 | Senate Education (4)"; the rows can name the other
@@ -340,6 +341,13 @@ class COBillScraper(Scraper, LXMLMixin):
                     classification=self.vote_type(motion, "committee"),
                 )
                 votes_url = row.xpath("td[3]/span/a/@href")[0]
+                # OPEN-1544: two roll calls of one bill can share chamber, day and wording (a committee
+                # takes several under one amendment label); each roll-call page is its own address, and
+                # the wording is added in case a committee page lists several rows under one address
+                vote.dedupe_key = f"{votes_url}#{motion}"
+                if vote.dedupe_key in keys_seen:
+                    continue  # the same row listed twice
+                keys_seen.add(vote.dedupe_key)
                 votes_page = self.get(votes_url, headers=HEADERS).content
                 votes_page = lxml.html.fromstring(votes_page)
 
@@ -411,6 +419,14 @@ class COBillScraper(Scraper, LXMLMixin):
                 vote.set_count("other", ct_other)
 
                 votes_url = row.xpath("td[5]/span/a/@href")[0]
+                # OPEN-1544: the Committee of the Whole can take several roll calls on one day under the same
+                # label ("COW * (S.001)"): the roll-call page address tells them apart. The importer looks a
+                # key up across the whole jurisdiction, so it is the full address; a roll call listed twice on
+                # one bill is yielded once
+                vote.dedupe_key = votes_url
+                if vote.dedupe_key in keys_seen:
+                    continue
+                keys_seen.add(vote.dedupe_key)
                 votes_page = self.get(votes_url, headers=HEADERS).content
                 votes_page = lxml.html.fromstring(votes_page)
 
