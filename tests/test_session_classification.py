@@ -804,6 +804,15 @@ def test_ks_special_sessions_have_their_own_sourced_dates():
     assert {i: got[i] for i in KS_SPECIAL_DATES} == KS_SPECIAL_DATES
 
 
+# OPEN-1576 (Kansas): the 2025-2026 regular session's official close. The House Journal of 2026-04-10
+# (kslegislature.gov, b2025_26 journals, read 2026-12-11) says "I do now declare the House adjourned sine die"
+# and the Governor's veto-message entry says "The Legislature having adjourned sine die on April 10, 2026".
+# 2015-2016's start (stored 2013-01-14) and a 2027-2028 entry are NOT changed: no page read states them.
+def test_ks_2025_2026_ends_at_the_sine_die_of_2026_04_10():
+    got = {s["identifier"]: (s["start_date"], s["end_date"]) for s in _sessions("ks")}
+    assert got["2025-2026"] == ("2025-01-13", "2026-04-10")
+
+
 def test_ks_every_session_starts_on_or_before_it_ends():
     for s in _sessions("ks"):
         assert s["start_date"] <= s["end_date"], s["identifier"]
