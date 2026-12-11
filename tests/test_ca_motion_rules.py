@@ -222,3 +222,25 @@ def test_a_third_reading_with_a_name_containing_table_stays_passage():
     assert classify_motion("ca", "AB 3 Stableford Third Reading By Tabler") == [
         "passage"
     ]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Be adopted. To third reading.",
+        "Be adopted. Ordered to third reading",
+        "Be adopted. To Consent Calendar.",
+        "BE ADOPTED. TO THIRD READING.",
+        "Be adopted as amended",
+    ],
+)
+def test_a_resolution_committee_report_to_third_reading_is_not_passage(text):
+    """OPEN-1554: the committee's "Be adopted" report is the move to the floor, never the floor vote."""
+    assert classify_motion("ca", text) == []
+
+
+@pytest.mark.parametrize(
+    "text", ["3rd Reading", "SB 1082 Niello Third Reading", "ACR 5 Smith Third Reading"]
+)
+def test_the_floor_third_reading_of_a_resolution_or_bill_is_still_passage(text):
+    assert classify_motion("ca", text) == ["passage"]
