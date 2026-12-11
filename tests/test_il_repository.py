@@ -17,6 +17,7 @@ import scrapelib
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scrapers"))
 
 from il import repository as repo  # noqa: E402
+from il import repository_bills  # noqa: E402
 from il.repository_bills import IlRepositoryBillScraper  # noqa: E402
 
 FIXTURES = os.path.join(os.path.dirname(__file__), "fixtures", "il_open1138")
@@ -378,6 +379,29 @@ REAL = {
 }
 
 
+@pytest.fixture(autouse=True)
+def waits(monkeypatch):
+    """OPEN-1558: no test sleeps; the seconds the reader would have waited are collected here."""
+    slept = []
+    monkeypatch.setattr(repository_bills, "sleep", slept.append)
+    return slept
+
+
+class FlakyNet(Net):
+    """Net, except that the named file (or folder, by its name, e.g. 'HB/') answers the given statuses in turn first, then the real answer."""
+
+    def __init__(self, *args, flaky, **kw):
+        super().__init__(*args, **kw)
+        self.flaky = {k: list(v) for k, v in flaky.items()}
+
+    def get(self, url, **kw):
+        key = url.rsplit("/", 1)[1] or url.rsplit("/", 2)[1] + "/"
+        if self.flaky.get(key):
+            self.urls.append(url)
+            raise_status(url, self.flaky[key].pop(0))
+        return super().get(url, **kw)
+
+
 def construct(tmp_path_factory=None):
     """The real class through its real constructor (the pacing, retry and counters are set there), on a stub jurisdiction."""
     import tempfile
@@ -491,7 +515,7 @@ def test_every_object_the_reader_yields_from_the_real_files_passes_the_scrape_sc
 
 
 def test_the_run_stops_at_the_first_refusal_and_makes_no_further_request():
-    for status in (403, 429, 503):
+    for status in (401, 403, 429):
         net = Net(
             listing(
                 row("10400HB0001.xml"), row("10400HB0002.xml"), row("10400HB0003.xml")
@@ -897,7 +921,7 @@ def test_a_real_run_with_the_real_client_reads_all_three_files_and_counts_the_un
     ]
 
 
-@pytest.mark.parametrize("status", [401, 403, 429, 503])
+@pytest.mark.parametrize("status", [401, 403, 429])
 def test_a_refused_file_is_asked_exactly_once_by_the_real_client_and_ends_the_run(
     status,
 ):
@@ -1105,7 +1129,7 @@ def test_each_type_folder_is_read_once_however_many_bills_it_holds():
     assert paths(net.urls).count("HB/") == 1
 
 
-@pytest.mark.parametrize("status", [401, 403, 429, 503])
+@pytest.mark.parametrize("status", [401, 403, 429])
 def test_a_refusal_on_a_type_folder_stops_the_run_like_any_other_request(status):
     net = Net(
         listing(row("10400HB0001.xml"), row("10400HB0002.xml")),
@@ -1178,3 +1202,95 @@ def test_every_note_the_reader_emits_is_placed_by_cores_stage_table_in_the_lifec
     notes = [repo.text_link(p)[1] for p in parsed[("HB", 22)]]
     stages = [note_stage(n)[0] for n in notes]
     assert stages == sorted(stages) and len(set(stages)) == 4
+
+
+TWO = {n: REAL["10400HB0001.xml"] for n in ("10400HB0001.xml", "10400HB0002.xml")}
+TWO_LISTING = listing(row("10400HB0001.xml"), row("10400HB0002.xml"))
+
+
+def test_a_503_on_a_bill_file_is_waited_out_and_asked_again_then_the_run_goes_on(waits):
+    net = FlakyNet(TWO_LISTING, TWO, flaky={"10400HB0002.xml": [503]})
+    objects, scraper = run(net)
+    assert len([o for o in objects if o._type == "bill"]) == 2
+    assert waits == [30]
+    assert paths(net.urls).count("BillStatus/XML/10400HB0002.xml") == 2
+    assert any("answered 503: waiting 30 s" in w for w in scraper.warnings)
+
+
+def test_three_503s_in_a_row_are_waited_out_with_growing_waits_and_the_fourth_attempt_succeeds(
+    waits,
+):
+    net = FlakyNet(TWO_LISTING, TWO, flaky={"10400HB0002.xml": [503, 503, 503]})
+    objects, _ = run(net)
+    assert len([o for o in objects if o._type == "bill"]) == 2
+    assert waits == [30, 60, 120]
+
+
+def test_four_503s_in_a_row_still_stop_the_run_after_three_waits_and_nothing_is_skipped(
+    waits,
+):
+    net = FlakyNet(
+        listing(row("10400HB0001.xml"), row("10400HB0002.xml"), row("10400HB0003.xml")),
+        {**TWO, "10400HB0003.xml": REAL["10400HB0001.xml"]},
+        flaky={"10400HB0002.xml": [503, 503, 503, 503]},
+    )
+    with pytest.raises(scrapelib.HTTPError) as caught:
+        run(net)
+    assert caught.value.response.status_code == 503
+    assert waits == [30, 60, 120]
+    assert paths(net.urls).count("BillStatus/XML/10400HB0002.xml") == 4
+    assert "BillStatus/XML/10400HB0003.xml" not in paths(net.urls)
+
+
+@pytest.mark.parametrize("status", [401, 403, 429])
+def test_a_refusal_is_never_waited_out(status, waits):
+    net = FlakyNet(TWO_LISTING, TWO, flaky={"10400HB0002.xml": [status]})
+    with pytest.raises(scrapelib.HTTPError):
+        run(net)
+    assert waits == []
+    assert paths(net.urls).count("BillStatus/XML/10400HB0002.xml") == 1
+
+
+def test_a_404_is_skipped_as_before_and_never_waited_out(waits):
+    net = Net(TWO_LISTING, {"10400HB0001.xml": REAL["10400HB0001.xml"]})
+    objects, scraper = run(net)
+    assert len([o for o in objects if o._type == "bill"]) == 1
+    assert waits == []
+    assert paths(net.urls).count("BillStatus/XML/10400HB0002.xml") == 1
+
+
+def test_a_503_on_the_bill_listing_and_on_a_type_folder_is_waited_out_too(waits):
+    net = FlakyNet(TWO_LISTING, TWO, flaky={"XML/": [503], "HB/": [503]})
+    objects, _ = run(net)
+    assert len([o for o in objects if o._type == "bill"]) == 2
+    assert waits == [30, 30]
+
+
+def test_a_type_folder_that_keeps_answering_503_still_stops_the_run(waits):
+    net = FlakyNet(TWO_LISTING, TWO, flaky={"HB/": [503] * 4})
+    with pytest.raises(scrapelib.HTTPError):
+        run(net)
+    assert waits == [30, 60, 120]
+
+
+def test_a_503_that_never_clears_is_asked_four_times_by_the_real_client_then_ends_the_run(
+    waits,
+):
+    with LocalRepository(FILES3, LISTING3, answers={"10400SB2111.xml": 503}) as server:
+        scraper = real_scraper(server.url)
+        got = []
+        with pytest.raises(scrapelib.HTTPError):
+            for obj in scraper.scrape(session="104th"):
+                got.append(obj)
+    names = [r.split("/Legislation/104/")[1] for r in server.requests]
+    assert names == [
+        "BillStatus/XML/",
+        "BillStatus/XML/10400HB0001.xml",
+        "HB/",
+        "BillStatus/XML/10400SB2111.xml",
+        "BillStatus/XML/10400SB2111.xml",
+        "BillStatus/XML/10400SB2111.xml",
+        "BillStatus/XML/10400SB2111.xml",
+    ]
+    assert waits == [30, 60, 120]
+    assert [o.identifier for o in got if o._type == "bill"] == ["HB 1"]
