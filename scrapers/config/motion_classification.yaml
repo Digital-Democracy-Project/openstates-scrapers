@@ -1145,6 +1145,7 @@ jurisdictions:
       - '^placed on suspense file'          # Appropriations committee, not a vote on the bill
       - '^consent calendar'                 # "Consent Calendar 2nd": the Senate consent-calendar vote, a second-day calendar item
       - '^reconsideration'                  # a reconsideration motion
+      - '\brecon(sider(ation)?)?\s*$'        # OPEN-1555: a floor re-vote ("3rd Reading AB1741 Pacheco By Rubio Reconsider", "... Motion to Reconsider"): it sits beside the same day's real third-reading vote, so it is never a second passage
       - '\bappeal\b'                        # OPEN-1390: a member appeals the presiding officer's ruling ("... Third Reading By X Appeal the Decision of the Speaker By Y"); the bill's own words in the text do not make it the vote on the bill
       - '\btable(d)?\b|\btabling\b'  # OPEN-1411: a motion to lay on the table sets a motion or amendment aside (Assembly Rule 86); the bill's own words in the text do not make it the vote on the bill
     passage:
