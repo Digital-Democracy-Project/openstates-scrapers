@@ -1,6 +1,7 @@
 import datetime
 import pytz
 import os
+import re
 import requests
 from requests.packages.urllib3.exceptions import InsecureRequestWarning
 
@@ -26,6 +27,40 @@ def require_api_key():
             "DC_API_KEY is not set: the D.C. LIMS API needs it in the Authorization header"
         )
     return key
+
+
+# OPEN-1580: the public Council page lists every co-introducer, but the v2 LegislationDetails call
+# gives only its "Co-Sponsored by" members. The page's own endpoint (no key needed) carries them all as
+# HTML link text, a surname with an initial where two members share it. Each text maps to the
+# "Last, First" form v2's memberName uses (the stored people carry it). Council period 26 members.
+_SEARCH_DETAILS_URL = "https://lims.dccouncil.gov/api/Search/GetLegislationDetails/"
+_SEARCH_COSPONSOR_LABELS = ("Co-Introduced by", "Co-Sponsored by")
+_MEMBER_LINK_TEXTS = {
+    "Allen": "Allen, Charles",
+    "Bonds": "Bonds, Anita",
+    "Felder": "Felder, Wendell",
+    "Frumin": "Frumin, Matthew",
+    "Henderson": "Henderson, Christina",
+    "Lewis George": "Lewis George, Janeese",
+    "McDuffie": "McDuffie, Kenyan R.",
+    "Mendelson": "Mendelson, Phil",
+    "Nadeau": "Nadeau, Brianne K.",
+    "Parker": "Parker, Zachary",
+    "Pinto": "Pinto, Brooke",
+    "R. White": "White, Robert C. Jr.",
+    "T. White": "White, Trayon Sr.",
+}
+
+
+def parse_search_cosponsors(details):
+    """Link texts of the 'Co-Introduced by' and 'Co-Sponsored by' entries of a Search
+    GetLegislationDetails answer, in page order."""
+    texts = []
+    summary = (details or {}).get("introducerSummary") or {}
+    for entry in summary.get("summaryDataList") or []:
+        if entry.get("label") in _SEARCH_COSPONSOR_LABELS:
+            texts += re.findall(r"<a [^>]*>([^<]+)</a>", entry.get("content") or "")
+    return [t.strip() for t in texts]
 
 
 class DCBillScraper(Scraper):
@@ -175,6 +210,38 @@ class DCBillScraper(Scraper):
                     if leg_details["coSponsors"]:
                         for cs in leg_details["coSponsors"]:
                             name = cs["memberName"]
+                            bill.add_sponsorship(
+                                name,
+                                classification="cosponsor",
+                                entity_type="person",
+                                primary=False,
+                            )
+
+                    # OPEN-1580: the co-introducers only the public page lists. Never breaks the bill.
+                    named = {i["memberName"] for i in leg_details["introducers"]}
+                    named.update(
+                        cs["memberName"] for cs in leg_details["coSponsors"] or []
+                    )
+                    try:
+                        # no Authorization header: the Search endpoint is public
+                        search_resp = self.get(
+                            _SEARCH_DETAILS_URL + leg["legislationNumber"]
+                        )
+                        search_resp.raise_for_status()
+                        link_texts = parse_search_cosponsors(search_resp.json())
+                    except Exception as exc:
+                        self.warning(
+                            f"{leg['legislationNumber']}: co-introducers not read ({exc})"
+                        )
+                        link_texts = []
+                    for text in link_texts:
+                        name = _MEMBER_LINK_TEXTS.get(text)
+                        if name is None:
+                            self.warning(
+                                f"{leg['legislationNumber']}: co-introducer {text!r} is not in the member table"
+                            )
+                        elif name not in named:
+                            named.add(name)
                             bill.add_sponsorship(
                                 name,
                                 classification="cosponsor",
