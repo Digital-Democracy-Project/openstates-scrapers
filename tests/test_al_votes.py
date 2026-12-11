@@ -45,8 +45,7 @@ def assert_new_list_query(query):
     for gone in GONE_FROM_SCHEMA + ("search:",):
         assert gone not in query, gone
     for kept in (
-        "instruments( where: [{sessionAbbreviation: {eq: $sessionAbbreviation}",
-        "instrumentType: {eq: $instrumentType}}, $where]",
+        "instruments( where: [{instrumentType: {eq: $instrumentType}}, $where]",
         "sponsor { lastNameFirstInitial }",
         "introducedFileUrl",
         "engrossedFileUrl",
@@ -73,6 +72,9 @@ def make_scraper():
     scraper.bill_ids = set()
     scraper.count = 0
     scraper.session_identifier = "2026rs"
+    scraper.session_type = (
+        "2026 Regular Session"  # set by scrape() from get_scraper_ids
+    )
     scraper.posted = []
 
     def fake_post(url, headers=None, json=None, **kwargs):
@@ -90,6 +92,11 @@ def make_scraper():
             name = f"rc_{v['sessionAbbreviation']}_{v['body']}_{v['rollCallNbr']}.json"
         elif "limit" in v:
             assert_new_list_query(query)
+            # the site's own list request: the session by name in $where, no abbreviation filter
+            assert v["where"] == {"sessionName": {"in": ["2026 Regular Session"]}}
+            assert v["instrumentType"] == "B"
+            assert "sessionAbbreviation" not in v
+            assert "sessionAbbreviation: {eq" not in query
             name = "list_page0_B_HB2_only.json" if v["offset"] == 0 else None
             if name is None:
                 return mock.Mock(

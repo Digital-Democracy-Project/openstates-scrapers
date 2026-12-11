@@ -181,19 +181,19 @@ class ALBillScraper(Scraper):
         self.info(f"Scraping {bill_type} offset {offset} limit {limit}")
 
         json_data = {
-            # OPEN-1545: ALISON's 12-2026 schema (read from the site's own front-end queries): `instruments`
+            # OPEN-1545: ALISON's 12-2026 schema (read from the site's own front-end queries and its live
+            # list request): the session is chosen by `where: {sessionName: {in: [name]}}`, and `instruments`
             # no longer takes googleId or category, `session { name }` replaced sessionYear and `sponsor` is a
             # member object, not a string
             "query": """query bills(
             $instrumentType: InstrumentType,
-            $sessionAbbreviation: String,
             $order: Order = ["sessionAbbreviation", "DESC"],
             $offset: Int,
             $limit: Int,
             $where: InstrumentWhere! = {}
             ) {
             instruments(
-                where: [{sessionAbbreviation: {eq: $sessionAbbreviation}, instrumentType: {eq: $instrumentType}}, $where]
+                where: [{instrumentType: {eq: $instrumentType}}, $where]
                 order: $order
                 limit: $limit
                 offset: $offset
@@ -228,8 +228,9 @@ class ALBillScraper(Scraper):
             }
             }""",
             "variables": {
-                "sessionAbbreviation": self.session_identifier,
                 "instrumentType": bill_type,
+                # the site's own list filters by the session's name, not its abbreviation
+                "where": {"sessionName": {"in": [self.session_type]}},
                 "offset": offset,
                 "limit": limit,
             },

@@ -161,3 +161,28 @@ def test_fiscal_notes_are_documents_of_the_bill():
     )
     notes = {d["note"] for d in bill.documents}
     assert {"Fiscal Note: Enacted", "Fiscal Note: Introduced"} <= notes
+
+
+def test_list_request_names_the_session_the_way_the_site_does():
+    # scrape() sets session_type from Alabama.get_scraper_ids; the site's list filters on that name
+    from al import Alabama
+
+    for session, name in (
+        ("2026rs", "2026 Regular Session"),
+        ("2023s1", "2023 First Special Session"),
+    ):
+        scraper = make_scraper()
+        scraper.session_identifier = session
+        scraper.session_type = Alabama().get_scraper_ids(session)["session_type"]
+        sent = []
+
+        def post(url, headers=None, json=None, **kw):
+            sent.append(json)
+            return mock.Mock(
+                content=b'{"data": {"instruments": {"count": 0, "data": []}}}'
+            )
+
+        scraper.post = post
+        list(scraper.scrape_bill_type(session, "R", 0, 50))
+        assert sent[0]["variables"]["where"] == {"sessionName": {"in": [name]}}
+        assert sent[0]["variables"]["instrumentType"] == "R"
