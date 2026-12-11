@@ -20,13 +20,13 @@ PASSAGE_TEXTS = {
     "OTP": 5,
     "Ought to Pass": 6,
     "Ought to Pass w/Amendment": 9,
-    "Concur": 5,
     "Adopt CofC Report": 1,
     "Veto Override": 4,
     "VETO MESSAGE - Roll Call Required": 9,
 }
 ITL_TEXTS = {"Inexpedient to Legislate": 15, "ITL": 7}
 NOT_PASSAGE_TEXTS = {
+    "Concur": 5,  # OPEN-1612: a vote on the other chamber's amendment, not the whole-bill vote
     "Adopt Floor Amendment": 9,
     "Adopt Amendment": 7,
     "Floor Amendment": 1,
@@ -65,12 +65,21 @@ def test_unseen_wording_is_unlabelled(text):
     assert classify_motion("nh", text) == []
 
 
+def test_concur_is_never_passage():
+    # OPEN-1612: real replica texts, any casing; fails if a '^concur' passage rule comes back
+    for text in ["Concur", "concur", "CONCUR"]:
+        assert classify_motion("nh", text) == []
+    # whole-bill votes next to it are untouched
+    for text in ["OTP", "OTPA", "ITL", "Ought to Pass", "Inexpedient to Legislate", "Adopt CofC Report"]:
+        assert classify_motion("nh", text) == ["passage"]
+
+
 def test_table_is_the_sample():
     everything = {**PASSAGE_TEXTS, **ITL_TEXTS, **NOT_PASSAGE_TEXTS}
     assert sum(everything.values()) == 112
     assert len(everything) == 21
-    # coverage after (before: 112 of 112 were "passage"): 58 passage, 22 passage with a YES against, 32 unlabelled
-    assert (sum(PASSAGE_TEXTS.values()), sum(ITL_TEXTS.values()), sum(NOT_PASSAGE_TEXTS.values())) == (58, 22, 32)
+    # coverage after (before: 112 of 112 were "passage"): 53 passage, 22 passage with a YES against, 37 unlabelled (OPEN-1612: Concur is no longer passage)
+    assert (sum(PASSAGE_TEXTS.values()), sum(ITL_TEXTS.values()), sum(NOT_PASSAGE_TEXTS.values())) == (53, 22, 37)
 
 
 def test_only_itl_is_a_yes_against():
@@ -111,5 +120,5 @@ def test_scraper_labels_each_kind_of_vote():
         "OTP": (["passage"], None),
         "ITL": (["passage"], True),
         "Adopt Floor Amendment": ([], None),
-        "Concur": (["passage"], None),
+        "Concur": ([], None),
     }
