@@ -16,6 +16,18 @@ from utils.votes import safe_lookup
 requests.packages.urllib3.disable_warnings(InsecureRequestWarning)
 
 
+def require_api_key():
+    """The LIMS API key, read when the API is about to be called, not at import (OPEN-1556): the load
+    task imports this module to run `os-update dc --import`, never calls the API, and has no key.
+    A missing key still stops the scrape at once, with a clear message and no request sent."""
+    key = os.environ.get("DC_API_KEY")
+    if not key:
+        raise RuntimeError(
+            "DC_API_KEY is not set: the D.C. LIMS API needs it in the Authorization header"
+        )
+    return key
+
+
 class DCBillScraper(Scraper):
     _TZ = pytz.timezone("US/Eastern")
     bill_categorizer = Bill_Categorizer()
@@ -23,11 +35,13 @@ class DCBillScraper(Scraper):
 
     _API_BASE_URL = "https://lims.dccouncil.gov/api/v2/PublicData/"
 
-    _headers = {
-        "Authorization": os.environ["DC_API_KEY"],
-        "Accept": "application/json",
-        "User-Agent": os.getenv("USER_AGENT", "openstates"),
-    }
+    @property
+    def _headers(self):
+        return {
+            "Authorization": require_api_key(),
+            "Accept": "application/json",
+            "User-Agent": os.getenv("USER_AGENT", "openstates"),
+        }
 
     # Defined within /api/v2/PublicData/LegislationCategories
     _categories = [
