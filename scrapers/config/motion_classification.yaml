@@ -1380,3 +1380,25 @@ jurisdictions:
     passage:
       - '^[a-z]+ \d+ - .+ - 3rd reading$'      # the chamber's vote on the bill; a failed one is a lost passage vote
     default: null                                # bare "<bill>" / "<bill> - <member>" (concurrence, appeals, committee-stage votes)
+
+  # OPEN-1587 (Illinois, gate E). The reader (il/repository_bills.py) hard-coded "passage" on any action starting "Third Reading"
+  # and nothing else. Rules written from every distinct text stored for the 104th General Assembly (Mac replica, 2026-12-11:
+  # 2,882 vote events, 66 shapes once numbers and committee names are taken out; tests/fixtures/il_open1587/motion_texts.json,
+  # counts only) and Ramon's approved counted-vote list (BROKER-735 comment 31432, 2026-12-11): a chamber's Third Reading vote is
+  # passage, a failed one included ("Third Reading - Lost"); a concurrence is not ("<amendment> House Concurs", "Senate Concurs",
+  # "Motion to Concur Lost", a committee's "Motion to Concur Recommends Be Adopted"); a resolution's adoption is not, except a
+  # constitutional amendment's (HJRCA, SJRCA: the bill's class is passed as the bill_action, so a rule reads "<class>: <motion>");
+  # a whole-bill veto override is ("approve all recommendations, except that veto overrides should count as well"). An item or
+  # reduction veto never counts (Illinois's appropriation line items, as in wy, ky, ma, id). The reader records no override vote
+  # today and no stored text shows its wording: the override pattern is a shape rule ("override ... veto") and is NOT verified on a
+  # real text; recording such a vote is a separate step (FOR RAMON). An unseen text stays unclassified, never passage.
+  il:
+    bill_action:
+      passage:
+        - '^constitutional amendment: resolution adopted\b'
+    not_passage:
+      - '\b(item|reduction)\b.*\bveto\b'
+    passage:
+      - '^third reading\b'                       # a chamber's vote on the bill, passed or lost
+      - '\boverrid(e|den)\b.*\bveto\b|\bveto\b.*\boverrid(e|den)\b'
+    default: null                                # concurrence (every wording), "Resolution Adopted" on a resolution or joint resolution, anything unseen

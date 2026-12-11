@@ -1,0 +1,8106 @@
+[
+{
+"motion_text": "Third Reading - Passed; 058-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 177,
+"bills": 177
+},
+{
+"motion_text": "Third Reading - Passed; 056-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 121,
+"bills": 121
+},
+{
+"motion_text": "Third Reading - Passed; 057-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 112,
+"bills": 112
+},
+{
+"motion_text": "Third Reading - Passed; 055-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 83,
+"bills": 83
+},
+{
+"motion_text": "Third Reading - Passed; 059-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 80,
+"bills": 80
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 112-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 69,
+"bills": 69
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 114-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 62,
+"bills": 62
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 113-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 51,
+"bills": 51
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 109-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 50,
+"bills": 50
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 110-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 49,
+"bills": 49
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 111-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 48,
+"bills": 48
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 115-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 45,
+"bills": 45
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 107-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 38,
+"bills": 38
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 108-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 38,
+"bills": 38
+},
+{
+"motion_text": "Third Reading - Passed; 054-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 35,
+"bills": 35
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 116-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 35,
+"bills": 35
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 106-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 34,
+"bills": 34
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 104-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 23,
+"bills": 23
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 105-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 19,
+"bills": 19
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 103-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 18,
+"bills": 18
+},
+{
+"motion_text": "House Floor Amendment No. 1 Senate Concurs 057-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 17,
+"bills": 17
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Rules Committee; 005-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 17,
+"bills": 17
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 116-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 16,
+"bills": 16
+},
+{
+"motion_text": "House Committee Amendment No. 1 Senate Concurs 057-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 14,
+"bills": 14
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 100-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 14,
+"bills": 14
+},
+{
+"motion_text": "Third Reading - Passed; 037-019-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 12,
+"bills": 12
+},
+{
+"motion_text": "Resolution Adopted; 055-000-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 11,
+"bills": 11
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 Motion to Concur Recommends Be Adopted Rules Committee; 005-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 11,
+"bills": 11
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 101-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 11,
+"bills": 11
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 102-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 11,
+"bills": 11
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 Motion to Concur Recommends Be Adopted Rules Committee; 005-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 10,
+"bills": 10
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 099-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 10,
+"bills": 10
+},
+{
+"motion_text": "Third Reading - Passed; 052-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 9,
+"bills": 9
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 073-038-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 9,
+"bills": 9
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 075-037-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 9,
+"bills": 9
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 076-038-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 9,
+"bills": 9
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 117-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 8,
+"bills": 8
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Rules Committee; 003-002-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 8,
+"bills": 7
+},
+{
+"motion_text": "Third Reading - Passed; 038-019-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 8,
+"bills": 8
+},
+{
+"motion_text": "Third Reading - Passed; 053-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 8,
+"bills": 8
+},
+{
+"motion_text": "Third Reading - Passed; 055-001-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 8,
+"bills": 8
+},
+{
+"motion_text": "Third Reading - Passed; 056-001-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 8,
+"bills": 8
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 075-039-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 8,
+"bills": 8
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 117-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 8,
+"bills": 8
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 115-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 7,
+"bills": 7
+},
+{
+"motion_text": "Third Reading - Passed; 039-019-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 7,
+"bills": 7
+},
+{
+"motion_text": "Third Reading - Passed; 051-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 7,
+"bills": 7
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 075-038-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 7,
+"bills": 7
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 098-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 7,
+"bills": 7
+},
+{
+"motion_text": "House Committee Amendment No. 1 Senate Concurs 056-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 6,
+"bills": 6
+},
+{
+"motion_text": "House Floor Amendment No. 2 Senate Concurs 057-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 6,
+"bills": 6
+},
+{
+"motion_text": "Resolution Adopted 114-000-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 6,
+"bills": 6
+},
+{
+"motion_text": "Resolution Adopted; 058-000-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 6,
+"bills": 6
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 Motion to Concur Recommends Be Adopted Rules Committee; 003-002-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 6,
+"bills": 6
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 Motion to Concur Recommends Be Adopted Rules Committee; 003-002-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 6,
+"bills": 6
+},
+{
+"motion_text": "Third Reading - Passed; 036-019-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 6,
+"bills": 6
+},
+{
+"motion_text": "Third Reading - Passed; 046-012-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 6,
+"bills": 6
+},
+{
+"motion_text": "Third Reading - Passed; 047-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 6,
+"bills": 6
+},
+{
+"motion_text": "Third Reading - Passed; 051-004-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 6,
+"bills": 6
+},
+{
+"motion_text": "Third Reading - Passed; 055-002-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 6,
+"bills": 6
+},
+{
+"motion_text": "Third Reading - Passed; 057-001-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 6,
+"bills": 6
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 097-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 6,
+"bills": 6
+},
+{
+"motion_text": "House Floor Amendment No. 1 Senate Concurs 058-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 5,
+"bills": 5
+},
+{
+"motion_text": "House Floor Amendment No. 3 Senate Concurs 057-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 5,
+"bills": 5
+},
+{
+"motion_text": "Resolution Adopted 073-000-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 5,
+"bills": 5
+},
+{
+"motion_text": "Resolution Adopted 109-000-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 5,
+"bills": 5
+},
+{
+"motion_text": "Resolution Adopted 110-000-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 5,
+"bills": 5
+},
+{
+"motion_text": "Resolution Adopted 113-000-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 5,
+"bills": 5
+},
+{
+"motion_text": "Resolution Adopted 117-000-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 5,
+"bills": 5
+},
+{
+"motion_text": "Resolution Adopted; 056-000-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 5,
+"bills": 5
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 113-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 5,
+"bills": 5
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Human Services Committee; 012-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 5,
+"bills": 5
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 116-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 5,
+"bills": 5
+},
+{
+"motion_text": "Third Reading - Passed; 035-019-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 5,
+"bills": 5
+},
+{
+"motion_text": "Third Reading - Passed; 037-018-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 5,
+"bills": 5
+},
+{
+"motion_text": "Third Reading - Passed; 046-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 5,
+"bills": 5
+},
+{
+"motion_text": "Third Reading - Passed; 058-001-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 5,
+"bills": 5
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 071-037-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 5,
+"bills": 5
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 072-038-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 5,
+"bills": 5
+},
+{
+"motion_text": "House Committee Amendment No. 1 Senate Concurs 058-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 4,
+"bills": 4
+},
+{
+"motion_text": "House Floor Amendment No. 2 Senate Concurs 056-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 4,
+"bills": 4
+},
+{
+"motion_text": "Resolution Adopted 115-000-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 4,
+"bills": 4
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 114-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 4,
+"bills": 4
+},
+{
+"motion_text": "Senate Committee Amendment No. 2 Motion to Concur Recommends Be Adopted Rules Committee; 005-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 4,
+"bills": 4
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 Motion to Concur Recommends Be Adopted Executive Committee; 012-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 4,
+"bills": 4
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 116-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 4,
+"bills": 4
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 117-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 4,
+"bills": 4
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 Motion to Concur Recommends Be Adopted Executive Committee; 012-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 4,
+"bills": 4
+},
+{
+"motion_text": "Senate Floor Amendment No. 4 Motion to Concur Recommends Be Adopted Rules Committee; 003-002-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 4,
+"bills": 4
+},
+{
+"motion_text": "Third Reading - Passed; 039-016-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 4,
+"bills": 4
+},
+{
+"motion_text": "Third Reading - Passed; 041-016-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 4,
+"bills": 4
+},
+{
+"motion_text": "Third Reading - Passed; 044-012-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 4,
+"bills": 4
+},
+{
+"motion_text": "Third Reading - Passed; 045-011-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 4,
+"bills": 4
+},
+{
+"motion_text": "Third Reading - Passed; 048-007-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 4,
+"bills": 4
+},
+{
+"motion_text": "Third Reading - Passed; 049-008-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 4,
+"bills": 4
+},
+{
+"motion_text": "Third Reading - Passed; 052-001-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 4,
+"bills": 4
+},
+{
+"motion_text": "Third Reading - Passed; 052-002-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 4,
+"bills": 4
+},
+{
+"motion_text": "Third Reading - Passed; 053-001-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 4,
+"bills": 4
+},
+{
+"motion_text": "Third Reading - Passed; 054-001-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 4,
+"bills": 4
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 071-038-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 4,
+"bills": 4
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 072-037-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 4,
+"bills": 4
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 074-034-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 4,
+"bills": 4
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 074-038-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 4,
+"bills": 4
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 075-036-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 4,
+"bills": 4
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 076-033-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 4,
+"bills": 4
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 076-039-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 4,
+"bills": 4
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 077-035-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 4,
+"bills": 4
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 105-001-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 4,
+"bills": 4
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 111-000-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 4,
+"bills": 4
+},
+{
+"motion_text": "House Committee Amendment No. 1 Senate Concurs 055-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "House Floor Amendment No. 1 Senate Concurs 056-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "House Floor Amendment No. 3 Senate Concurs 056-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Resolution Adopted 069-000-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Resolution Adopted 074-033-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Resolution Adopted 074-034-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 075-039-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 077-040-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 111-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Executive Committee; 012-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Judiciary - Civil Committee; 013-007-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 115-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 Motion to Concur Recommends Be Adopted Executive Committee; 008-004-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 Motion to Concur Recommends Be Adopted Rules Committee; 005-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 Motion to Concur Recommends Be Adopted Executive Committee; 008-004-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 Motion to Concur Recommends Be Adopted Executive Committee; 011-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 Motion to Concur Recommends Be Adopted Rules Committee; 003-002-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Senate Floor Amendment No. 4 Motion to Concur Recommends Be Adopted Rules Committee; 005-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Third Reading - Passed; 032-022-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Third Reading - Passed; 039-017-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Third Reading - Passed; 039-018-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Third Reading - Passed; 040-018-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Third Reading - Passed; 040-019-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Third Reading - Passed; 043-011-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Third Reading - Passed; 043-014-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Third Reading - Passed; 044-010-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Third Reading - Passed; 044-013-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Third Reading - Passed; 046-011-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Third Reading - Passed; 050-006-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Third Reading - Passed; 054-003-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Third Reading - Passed; 056-002-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 070-034-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 070-036-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 070-040-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 072-034-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 072-039-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 074-037-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 075-040-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 076-040-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 077-036-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 077-038-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 084-016-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 095-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 096-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 108-001-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 112-000-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 074-037-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 081-028-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 3,
+"bills": 3
+},
+{
+"motion_text": "House Committee Amendment No. 1 Senate Concurs 054-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "House Committee Amendment No. 2 Senate Concurs 057-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "House Floor Amendment No. 1 Senate Concurs 036-019-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "House Floor Amendment No. 1 Senate Concurs 055-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "House Floor Amendment No. 2 Senate Concurs 036-019-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "House Floor Amendment No. 2 Senate Concurs 059-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Resolution Adopted 075-033-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Resolution Adopted 076-032-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Resolution Adopted 111-000-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Resolution Adopted 112-000-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Resolution Adopted; 054-000-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Resolution Adopted; 057-000-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 076-039-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 077-039-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 093-022-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Agriculture & Conservation Committee; 009-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Cities & Villages Committee; 010-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Health Care Licenses Committee; 013-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Health Care Licenses Committee; 014-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Higher Education Committee; 008-004-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Higher Education Committee; 009-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Insurance Committee; 015-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Judiciary - Civil Committee; 018-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Judiciary - Civil Committee; 019-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Judiciary - Criminal Committee; 015-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Personnel & Pensions Committee; 008-004-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Committee Amendment No. 2 House Concurs 077-036-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Committee Amendment No. 2 House Concurs 082-033-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Committee Amendment No. 2 House Concurs 115-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Committee Amendment No. 2 House Concurs 116-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Committee Amendment No. 2 House Concurs 117-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 103-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 111-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 117-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 Motion to Concur Recommends Be Adopted Executive Committee; 011-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 Motion to Concur Recommends Be Adopted Insurance Committee; 016-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 Motion to Concur Recommends Be Adopted Judiciary - Criminal Committee; 015-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 Motion to Concur Recommends Be Adopted Labor & Commerce Committee; 028-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 113-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 115-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 Motion to Concur Recommends Be Adopted Agriculture & Conservation Committee; 009-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 Motion to Concur Recommends Be Adopted Judiciary - Civil Committee; 013-007-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 Motion to Concur Recommends Be Adopted Judiciary - Civil Committee; 019-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 Motion to Concur Recommends Be Adopted Personnel & Pensions Committee; 008-004-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 House Concurs 076-039-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 House Concurs 116-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 Motion to Concur Recommends Be Adopted Executive Committee; 012-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Passed; 033-017-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Passed; 033-019-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Passed; 037-017-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Passed; 037-020-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Passed; 038-018-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Passed; 040-016-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Passed; 041-012-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Passed; 041-015-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Passed; 042-012-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Passed; 042-013-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Passed; 042-016-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Passed; 043-013-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Passed; 043-015-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Passed; 044-008-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Passed; 044-011-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Passed; 047-007-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Passed; 048-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Passed; 048-009-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Passed; 050-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Passed; 050-005-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Passed; 050-008-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Passed; 051-003-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Passed; 051-005-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Passed; 052-003-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Passed; 052-004-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Passed; 053-003-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Passed; 054-005-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Passed; 057-000-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 063-034-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 067-031-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 068-031-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 068-035-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 068-037-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 068-038-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 069-034-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 070-035-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 070-037-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 072-030-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 072-033-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 072-042-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 073-034-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 073-035-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 073-037-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 073-039-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 074-039-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 074-040-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 075-034-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 076-029-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 076-036-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 077-030-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 077-037-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 078-019-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 078-028-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 078-032-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 078-033-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 078-036-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 079-035-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 080-026-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 082-025-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 082-027-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 082-029-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 082-030-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 083-024-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 084-030-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 087-026-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 089-021-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 092-021-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 095-009-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 100-001-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 101-001-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 102-000-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 103-001-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 108-000-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 109-001-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 110-001-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 113-000-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 2,
+"bills": 2
+},
+{
+"motion_text": "House Committee Amendment No. 1 Senate Concurs 038-018-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Committee Amendment No. 1 Senate Concurs 040-017-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Committee Amendment No. 1 Senate Concurs 041-014-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Committee Amendment No. 1 Senate Concurs 041-015-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Committee Amendment No. 1 Senate Concurs 046-010-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Committee Amendment No. 1 Senate Concurs 047-010-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Committee Amendment No. 1 Senate Concurs 051-006-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Committee Amendment No. 1 Senate Concurs 055-002-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Committee Amendment No. 2 Senate Concurs 038-018-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 1 Senate Concurs 035-019-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 1 Senate Concurs 037-019-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 1 Senate Concurs 037-021-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 1 Senate Concurs 039-018-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 1 Senate Concurs 040-016-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 1 Senate Concurs 041-014-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 1 Senate Concurs 045-013-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 1 Senate Concurs 048-007-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 1 Senate Concurs 051-003-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 1 Senate Concurs 051-005-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 1 Senate Concurs 051-006-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 1 Senate Concurs 053-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 1 Senate Concurs 055-002-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 1 Senate Concurs 057-000-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 2 Senate Concurs 030-027-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 2 Senate Concurs 037-019-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 2 Senate Concurs 037-020-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 2 Senate Concurs 038-018-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 2 Senate Concurs 038-019-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 2 Senate Concurs 041-014-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 2 Senate Concurs 045-011-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 2 Senate Concurs 047-010-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 2 Senate Concurs 050-006-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 2 Senate Concurs 051-003-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 2 Senate Concurs 054-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 2 Senate Concurs 056-000-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 2 Senate Concurs 058-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 3 Senate Concurs 034-023-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 3 Senate Concurs 036-021-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 3 Senate Concurs 037-019-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 3 Senate Concurs 053-005-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 3 Senate Concurs 054-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 3 Senate Concurs 058-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 4 Senate Concurs 036-021-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 4 Senate Concurs 037-019-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 4 Senate Concurs 037-022-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 4 Senate Concurs 039-019-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 4 Senate Concurs 041-014-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 4 Senate Concurs 054-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 4 Senate Concurs 055-002-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 4 Senate Concurs 056-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 4 Senate Concurs 057-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 4 Senate Concurs 058-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 5 Senate Concurs 037-022-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 6 Senate Concurs 054-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "House Floor Amendment No. 7 Senate Concurs 054-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 066-007-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 067-030-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 068-032-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 068-039-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 069-035-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 070-029-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 070-034-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 071-031-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 071-033-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 071-037-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 072-027-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 073-037-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 074-031-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 074-031-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 074-037-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 074-038-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 075-022-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 075-028-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 075-039-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 076-022-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 076-027-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 076-031-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 076-033-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 076-033-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 077-018-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 077-036-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 078-033-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 078-035-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 079-034-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 080-027-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 080-033-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 085-007-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 085-028-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 086-024-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 094-000-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 096-005-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 096-019-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 097-001-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 099-000-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 100-014-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 103-000-003",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 104-000-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 106-000-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 108-000-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 110-000-001",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 115-000-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted 116-000-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted; 040-014-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted; 047-001-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted; 050-000-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted; 050-001-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted; 051-000-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted; 051-001-000",
+"bill_class": "joint resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Resolution Adopted; 058-000-000",
+"bill_class": "resolution",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 070-040-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 071-043-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 073-039-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 074-026-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 074-035-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 074-037-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 074-039-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 074-041-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 075-032-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 075-037-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 075-039-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 075-040-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 076-035-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 077-027-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 078-039-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 081-034-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 084-032-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 086-019-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 086-028-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 087-020-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 088-021-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 091-024-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 093-019-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 096-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 098-015-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 099-015-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 103-012-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 105-000-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 106-008-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 107-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 110-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 110-001-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 112-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 112-000-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 112-004-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 113-001-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 House Concurs 115-001-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Adoption & Child Welfare Committee; 008-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Adoption & Child Welfare Committee; 008-004-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Adoption & Child Welfare Committee; 012-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Appropriations-Pensions & Personnel; 008-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Child Care Accessibility & Early Childhood Education; 013-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Consumer Protection Committee; 009-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Counties & Townships Committee; 011-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Cybersecurity, Data Analytics, & IT Committee; 008-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Education Policy Committee; 009-003-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Education Policy Committee; 011-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Elementary & Secondary Education: Administration, Licensing & Charter Schools; 008-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Elementary & Secondary Education: Administration, Licensing & Charter Schools; 009-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Energy & Environment Committee; 016-005-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Energy & Environment Committee; 018-010-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Executive Committee; 008-004-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Gaming Committee; 016-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Health Care Availability & Accessibility Committee; 008-004-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Health Care Licenses Committee; 010-005-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Higher Education Committee; 007-002-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Higher Education Committee; 007-003-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Higher Education Committee; 011-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Housing Committee; 014-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Insurance Committee; 011-005-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Insurance Committee; 017-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Judiciary - Criminal Committee; 010-005-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Judiciary - Criminal Committee; 013-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Labor & Commerce Committee; 019-010-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Police & Fire Committee; 012-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Public Health Committee; 008-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Public Health Committee; 009-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Restorative Justice & Public Safety Committee; 011-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Revenue & Finance Committee; 017-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted Rules Committee; 004-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted State Government Administration Committee; 006-003-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 1 Motion to Concur Recommends Be Adopted State Government Administration Committee; 008-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 2 House Concurs 070-040-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 2 House Concurs 072-040-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 2 House Concurs 103-013-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 2 House Concurs 112-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 2 House Concurs 113-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 2 Motion to Concur Recommends Be Adopted Child Care Accessibility & Early Childhood Education; 011-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 2 Motion to Concur Recommends Be Adopted Cybersecurity, Data Analytics, & IT Committee; 008-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 2 Motion to Concur Recommends Be Adopted Education Policy Committee; 011-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 2 Motion to Concur Recommends Be Adopted Education Policy Committee; 013-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 2 Motion to Concur Recommends Be Adopted Higher Education Committee; 007-003-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 2 Motion to Concur Recommends Be Adopted Insurance Committee; 016-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 2 Motion to Concur Recommends Be Adopted Judiciary - Criminal Committee; 015-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 2 Motion to Concur Recommends Be Adopted Labor & Commerce Committee; 019-009-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 2 Motion to Concur Recommends Be Adopted Personnel & Pensions Committee; 007-004-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 2 Motion to Concur Recommends Be Adopted Police & Fire Committee; 012-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 2 Motion to Concur Recommends Be Adopted Restorative Justice & Public Safety Committee; 011-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 2 Motion to Concur Recommends Be Adopted Rules Committee; 003-002-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 3 House Concurs 064-040-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 3 House Concurs 077-036-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 3 House Concurs 078-039-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 3 House Concurs 103-010-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 3 House Concurs 116-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 3 Motion to Concur Lost 056-036-002",
+"bill_class": "bill",
+"result": "fail",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 3 Motion to Concur Recommends Be Adopted Energy & Environment Committee; 019-010-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 3 Motion to Concur Recommends Be Adopted Executive Committee; 008-004-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 3 Motion to Concur Recommends Be Adopted Executive Committee; 012-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 3 Motion to Concur Recommends Be Adopted Higher Education Committee; 009-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 3 Motion to Concur Recommends Be Adopted Rules Committee; 003-002-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 3 Motion to Concur Recommends Be Adopted Rules Committee; 005-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 5 House Concurs 115-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Committee Amendment No. 5 Motion to Concur Recommends Be Adopted Executive Committee; 012-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Concurs 054-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 005-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 066-039-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 072-038-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 074-036-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 074-038-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 076-027-003",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 077-030-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 077-039-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 078-029-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 080-026-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 080-026-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 080-033-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 080-035-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 080-036-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 081-025-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 081-030-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 083-028-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 084-016-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 085-028-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 086-004-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 090-021-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 092-025-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 103-009-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 103-011-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 105-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 108-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 110-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 112-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 112-001-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 113-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 House Concurs 116-001-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 Motion to Concur Recommends Be Adopted Child Care Accessibility & Early Childhood Education; 009-004-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 Motion to Concur Recommends Be Adopted Education Policy Committee; 008-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 Motion to Concur Recommends Be Adopted Education Policy Committee; 009-003-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 Motion to Concur Recommends Be Adopted Education Policy Committee; 011-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 Motion to Concur Recommends Be Adopted Elementary & Secondary Education: Administration, Licensing & Charter Schools; 008-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 Motion to Concur Recommends Be Adopted Energy & Environment Committee; 027-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 Motion to Concur Recommends Be Adopted Gun Violence Prevention Committee; 009-003-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 Motion to Concur Recommends Be Adopted Health Care Licenses Committee; 008-005-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 Motion to Concur Recommends Be Adopted Health Care Licenses Committee; 010-005-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 Motion to Concur Recommends Be Adopted Health Care Licenses Committee; 013-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 Motion to Concur Recommends Be Adopted Human Services Committee; 012-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 Motion to Concur Recommends Be Adopted Insurance Committee; 015-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 Motion to Concur Recommends Be Adopted Judiciary - Civil Committee; 015-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 Motion to Concur Recommends Be Adopted Judiciary - Civil Committee; 018-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 Motion to Concur Recommends Be Adopted Labor & Commerce Committee; 013-009-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 Motion to Concur Recommends Be Adopted Labor & Commerce Committee; 019-007-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 Motion to Concur Recommends Be Adopted Personnel & Pensions Committee; 007-004-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 Motion to Concur Recommends Be Adopted Restorative Justice & Public Safety Committee; 006-002-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 Motion to Concur Recommends Be Adopted Revenue & Finance Committee; 013-007-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 Motion to Concur Recommends Be Adopted Rules Committee; 004-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 1 Motion to Concur Recommends Be Adopted Transportation: Vehicles & Safety; 011-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 071-043-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 075-032-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 075-037-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 075-039-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 075-039-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 076-035-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 076-037-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 077-030-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 077-040-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 078-029-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 080-026-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 080-033-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 080-035-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 083-028-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 084-016-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 084-032-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 086-004-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 087-020-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 089-027-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 092-012-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 093-022-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 095-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 096-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 098-015-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 103-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 103-011-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 103-012-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 105-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 108-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 110-001-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 111-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 112-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 113-001-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 114-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 House Concurs 115-001-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 Motion to Concur Lost 056-037-006",
+"bill_class": "bill",
+"result": "fail",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 Motion to Concur Recommends Be Adopted Appropriations-Pensions & Personnel; 009-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 Motion to Concur Recommends Be Adopted Child Care Accessibility & Early Childhood Education; 009-004-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 Motion to Concur Recommends Be Adopted Education Policy Committee; 008-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 Motion to Concur Recommends Be Adopted Gun Violence Prevention Committee; 009-003-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 Motion to Concur Recommends Be Adopted Higher Education Committee; 011-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 Motion to Concur Recommends Be Adopted Insurance Committee; 010-006-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 Motion to Concur Recommends Be Adopted Judiciary - Civil Committee; 018-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 Motion to Concur Recommends Be Adopted Judiciary - Civil Committee; 020-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 Motion to Concur Recommends Be Adopted Judiciary - Criminal Committee; 015-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 Motion to Concur Recommends Be Adopted Labor & Commerce Committee; 015-009-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 Motion to Concur Recommends Be Adopted Labor & Commerce Committee; 018-010-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 Motion to Concur Recommends Be Adopted Labor & Commerce Committee; 019-010-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 Motion to Concur Recommends Be Adopted Prescription Drug Affordability & Accessibility Committee; 013-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 Motion to Concur Recommends Be Adopted Public Utilities Committee; 012-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 Motion to Concur Recommends Be Adopted Revenue & Finance Committee; 013-007-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 Motion to Concur Recommends Be Adopted Revenue & Finance Committee; 017-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 Motion to Concur Recommends Be Adopted Rules Committee; 004-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 2 Motion to Concur Recommends Be Adopted State Government Administration Committee; 006-003-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 House Concurs 071-043-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 House Concurs 074-039-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 House Concurs 075-039-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 House Concurs 075-039-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 House Concurs 076-035-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 House Concurs 077-027-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 House Concurs 077-036-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 House Concurs 080-026-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 House Concurs 080-035-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 House Concurs 081-025-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 House Concurs 083-022-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 House Concurs 086-019-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 House Concurs 086-028-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 House Concurs 090-021-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 House Concurs 092-012-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 House Concurs 095-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 House Concurs 103-012-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 House Concurs 105-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 House Concurs 113-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 House Concurs 115-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 House Concurs 117-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 Motion to Concur Lost 056-037-006",
+"bill_class": "bill",
+"result": "fail",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 Motion to Concur Recommends Be Adopted Education Policy Committee; 011-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 Motion to Concur Recommends Be Adopted Executive Committee; 008-004-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 Motion to Concur Recommends Be Adopted Executive Committee; 011-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 Motion to Concur Recommends Be Adopted Higher Education Committee; 007-002-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 Motion to Concur Recommends Be Adopted Insurance Committee; 017-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 Motion to Concur Recommends Be Adopted Judiciary - Civil Committee; 013-007-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 Motion to Concur Recommends Be Adopted Judiciary - Civil Committee; 019-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 Motion to Concur Recommends Be Adopted Labor & Commerce Committee; 019-007-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 Motion to Concur Recommends Be Adopted Personnel & Pensions Committee; 008-004-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 Motion to Concur Recommends Be Adopted Revenue & Finance Committee; 013-007-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 Motion to Concur Recommends Be Adopted Rules Committee; 004-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 3 Motion to Concur Recommends Be Adopted State Government Administration Committee; 006-003-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 4 House Concurs 072-040-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 4 House Concurs 074-026-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 4 House Concurs 074-039-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 4 House Concurs 074-041-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 4 House Concurs 075-039-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 4 House Concurs 078-033-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 4 House Concurs 078-039-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 4 House Concurs 080-026-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 4 House Concurs 081-025-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 4 House Concurs 095-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 4 House Concurs 103-010-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 4 House Concurs 103-012-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 4 House Concurs 115-001-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 4 Motion to Concur Recommends Be Adopted Energy & Environment Committee; 019-010-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 4 Motion to Concur Recommends Be Adopted Executive Committee; 008-004-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 4 Motion to Concur Recommends Be Adopted Executive Committee; 012-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 4 Motion to Concur Recommends Be Adopted Higher Education Committee; 009-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 4 Motion to Concur Recommends Be Adopted Judiciary - Civil Committee; 015-004-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 4 Motion to Concur Recommends Be Adopted Labor & Commerce Committee; 019-007-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 4 Motion to Concur Recommends Be Adopted Personnel & Pensions Committee; 008-004-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 5 House Concurs 075-032-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 5 House Concurs 095-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 5 House Concurs 115-001-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 5 Motion to Concur Recommends Be Adopted Executive Committee; 008-004-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 5 Motion to Concur Recommends Be Adopted Executive Committee; 012-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 5 Motion to Concur Recommends Be Adopted Rules Committee; 003-002-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 7 House Concurs 064-040-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 7 Motion to Concur Lost 056-036-002",
+"bill_class": "bill",
+"result": "fail",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 7 Motion to Concur Recommends Be Adopted Executive Committee; 008-004-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 7 Motion to Concur Recommends Be Adopted Rules Committee; 003-002-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 8 House Concurs 064-040-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 8 Motion to Concur Lost 056-036-002",
+"bill_class": "bill",
+"result": "fail",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 8 Motion to Concur Recommends Be Adopted Executive Committee; 008-004-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Senate Floor Amendment No. 8 Motion to Concur Recommends Be Adopted Rules Committee; 003-002-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": null,
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 030-021-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 031-019-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 031-021-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 031-025-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 032-019-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 032-020-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 032-023-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 033-020-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 033-021-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 033-021-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 034-017-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 034-018-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 034-021-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 035-017-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 035-018-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 035-020-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 035-021-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 036-016-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 036-017-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 036-018-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 036-020-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 037-014-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 037-016-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 037-021-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 038-016-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 038-017-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 038-017-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 038-019-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 038-020-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 039-013-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 039-015-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 039-016-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 039-016-002",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 040-015-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 041-007-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 041-013-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 041-015-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 041-017-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 042-008-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 042-012-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 042-014-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 042-014-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 042-015-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 042-017-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 043-007-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 043-010-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 043-012-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 043-014-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 044-006-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 044-014-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 045-005-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 045-009-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 045-012-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 045-013-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 046-010-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 047-003-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 047-004-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 047-008-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 047-011-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 048-003-002",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 048-004-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 048-006-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 048-007-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 048-008-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 048-010-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 048-011-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 049-000-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 049-001-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 049-005-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 049-005-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 049-006-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 049-007-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 049-009-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 050-002-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 050-003-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 050-004-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 050-007-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 051-001-003",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 051-002-002",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 051-006-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 052-000-002",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 052-001-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 052-005-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 052-007-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 053-000-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 053-002-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 053-004-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 053-005-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 054-002-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 055-000-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 055-003-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 056-000-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Passed; 056-001-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Lost 049-051-002",
+"bill_class": "bill",
+"result": "fail",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 061-043-003",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 062-039-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 062-046-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 063-004-005",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 063-042-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 064-034-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 065-032-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 065-039-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 066-028-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 066-040-002",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 067-029-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 067-032-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 067-035-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 067-038-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 067-039-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 068-034-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 068-039-002",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 068-041-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 069-028-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 069-033-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 069-036-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 069-037-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 069-038-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 069-042-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 069-044-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 070-027-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 070-033-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 070-036-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 070-038-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 070-038-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 070-039-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 071-024-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 071-029-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 071-031-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 071-032-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 071-033-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 071-034-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 071-035-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 071-036-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 071-038-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 071-039-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 071-040-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 071-042-002",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 072-027-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 072-030-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 072-032-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 072-035-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 072-035-002",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 072-037-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 072-040-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 072-041-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 073-026-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 073-031-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 073-032-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 073-033-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 073-040-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 073-041-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 074-037-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 074-038-000",
+"bill_class": "constitutional amendment",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 075-027-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 075-033-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 075-034-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 075-035-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 075-036-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 075-041-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 075-042-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 076-032-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 076-035-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 076-037-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 076-038-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 077-018-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 077-019-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 077-020-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 077-024-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 077-029-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 077-031-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 077-034-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 077-039-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 077-040-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 078-023-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 078-027-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 078-030-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 078-031-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 078-034-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 078-034-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 078-035-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 079-023-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 079-025-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 079-027-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 079-029-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 079-037-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 080-022-003",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 080-030-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 080-032-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 080-033-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 080-034-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 080-036-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 081-022-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 081-025-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 081-027-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 081-030-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 081-031-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 081-032-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 081-033-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 081-036-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 082-028-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 082-028-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 082-033-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 083-020-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 083-025-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 083-027-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 083-028-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 083-029-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 083-030-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 083-031-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 084-020-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 084-024-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 084-027-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 084-030-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 084-031-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 085-022-005",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 085-025-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 085-026-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 085-027-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 085-030-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 085-031-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 086-019-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 086-030-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 086-030-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 087-016-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 087-017-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 087-017-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 087-024-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 087-025-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 087-030-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 088-017-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 088-018-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 088-019-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 088-024-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 089-012-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 089-019-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 089-020-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 089-023-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 090-023-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 090-025-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 091-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 091-007-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 091-010-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 091-016-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 091-023-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 092-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 092-010-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 092-019-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 093-012-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 094-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 094-005-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 094-008-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 094-009-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 094-011-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 094-017-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 095-005-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 096-004-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 097-001-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 097-011-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 097-017-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 098-001-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 098-013-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 099-000-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 099-000-002",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 099-005-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 099-014-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 100-002-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 100-002-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 100-011-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 101-002-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 101-003-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 101-010-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 101-012-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 102-002-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 102-003-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 102-003-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 102-011-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 103-000-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 103-000-003",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 103-004-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 103-006-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 103-007-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 103-011-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 104-000-002",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 104-001-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 104-003-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 104-006-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 105-000-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 106-005-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 107-000-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 107-000-004",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 107-001-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 107-002-002",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 107-006-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 108-000-002",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 108-002-003",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 109-002-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 110-000-002",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 110-001-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 110-003-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 111-000-002",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 111-001-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 112-002-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 114-000-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 114-001-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 115-001-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Short Debate - Passed 116-000-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 064-036-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 065-035-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 069-032-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 069-040-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 071-034-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 072-018-004",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 072-036-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 072-037-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 073-034-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 073-037-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 073-038-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 073-041-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 074-034-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 074-037-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 075-037-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 075-038-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 075-040-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 076-024-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 076-032-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 076-039-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 077-024-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 077-028-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 079-029-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 081-022-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 082-026-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 082-030-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 083-028-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 083-031-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 087-028-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 091-019-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 093-021-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 102-010-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 104-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 110-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 114-001-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Standard Debate - Passed 116-000-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Unlimited Debate - Passed 063-042-002",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Unlimited Debate - Passed 070-040-001",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Unlimited Debate - Passed 074-040-000",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+},
+{
+"motion_text": "Third Reading - Unlimited Debate - Passed 106-000-002",
+"bill_class": "bill",
+"result": "pass",
+"stored_label": "passage",
+"events": 1,
+"bills": 1
+}
+]

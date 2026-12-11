@@ -21,6 +21,7 @@ from openstates.scrape import Bill, Scraper, VoteEvent
 from . import legiscan
 from . import repository as repo
 from .bills import _categorize_action
+from classify_motion import classify_motion
 
 
 class IlRepositoryBillScraper(Scraper):
@@ -235,9 +236,11 @@ class IlRepositoryBillScraper(Scraper):
                     chamber=actor,
                     motion_text=action["text"],
                     result=result,
-                    classification="passage"
-                    if action["text"].startswith("Third Reading")
-                    else [],
+                    # OPEN-1587: the "il" block of config/motion_classification.yaml; the bill's class is the bill_action
+                    # (a constitutional amendment's adoption is passage, a resolution's is not)
+                    classification=classify_motion(
+                        "il", action["text"], bill_action=bill.classification[0]
+                    ),
                 )
                 vote.set_count("yes", yes)
                 vote.set_count("no", no)
