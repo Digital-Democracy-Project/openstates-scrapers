@@ -1,1 +1,742 @@
-{"data":{"rollCallVotes":{"yeas":66,"nays":0,"abstains":31,"passes":8,"votes":[{"memberName":"Phillip Pettus","vote":"A"},{"memberName":"Parker Moore","vote":"Y"},{"memberName":"Danny Crawford","vote":"Y"},{"memberName":"Andy Whitt","vote":"Y"},{"memberName":"Terri Collins","vote":"Y"},{"memberName":"Scott Stadthagen","vote":"Y"},{"memberName":"Tim Wadsworth","vote":"Y"},{"memberName":"Tracy Estes","vote":"Y"},{"memberName":"Jamie Kiel","vote":"Y"},{"memberName":"Laura Hall","vote":"A"},{"memberName":"Rex Reynolds","vote":"Y"},{"memberName":"Ritchie Whorton","vote":"Y"},{"memberName":"Nathaniel Ledbetter","vote":"Y"},{"memberName":"Phillip Rigsby","vote":"Y"},{"memberName":"Craig Lipscomb","vote":"Y"},{"memberName":"Barbara Boyd","vote":"A"},{"memberName":"David Standridge","vote":"Y"},{"memberName":"Steve Hurst","vote":"Y"},{"memberName":"Randy Wood","vote":"P"},{"memberName":"Bob Fincher","vote":"Y"},{"memberName":"Ginny Shaver","vote":"Y"},{"memberName":"Corley Ellis","vote":"P"},{"memberName":"Arnold Mooney","vote":"A"},{"memberName":"Danny Garrett","vote":"Y"},{"memberName":"David Faulkner","vote":"A"},{"memberName":"Jim Carns","vote":"Y"},{"memberName":"Jim Hill","vote":"Y"},{"memberName":"Allen Treadaway","vote":"Y"},{"memberName":"Anthony Daniels","vote":"A"},{"memberName":"Neil Rafferty","vote":"A"},{"memberName":"Rolanda Hollis","vote":"A"},{"memberName":"M. Moore","vote":"A"},{"memberName":"Juandalynn Givan","vote":"A"},{"memberName":"Brett Easterbrook","vote":"Y"},{"memberName":"Alan Baker","vote":"Y"},{"memberName":"Prince Chestnut","vote":"A"},{"memberName":"Thomas Jackson","vote":"Y"},{"memberName":"Kelvin Lawrence","vote":"A"},{"memberName":"Chris England","vote":"A"},{"memberName":"Artis 'A.J.' McCampbell","vote":"A"},{"memberName":"Reed Ingram","vote":"Y"},{"memberName":"TaShina Morris","vote":"A"},{"memberName":"Joe Lovvorn","vote":"Y"},{"memberName":"Chris Blackshear","vote":"Y"},{"memberName":"Ed Oliver","vote":"Y"},{"memberName":"Pebblin W. Warren","vote":"P"},{"memberName":"Jeremy Gray","vote":"A"},{"memberName":"Berry Forte","vote":"A"},{"memberName":"Paul W. Lee","vote":"Y"},{"memberName":"Jeff Sorrells","vote":"P"},{"memberName":"Chris Sells","vote":"Y"},{"memberName":"Rhett Marques","vote":"P"},{"memberName":"Steve Clouse","vote":"Y"},{"memberName":"Matt Simpson","vote":"P"},{"memberName":"Adline Clarke","vote":"A"},{"memberName":"Napoleon Bracy","vote":"A"},{"memberName":"Sam Jones","vote":"A"},{"memberName":"Chris Pringle","vote":"Y"},{"memberName":"Shane Stringer","vote":"Y"},{"memberName":"Barbara Drummond","vote":"P"},{"memberName":"Margie Wilcox","vote":"Y"},{"memberName":"Chip Brown","vote":"Y"},{"memberName":"Ivan Smith","vote":"Y"},{"memberName":"Russell Bedsole","vote":"Y"},{"memberName":"Ben Robbins","vote":"Y"},{"memberName":"Kenneth Paschal","vote":"A"},{"memberName":"Kenyatté Hassell","vote":"A"},{"memberName":"Patrice McClammy","vote":"A"},{"memberName":"Kelvin Datcher","vote":"A"},{"memberName":"Marilyn Lands","vote":"A"},{"memberName":"Ben Harrison","vote":"A"},{"memberName":"James Lomax","vote":"Y"},{"memberName":"Mark Shirey","vote":"Y"},{"memberName":"Leigh Hulsey","vote":"Y"},{"memberName":"Mike Kirkland","vote":"A"},{"memberName":"William Brock Colvin","vote":"Y"},{"memberName":"Mack Butler","vote":"Y"},{"memberName":"Mark Gidley","vote":"Y"},{"memberName":"Chad Robertson","vote":"Y"},{"memberName":"Susan DuBose","vote":"Y"},{"memberName":"Mike Shaw","vote":"Y"},{"memberName":"Ontario Tillman","vote":"Y"},{"memberName":"Patrick Sellers","vote":"A"},{"memberName":"Ron Bolton","vote":"Y"},{"memberName":"Bill Lamb","vote":"Y"},{"memberName":"Donna Givens","vote":"P"},{"memberName":"Curtis Travis","vote":"A"},{"memberName":"Phillip Ensler","vote":"A"},{"memberName":"Rick Rehm","vote":"Y"},{"memberName":"Jerry Starnes","vote":"Y"},{"memberName":"Marcus Paramore","vote":"Y"},{"memberName":"Matthew Hammett","vote":"Y"},{"memberName":"Jennifer Fidler","vote":"Y"},{"memberName":"Frances Holk-Jones","vote":"Y"},{"memberName":"Kerry (Bubba) Underwood","vote":"Y"},{"memberName":"Troy Stubbs","vote":"Y"},{"memberName":"Ernie Yarbrough","vote":"Y"},{"memberName":"Travis Hendrix","vote":"A"},{"memberName":"Bryan Brinyark","vote":"Y"},{"memberName":"Jeana Ross","vote":"Y"},{"memberName":"Heath Allbright","vote":"Y"},{"memberName":"Norman Crow","vote":"Y"},{"memberName":"Cindy Myrex","vote":"Y"},{"memberName":"Gregory Barnes","vote":"Y"}]}}}
+{
+ "data": {
+  "instrumentHistory": {
+   "voteSummary": {
+    "yeas": 66,
+    "nays": 0,
+    "abstains": 31,
+    "passes": 8,
+    "votes": [
+     {
+      "vote": "A",
+      "member": {
+       "fullName": "Phillip Pettus",
+       "lastNameFirstInitial": "Pettus"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Parker Moore",
+       "lastNameFirstInitial": "Moore"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Danny Crawford",
+       "lastNameFirstInitial": "Crawford"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Andy Whitt",
+       "lastNameFirstInitial": "Whitt"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Terri Collins",
+       "lastNameFirstInitial": "Collins"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Scott Stadthagen",
+       "lastNameFirstInitial": "Stadthagen"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Tim Wadsworth",
+       "lastNameFirstInitial": "Wadsworth"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Tracy Estes",
+       "lastNameFirstInitial": "Estes"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Jamie Kiel",
+       "lastNameFirstInitial": "Kiel"
+      }
+     },
+     {
+      "vote": "A",
+      "member": {
+       "fullName": "Laura Hall",
+       "lastNameFirstInitial": "Hall"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Rex Reynolds",
+       "lastNameFirstInitial": "Reynolds"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Ritchie Whorton",
+       "lastNameFirstInitial": "Whorton"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Nathaniel Ledbetter",
+       "lastNameFirstInitial": "Ledbetter"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Phillip Rigsby",
+       "lastNameFirstInitial": "Rigsby"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Craig Lipscomb",
+       "lastNameFirstInitial": "Lipscomb"
+      }
+     },
+     {
+      "vote": "A",
+      "member": {
+       "fullName": "Barbara Boyd",
+       "lastNameFirstInitial": "Boyd"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "David Standridge",
+       "lastNameFirstInitial": "Standridge"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Steve Hurst",
+       "lastNameFirstInitial": "Hurst"
+      }
+     },
+     {
+      "vote": "P",
+      "member": {
+       "fullName": "Randy Wood",
+       "lastNameFirstInitial": "Wood"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Bob Fincher",
+       "lastNameFirstInitial": "Fincher"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Ginny Shaver",
+       "lastNameFirstInitial": "Shaver"
+      }
+     },
+     {
+      "vote": "P",
+      "member": {
+       "fullName": "Corley Ellis",
+       "lastNameFirstInitial": "Ellis"
+      }
+     },
+     {
+      "vote": "A",
+      "member": {
+       "fullName": "Arnold Mooney",
+       "lastNameFirstInitial": "Mooney"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Danny Garrett",
+       "lastNameFirstInitial": "Garrett"
+      }
+     },
+     {
+      "vote": "A",
+      "member": {
+       "fullName": "David Faulkner",
+       "lastNameFirstInitial": "Faulkner"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Jim Carns",
+       "lastNameFirstInitial": "Carns"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Jim Hill",
+       "lastNameFirstInitial": "Hill"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Allen Treadaway",
+       "lastNameFirstInitial": "Treadaway"
+      }
+     },
+     {
+      "vote": "A",
+      "member": {
+       "fullName": "Anthony Daniels",
+       "lastNameFirstInitial": "Daniels"
+      }
+     },
+     {
+      "vote": "A",
+      "member": {
+       "fullName": "Neil Rafferty",
+       "lastNameFirstInitial": "Rafferty"
+      }
+     },
+     {
+      "vote": "A",
+      "member": {
+       "fullName": "Rolanda Hollis",
+       "lastNameFirstInitial": "Hollis"
+      }
+     },
+     {
+      "vote": "A",
+      "member": {
+       "fullName": "M. Moore",
+       "lastNameFirstInitial": "Moore"
+      }
+     },
+     {
+      "vote": "A",
+      "member": {
+       "fullName": "Juandalynn Givan",
+       "lastNameFirstInitial": "Givan"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Brett Easterbrook",
+       "lastNameFirstInitial": "Easterbrook"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Alan Baker",
+       "lastNameFirstInitial": "Baker"
+      }
+     },
+     {
+      "vote": "A",
+      "member": {
+       "fullName": "Prince Chestnut",
+       "lastNameFirstInitial": "Chestnut"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Thomas Jackson",
+       "lastNameFirstInitial": "Jackson"
+      }
+     },
+     {
+      "vote": "A",
+      "member": {
+       "fullName": "Kelvin Lawrence",
+       "lastNameFirstInitial": "Lawrence"
+      }
+     },
+     {
+      "vote": "A",
+      "member": {
+       "fullName": "Chris England",
+       "lastNameFirstInitial": "England"
+      }
+     },
+     {
+      "vote": "A",
+      "member": {
+       "fullName": "Artis 'A.J.' McCampbell",
+       "lastNameFirstInitial": "McCampbell"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Reed Ingram",
+       "lastNameFirstInitial": "Ingram"
+      }
+     },
+     {
+      "vote": "A",
+      "member": {
+       "fullName": "TaShina Morris",
+       "lastNameFirstInitial": "Morris"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Joe Lovvorn",
+       "lastNameFirstInitial": "Lovvorn"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Chris Blackshear",
+       "lastNameFirstInitial": "Blackshear"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Ed Oliver",
+       "lastNameFirstInitial": "Oliver"
+      }
+     },
+     {
+      "vote": "P",
+      "member": {
+       "fullName": "Pebblin W. Warren",
+       "lastNameFirstInitial": "Warren"
+      }
+     },
+     {
+      "vote": "A",
+      "member": {
+       "fullName": "Jeremy Gray",
+       "lastNameFirstInitial": "Gray"
+      }
+     },
+     {
+      "vote": "A",
+      "member": {
+       "fullName": "Berry Forte",
+       "lastNameFirstInitial": "Forte"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Paul W. Lee",
+       "lastNameFirstInitial": "Lee"
+      }
+     },
+     {
+      "vote": "P",
+      "member": {
+       "fullName": "Jeff Sorrells",
+       "lastNameFirstInitial": "Sorrells"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Chris Sells",
+       "lastNameFirstInitial": "Sells"
+      }
+     },
+     {
+      "vote": "P",
+      "member": {
+       "fullName": "Rhett Marques",
+       "lastNameFirstInitial": "Marques"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Steve Clouse",
+       "lastNameFirstInitial": "Clouse"
+      }
+     },
+     {
+      "vote": "P",
+      "member": {
+       "fullName": "Matt Simpson",
+       "lastNameFirstInitial": "Simpson"
+      }
+     },
+     {
+      "vote": "A",
+      "member": {
+       "fullName": "Adline Clarke",
+       "lastNameFirstInitial": "Clarke"
+      }
+     },
+     {
+      "vote": "A",
+      "member": {
+       "fullName": "Napoleon Bracy",
+       "lastNameFirstInitial": "Bracy"
+      }
+     },
+     {
+      "vote": "A",
+      "member": {
+       "fullName": "Sam Jones",
+       "lastNameFirstInitial": "Jones"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Chris Pringle",
+       "lastNameFirstInitial": "Pringle"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Shane Stringer",
+       "lastNameFirstInitial": "Stringer"
+      }
+     },
+     {
+      "vote": "P",
+      "member": {
+       "fullName": "Barbara Drummond",
+       "lastNameFirstInitial": "Drummond"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Margie Wilcox",
+       "lastNameFirstInitial": "Wilcox"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Chip Brown",
+       "lastNameFirstInitial": "Brown"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Ivan Smith",
+       "lastNameFirstInitial": "Smith"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Russell Bedsole",
+       "lastNameFirstInitial": "Bedsole"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Ben Robbins",
+       "lastNameFirstInitial": "Robbins"
+      }
+     },
+     {
+      "vote": "A",
+      "member": {
+       "fullName": "Kenneth Paschal",
+       "lastNameFirstInitial": "Paschal"
+      }
+     },
+     {
+      "vote": "A",
+      "member": {
+       "fullName": "Kenyatt\u00e9 Hassell",
+       "lastNameFirstInitial": "Hassell"
+      }
+     },
+     {
+      "vote": "A",
+      "member": {
+       "fullName": "Patrice McClammy",
+       "lastNameFirstInitial": "McClammy"
+      }
+     },
+     {
+      "vote": "A",
+      "member": {
+       "fullName": "Kelvin Datcher",
+       "lastNameFirstInitial": "Datcher"
+      }
+     },
+     {
+      "vote": "A",
+      "member": {
+       "fullName": "Marilyn Lands",
+       "lastNameFirstInitial": "Lands"
+      }
+     },
+     {
+      "vote": "A",
+      "member": {
+       "fullName": "Ben Harrison",
+       "lastNameFirstInitial": "Harrison"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "James Lomax",
+       "lastNameFirstInitial": "Lomax"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Mark Shirey",
+       "lastNameFirstInitial": "Shirey"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Leigh Hulsey",
+       "lastNameFirstInitial": "Hulsey"
+      }
+     },
+     {
+      "vote": "A",
+      "member": {
+       "fullName": "Mike Kirkland",
+       "lastNameFirstInitial": "Kirkland"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "William Brock Colvin",
+       "lastNameFirstInitial": "Colvin"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Mack Butler",
+       "lastNameFirstInitial": "Butler"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Mark Gidley",
+       "lastNameFirstInitial": "Gidley"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Chad Robertson",
+       "lastNameFirstInitial": "Robertson"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Susan DuBose",
+       "lastNameFirstInitial": "DuBose"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Mike Shaw",
+       "lastNameFirstInitial": "Shaw"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Ontario Tillman",
+       "lastNameFirstInitial": "Tillman"
+      }
+     },
+     {
+      "vote": "A",
+      "member": {
+       "fullName": "Patrick Sellers",
+       "lastNameFirstInitial": "Sellers"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Ron Bolton",
+       "lastNameFirstInitial": "Bolton"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Bill Lamb",
+       "lastNameFirstInitial": "Lamb"
+      }
+     },
+     {
+      "vote": "P",
+      "member": {
+       "fullName": "Donna Givens",
+       "lastNameFirstInitial": "Givens"
+      }
+     },
+     {
+      "vote": "A",
+      "member": {
+       "fullName": "Curtis Travis",
+       "lastNameFirstInitial": "Travis"
+      }
+     },
+     {
+      "vote": "A",
+      "member": {
+       "fullName": "Phillip Ensler",
+       "lastNameFirstInitial": "Ensler"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Rick Rehm",
+       "lastNameFirstInitial": "Rehm"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Jerry Starnes",
+       "lastNameFirstInitial": "Starnes"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Marcus Paramore",
+       "lastNameFirstInitial": "Paramore"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Matthew Hammett",
+       "lastNameFirstInitial": "Hammett"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Jennifer Fidler",
+       "lastNameFirstInitial": "Fidler"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Frances Holk-Jones",
+       "lastNameFirstInitial": "Holk-Jones"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Kerry (Bubba) Underwood",
+       "lastNameFirstInitial": "Underwood"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Troy Stubbs",
+       "lastNameFirstInitial": "Stubbs"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Ernie Yarbrough",
+       "lastNameFirstInitial": "Yarbrough"
+      }
+     },
+     {
+      "vote": "A",
+      "member": {
+       "fullName": "Travis Hendrix",
+       "lastNameFirstInitial": "Hendrix"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Bryan Brinyark",
+       "lastNameFirstInitial": "Brinyark"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Jeana Ross",
+       "lastNameFirstInitial": "Ross"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Heath Allbright",
+       "lastNameFirstInitial": "Allbright"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Norman Crow",
+       "lastNameFirstInitial": "Crow"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Cindy Myrex",
+       "lastNameFirstInitial": "Myrex"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Gregory Barnes",
+       "lastNameFirstInitial": "Barnes"
+      }
+     }
+    ]
+   }
+  }
+ }
+}

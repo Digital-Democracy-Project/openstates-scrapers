@@ -30,6 +30,43 @@ def load(name):
         return f.read()
 
 
+# OPEN-1545: words the site's schema no longer has (the 12-10 run's own errors), and words the
+# scraper's queries must now carry (copied from the site's front-end queries)
+GONE_FROM_SCHEMA = (
+    "googleId",
+    "category:",
+    "sessionYear",
+    "instrumentHistories",
+    "birs(",
+)
+
+
+def assert_new_list_query(query):
+    for gone in GONE_FROM_SCHEMA + ("search:",):
+        assert gone not in query, gone
+    for kept in (
+        "instruments( where: [{sessionAbbreviation: {eq: $sessionAbbreviation}",
+        "instrumentType: {eq: $instrumentType}}, $where]",
+        "sponsor { lastNameFirstInitial }",
+        "introducedFileUrl",
+        "engrossedFileUrl",
+        "enrolledFileUrl",
+    ):
+        assert kept in query, kept
+
+
+def assert_new_detail_query(query):
+    for gone in GONE_FROM_SCHEMA + ("fiscalNotes( where", "data {"):
+        assert gone not in query, gone
+    for kept in (
+        "history { calendarDate body matter amdSub amdSubFileUrl committee",
+        "voteSummary { yeas nays }",
+        "birs { birNbr",
+        "fiscalNotes { description fileUrl }",
+    ):
+        assert kept in query, kept
+
+
 def make_scraper():
     scraper = ALBillScraper(Alabama(), "/tmp/")
     scraper.vote_keys = set()
@@ -39,17 +76,27 @@ def make_scraper():
     scraper.posted = []
 
     def fake_post(url, headers=None, json=None, **kwargs):
-        assert url == "https://alison.legislature.state.al.us/graphql"
+        assert url == "https://alaleg.gov/graphql"
         v = json["variables"]
+        query = " ".join(json["query"].split())
         if "rollCallNbr" in v:
-            # the query the ALISON site's roll-call window sends, with the fields read here
-            query = " ".join(json["query"].split())
-            assert "rollCallVotes( sessionAbbreviation: $sessionAbbreviation" in query
-            for field in ("yeas", "nays", "abstains", "passes", "memberName", "vote"):
+            # OPEN-1545: the query the ALISON site's roll-call window sends (instrumentHistoryVote),
+            # with the fields read here
+            assert "instrumentHistory( where: {" in query
+            for field in ("yeas", "nays", "abstains", "passes", "fullName", "vote"):
                 assert f" {field} " in query
+            assert "memberName" not in query and "{ rollCallVotes(" not in query
             scraper.posted.append((v["body"], v["rollCallNbr"]))
             name = f"rc_{v['sessionAbbreviation']}_{v['body']}_{v['rollCallNbr']}.json"
+        elif "limit" in v:
+            assert_new_list_query(query)
+            name = "list_page0_B_HB2_only.json" if v["offset"] == 0 else None
+            if name is None:
+                return mock.Mock(
+                    content=b'{"data": {"instruments": {"count": 0, "data": []}}}'
+                )
         else:
+            assert_new_detail_query(query)
             name = f"modal_{v['instrumentNbr']}.json"
         return mock.Mock(content=load(name))
 
@@ -62,7 +109,11 @@ def make_bill(identifier="HB2"):
 
 
 def histories(identifier):
-    return json.loads(load(f"modal_{identifier}.json"))["data"]["histories"]["data"]
+    # the rows as scrape_rest hands them on: a row no longer names its session, scrape_rest adds it
+    rows = json.loads(load(f"modal_{identifier}.json"))["data"]["instrument"]["history"]
+    for row in rows:
+        row["sessionAbbreviation"] = "2026RS"
+    return rows
 
 
 def hb2_histories():
@@ -130,7 +181,7 @@ def test_empty_roll_call_reply_does_not_block_a_later_duplicate():
     scraper = make_scraper()
     row = [r for r in hb2_histories() if r["rollCallNbr"] == 1009][0]
     good = scraper.post
-    replies = iter([mock.Mock(content=b'{"data": {"rollCallVotes": null}}')])
+    replies = iter([mock.Mock(content=b'{"data": {"instrumentHistory": null}}')])
 
     def first_empty(url, headers=None, json=None, **kwargs):
         reply = next(replies, None)
@@ -150,7 +201,8 @@ def test_counts_agree_with_bill_page_totals():
     for row in hb2_histories():
         if row["rollCallNbr"]:
             c = counts(votes[str(row["rollCallNbr"])])
-            assert (c["yes"], c["no"]) == (row["yeas"], row["nays"])
+            summary = row["voteSummary"]
+            assert (c["yes"], c["no"]) == (summary["yeas"], summary["nays"])
             assert (
                 chamber(votes[str(row["rollCallNbr"])])
                 == {
@@ -194,7 +246,7 @@ def test_duplicate_roll_call_yields_one_event():
 def test_budget_isolation_resolutions_add_no_second_vote():
     # HB2's BIRs reuse roll calls 534 and 956 of the history rows; only six roll calls exist
     scraper = make_scraper()
-    birs = json.loads(load("modal_HB2.json"))["data"]["birs"]["data"]
+    birs = json.loads(load("modal_HB2.json"))["data"]["instrument"]["birs"]
     assert {b["voteTitle"] for b in birs} == {"R 534", "R 956"}
     keys = [v.dedupe_key for v in scraper.scrape_votes(make_bill(), hb2_histories())]
     assert sorted(keys) == sorted(
@@ -212,13 +264,8 @@ def test_budget_isolation_resolutions_add_no_second_vote():
 
 def test_bill_scrape_yields_votes_before_their_bill():
     scraper = make_scraper()
-    pages = [
-        mock.Mock(content=load("list_page0_B_HB2_only.json")),
-        # the end of paging: an empty page, written here (not a saved response)
-        mock.Mock(content=b'{"data": {"instruments": {"count": 0, "data": []}}}'),
-    ]
-    with mock.patch.object(al_bills.requests, "post", side_effect=pages):
-        out = list(scraper.scrape_bill_type("2026rs", "B", 0, 50))
+    # fake_post serves the saved list page, then (the end of paging) an empty page
+    out = list(scraper.scrape_bill_type("2026rs", "B", 0, 50))
     kinds = [type(o) for o in out]
     assert kinds == [VoteEvent] * 6 + [Bill]
     assert all(v.bill == out[-1]._id for v in out[:-1])
@@ -477,6 +524,10 @@ def test_vote_result_from_alison_outcome_text(
     assert al_bills.vote_result(matter, yeas, nays) == expected
 
 
+def member_row(name, vote):
+    return {"vote": vote, "member": {"fullName": name, "lastNameFirstInitial": name}}
+
+
 def test_scraped_vote_takes_the_adopted_text_over_the_count():
     # HB 365, House roll call 369: 13 yeas, 0 nays, 89 abstains, 3 passes (replica counts);
     # the member list below is written here to those totals
@@ -487,13 +538,15 @@ def test_scraped_vote_takes_the_adopted_text_over_the_count():
         rollCallNbr=369,
     )
     members = (
-        [{"memberName": f"Y{i}", "vote": "Y"} for i in range(13)]
-        + [{"memberName": f"A{i}", "vote": "A"} for i in range(89)]
-        + [{"memberName": f"P{i}", "vote": "P"} for i in range(3)]
+        [member_row(f"Y{i}", "Y") for i in range(13)]
+        + [member_row(f"A{i}", "A") for i in range(89)]
+        + [member_row(f"P{i}", "P") for i in range(3)]
     )
     reply = {"yeas": 13, "nays": 0, "abstains": 89, "passes": 3, "votes": members}
     scraper.post = lambda *a, **k: mock.Mock(
-        content=json.dumps({"data": {"rollCallVotes": reply}}).encode()
+        content=json.dumps(
+            {"data": {"instrumentHistory": {"voteSummary": reply}}}
+        ).encode()
     )
     (vote,) = scraper.scrape_votes(make_bill("HB365"), [row])
     assert vote.result == "pass"
@@ -513,12 +566,17 @@ def scrape_list_row(companion):
     scraper = make_scraper()
     page = json.loads(load("list_page0_B_HB2_only.json"))
     page["data"]["instruments"]["data"][0]["companionInstrumentNbr"] = companion
-    pages = [
-        mock.Mock(content=json.dumps(page).encode()),
-        mock.Mock(content=b'{"data": {"instruments": {"count": 0, "data": []}}}'),
-    ]
-    with mock.patch.object(al_bills.requests, "post", side_effect=pages):
-        out = list(scraper.scrape_bill_type("2026rs", "B", 0, 50))
+    body = json.dumps(page).encode()
+    empty = b'{"data": {"instruments": {"count": 0, "data": []}}}'
+    served = scraper.post
+
+    def post(url, headers=None, json=None, **kw):
+        if "limit" not in json["variables"]:
+            return served(url, headers=headers, json=json, **kw)
+        return mock.Mock(content=body if json["variables"]["offset"] == 0 else empty)
+
+    scraper.post = post
+    out = list(scraper.scrape_bill_type("2026rs", "B", 0, 50))
     return out[-1]
 
 

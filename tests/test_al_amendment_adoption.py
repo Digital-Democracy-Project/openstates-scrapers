@@ -4,18 +4,17 @@ ALISON leaves amdSub empty on some of these adoptions. The billModal replies of 
 HB 201 and HB 605's Senate roll calls are ALISON's own, saved 2026-11-24 (SB 146's on 2026-11-10).
 No test makes a live call.
 """
-import json
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 
-from test_al_votes import by_roll_call, load, make_bill, make_scraper  # noqa: E402
+from test_al_votes import by_roll_call, histories, make_bill, make_scraper  # noqa: E402
 
 
 def rows_of(bill_id, roll_calls=None):
     # oldest first, as scrape_rest hands them to scrape_votes
-    rows = json.loads(load(f"modal_{bill_id}.json"))["data"]["histories"]["data"][::-1]
+    rows = histories(bill_id)[::-1]
     if roll_calls is not None:
         rows = [r for r in rows if r["rollCallNbr"] in roll_calls]
     return rows
