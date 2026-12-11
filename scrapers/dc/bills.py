@@ -304,7 +304,10 @@ class DCBillScraper(Scraper):
                                                 action_class.insert(0, label)
                                         v = VoteEvent(
                                             identifier=id_text,
-                                            chamber=actor,
+                                            # OPEN-1564: voteDetails is always a Council roll call, even on
+                                            # an action whose text names the Mayor ("Override of Mayor's
+                                            # Veto"); the executive actor is for the action, not the vote
+                                            chamber="legislature",
                                             start_date=action_date,
                                             motion_text=action_name,
                                             result=status,
