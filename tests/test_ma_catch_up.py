@@ -567,6 +567,15 @@ def test_one_failed_journal_of_a_chamber_whose_other_journals_read_is_a_full_wal
 
 
 @needs_pdftotext
+def test_an_empty_journal_month_index_is_a_full_walk_not_a_failed_run(cache):
+    # OPEN-1601: an empty body from the month index is skipped by parse_html and refused, so catch_up reads every bill
+    write_state()
+    s = make(overrides={SITE + "/Journal/Senate/194/11-01-2026": (200, "")})
+    assert run(s, start=START) == ALL_IN_ORDER
+    assert [what for what, _ in s.skipped_pages] == ["journal index"]
+
+
+@needs_pdftotext
 def test_a_journal_from_three_weeks_back_is_read(cache):
     # review 21038: START less 18 days (2026-10-29) is inside JOURNAL_LOOKBACK; a week's lookback would miss H 1
     write_state()

@@ -6,6 +6,7 @@ import os
 import json
 import zlib
 from datetime import datetime
+import lxml.etree
 import lxml.html
 from openstates.exceptions import EmptyScrape
 from openstates.scrape import Scraper, Bill, VoteEvent
@@ -398,6 +399,21 @@ class MABillScraper(Scraper):
         self.group_read_whole = set()
         self.group_votes = {}
         self.failed_histories = set()
+        # OPEN-1601: the pages whose body was empty or not html this run, (what, url): skipped, counted, and
+        # named in one line at the end of scrape()
+        self.skipped_pages = []
+
+    def parse_html(self, text, url, what):
+        """OPEN-1601: the parsed page, or None (warned, and counted in skipped_pages) when its body is empty,
+        whitespace-only (lxml raises ParserError "Document is empty" for both) or not html lxml can parse.
+        malegislature.gov answered one /CoSponsor page with an empty body and the ParserError ended a 20-hour run.
+        Only lxml's two parse errors are caught: any other exception is a real defect and stays loud."""
+        try:
+            return lxml.html.fromstring(text)
+        except (lxml.etree.ParserError, lxml.etree.XMLSyntaxError) as e:
+            self.warning("Empty or unreadable {} page {} ({})".format(what, url, e))
+            self.skipped_pages.append((what, url))
+            return None
 
     def label_non_bill(self, bill, page_title):
         """OPEN-518: give a paper that is not a bill the label for what it is, instead of skipping it.
@@ -530,6 +546,12 @@ class MABillScraper(Scraper):
             yield from self.group_member_done(meta_id(bill_meta))
         if bill_no and len(metas) == 1:
             self.info("Finished individual bill scrape, exiting.")
+        self.info(
+            "OPEN-1601: {} pages skipped (empty or unreadable): {}".format(
+                len(self.skipped_pages),
+                ", ".join("{} {}".format(w, u) for w, u in self.skipped_pages[:20]),
+            )
+        )
         if whole_run:
             # a bill that could not be read is read again next run, whatever named it
             walked_on = (
@@ -622,12 +644,16 @@ class MABillScraper(Scraper):
         for chamber in ("House", "Senate"):
             named, read = set(), 0
             for month in catchup.months(since, today):
-                index = self.fetch_ok(
-                    JOURNAL_MONTH_URL.format(
-                        chamber=chamber, session=session_number, month=month
-                    )
+                index_url = JOURNAL_MONTH_URL.format(
+                    chamber=chamber, session=session_number, month=month
                 )
-                page = lxml.html.fromstring(index.text)
+                index = self.fetch_ok(index_url)
+                page = self.parse_html(index.text, index_url, "journal index")
+                if page is None:
+                    # nothing can be named from this month: fail as fetch_ok does; catch_up then reads every bill
+                    raise ValueError(
+                        "empty journal index for {} {}".format(chamber, month)
+                    )
                 page.make_links_absolute("https://malegislature.gov")
                 for url in JOURNAL_PDF_LINKS.match(page, min_items=0):
                     sitting = journal_date(url)
@@ -797,8 +823,10 @@ class MABillScraper(Scraper):
             html = self.fetch_bill_page(bill_url)
             if html is None:
                 continue
+            page = self.parse_html(html, bill_url, "amendment paper")
+            if page is None:
+                continue
             self.prefetched_pages[bill_url] = zlib.compress(html.encode("utf-8"))
-            page = lxml.html.fromstring(html)
             own_title, display_title = page_titles(page)
             if non_bill_kind("Massachusetts", own_title) != NON_BILL_AMENDMENT:
                 continue
@@ -996,9 +1024,11 @@ class MABillScraper(Scraper):
             if html is None:
                 return False
 
-        page = lxml.html.fromstring(html)
+        page = self.parse_html(html, bill_url, "bill")
 
-        if not page.xpath('//div[contains(@class, "followable")]/h1/text()'):
+        if page is None or not page.xpath(
+            '//div[contains(@class, "followable")]/h1/text()'
+        ):
             self.warning("Server Error on {}".format(bill_url))
             return False
 
@@ -1077,8 +1107,6 @@ class MABillScraper(Scraper):
                 sponsor, classification="primary", primary=True, entity_type=entity_type
             )
 
-        self.scrape_cosponsors(bill, bill_url)
-
         version = page.xpath(
             "//div[contains(@class, 'modalBtnGroup')]/"
             "a[contains(text(), 'Download PDF') and not(@disabled)]/@href"
@@ -1111,6 +1139,9 @@ class MABillScraper(Scraper):
             )
             if bill_url not in self.failed_histories:
                 self.group_read_whole.add(member)
+        # OPEN-1601: after the history's reset above, so a skipped cosponsor page stays in failed_histories (read again
+        # next run) and, unlike a failed history, does not hold a paper group's votes back.
+        self.scrape_cosponsors(bill, bill_url)
         # OPEN-645 (Ramon, 2026-11-21: "Read it on every run"): every bill read reads its Similar Bills tab, a full
         # walk included, because each import replaces the bill's related list and a run without the tab would wipe it.
         # The cost: one more page per bill, about 1.5 s (roughly +5 h on a full walk of 11,932 bills). Read after the
@@ -1151,8 +1182,14 @@ class MABillScraper(Scraper):
         response = self.get_as_ajax(cosponsor_url)
         if response is None:
             self.warning("Skipping cosponsors for {} -- fetch failed".format(bill_url))
+            self.failed_histories.add(bill_url)
             return
-        page = lxml.html.fromstring(response.text)
+        page = self.parse_html(response.text, cosponsor_url, "cosponsor")
+        if page is None:
+            # saved without cosponsors, so read again next run (the import replaces the stored list)
+            self.warning("Skipping cosponsors for {} -- empty page".format(bill_url))
+            self.failed_histories.add(bill_url)
+            return
         cosponsor_rows = page.xpath("//tbody/tr")
         for row in cosponsor_rows:
             # careful, not everyone is a linked representative
@@ -1216,7 +1253,7 @@ class MABillScraper(Scraper):
         response = self.get_as_ajax(actions_url)
         if response is None:
             return None
-        return lxml.html.fromstring(response.text)
+        return self.parse_html(response.text, actions_url, "bill history")
 
     def add_similar_bills(self, bill, bill_url):
         """OPEN-645: the bill page's "Similar Bills" tab, each listed bill a `related` link labelled "Similar Bills",
