@@ -83,6 +83,20 @@ class KSVoteScraper(Scraper):
 
             page += 1
 
+    @staticmethod
+    def vote_result(action, yes_count, no_count):
+        """OPEN-1583: a veto override needs two-thirds, so its result is the list's own word, not yeas > nays
+        (HB 2626, House 81-42: "Motion to override veto failed; Veto sustained"). Every other vote: yeas > nays."""
+        if re.match(
+            r"\s*Motion to override veto failed\b", action or "", re.IGNORECASE
+        ):
+            return "fail"
+        if re.match(
+            r"\s*Motion to override veto prevailed\b", action or "", re.IGNORECASE
+        ):
+            return "pass"
+        return "pass" if yes_count > no_count else "fail"
+
     def parse_vote(self, bill, link, session, action=""):
         response = None
 
@@ -218,7 +232,7 @@ class KSVoteScraper(Scraper):
             chamber=chamber,
             motion_text=motion_text,
             legislative_session=session,
-            result="pass" if yes_count > no_count else "fail",
+            result=self.vote_result(action, yes_count, no_count),
             classification=classify_motion("ks", action),
         )
 
