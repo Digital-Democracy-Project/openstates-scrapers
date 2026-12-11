@@ -1,0 +1,348 @@
+{
+ "bulk_row": {
+  "legislationNumber": "B26-0003",
+  "legislationCategory": "Bill",
+  "legislationSubCategory": "Temporary Bill",
+  "title": "Rent Stabilized Housing Inflation Protection Continuation Temporary Amendment Act of 2025",
+  "introductionDate": "Jan 06, 2025",
+  "introducedBy": "Councilmember R. White ",
+  "coSponsors": "",
+  "committeeReferral": "Retained by the Council",
+  "committeeReReferral": null,
+  "actResNumber": "A26-0005",
+  "lawNumber": "L26-0001",
+  "projectedLawDate": null,
+  "status": "Official Law",
+  "legislationHistory": [
+   {
+    "legislationNumber": "B26-0003",
+    "actionDate": "Jan 06, 2025",
+    "actionDescription": "B26-0003 Introduced by Councilmember R. White at Office of the Secretary",
+    "downloadURL": "https://lims.dccouncil.gov/downloads/LIMS/56822/Introduction/B26-0003-Introduction.pdf?Id=203780"
+   },
+   {
+    "legislationNumber": "B26-0003",
+    "actionDate": "Jan 07, 2025",
+    "actionDescription": "Retained by the Council",
+    "downloadURL": ""
+   },
+   {
+    "legislationNumber": "B26-0003",
+    "actionDate": "Jan 07, 2025",
+    "actionDescription": "First Reading ",
+    "downloadURL": "https://lims.dccouncil.gov/downloads/LIMS/56822/Meeting1/Engrossment/B26-0003-Engrossment1.pdf?Id=204344"
+   },
+   {
+    "legislationNumber": "B26-0003",
+    "actionDate": "Jan 17, 2025",
+    "actionDescription": "Notice of Intent to Act on B26-0003 Published in the District of Columbia Register",
+    "downloadURL": ""
+   },
+   {
+    "legislationNumber": "B26-0003",
+    "actionDate": "Feb 04, 2025",
+    "actionDescription": "Final Reading, CC ",
+    "downloadURL": "https://lims.dccouncil.gov/downloads/LIMS/56822/Meeting2/Enrollment/B26-0003-Enrollment1.pdf?Id=205874"
+   },
+   {
+    "legislationNumber": "B26-0003",
+    "actionDate": "Feb 06, 2025",
+    "actionDescription": "Transmitted to Mayor, Response Due on Feb 21, 2025",
+    "downloadURL": ""
+   },
+   {
+    "legislationNumber": "B26-0003",
+    "actionDate": "Feb 13, 2025",
+    "actionDescription": "Signed by the Mayor and Enacted with Act Number A26-0005",
+    "downloadURL": "https://lims.dccouncil.gov/downloads/LIMS/56822/Signed_Act/B26-0003-Signed_Act.pdf?Id=206360"
+   },
+   {
+    "legislationNumber": "B26-0003",
+    "actionDate": "Feb 14, 2025",
+    "actionDescription": "Returned from Mayor",
+    "downloadURL": ""
+   },
+   {
+    "legislationNumber": "B26-0003",
+    "actionDate": "Feb 21, 2025",
+    "actionDescription": "Act A26-0005 Published in DC Register Vol 72 and Page 001640",
+    "downloadURL": ""
+   },
+   {
+    "legislationNumber": "B26-0003",
+    "actionDate": "Feb 25, 2025",
+    "actionDescription": "Transmitted to Congress",
+    "downloadURL": ""
+   },
+   {
+    "legislationNumber": "B26-0003",
+    "actionDate": "Apr 18, 2025",
+    "actionDescription": "Law L26-0001, Effective from Apr 08, 2025 Published in DC Register Vol 72 and Page 004547, Expires on Nov 19, 2025",
+    "downloadURL": ""
+   }
+  ]
+ },
+ "details": {
+  "legislationId": 56822,
+  "legislationNumber": "B26-0003",
+  "councilPeriodId": 26,
+  "category": "Bill",
+  "subCategory": "Temporary Bill",
+  "title": "Rent Stabilized Housing Inflation Protection Continuation Temporary Amendment Act of 2025",
+  "shortDescription": null,
+  "introductionDate": "2025-01-06T00:00:00",
+  "placeOfIntroduction": "Office of the Secretary",
+  "placeRead": null,
+  "introducers": [
+   {
+    "memberName": "McDuffie, Kenyan R.",
+    "memberTitle": "Councilmember"
+   }
+  ],
+  "coIntroducers": [
+   {
+    "memberName": "Allen, Charles",
+    "memberTitle": "Councilmember"
+   },
+   {
+    "memberName": "Lewis George, Janeese",
+    "memberTitle": "Councilmember"
+   },
+   {
+    "memberName": "White, Trayon Sr.",
+    "memberTitle": "Councilmember"
+   },
+   {
+    "memberName": "Pinto, Brooke",
+    "memberTitle": "Councilmember"
+   },
+   {
+    "memberName": "White, Robert C. Jr.",
+    "memberTitle": "Councilmember"
+   },
+   {
+    "memberName": "Bonds, Anita",
+    "memberTitle": "Councilmember"
+   },
+   {
+    "memberName": "Parker, Zachary",
+    "memberTitle": "Councilmember"
+   },
+   {
+    "memberName": "Henderson, Christina",
+    "memberTitle": "Councilmember"
+   },
+   {
+    "memberName": "Frumin, Matthew",
+    "memberTitle": "Councilmember"
+   },
+   {
+    "memberName": "Nadeau, Brianne K.",
+    "memberTitle": "Councilmember"
+   },
+   {
+    "memberName": "Mendelson, Phil",
+    "memberTitle": "Councilmember"
+   }
+  ],
+  "coSponsors": [
+   {
+    "memberName": "Felder, Wendell",
+    "memberTitle": "Councilmember"
+   }
+  ],
+  "committeeReferralDate": "2025-01-07T00:00:00",
+  "committeesReferredTo": [
+   "Retained by the Council"
+  ],
+  "committeesReferredToWithComments": null,
+  "introductionPublicationDate": "2025-01-17T00:00:00",
+  "atTheRequestOf": null,
+  "status": "Official Law",
+  "legislationDocument": "https://lims.dccouncil.gov/downloads/LIMS/56822/Introduction/B26-0003-Introduction.pdf?Id=203780",
+  "committeeReReferral": null,
+  "additionalInformation": null,
+  "committeeHearing": [],
+  "committeeMarkup": [],
+  "actions": [
+   {
+    "action": "First Reading ",
+    "actionDate": "2025-01-07T00:00:00",
+    "videoLink": " https://dc.granicus.com/player/clip/10237",
+    "attachmentType": "Engrossment",
+    "attachment": "https://lims.dccouncil.gov/downloads/LIMS/56822/Meeting1/Engrossment/B26-0003-Engrossment1.pdf?Id=204344",
+    "voteDetails": {
+     "voteType": "Voice Vote",
+     "voteResult": "Approved",
+     "votes": [
+      {
+       "councilMember": "Anita Bonds",
+       "vote": "Yes"
+      },
+      {
+       "councilMember": "Brianne K. Nadeau",
+       "vote": "Yes"
+      },
+      {
+       "councilMember": "Brooke Pinto",
+       "vote": "Yes"
+      },
+      {
+       "councilMember": "Charles Allen",
+       "vote": "Yes"
+      },
+      {
+       "councilMember": "Christina Henderson",
+       "vote": "Yes"
+      },
+      {
+       "councilMember": "Janeese Lewis George",
+       "vote": "Yes"
+      },
+      {
+       "councilMember": "Kenyan R.  McDuffie",
+       "vote": "Yes"
+      },
+      {
+       "councilMember": "Matthew Frumin",
+       "vote": "Yes"
+      },
+      {
+       "councilMember": "Phil Mendelson",
+       "vote": "Yes"
+      },
+      {
+       "councilMember": "Robert C. White, Jr.",
+       "vote": "Yes"
+      },
+      {
+       "councilMember": "Trayon White, Sr.",
+       "vote": "Yes"
+      },
+      {
+       "councilMember": "Wendell Felder",
+       "vote": "Yes"
+      },
+      {
+       "councilMember": "Zachary Parker",
+       "vote": "Yes"
+      }
+     ]
+    }
+   },
+   {
+    "action": "Final Reading, CC ",
+    "actionDate": "2025-02-04T00:00:00",
+    "videoLink": "https://dc.granicus.com/MediaPlayer.php?view_id=2&clip_id=9270",
+    "attachmentType": "Enrollment",
+    "attachment": "https://lims.dccouncil.gov/downloads/LIMS/56822/Meeting2/Enrollment/B26-0003-Enrollment1.pdf?Id=205874",
+    "voteDetails": {
+     "voteType": "Voice Vote",
+     "voteResult": "Approved",
+     "votes": [
+      {
+       "councilMember": "Anita Bonds",
+       "vote": "Yes"
+      },
+      {
+       "councilMember": "Brianne K. Nadeau",
+       "vote": "Yes"
+      },
+      {
+       "councilMember": "Brooke Pinto",
+       "vote": "Yes"
+      },
+      {
+       "councilMember": "Charles Allen",
+       "vote": "Yes"
+      },
+      {
+       "councilMember": "Christina Henderson",
+       "vote": "Yes"
+      },
+      {
+       "councilMember": "Janeese Lewis George",
+       "vote": "Yes"
+      },
+      {
+       "councilMember": "Kenyan R.  McDuffie",
+       "vote": "Yes"
+      },
+      {
+       "councilMember": "Matthew Frumin",
+       "vote": "Yes"
+      },
+      {
+       "councilMember": "Phil Mendelson",
+       "vote": "Yes"
+      },
+      {
+       "councilMember": "Robert C. White, Jr.",
+       "vote": "Yes"
+      },
+      {
+       "councilMember": "Wendell Felder",
+       "vote": "Yes"
+      },
+      {
+       "councilMember": "Zachary Parker",
+       "vote": "Yes"
+      }
+     ]
+    }
+   }
+  ],
+  "mayoralReview": {
+   "transmittedDate": "2025-02-06T00:00:00",
+   "responseDueDate": "2025-02-21T00:00:00",
+   "returnedDate": "2025-02-14T00:00:00",
+   "signedDate": "2025-02-13T00:00:00",
+   "signedAct": "https://lims.dccouncil.gov/downloads/LIMS/56822/Signed_Act/B26-0003-Signed_Act.pdf?Id=206360",
+   "actNumber": "A26-0005",
+   "enactedDate": "2025-02-13T00:00:00",
+   "vetoDate": null,
+   "expirationDate": null,
+   "actPublicationDate": "2025-02-21T00:00:00",
+   "actPublicationPageNumber": "001640",
+   "actPublicationVolume": "72"
+  },
+  "congressionalReview": {
+   "transmittedDate": "2025-02-25T00:00:00",
+   "lawProjectedDate": null,
+   "effectiveDate": "2025-04-08T00:00:00",
+   "lawNumber": "L26-0001",
+   "expirationDate": "2025-11-19T00:00:00",
+   "lawPublicationDate": "2025-04-18T00:00:00",
+   "lawPublicationPageNumber": "004547",
+   "lawPublicationVolume": "72"
+  },
+  "vendorName": null,
+  "withdrawnBy": null,
+  "withdrawnDate": null,
+  "linkedLegislation": [],
+  "resolutionDetails": null,
+  "otherDocuments": [
+   {
+    "legislationDocumentId": 162253,
+    "documentTypeId": 2,
+    "documentTypeName": "Memorandum",
+    "documentTitle": null,
+    "url": "https://lims.dccouncil.gov/downloads/LIMS/56822/Memo/B26-0003_Memorandum.pdf?Id=203781"
+   },
+   {
+    "legislationDocumentId": 162389,
+    "documentTypeId": 13,
+    "documentTypeName": "Other",
+    "documentTitle": null,
+    "url": "https://lims.dccouncil.gov/downloads/LIMS/56822/Other/B26-0003-LSD_and_FIS_-_Rent_Stabilization_Continuation_Temporary.pdf?Id=204056"
+   },
+   {
+    "legislationDocumentId": 165277,
+    "documentTypeId": 13,
+    "documentTypeName": "Other",
+    "documentTitle": null,
+    "url": "https://lims.dccouncil.gov/downloads/LIMS/56822/Other/B26-0003-Law_Notice_26-1.pdf?Id=209994"
+   }
+  ]
+ }
+}

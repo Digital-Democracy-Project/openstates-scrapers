@@ -1,7 +1,8 @@
-"""OPEN-1580: D.C. co-introducers the v2 LegislationDetails call omits come from the public Search endpoint.
+"""OPEN-1580: D.C. co-sponsors from v2 LegislationDetails `coIntroducers` (plus `coSponsors`).
 
-Real shape: tests/fixtures/dc_open1580/B26-0020-introducerSummary.json is the saved `introducerSummary` of the
-public page's own answer for B26-0020 (1 introducer, 11 'Co-Introduced by', 1 'Co-Sponsored by'). No live call.
+Fixture tests/fixtures/dc_open1580/B26-0020.json: the recorded B26-0003 answer with the sponsor keys set to
+what the saved v2 answer for B26-0020 holds (introducers 1, coIntroducers 11, coSponsors 1; entry keys
+memberName + memberTitle). No live call.
 """
 import copy
 import json
@@ -11,29 +12,15 @@ import sys
 os.environ.setdefault("DC_API_KEY", "test-not-a-key")
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scrapers"))
 
-from dc.bills import DCBillScraper, parse_search_cosponsors  # noqa: E402
+from dc.bills import DCBillScraper  # noqa: E402
 
 HERE = os.path.dirname(__file__)
-with open(os.path.join(HERE, "fixtures", "dc_open1145", "B26-0003.json")) as fh:
+with open(os.path.join(HERE, "fixtures", "dc_open1580", "B26-0020.json")) as fh:
     BILL = json.load(fh)
-with open(
-    os.path.join(HERE, "fixtures", "dc_open1580", "B26-0020-introducerSummary.json")
-) as fh:
-    SEARCH = json.load(fh)
+with open(os.path.join(HERE, "fixtures", "dc_open1145", "B26-0003.json")) as fh:
+    OTHER = json.load(fh)  # saved bill whose coIntroducers is null
 
-ELEVEN = [
-    "Allen, Charles",
-    "Lewis George, Janeese",
-    "White, Trayon Sr.",
-    "Pinto, Brooke",
-    "White, Robert C. Jr.",
-    "Bonds, Anita",
-    "Parker, Zachary",
-    "Henderson, Christina",
-    "Frumin, Matthew",
-    "Nadeau, Brianne K.",
-    "Mendelson, Phil",
-]
+ELEVEN = [e["memberName"] for e in BILL["details"]["coIntroducers"]]
 
 
 class _Resp:
@@ -47,18 +34,11 @@ class _Resp:
         return self._p
 
 
-def _run(search, v2_introducer="McDuffie, Kenyan R.", v2_co=("Felder, Wendell",)):
-    bill = copy.deepcopy(BILL)
-    bill["details"]["introducers"] = [{"memberName": v2_introducer}]
-    bill["details"]["coSponsors"] = [{"memberName": n} for n in v2_co]
+def _run(bill):
     calls = []
 
     def get(url, headers=None):
-        calls.append((url, headers))
-        if "Search/GetLegislationDetails" in url:
-            if isinstance(search, Exception):
-                raise search
-            return _Resp(search)
+        calls.append(url)
         return _Resp(bill["details"])
 
     s = DCBillScraper.__new__(DCBillScraper)
@@ -72,51 +52,42 @@ def _run(search, v2_introducer="McDuffie, Kenyan R.", v2_co=("Felder, Wendell",)
     return b.sponsorships, calls
 
 
-def test_parse_reads_link_texts_of_both_labels_in_page_order():
-    assert parse_search_cosponsors(SEARCH) == [
-        "Allen",
-        "Lewis George",
-        "T. White",
-        "Pinto",
-        "R. White",
-        "Bonds",
-        "Parker",
-        "Henderson",
-        "Frumin",
-        "Nadeau",
-        "Mendelson",
-        "Felder",
-    ]
+def _co(spons):
+    return [s["name"] for s in spons if s["classification"] == "cosponsor"]
 
 
-def test_all_twelve_become_cosponsors_once_felder_not_doubled():
-    spons, _ = _run(SEARCH)
-    co = [s["name"] for s in spons if s["classification"] == "cosponsor"]
-    assert sorted(co) == sorted(ELEVEN + ["Felder, Wendell"])
+def test_twelve_cosponsors_not_primary_and_introducer_primary():
+    spons, _ = _run(BILL)
+    assert sorted(_co(spons)) == sorted(ELEVEN + ["Felder, Wendell"])
+    assert len(ELEVEN) == 11
     assert all(not s["primary"] for s in spons if s["classification"] == "cosponsor")
     assert [s["name"] for s in spons if s["primary"]] == ["McDuffie, Kenyan R."]
 
 
-def test_search_call_sends_no_authorization_header():
-    _, calls = _run(SEARCH)
-    search = [c for c in calls if "Search/GetLegislationDetails/" in c[0]]
-    assert len(search) == 1 and search[0][1] is None
+def test_names_already_added_are_not_doubled():
+    b = copy.deepcopy(BILL)
+    b["details"]["coIntroducers"] += [
+        {"memberName": "Felder, Wendell"},
+        {"memberName": "McDuffie, Kenyan R."},
+        {"memberName": "Allen, Charles"},
+    ]
+    spons, _ = _run(b)
+    assert len(_co(spons)) == 12 and len(set(_co(spons))) == 12
+    assert [s["name"] for s in spons if s["primary"]] == ["McDuffie, Kenyan R."]
 
 
-def test_search_failure_keeps_the_bill_and_its_v2_sponsors():
-    spons, _ = _run(RuntimeError("500"))
-    assert [s["name"] for s in spons] == ["McDuffie, Kenyan R.", "Felder, Wendell"]
+def test_null_missing_empty_or_odd_cointroducers_tolerated():
+    for value in (None, [], "x", "MISSING"):
+        b = copy.deepcopy(OTHER)
+        if value == "MISSING":
+            b["details"].pop("coIntroducers", None)
+        else:
+            b["details"]["coIntroducers"] = value
+        spons, _ = _run(b)
+        assert _co(spons) == []
+        assert len(spons) == 1
 
 
-def test_unknown_member_text_is_skipped_not_fatal():
-    odd = copy.deepcopy(SEARCH)
-    odd["introducerSummary"]["summaryDataList"][1][
-        "content"
-    ] = 'Councilmember <a href="/introducerDetail/1/25">Somebody</a>'
-    spons, _ = _run(odd)
-    assert [s["name"] for s in spons] == ["McDuffie, Kenyan R.", "Felder, Wendell"]
-
-
-def test_answer_without_summary_adds_nothing():
-    spons, _ = _run({})
-    assert len(spons) == 2
+def test_one_request_per_bill():
+    _, calls = _run(BILL)
+    assert len(calls) == 1 and "LegislationDetails/" in calls[0]
