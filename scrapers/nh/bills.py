@@ -616,6 +616,14 @@ class NHBillScraper(Scraper):
         # bills, or a transient page render issue). It is intentionally SKIPPED
         # for any bill that already has sponsors, to avoid adding duplicate
         # sponsor entries under slightly-different name spellings.
+        #
+        # Which bills the page gave sponsors for is decided ONCE, here, before the
+        # loop: checking self.bills[lsr].sponsorships inside the loop also saw the
+        # sponsor the loop had just added and skipped every row after a bill's
+        # first one (OPEN-1602).
+        bills_with_page_sponsors = {
+            lsr for lsr, bill in self.bills.items() if bill.sponsorships
+        }
         for line in (
             self.get(
                 f"https://gc.nh.gov/dynamicdatadump/LsrSponsors.txt?x={self.cachebreaker}",
@@ -637,7 +645,7 @@ class NHBillScraper(Scraper):
 
                 # Skip the fallback add if the HTML-page scrape already
                 # populated sponsors for this bill.
-                if self.bills[lsr].sponsorships:
+                if lsr in bills_with_page_sponsors:
                     continue
 
                 sp_type = "primary" if primary == "1" else "cosponsor"
