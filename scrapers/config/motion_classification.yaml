@@ -1075,14 +1075,28 @@ jurisdictions:
   # failed one is a lost passage vote, pa, al, nc); a committee recommendation is committee-passage; amending, tabling,
   # reconsidering and every unseen wording stay unlabelled (the regular session 114's wording has not been sampled).
   tn:
+    # OPEN-1607 (the owner, 2026-12-11). The vote panel text is "FLOOR VOTE: <calendar> <motion> <date> Passed|Failed". Counted: the
+    # third-consideration vote, the Senate's consent-calendar roll call ("Motion to Adopt <date>", the Senate's one vote on a bill),
+    # and each chamber's vote on a MAJORITY conference report, adopted or refused ("MOTION TO ADOPT CONFERENCE COMMITTEE REPORT",
+    # HB 2374, House 4/22/2026 83-1; "Motion to Adopt Conference Committee Report", Senate 4/23/2026 33-0). Never: the vote on an
+    # amendment, a concurrence (a vote on the other chamber's amendment: "Motion to Concur House Amendment # 1"; no rule reads
+    # "concur", so a bare "Motion to Concur" stays unlabelled), a MINORITY conference report, the previous question, tabling,
+    # reconsideration. OPEN-1326 above read "Motion to Adopt <date>" as an amendment vote; the real pages show it is the Senate's
+    # consent-calendar roll call on a bill (8 of 8 sampled, project notes), so it is passage now. Which BILLS the label may stay
+    # on (bills, and constitutional-amendment joint resolutions only) is decided by scrapers/tn/bills.py (counts_for_passage),
+    # because a bill and a resolution share this wording.
     not_passage:
-      - 'motion to (adopt|reconsider|table|lay|withdraw|postpone)'   # amendment adoption, reconsideration, tabling
-      - '(?<!for passage with )(?<!for passage w/)amendment'        # an amendment vote; not the committee report "recommended for passage with amendment/s" or "w/amendment" (OPEN-1552)
+      - '\bminority\b.*\breport\b|\breport\b.*\bminority\b'       # "Minority Conf. comm. report failed", "report of the minority": a minority report never counts
+      - 'previous question'                                        # the vote to end debate, worded "PREVIOUS QUESTION ... PASSAGE ON THIRD CONSIDERATION"
+      - 'motion to (reconsider|table|lay|withdraw|postpone)'       # reconsideration, tabling
+      - '(?<!for passage with )(?<!for passage w/)amendment'        # an amendment vote, and a concurrence "in House Amendment # 1"; not the committee report "recommended for passage with amendment/s" or "w/amendment" (OPEN-1552)
       - 'lay on the table'
     committee_passage:
       - '\brec(ommended|\.)? for pass'                             # "Rec. for pass; ref to Calendar", "Recommended for passage, refer to ..."
     passage:
       - 'third consideration'                                       # "... PASSAGE ON THIRD CONSIDERATION", "Third Consideration <date> Passed", "as Amended Third Consideration ..."
+      - '\bconf(erence|\.)?\s+\w+\.?\s+report\b'                  # a chamber's vote on a majority conference report, adopted or refused (the result says which)
+      - '^(floor vote:\s*)?motion to adopt\s+\d+/\d+/\d{4}(\s+(passed|failed))?$'   # the Senate's consent-calendar roll call on a bill: "Motion to Adopt <date>", nothing named after "adopt"
     default: null                                                   # an unseen wording stays unclassified, never passage
 
   # OPEN-1175 (New Jersey, gate E). The scraper labelled every vote "passage". The motion text is the Action column of the
