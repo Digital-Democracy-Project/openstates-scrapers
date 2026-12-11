@@ -976,13 +976,18 @@ jurisdictions:
   # a committee's own conference-report draft, its "Postpone ... indefinitely" and its "Reconsider SB ...". A committee's referral of the bill
   # onward ("Refer ... to the Committee of the Whole / on Appropriations", with or without "as amended") is the
   # committee's report: committee-passage.
+  # BROKER-662 (Ramon 2026-12-11, "Approve as drafted"): only BILL and REPASS are passage. CONCUR, ADOPT and ADOPT CCR
+  # are NOT: each is a vote on the other chamber's amendments or on a conference report, and the REPASS that follows it
+  # the same day and chamber (171 of 171 CONCUR, 18 of 18 ADOPT / ADOPT CCR, Mac replica of 2026A) is the vote on the
+  # bill, so one passage vote per chamber remains. This supersedes the 11-24 sentence above (concurrence and conference
+  # adoption counted). Resolutions and memorials (RES, RESOLUTION, MEM, MEMORIAL) never count and stay unlabelled.
   co:
     bill_action:
       committee_passage:
         - '^committee: refer .+ to the committee (of the whole|on )'
     passage:
-      - '^(bill|repass|concur|adopt|adopt ccr)$'   # the floor codes above (the scraper drops "passage" from a committee row)
-    default: null                                  # an unseen text stays unclassified, never passage
+      - '^(bill|repass)$'   # the floor codes above (the scraper drops "passage" from a committee row)
+    default: null         # an unseen text, CONCUR, ADOPT and ADOPT CCR stay unclassified, never passage
 
   # OPEN-1145 (Alaska, gate E). The motion text is the bill's action line from the journal ("(H) PASSED Y35 N2 E3 #702";
   # the scraper appends the journal entry number, and an amendment line carries a line break and spaces before it). Rules

@@ -46,9 +46,11 @@ def wording(motion):
 LABELS = {
     ("floor", "BILL"): PASSAGE,
     ("floor", "REPASS"): PASSAGE,
-    ("floor", "CONCUR"): PASSAGE,
-    ("floor", "ADOPT"): PASSAGE,
-    ("floor", "ADOPT CCR"): PASSAGE,
+    # BROKER-662 (Ramon 2026-12-11): a vote on the other chamber's amendments or on a conference report is not the
+    # vote on the bill; the REPASS after it is
+    ("floor", "CONCUR"): [],
+    ("floor", "ADOPT"): [],
+    ("floor", "ADOPT CCR"): [],
     ("floor", "NOT CNCR"): [],
     ("floor", "PERM"): [],
     ("floor", "AMD (L.019)"): AMENDMENT,
@@ -95,9 +97,9 @@ def test_label_counts_on_the_saved_votes_before_and_after(scraper):
         (
             "floor",
             ("passage",),
-        ): 40,  # BILL 20, REPASS 10, CONCUR 8, ADOPT 1, ADOPT CCR 1
+        ): 30,  # BILL 20, REPASS 10
         ("floor", ("amendment",)): 4,  # AMD / AMEND (...)
-        ("floor", ()): 3,  # PERM 2, NOT CNCR 1
+        ("floor", ()): 13,  # PERM 2, NOT CNCR 1, CONCUR 8, ADOPT 1, ADOPT CCR 1
         (
             "committee",
             ("committee-passage",),
@@ -110,7 +112,7 @@ def test_label_counts_on_the_saved_votes_before_and_after(scraper):
     }
     assert (
         sum(1 for r in SAVED if "passage" not in expected(r["source"], r["motion"]))
-        == 113
+        == 123
     )
 
 
@@ -120,6 +122,14 @@ def test_label_counts_on_the_saved_votes_before_and_after(scraper):
         # a lost vote carries the same label as a won one: the result says it failed
         ("floor", "BILL", PASSAGE),
         ("floor", "REPASS", PASSAGE),
+        # BROKER-662: the texts of the Mac replica of 2026A (4,465 vote events), each one's own label
+        ("floor", "CONCUR", []),
+        ("floor", "ADOPT", []),
+        ("floor", "ADOPT CCR", []),
+        ("floor", "NOT CNCR", []),
+        ("floor", "RES", []),
+        ("floor", "RESOLUTION", []),
+        ("floor", "PERM", []),
         # the committee's amendment and a referral never count as passage, whatever the list
         ("committee", "Adopt amendment L.004", AMENDMENT),
         ("committee", "Adopt amendment L.004, as amended", AMENDMENT),
@@ -200,7 +210,7 @@ def test_scrape_votes_labels_each_list_by_its_own_rule_and_validates():
         ("BILL", PASSAGE),
         ("AMD (L.019)", AMENDMENT),
         ("PERM", []),
-        ("CONCUR", PASSAGE),
+        ("CONCUR", []),
     ]
     for v in votes:
         v.validate()
