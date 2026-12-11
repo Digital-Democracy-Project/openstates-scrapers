@@ -5,24 +5,23 @@ so the broker (Motion.rollcall_num, OPEN-628 / OPEN-685) uses it to order two sa
 chamber. HB 460's House, 2026-02-24: Roll Call 520 lost, then 521 adopted. The billModal of HB 460
 and its two roll calls are ALISON's own replies, saved on 2026-11-24. No test makes a live call.
 """
-import json
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 
-from test_al_votes import (
+from test_al_votes import (  # noqa: E402
     by_roll_call,
     chamber,
-    load,
+    histories,
     make_bill,
     make_scraper,
-)  # noqa: E402
+)
 
 
 def hb460_votes():
     scraper = make_scraper()
-    rows = json.loads(load("modal_HB460.json"))["data"]["histories"]["data"][::-1]
+    rows = histories("HB460")[::-1]
     # only the two re-vote roll calls are saved
     rows = [r for r in rows if r["rollCallNbr"] in (520, 521)]
     assert len(rows) == 2
@@ -39,7 +38,7 @@ def test_hb460_re_vote_carries_both_roll_call_numbers():
 
 
 def test_a_senate_vote_uses_the_senate_key():
-    hb2 = json.loads(load("modal_HB2.json"))["data"]["histories"]["data"][::-1]
+    hb2 = histories("HB2")[::-1]
     votes = by_roll_call(make_scraper().scrape_votes(make_bill("HB2"), hb2))
     assert chamber(votes["1009"]) == "upper"
     assert votes["1009"].extras == {"senate-rollcall-num": "1009"}

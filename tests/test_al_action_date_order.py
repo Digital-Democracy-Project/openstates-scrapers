@@ -27,28 +27,27 @@ with open(os.path.join(FIXTURES, "stored_actions_mixed_order_five.json")) as f:
 
 def row(day, matter):
     return {
-        "instrumentNbr": "X",
         "calendarDate": day,
         "body": "House",
         "matter": matter,
         "amdSub": None,
         "amdSubFileUrl": None,
         "committee": None,
-        "nays": None,
-        "yeas": None,
+        "voteSummary": None,
         "voteType": None,
         "voteTitle": None,
         "rollCallNbr": None,
-        "sessionAbbreviation": "2026RS",
     }
 
 
 def scraped(bill_id, stored):
     reply = {
         "data": {
-            "histories": {"data": [row(d, m) for d, m in reversed(stored)]},
-            "fiscalNotes": {"data": []},
-            "birs": {"data": []},
+            "instrument": {
+                "history": [row(d, m) for d, m in reversed(stored)],
+                "fiscalNotes": [],
+                "birs": [],
+            }
         }
     }
     scraper = ALBillScraper(Alabama(), "/tmp/")

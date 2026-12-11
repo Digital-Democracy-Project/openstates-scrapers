@@ -181,24 +181,34 @@ class ALBillScraper(Scraper):
         self.info(f"Scraping {bill_type} offset {offset} limit {limit}")
 
         json_data = {
-            "query": """query bills($googleId: ID, $category: String, $instrumentType: InstrumentType, $prefiledDateFilter: DateFilter, $sessionAbbreviation: String, $order: Order = [
-            "sessionAbbreviation",
-            "DESC"], $offset: Int, $limit: Int, $where: InstrumentWhere! = {}, $search: String) {
+            # OPEN-1545: ALISON's 12-2026 schema (read from the site's own front-end queries and its live
+            # list request): the session is chosen by `where: {sessionName: {in: [name]}}`, and `instruments`
+            # no longer takes googleId or category, `session { name }` replaced sessionYear and `sponsor` is a
+            # member object, not a string
+            "query": """query bills(
+            $instrumentType: InstrumentType,
+            $order: Order = ["sessionAbbreviation", "DESC"],
+            $offset: Int,
+            $limit: Int,
+            $where: InstrumentWhere! = {}
+            ) {
             instruments(
-                googleId: $googleId
-                category: $category
-                where: [{sessionAbbreviation: {eq: $sessionAbbreviation}, instrumentType: {eq: $instrumentType}, prefiledDate: $prefiledDateFilter}, $where]
+                where: [{instrumentType: {eq: $instrumentType}}, $where]
                 order: $order
                 limit: $limit
                 offset: $offset
-                search: $search
             ) {
                 data {
-                ...billModalDataFragment
                 id
-                sessionYear
+                sessionAbbreviation
                 instrumentNbr
-                sponsor
+                instrumentType
+                sponsor {
+                    lastNameFirstInitial
+                }
+                introducedFileUrl
+                engrossedFileUrl
+                enrolledFileUrl
                 body
                 subject
                 shortTitle
@@ -213,38 +223,16 @@ class ALBillScraper(Scraper):
                 companionInstrumentNbr
                 effectiveDateCertain
                 effectiveDateOther
-                instrumentType
-                __typename
                 }
                 count
-                __typename
             }
-            }
-            fragment billModalDataFragment on Instrument {
-            id
-            sessionAbbreviation
-            instrumentNbr
-            instrumentType
-            sponsor
-            introducedFileUrl
-            engrossedFileUrl
-            enrolledFileUrl
-            companionInstrumentNbr
-            sessionYear
-            instrumentNbr
-            actSummary
-            effectiveDateCertain
-            effectiveDateOther
-            __typename
             }""",
             "variables": {
-                "sessionAbbreviation": self.session_identifier,
                 "instrumentType": bill_type,
-                "orderBy": "LastActionDate",
-                "direction": "DESC",
+                # the site's own list filters by the session's name, not its abbreviation
+                "where": {"sessionName": {"in": [self.session_type]}},
                 "offset": offset,
                 "limit": limit,
-                "filters": {},
             },
         }
 
@@ -262,7 +250,7 @@ class ALBillScraper(Scraper):
 
             # some recently filed bills have no title, but a good subject which is close
             if title == "":
-                title = row["Subject"]
+                title = row["subject"]
 
             # prevent duplicates
             bill_id = row["instrumentNbr"]
@@ -279,9 +267,11 @@ class ALBillScraper(Scraper):
                 classification=self.bill_types[row["instrumentType"]],
             )
 
-            if "sponsor" in row and row["sponsor"] and row["sponsor"].strip != "":
-                sponsor = row["sponsor"]
-
+            # the sponsor is stored as ALISON's short name ("Elliott (C)"), as before it became an object
+            sponsor = (
+                (row.get("sponsor") or {}).get("lastNameFirstInitial") or ""
+            ).strip()
+            if sponsor:
                 bill.add_sponsorship(
                     name=sponsor,
                     entity_type="person",
@@ -335,113 +325,58 @@ class ALBillScraper(Scraper):
     # this is one api call to grab the actions, fiscalnote, and budget isolation resolutions
     def scrape_rest(self, bill: Bill, bill_row: dict):
 
+        # OPEN-1545: the one-bill query of ALISON's front end: history, birs and fiscalNotes are plain
+        # lists on the instrument, and a vote's counts sit under voteSummary
         json_data = {
             "query": """query billModal(
             $sessionAbbreviation: String,
-            $instrumentNbr: String,
-            $instrumentType: InstrumentType
+            $instrumentNbr: String
             ) {
-            instrument: instrument(
+            instrument(
                 where: {
                 sessionAbbreviation: { eq: $sessionAbbreviation }
                 instrumentNbr: { eq: $instrumentNbr }
-                instrumentType: { eq: $instrumentType }
                 }
             ) {
                 id
                 instrumentNbr
+                sessionAbbreviation
                 currentStatus
                 shortTitle
-                introducedFileUrl
-                engrossedFileUrl
-                enrolledFileUrl
-                viewEnacted
                 viewEnacted
                 actNbr
-                __typename
-            }
-            fiscalNotes(
-                where: {
-                sessionAbbreviation: { eq: $sessionAbbreviation }
-                instrumentNbr: { eq: $instrumentNbr }
-                }
-            ) {
-                data {
-                description
-                fileUrl
-                sortOrder
-                __typename
-                }
-                __typename
-            }
-
-                histories: instrumentHistories(
-                where: {
-                    sessionAbbreviation: { eq: $sessionAbbreviation }
-                    instrumentNbr: { eq: $instrumentNbr }
-                }
-                ) {
-                data {
-                    instrumentNbr
-                    sessionYear
+                history {
                     calendarDate
                     body
                     matter
                     amdSub
                     amdSubFileUrl
                     committee
-                    nays
-                    yeas
                     voteType
                     voteTitle
                     rollCallNbr
-                    amdSub
-                    ...rollVoteModalInstrumentHistoryFragment
-                    __typename
+                    voteSummary {
+                        yeas
+                        nays
+                    }
+                    legislativeDay
                 }
-                __typename
-                }
-                birs(
-                where: {
-                    sessionAbbreviation: { eq: $sessionAbbreviation }
-                    instrumentNbr: { eq: $instrumentNbr }
-                }
-                ) {
-                data {
-                    instrumentNbr
-                    sessionYear
-                    # birTitle
+                birs {
+                    birNbr
                     calendarDate
                     matter
                     voteType
                     voteTitle
-                    # roll
-                    ...rollVoteModalBirFragment
-                    __typename
+                    body
+                    rollCallNbr
                 }
-                __typename
+                fiscalNotes {
+                    description
+                    fileUrl
                 }
-                __typename
-
             }
-            fragment rollVoteModalInstrumentHistoryFragment on InstrumentHistory {
-            __typename
-            instrumentNbr
-            sessionAbbreviation
-            calendarDate
-            body
-            # voteNbr
-            }
-            fragment rollVoteModalBirFragment on BudgetIsolationResolution {
-            __typename
-            instrumentNbr
-            # bir
-            calendarDate
-            # roll
-            }
-            """,
+            }""",
             "variables": {
-                "__typename": "InstrumentOverview",
                 "instrumentNbr": bill_row["instrumentNbr"],
                 "sessionAbbreviation": bill_row["sessionAbbreviation"],
             },
@@ -449,12 +384,15 @@ class ALBillScraper(Scraper):
 
         page = self.gql(json_data, f"bill {bill.identifier}")
 
-        data = page["data"]
+        instrument = page["data"]["instrument"] or {}
         histories = []
-        if "data" in data["histories"]:
+        if instrument.get("history"):
             # ALISON lists history rows newest first; they are read oldest first, so a day with
             # several actions ends on its last one and that becomes the latest action (OPEN-528)
-            histories = data["histories"]["data"][::-1]
+            histories = instrument["history"][::-1]
+            # a history row no longer says which session it is in; the vote query needs it
+            for row in histories:
+                row["sessionAbbreviation"] = bill_row["sessionAbbreviation"]
             # ALISON's list is not always in date order: a row it re-dated or re-posted (HB 307's
             # "Delivered to Governor" dated 04-09 after "Enrolled" on 04-10; HJR 4's and SJR 13's
             # "Delivered to Governor" listed after "Enacted") sits out of place. Bill stages and
@@ -463,7 +401,7 @@ class ALBillScraper(Scraper):
             histories.sort(key=lambda row: str(row["calendarDate"])[:10])
             self.scrape_actions(bill, histories, bill_row)
 
-        for row in page["data"]["fiscalNotes"]["data"]:
+        for row in instrument.get("fiscalNotes") or []:
             bill.add_document_link(
                 f"Fiscal Note: {row['description']}",
                 row["fileUrl"],
@@ -471,7 +409,7 @@ class ALBillScraper(Scraper):
                 on_duplicate="ignore",
             )
 
-        for row in page["data"]["birs"]["data"]:
+        for row in instrument.get("birs") or []:
             # So far it looks like "birs" do not have url
             if "fileUrl" in row:
                 bill.add_document_link(
@@ -656,24 +594,33 @@ class ALBillScraper(Scraper):
         if vote_key in self.vote_keys:
             return
 
+        # OPEN-1545: the roll-call query of ALISON's front end (instrumentHistoryVote): the counts and
+        # the members sit under the history row's voteSummary
         json_data = {
             "query": """query rollCallVotes(
                 $sessionAbbreviation: String!
                 $body: LegislativeBody!
                 $rollCallNbr: Int!
             ) {
-                rollCallVotes(
-                    sessionAbbreviation: $sessionAbbreviation
-                    body: $body
-                    rollCallNbr: $rollCallNbr
+                instrumentHistory(
+                    where: {
+                        sessionAbbreviation: { eq: $sessionAbbreviation }
+                        body: { eq: $body }
+                        rollCallNbr: { eq: $rollCallNbr }
+                    }
                 ) {
-                    yeas
-                    nays
-                    abstains
-                    passes
-                    votes {
-                        memberName
-                        vote
+                    voteSummary {
+                        yeas
+                        nays
+                        abstains
+                        passes
+                        votes {
+                            vote
+                            member {
+                                fullName
+                                lastNameFirstInitial
+                            }
+                        }
                     }
                 }
             }""",
@@ -686,7 +633,9 @@ class ALBillScraper(Scraper):
 
         page = self.gql(json_data, f"a roll call of bill {bill.identifier}")
 
-        roll = (page.get("data") or {}).get("rollCallVotes")
+        roll = ((page.get("data") or {}).get("instrumentHistory") or {}).get(
+            "voteSummary"
+        )
         # occasionally there's a vote number, but no data for it
         if not roll or not roll["votes"]:
             self.warning(f"No roll call data for {bill.identifier} {body} {roll_call}")
@@ -724,8 +673,20 @@ class ALBillScraper(Scraper):
 
         vote.add_source("https://alison.legislature.state.al.us/bill-search")
 
+        short_names = 0
         for row in roll["votes"]:
-            vote.vote(self.vote_types.get(row["vote"], "other"), row["memberName"])
+            # voters are stored by full name, as before the member became an object
+            member = row.get("member") or {}
+            name = member.get("fullName")
+            if not name:
+                short_names += 1
+                name = member.get("lastNameFirstInitial")
+            vote.vote(self.vote_types.get(row["vote"], "other"), name)
+        if short_names:
+            self.warning(
+                f"{bill.identifier} {body} roll call {roll_call}: {short_names} member(s) "
+                "have no fullName, stored by short name"
+            )
 
         # the counts are ALISON's own totals; its member list can be one short of them
         # (2026RS House roll calls of Feb 5-24 total 105 voters but list 104 members)

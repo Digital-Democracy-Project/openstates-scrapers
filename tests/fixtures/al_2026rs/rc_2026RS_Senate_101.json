@@ -1,1 +1,259 @@
-{"data":{"rollCallVotes":{"yeas":31,"nays":0,"abstains":0,"passes":4,"votes":[{"memberName":"Tim Melson","vote":"Y"},{"memberName":"Tom Butler","vote":"Y"},{"memberName":"Arthur Orr","vote":"Y"},{"memberName":"Garlan Gudger","vote":"Y"},{"memberName":"Larry Stutts","vote":"Y"},{"memberName":"Sam Givhan","vote":"Y"},{"memberName":"Steve Livingston","vote":"Y"},{"memberName":"Andrew Jones","vote":"Y"},{"memberName":"Randy Price","vote":"Y"},{"memberName":"Dan Roberts","vote":"Y"},{"memberName":"J. T. 'Jabo' Waggoner","vote":"Y"},{"memberName":"Shay Shelnutt","vote":"P"},{"memberName":"Rodger M. Smitherman","vote":"Y"},{"memberName":"Linda Coleman-Madison","vote":"Y"},{"memberName":"Gerald H. Allen","vote":"Y"},{"memberName":"Greg Albritton","vote":"Y"},{"memberName":"Bobby D. Singleton","vote":"P"},{"memberName":"Will Barfoot","vote":"Y"},{"memberName":"William M. Beasley","vote":"P"},{"memberName":"Donnie Chesteen","vote":"Y"},{"memberName":"Clyde Chambliss","vote":"Y"},{"memberName":"Chris Elliott","vote":"Y"},{"memberName":"Vivian Davis Figures","vote":"Y"},{"memberName":"Jack W. Williams","vote":"Y"},{"memberName":"David Sessions","vote":"Y"},{"memberName":"Kirk Hatcher","vote":"Y"},{"memberName":"April Weaver","vote":"Y"},{"memberName":"Robert Stewart","vote":"Y"},{"memberName":"Lance Bell","vote":"Y"},{"memberName":"Keith Kelley","vote":"Y"},{"memberName":"Jay Hovey","vote":"P"},{"memberName":"Josh Carnley","vote":"Y"},{"memberName":"Merika Coleman","vote":"Y"},{"memberName":"Wes Kitchens","vote":"Y"},{"memberName":"Matt Woods","vote":"Y"}]}}}
+{
+ "data": {
+  "instrumentHistory": {
+   "voteSummary": {
+    "yeas": 31,
+    "nays": 0,
+    "abstains": 0,
+    "passes": 4,
+    "votes": [
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Tim Melson",
+       "lastNameFirstInitial": "Melson"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Tom Butler",
+       "lastNameFirstInitial": "Butler"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Arthur Orr",
+       "lastNameFirstInitial": "Orr"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Garlan Gudger",
+       "lastNameFirstInitial": "Gudger"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Larry Stutts",
+       "lastNameFirstInitial": "Stutts"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Sam Givhan",
+       "lastNameFirstInitial": "Givhan"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Steve Livingston",
+       "lastNameFirstInitial": "Livingston"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Andrew Jones",
+       "lastNameFirstInitial": "Jones"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Randy Price",
+       "lastNameFirstInitial": "Price"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Dan Roberts",
+       "lastNameFirstInitial": "Roberts"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "J. T. 'Jabo' Waggoner",
+       "lastNameFirstInitial": "Waggoner"
+      }
+     },
+     {
+      "vote": "P",
+      "member": {
+       "fullName": "Shay Shelnutt",
+       "lastNameFirstInitial": "Shelnutt"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Rodger M. Smitherman",
+       "lastNameFirstInitial": "Smitherman"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Linda Coleman-Madison",
+       "lastNameFirstInitial": "Coleman-Madison"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Gerald H. Allen",
+       "lastNameFirstInitial": "Allen"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Greg Albritton",
+       "lastNameFirstInitial": "Albritton"
+      }
+     },
+     {
+      "vote": "P",
+      "member": {
+       "fullName": "Bobby D. Singleton",
+       "lastNameFirstInitial": "Singleton"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Will Barfoot",
+       "lastNameFirstInitial": "Barfoot"
+      }
+     },
+     {
+      "vote": "P",
+      "member": {
+       "fullName": "William M. Beasley",
+       "lastNameFirstInitial": "Beasley"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Donnie Chesteen",
+       "lastNameFirstInitial": "Chesteen"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Clyde Chambliss",
+       "lastNameFirstInitial": "Chambliss"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Chris Elliott",
+       "lastNameFirstInitial": "Elliott"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Vivian Davis Figures",
+       "lastNameFirstInitial": "Figures"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Jack W. Williams",
+       "lastNameFirstInitial": "Williams"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "David Sessions",
+       "lastNameFirstInitial": "Sessions"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Kirk Hatcher",
+       "lastNameFirstInitial": "Hatcher"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "April Weaver",
+       "lastNameFirstInitial": "Weaver"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Robert Stewart",
+       "lastNameFirstInitial": "Stewart"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Lance Bell",
+       "lastNameFirstInitial": "Bell"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Keith Kelley",
+       "lastNameFirstInitial": "Kelley"
+      }
+     },
+     {
+      "vote": "P",
+      "member": {
+       "fullName": "Jay Hovey",
+       "lastNameFirstInitial": "Hovey"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Josh Carnley",
+       "lastNameFirstInitial": "Carnley"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Merika Coleman",
+       "lastNameFirstInitial": "Coleman"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Wes Kitchens",
+       "lastNameFirstInitial": "Kitchens"
+      }
+     },
+     {
+      "vote": "Y",
+      "member": {
+       "fullName": "Matt Woods",
+       "lastNameFirstInitial": "Woods"
+      }
+     }
+    ]
+   }
+  }
+ }
+}
