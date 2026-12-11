@@ -226,6 +226,53 @@ def same_day_passage_action(measure_type, seen_actions, chamber, date):
     )
 
 
+def last_passage_action_with_tally(measure_type, action_log, chamber, date, yes, no):
+    """OPEN-1595: the bill's LAST same-day, same-chamber "Read third time. [Urgency clause adopted.] Passed." action when it
+    comes after a same-day "Reconsideration granted." and its "(Ayes N. Noes M." equals this vote's yes/no count; else None.
+
+    After "Reconsideration granted" the chamber passes the bill again the same day, so one day can hold two such actions
+    (27-10, then 26-10) and three votes whose texts all end "Reconsider". The last action is the chamber's real passage.
+    A vote with the reconsideration's own count is never it (AB2764: both 40-0).
+    Without a passage after it (AB1741: passed 40-0, reconsideration granted 40-0, nothing after) the reconsideration
+    vote may carry the same count as the earlier passage, so a count alone proves nothing: None."""
+    if measure_type not in ("AB", "SB"):
+        return None
+    today = [
+        act.strip()
+        for (act_actor, act, act_date) in action_log
+        if act_actor == chamber and act_date == date
+    ]
+    passed = [
+        i
+        for i, act in enumerate(today)
+        if re.match(
+            r"read third time\.( urgency clause adopted\.)? passed\.", act.lower()
+        )
+    ]
+    if not passed:
+        return None
+    last = today[passed[-1]]
+    granted = [
+        act
+        for act in today[: passed[-1]]
+        if act.lower().startswith("reconsideration granted")
+    ]
+    if not granted:
+        return None
+    tally_re = r"\(ayes (\d+)\.\s*noes (\d+)\."
+    tally = re.search(tally_re, last, flags=re.I)
+    if not tally:
+        return None
+    counts = (int(tally.group(1)), int(tally.group(2)))
+    # the reconsideration vote has its own count; a vote with that count cannot be told from it (AB2764: reconsideration
+    # 40-0, re-passage 40-0, and the re-passage is the vote whose text does not end "Reconsider"), so it is left alone
+    for act in granted:
+        found = re.search(tally_re, act, flags=re.I)
+        if found and (int(found.group(1)), int(found.group(2))) == (yes, no):
+            return None
+    return last if counts == (yes, no) else None
+
+
 class CABillScraper(Scraper, LXMLMixin):
     categorizer = CACategorizer()
 
@@ -460,6 +507,8 @@ class CABillScraper(Scraper, LXMLMixin):
                 # fsbill.sponsorships[-1]['extras'] = {'official_type': author.contribution}
 
             seen_actions = set()
+            # the same actions in the legislature's order (seen_actions is a set)
+            action_log = []
             for action in bill.actions:
                 if not action.action:
                     # NULL action text seems to be an error on CA's part,
@@ -567,6 +616,7 @@ class CABillScraper(Scraper, LXMLMixin):
                 for committee in kwargs.get("committees", []):
                     action.add_related_entity(committee, entity_type="organization")
                 seen_actions.add((actor, act_str, date))
+                action_log.append((actor, act_str, date))
 
             source_url = (
                 "http://leginfo.legislature.ca.gov/faces/billVotesClient.xhtml?"
@@ -613,8 +663,28 @@ class CABillScraper(Scraper, LXMLMixin):
                     )
                     # OPEN-1549: classify the text without its " Regular Session" ending, so the consent-calendar rule
                     # sees "... Consent Calendar Second Day"; the stored motion text below is cleaned as before.
+                    # OPEN-1595: the vote's own yes/no count, so a same-day re-passage after a reconsideration can be told
+                    # from the reconsideration vote itself (equal to the day's last "Read third time. Passed." tally)
+                    vote_ayes = len(
+                        {r.legislator_name for r in vote.votes if r.vote_code == "AYE"}
+                    )
+                    vote_noes = len(
+                        {
+                            r.legislator_name
+                            for r in vote.votes
+                            if r.vote_code.startswith("NO")
+                        }
+                    )
+                    tally_action = last_passage_action_with_tally(
+                        bill.measure_type,
+                        action_log,
+                        vote_chamber,
+                        vote.vote_date_time.date(),
+                        vote_ayes,
+                        vote_noes,
+                    )
                     vtype = classify_motion(
-                        "ca", strip_session_suffix(motion), passed_action
+                        "ca", strip_session_suffix(motion), passed_action, tally_action
                     )
 
                     motion = motion.strip()

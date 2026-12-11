@@ -1149,6 +1149,14 @@ jurisdictions:
     bill_action:
       passage:
         - '^read third time\.( urgency clause adopted\.)? passed\..*: (?!.*\b(amend|appeal|concur|tabl|laid|reconsider|withdr))(consent calendar 2nd( .*)?|special consent( .*)?|(.* )?consent calendar second day)$'   # a suffix naming an amendment, an appeal, a concurrence, a tabling, a reconsideration or a withdrawal is never matched
+    # OPEN-1595: after "Reconsideration granted" a chamber passes the bill again the same day (SB274, 2025-06-03: 27-10, the
+    # reconsideration 39-0, the re-passage 26-10), and all three votes read "3rd Reading ... Motion to Reconsider". The
+    # re-passage is the one whose yes/no count equals the day's LAST "Read third time. Passed." action (the scraper passes
+    # that action as tally_action only then); the first passage and the reconsideration vote itself match no such action
+    # and stay not passage (the OPEN-1555 rule below). A suffix naming an appeal, a concurrence, a tabling or a withdrawal never matches.
+    tally_action:
+      passage:
+        - '^read third time\.( urgency clause adopted\.)? passed\..*: (?!.*\b(appeal|concur|tabl|laid|withdr))(.* )?(third|3rd) reading .*\brecon(sider)?\s*$'
     not_passage:
       - '\bconcur(s|red|ring|rence)?\b'                      # "Unfinished Business ... Concurrence": the other house's amendments, not the vote on the bill
       - '^do pass\b'                        # committee report: "Do pass", "Do pass as amended", "Do pass, but first be re-referred ..."
