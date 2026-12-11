@@ -254,9 +254,14 @@ class OHBillScraper(Scraper):
             date = dateutil.parser.parse(action["occurred"])
             chamber = self.chamber_dict[action["chamber"]]
             classifications = []
-            if action["cmte_name"]:
+            # OPEN-1149: the API flags a conference report vote with the conference committee's name, but the vote is
+            # the whole chamber's (adopting the report), so the oh block labels it, not the committee flag
+            is_conference_report = bool(
+                re.match(r"\s*conference report\b", action["description"] or "", re.I)
+            )
+            if action["cmte_name"] and not is_conference_report:
                 classifications.append("committee-passage")
-            if action["amended"] and action["cmte_name"]:
+            if action["amended"] and action["cmte_name"] and not is_conference_report:
                 # a committee report on an amended bill keeps both labels
                 classifications.append("amendment")
             if len(classifications) == 0:

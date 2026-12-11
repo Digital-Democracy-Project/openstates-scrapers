@@ -97,3 +97,55 @@ def test_an_amended_floor_passed_vote_is_passage():
 def test_the_one_label_that_changes_is_a_report_without_the_committee_flag():
     # not in the sample (all 31 "Reported" carry the flag): it was passage, it is now the committee report it says it is
     assert run("Reported", None, False).motion_classification == ["committee-passage"]
+
+
+# OPEN-1149: the four real "Conference report agreed to" votes (Mac replica 2026-12-11), with the committee flag the API
+# gave and the label stored before: HB 96 and SB 56 each have one stored as committee-passage and one as passage.
+CONFERENCE_LINES = [
+    # (bill, chamber, date, committee flag, label stored before)
+    ("HB 96", "House", "2025-06-26", None, ["passage"]),
+    ("HB 96", "Senate", "2025-06-26", "Conference Committee", ["committee-passage"]),
+    ("SB 56", "House", "2025-11-20", "Conference Committee", ["committee-passage"]),
+    ("SB 56", "Senate", "2025-12-09", None, ["passage"]),
+]
+
+
+@pytest.mark.parametrize("bill,chamber,date,cmte,before", CONFERENCE_LINES)
+def test_every_conference_report_adoption_is_passage(bill, chamber, date, cmte, before):
+    vote = run("Conference report agreed to", cmte, False)
+    assert vote.motion_classification == ["passage"]
+
+
+def test_a_conference_report_with_the_amended_flag_is_passage_not_amendment():
+    vote = run("Conference report agreed to", "Conference Committee", True)
+    assert vote.motion_classification == ["passage"]
+
+
+def test_a_rejected_conference_report_is_passage_with_result_fail():
+    # the Ohio wording of a rejection is not stored yet: any "Conference report ..." text is the same kind of vote
+    vote = run(
+        "Conference report not agreed to",
+        "Conference Committee",
+        False,
+        result="Failed",
+    )
+    assert vote.motion_classification == ["passage"]
+    assert vote.result == "fail"
+
+
+def test_the_conference_rule_is_text_only_committee_reports_keep_their_label():
+    assert run("Reported", "Conference Committee", False).motion_classification == [
+        "committee-passage"
+    ]
+    assert run("Reported", "Finance", True).motion_classification == [
+        "amendment",
+        "committee-passage",
+    ]
+
+
+def test_concurrence_and_refusal_wordings_are_not_touched():
+    # "Refused to concur" is not a conference report; it keeps its stored label (the broker rule drops it)
+    assert run(
+        "Refused to concur in Senate amendments", None, False, result="Failed"
+    ).motion_classification == ["passage"]
+    assert classify_motion("oh", "Conference report agreed to") == ["passage"]
