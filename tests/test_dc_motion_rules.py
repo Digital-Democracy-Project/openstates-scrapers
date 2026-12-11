@@ -5,6 +5,7 @@ tests/fixtures/dc_open1145/motion_texts.json is the v112 probe sample (10 bills,
 2026-12-04, notes/ops-handoff fee889b): each motion text with the label the scraper stored before this block.
 B26-0003.json is one real bill of that sample (the bulk-list row and the details answer, as the LIMS API returned them).
 """
+import copy
 import json
 import os
 import sys
@@ -15,7 +16,7 @@ os.environ.setdefault("DC_API_KEY", "test-not-a-key")
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scrapers"))
 
 from classify_motion import classify_motion  # noqa: E402
-from dc.bills import DCBillScraper  # noqa: E402
+from dc.bills import DCBillScraper, is_act  # noqa: E402
 
 FIX = os.path.join(os.path.dirname(__file__), "fixtures", "dc_open1145")
 with open(os.path.join(FIX, "motion_texts.json")) as fh:
@@ -72,16 +73,22 @@ class _Resp:
         return self._p
 
 
-def _run_scraper():
+def _run_scraper(number="B26-0003", final_text=None):
     s = DCBillScraper.__new__(DCBillScraper)
-    bulk = {"1": [BILL["bulk_row"]]}
+    row = dict(BILL["bulk_row"], legislationNumber=number)
+    details = copy.deepcopy(BILL["details"])
+    if final_text is not None:
+        for act in details["actions"]:
+            if (act["action"] or "").strip().startswith("Final Reading"):
+                act["action"] = final_text
+    bulk = {"1": [row]}
 
     def post(url, headers=None):
         return _Resp(bulk.get(url.split("BulkData/")[1].split("/")[0], []))
 
     def get(url, headers=None):
-        assert url.endswith("B26-0003")
-        return _Resp(BILL["details"])
+        assert url.endswith(number)
+        return _Resp(details)
 
     s.post, s.get = post, get
     return list(s.scrape(session="26"))
@@ -96,3 +103,48 @@ def test_the_scraper_adds_passage_to_the_final_reading_and_keeps_the_reading_lab
     first = votes.get("First Reading")
     if first is not None:
         assert first.motion_classification == ["reading-1"]
+
+
+def _labels(number, final_text=None):
+    return {
+        v.motion_text.strip(): v.motion_classification
+        for v in _run_scraper(number, final_text)
+        if hasattr(v, "motion_text")
+    }
+
+
+@pytest.mark.parametrize("number", ["B26-0003", "B27-0614"])
+def test_an_act_keeps_passage_on_both_final_readings(number):
+    assert _labels(number)["Final Reading, CC"] == ["passage", "reading-3"]
+    assert _labels(number, "Final Reading")["Final Reading"] == ["passage", "reading-3"]
+
+
+@pytest.mark.parametrize("number", ["PR26-0003", "CER26-0003"])
+def test_a_resolution_final_reading_is_not_passage_but_keeps_its_reading_label(number):
+    # OPEN-1613: 826 stored PR/CER final readings carried passage
+    for text in (None, "Final Reading"):
+        votes = _labels(number, text)
+        final = [k for k in votes if k.startswith("Final Reading")]
+        assert len(final) == 1
+        assert votes[final[0]] == ["reading-3"]
+
+
+@pytest.mark.parametrize("number", ["B26-0003", "PR26-0003", "CER26-0003"])
+def test_first_reading_is_unchanged_for_every_kind(number):
+    assert _labels(number).get("First Reading", ["reading-1"]) == ["reading-1"]
+
+
+@pytest.mark.parametrize(
+    "number,expected",
+    [
+        ("B26-0003", True),
+        ("B27-0614", True),
+        ("PR26-0003", False),
+        ("CER26-0003", False),
+        ("RES26-1", False),  # a prefix not yet seen is not an act
+        ("", False),
+        (None, False),
+    ],
+)
+def test_is_act(number, expected):
+    assert is_act(number) is expected

@@ -1,6 +1,7 @@
 import datetime
 import pytz
 import os
+import re
 import requests
 from requests.packages.urllib3.exceptions import InsecureRequestWarning
 
@@ -14,6 +15,12 @@ from utils.media import get_media_type
 from utils.votes import safe_lookup
 
 requests.packages.urllib3.disable_warnings(InsecureRequestWarning)
+
+
+def is_act(legislation_number):
+    """True for a bill number of the B kind ("B26-0003"), the Council's act (OPEN-1613). The other
+    prefixes (PR proposed resolution, CER ceremonial resolution, and any not yet seen) are not acts."""
+    return re.match(r"B\d", legislation_number or "") is not None
 
 
 def require_api_key():
@@ -315,9 +322,19 @@ class DCBillScraper(Scraper):
                                         action_class = list(
                                             action_attr["classification"]
                                         )
-                                        for label in reversed(
-                                            classify_motion("dc", action_name)
-                                        ):
+                                        # OPEN-1613: only an act (B) is a bill that becomes law
+                                        # (D.C. Code 1-204.12); a proposed (PR) or ceremonial (CER)
+                                        # resolution keeps its vote and its reading label but gets
+                                        # no "passage"
+                                        passage_labels = [
+                                            label
+                                            for label in classify_motion(
+                                                "dc", action_name
+                                            )
+                                            if label != "passage"
+                                            or is_act(leg["legislationNumber"])
+                                        ]
+                                        for label in reversed(passage_labels):
                                             if label not in action_class:
                                                 action_class.insert(0, label)
                                         v = VoteEvent(
