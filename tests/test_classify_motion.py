@@ -559,15 +559,16 @@ AL_CASES = [
     # a resolution's adoption (SR 96) and HB 201's final Senate vote
     ("Waggoner motion to Adopt - Adopted Roll Call 950", ["passage"]),
     ("Motion to Adopt - Adopted Roll Call 101", ["passage"]),
-    # concurrence in the other house's / the governor's amendments, conference reports
-    ("Gudger Motion to Concur In and Adopt Executive Amendment - Adopted Roll Call 1229", ["passage"]),
-    ("Moore (M) Motion to Concur In and Adopt Senate Amendment - Adopted Roll Call 1251", ["passage"]),
-    ("Warren motion to Concur In and Adopt Senate Amendment - Adopted Roll Call 1349", ["passage"]),
+    # BROKER-592 (Ramon, 2026-12-11): a concurrence in the other house's / the governor's amendments is not
+    # passage; a conference report adoption is
+    ("Gudger Motion to Concur In and Adopt Executive Amendment - Adopted Roll Call 1229", []),
+    ("Moore (M) Motion to Concur In and Adopt Senate Amendment - Adopted Roll Call 1251", []),
+    ("Warren motion to Concur In and Adopt Senate Amendment - Adopted Roll Call 1349", []),
     ("Ingram motion to Concur In and Adopt Conference Committee Report - Adopted Roll Call 1355", ["passage"]),
     ("Kirkland motion to Concur In and Adopt in Conference Committee - Adopted Roll Call 1341", ["passage"]),
-    ("Gudger Concur In and Adopt - Adopted Roll Call 147", ["passage"]),
-    ("Roberts Concur in and Adopt- Adopted Roll Call 801", ["passage"]),
-    ("Reynolds Concur-In and Adopt Executive Amendment Roll Call 159", ["passage"]),
+    ("Gudger Concur In and Adopt - Adopted Roll Call 147", []),
+    ("Roberts Concur in and Adopt- Adopted Roll Call 801", []),
+    ("Reynolds Concur-In and Adopt Executive Amendment Roll Call 159", []),
     # not passage: budget isolation resolutions, conference procedure, procedure
     ("Third Reading in House of Origin", []),
     ("Third Reading in Second House", []),

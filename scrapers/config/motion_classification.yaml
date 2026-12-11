@@ -740,10 +740,15 @@ jurisdictions:
       - "petition to c(lose|ease) debate"
       - "add cosponsor"
       - "local certification resolution"         # certifies a local bill's notice, not a vote on the bill
+      - "concur(-| )in and adopt(?!.*conference)"   # BROKER-592: a concurrence in the other chamber's / the Governor's amendment (see passage below)
     passage:
       - "motion to read a third time and pass"   # also "... as Amended", and "- Lost" (a failed passage vote)
       - "motion to adopt"                        # resolution adoption (amendments are labelled by the scraper first)
-      - "concur(-| )in and adopt"                # concurrence in amendments / conference report = passage (ut, mi, wa, va)
+      # BROKER-592 (Ramon, 2026-12-11): only a CONFERENCE REPORT adoption is passage (a package on the bill, voted up or down
+      # as a whole, both chambers). A concurrence in the other chamber's amendment ("Concur In and Adopt Senate/House
+      # Amendment", bare "Concur In and Adopt" on a resolution) and in the Governor's executive amendment are votes on
+      # amendments, not on the bill, so they are unlabelled: each chamber's last counted vote reverts to its third reading.
+      - "concur(-| )in and adopt\\b.*\\bconference"   # "... Conference Committee Report", "... in Conference Committee", "... Conference"
     default: null
 
   # OPEN-572 (North Carolina, gate E). The motion text is the "Subject" column of the bill page's vote
