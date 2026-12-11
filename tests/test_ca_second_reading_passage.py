@@ -26,29 +26,43 @@ LOG = [
     ("lower", "In Assembly. Concurrence in Senate amendments pending.", DAY),
 ]
 
-# (text, yes, no, action the scraper finds)
+# (text, yes, no): the real roll calls (Senate unless "Senate Second Reading", which is the Assembly's vote on SB851)
 REAL = [
     ("2nd Reading AB825 Petrie-Norris et al. By Becker", 34, 0),
-    ("2nd Reading AB715 Zbur et al. By Wiener", 34, 0),
-    ("2nd Reading AB1207 Irwin et al. By Limón Urgency Clause", 34, 0),
-    ("SB 851 Cervantes Senate Second Reading By Pellerin", 34, 0),
+    ("2nd Reading AB715 Zbur et al. By Wiener", 35, 0),
+    ("2nd Reading AB870 Hadwick By Seyarto", 38, 0),
+    ("2nd Reading AB1207 Irwin et al. By Limón Urgency Clause", 29, 6),
+    ("2nd Reading AB596 Ortega By Cervantes", 26, 9),
+    ("SB 851 Cervantes Senate Second Reading By Pellerin", 60, 19),
 ]
 
 
-def label(text, yes, no, log=LOG, measure="AB", chamber="upper"):
+def log_for(yes, no):
+    act = f"Read third time. Passed. (Ayes {yes}. Noes {no}. Page 3436.) Ordered to the Assembly."
+    return [
+        ("upper", "Read second time. Ordered to third reading.", DAY),
+        ("upper", act, DAY),
+        ("lower", act, DAY),
+    ]
+
+
+def label(text, yes, no, log=None, measure="AB", chamber="upper", real=None):
+    log = log if log is not None else log_for(*(real or (yes, no)))
     action = same_day_passage_action_with_count(measure, log, chamber, DAY, yes, no)
     return classify_motion("ca", text, None, None, action)
 
 
 @pytest.mark.parametrize("text,yes,no", REAL)
 def test_a_reading_titled_floor_vote_with_the_passage_count_is_passage(text, yes, no):
-    assert label(text, yes, no) == ["passage"]
+    assert label(
+        text, yes, no, chamber="lower" if "Senate Second" in text else "upper"
+    ) == ["passage"]
 
 
 @pytest.mark.parametrize("text,yes,no", REAL)
 def test_the_same_text_with_another_count_is_not_passage(text, yes, no):
-    assert label(text, yes + 1, no) == []
-    assert label(text, yes, no + 1) == []
+    assert label(text, yes + 1, no, real=(yes, no)) == []
+    assert label(text, yes, no + 1, real=(yes, no)) == []
 
 
 @pytest.mark.parametrize("text,yes,no", REAL)
