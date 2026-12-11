@@ -129,6 +129,9 @@ def test_house_scraper_labels_each_kind_of_line():
     )
     scraper = MNVoteScraper.__new__(MNVoteScraper)
     scraper.get = lambda url: types.SimpleNamespace(text=page)
+    scraper.warning = (
+        lambda *a, **k: None
+    )  # OPEN-1597: a passage by the tally reads the bill page too
     votes = list(scraper.scrape_votes("2025-2026", "HF 1", "HF0001"))
     assert [(v.motion_text, v.motion_classification) for v in votes] == [
         ("Passage", ["passage"]),
