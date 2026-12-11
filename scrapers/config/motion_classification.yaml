@@ -1358,11 +1358,16 @@ jurisdictions:
   # every amendment vote ("Adopt Amendment", "Adopt Floor Amendment", "Floor Amendment", "Committee Amendment"), table,
   # reconsider, interim study and indefinitely postpone motions. An unseen text stays unlabelled (default null).
   # Not decided here: a veto override needs two thirds, and the scraper still passes on yeas > nays (see the PR).
+  # OPEN-1612: "Concur" is NOT passage. A New Hampshire concurrence is the chamber's vote on the other chamber's AMENDMENT
+  # to the bill, not its whole-bill vote (Ramon 2026-12-11: a concurrence counts only when it is the chamber's whole-bill
+  # passage vote, never an amendment vote). The earlier '^concur$' rule is removed; "Concur" (14 events on the replica:
+  # 9 House, 5 Senate, 2 failed) now falls to default null and is unlabelled, like every other amendment vote. Nothing is
+  # added for "Nonconcur" or "Concur with ..." (none stored; unseen wordings stay unlabelled). HR/HCR floor votes are
+  # kept out of the counted set by the scorecard list, not by a label here.
   nh:
     passage:
       - '^(otpa?|ought to pass( w/amendment)?)$'
       - &nh_itl '^(itl|inexpedient to legislate)$'     # a YES is against the bill
-      - '^concur$'
       - '^adopt cofc report$'
       - &nh_veto '^(veto override|veto message - roll call required)$'
     default: null
