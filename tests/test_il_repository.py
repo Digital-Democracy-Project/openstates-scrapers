@@ -73,6 +73,32 @@ def test_hb1_real_file_title_sponsors_and_the_flat_action_triples():
     )
 
 
+def test_a_raw_control_character_is_dropped_so_the_bill_is_read_not_skipped():
+    """HB 3350's file had a raw character code 2 (XML 1.0 forbids it): the reader skipped the bill as 'not XML' (OPEN-1589).
+    The file here is the real HB 1 with that defect put into its title line and its synopsis."""
+    raw = fixture("10400HB0001.xml")
+    broken = raw.replace(b"HEMP CANNABINOIDS", b"HEMP CANN\x02ABINOIDS", 1).replace(
+        b"<SynopsisText>     Creates",
+        b"<SynopsisText>\x00\x08\x0b\x0c\x0e\x1f     Creates",
+        1,
+    )
+    assert broken != raw and b"\x02" in broken
+    assert repo.parse_bill_status(broken) == repo.parse_bill_status(raw)
+
+
+def test_tab_newline_carriage_return_and_other_characters_are_left_alone():
+    raw = fixture("10400HB0001.xml")
+    odd = raw.replace(b"<reference>New Act", b"<reference>New\tAct\r\n\xe9", 1)
+    assert odd != raw
+    assert repo.INVALID_XML_BYTES.sub(b"", odd) == odd
+    assert repo.parse_bill_status(odd) == repo.parse_bill_status(raw)
+
+
+def test_a_file_that_is_still_not_xml_after_the_clean_up_is_refused():
+    with pytest.raises(ValueError, match="not XML"):
+        repo.parse_bill_status(b"<xml><title>Bill Status for HB 1\x02</title>")
+
+
 def test_hr1_a_resolution_has_the_same_shape_and_no_reference_tags():
     bill = repo.parse_bill_status(fixture("10400HR0001.xml"))
     assert (bill["identifier"], bill["title"]) == (
