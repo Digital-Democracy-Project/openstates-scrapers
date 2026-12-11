@@ -328,11 +328,16 @@ def saved_rows():
         # HB 95: a lost amendment is still an amendment vote; the governor's amendment
         ("HB95", 3, "Motion to Adopt - Lost", ["amendment"]),
         ("HB95", 999, "Petition To Close Debate", []),
-        ("HB95", 1229, "Gudger Motion to Concur In and Adopt Executive", ["passage"]),
+        (
+            "HB95",
+            1229,
+            "Gudger Motion to Concur In and Adopt Executive",
+            [],
+        ),  # BROKER-592: an amendment vote
         # SR 96: a resolution's adoption has no amdSub, so it is passage
         ("SR96", 950, "Waggoner motion to Adopt", ["passage"]),
-        ("HJR4", 147, "Gudger Concur In and Adopt", ["passage"]),
-        ("HJR4", 159, "Reynolds Concur-In and Adopt Executive", ["passage"]),
+        ("HJR4", 147, "Gudger Concur In and Adopt", []),  # BROKER-592: a concurrence
+        ("HJR4", 159, "Reynolds Concur-In and Adopt Executive", []),
     ],
 )
 def test_vote_classification_on_real_rows(bill_id, roll_call, matter_start, expected):
@@ -343,6 +348,59 @@ def test_vote_classification_on_real_rows(bill_id, roll_call, matter_start, expe
     ]
     assert len(rows) == 1
     assert al_bills.vote_classification(rows[0]) == expected
+
+
+# BROKER-592 (Ramon, 2026-12-11): a concurrence in the other chamber's amendment or in the Governor's
+# executive amendment is a vote on amendments and is not passage; a conference report adoption is. The
+# motion texts are the 2026rs ones stored on the replica (HB 236, HB 475, SB 138, HJR 343, HB 95, SB 228,
+# SB 341 both chambers, SB 57, SB 199, plus a third reading and a resolution adoption).
+@pytest.mark.parametrize(
+    "motion,expected",
+    [
+        (
+            "Garrett Motion to Concur In and Adopt Senate Amendment - Adopted Roll Call 1247",
+            [],
+        ),  # HB 236 House
+        ("Smith motion to Concur in and Adopt Senate Amendment to HB475", []),
+        (
+            "Gudger Motion to Concur In and Adopt House Amendment - Adopted Roll Call 1260",
+            [],
+        ),  # SB 138 Senate
+        (
+            "Waggoner Concur In and Adopt - Adopted Roll Call 1299",
+            [],
+        ),  # HJR 343 Senate (a resolution)
+        (
+            "Lovvorn Motion to Concur In and Adopt Executive Amendment",
+            [],
+        ),  # HB 95 House
+        (
+            "Gudger Concur In and Adopt Executive Amendment - Adopted Roll Call 1230",
+            [],
+        ),  # SB 228 Senate
+        ("Reynolds Concur-In and Adopt Executive Amendment Roll Call 159", []),
+        (
+            "Carnley motion to Concur In and Adopt Conference Committee Report - Adopted Roll Call 1296",
+            ["passage"],  # SB 341 Senate
+        ),
+        (
+            "Kirkland motion to Concur In and Adopt in Conference Committee - Adopted Roll Call 1341",
+            ["passage"],  # SB 341 House
+        ),
+        ("Ingram motion to Concur In and Adopt Conference", ["passage"]),  # SB 57
+        (
+            "Motion to Read a Third Time and Pass as Amended - Adopted Roll Call 536",
+            ["passage"],
+        ),
+        (
+            "Waggoner motion to Adopt - Adopted Roll Call 950",
+            ["passage"],
+        ),  # SR 96: a resolution adoption
+        ("Gudger motion to Non-Concur and Appoint Conference Committee", []),
+    ],
+)
+def test_concurrence_is_not_passage_but_a_conference_report_is(motion, expected):
+    assert al_bills.vote_classification({"matter": motion}) == expected
 
 
 def test_amendment_label_needs_the_amdsub():
