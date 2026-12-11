@@ -9,7 +9,7 @@ import lxml.html
 import pytz
 from openstates.scrape import Scraper, Bill, VoteEvent
 from openstates.data.common import VOTE_OPTIONS
-from utils import LXMLMixin
+from utils import LXMLMixin, presiding_officers
 from classify_motion import classify_motion
 
 from .actions import Categorizer
@@ -36,6 +36,10 @@ BILL_CHAMBERS = {
 # OPEN-1565: committee headings of a joint body, whose members are senators and representatives; the vote is the
 # whole legislature's, so core matches its voters in either chamber (OPEN-608, as Oregon's joint committees)
 JOINT_COMMITTEE = re.compile(r"^(Conference Committee|Committee on Legal Services)\b")
+
+# OPEN-1565: the Senate roll prints its presiding officer as "President"; who that is comes from the manifest
+# (votes.senate_president_by_session, utils/presiding_officers.py), as Louisiana and Rhode Island do
+PRESIDING_OFFICERS = {"President": ("upper", "senate_president_by_session")}
 
 AMENDMENT_MOTION = re.compile(r"(adopt amendment|amd|amend)\b", re.I)
 
@@ -438,9 +442,16 @@ class COBillScraper(Scraper, LXMLMixin):
                 votes_page = lxml.html.fromstring(votes_page)
 
                 vote.add_source(votes_url)
-                vote_rows = votes_page.cssselect(
-                    "div.standard-table div.col-12:nth-of-type(2) table.table tr"
-                )
+                # OPEN-1565: a vacant seat is a row too ("District 21 ... Vacant", counted apart as "1 Vacant"
+                # on the page); it is no voter and no vote
+                vote_rows = [
+                    vote_row
+                    for vote_row in votes_page.cssselect(
+                        "div.standard-table div.col-12:nth-of-type(2) table.table tr"
+                    )
+                    if self.clean(vote_row.cssselect("span.vote-tag")).lower()
+                    != "vacant"
+                ]
                 for vote_row in vote_rows:
                     voter = self.clean(vote_row.xpath("td[1]"))
                     # Senate rolls list the President twice, under their own
@@ -459,6 +470,21 @@ class COBillScraper(Scraper, LXMLMixin):
                                 f"Couldn't find {vote_option} in choices, setting to other."
                             )
                             vote_option = "other"
-                        vote.vote(vote_option, voter)
+                        # OPEN-1565: the Senate's "President" line is the President's own vote
+                        missing = presiding_officers.add_voter(
+                            vote,
+                            vote_option,
+                            voter,
+                            chamber,
+                            bill.legislative_session,
+                            "co",
+                            PRESIDING_OFFICERS,
+                            day=when.isoformat(),
+                        )
+                        if missing:
+                            self.warning(
+                                f"no {missing} in the manifest for {bill.legislative_session}: "
+                                f"{voter} stays unmatched"
+                            )
 
                 yield vote
