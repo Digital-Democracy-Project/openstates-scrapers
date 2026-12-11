@@ -740,7 +740,7 @@ jurisdictions:
       - "petition to c(lose|ease) debate"
       - "add cosponsor"
       - "local certification resolution"         # certifies a local bill's notice, not a vote on the bill
-      - "concur(-| )in and adopt(?!.*conference)"   # BROKER-592: a concurrence in the other chamber's / the Governor's amendment (see passage below)
+      - "concur(-| )in and adopt\\b(?!.*conference)"   # BROKER-592: a concurrence in the other chamber's / the Governor's amendment (see passage below)
     passage:
       - "motion to read a third time and pass"   # also "... as Amended", and "- Lost" (a failed passage vote)
       - "motion to adopt"                        # resolution adoption (amendments are labelled by the scraper first)
