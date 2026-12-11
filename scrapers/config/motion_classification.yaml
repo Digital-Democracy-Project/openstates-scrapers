@@ -1142,6 +1142,7 @@ jurisdictions:
     not_passage:
       - '\bconcur(s|red|ring|rence)?\b'                      # "Unfinished Business ... Concurrence": the other house's amendments, not the vote on the bill
       - '^do pass\b'                        # committee report: "Do pass", "Do pass as amended", "Do pass, but first be re-referred ..."
+      - '^be adopted\b'                     # OPEN-1554: a resolution's committee report ("Be adopted. To third reading.", "Be adopted. To Consent Calendar."): the committee moving it to the floor, not the floor vote
       - '^placed on suspense file'          # Appropriations committee, not a vote on the bill
       - '^consent calendar'                 # "Consent Calendar 2nd": the Senate consent-calendar vote, a second-day calendar item
       - '^reconsideration'                  # a reconsideration motion
