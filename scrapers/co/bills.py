@@ -33,6 +33,10 @@ BILL_CHAMBERS = {
     "S": "upper",
 }
 
+# OPEN-1565: committee headings of a joint body, whose members are senators and representatives; the vote is the
+# whole legislature's, so core matches its voters in either chamber (OPEN-608, as Oregon's joint committees)
+JOINT_COMMITTEE = re.compile(r"^(Conference Committee|Committee on Legal Services)\b")
+
 # OPEN-1565: the Senate roll prints its presiding officer as "President"; who that is comes from the manifest
 # (votes.senate_president_by_session, utils/presiding_officers.py), as Louisiana and Rhode Island do
 PRESIDING_OFFICERS = {"President": ("upper", "senate_president_by_session")}
@@ -331,7 +335,10 @@ class COBillScraper(Scraper, LXMLMixin):
                 parent.cssselect("button h4")[0].text_content().split("|", 1)
             )
             when = dateutil.parser.parse(when, fuzzy=True).date()
-            chamber = "upper" if committee.strip().startswith("Senate") else "lower"
+            if JOINT_COMMITTEE.match(committee.strip()):
+                chamber = "legislature"
+            else:
+                chamber = "upper" if committee.strip().startswith("Senate") else "lower"
 
             for row in parent.cssselect("tbody tr"):
                 motion = self.clean(row.xpath("td[1]/span"))
