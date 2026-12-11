@@ -17,7 +17,7 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scrapers"))
 
-from vt.bills import VTBillScraper  # noqa: E402
+from vt.bills import VTBillScraper, vote_classification  # noqa: E402
 
 DISAGREED = "Which was disagreed to on a Roll Call Failed -- Needed 71 of 141 to Pass -- Yeas = 55, Nays = 86"
 # shaped like the saved v107 text, with the "agreed" form (the probe report names both forms; its numbers are not kept)
@@ -36,10 +36,11 @@ def scrape_votes(
     request_line=None,
     members=None,
     header_id="14",
+    bill_number="H. 2",
 ):
     pages = {
         "loadBillsReleased": {
-            "data": [{"BillNumber": "H. 2", "Title": "t", "Body": "H"}]
+            "data": [{"BillNumber": bill_number, "Title": "t", "Body": "H"}]
         },
         "loadBillsIntroduced": {"data": []},
         "loadAllResolutionsByChamber": {"data": []},
@@ -196,10 +197,6 @@ THIRD_READING = (
     "Read 3rd time & passed on roll call, requested by Senator Mattos, "
     "Passed -- Needed 15 of 30 to Pass -- Yeas = 20, Nays = 10"
 )
-THIRD_READING_REFUSED = (
-    "3rd reading refused on roll call, requested by Senator Ram Hinsdale, "
-    "Failed -- Needed 15 of 30 to Pass -- Yeas = 12, Nays = 18"
-)
 
 
 def bare(senator, result, needed="15 of 30", yeas=17, nays=13):
@@ -217,10 +214,8 @@ def test_senate_committee_amendment_and_commit_motion_votes_are_not_passage(text
     assert vote.motion_classification == []
 
 
-@pytest.mark.parametrize("text", [THIRD_READING, THIRD_READING_REFUSED])
-def test_senate_third_reading_votes_stay_passage(text):
-    # a failed one too: the broker reads the label, never the result (11-24 rule)
-    (vote,) = scrape_votes(text, chamber_code="S")
+def test_senate_third_reading_vote_stays_passage():
+    (vote,) = scrape_votes(THIRD_READING, chamber_code="S")
     assert vote.motion_classification == ["passage"]
 
 
@@ -235,8 +230,8 @@ BARE = [
     ("H 493", "Point of order on ground of lack of germaneness raised by Senator Baruth sustained", bare("Beck", "Failed", "23 of 30", 13, 17), []),
     ("H 740", "Committee of Conference report adopted", bare("Watson", "Passed"), ["passage"]),
     ("S 325", "Committee of Conference report adopted", bare("Watson", "Passed", yeas=28, nays=2), ["passage"]),
-    ("S 190", "House proposal of amendment concurred in", bare("Collamore", "Passed"), ["passage"]),
-    ("S 193", "House proposal of amendment concurred in", bare("Hashim", "Passed", yeas=29, nays=1), ["passage"]),
+    ("S 190", "House proposal of amendment concurred in", bare("Collamore", "Passed"), []),  # OPEN-1606: a vote on the other chamber's amendment
+    ("S 193", "House proposal of amendment concurred in", bare("Hashim", "Passed", yeas=29, nays=1), []),
 ]  # fmt: skip
 
 
@@ -280,4 +275,153 @@ def test_conference_action_does_not_rescue_a_committee_amendment_vote():
         chamber_code="S",
         previous_action="Committee of Conference report adopted",
     )
+    assert vote.motion_classification == []
+
+
+# OPEN-1606 (the owner, 2026-12-11): real texts of the 12-10 scrape (Mac replica, read 2026-12-11), each with the action
+# the scraper hands the classifier. Passage is the chamber's whole-bill vote, a failed one too, and a constitutional amendment.
+HOUSE_PASSED = "Which was agreed to on a Roll Call Passed -- Needed 72 of 143 to Pass -- Yeas = 119, Nays = 24"  # H 218
+HOUSE_IN_CONCURRENCE = "Which was agreed to on a Roll Call Passed -- Needed 70 of 139 to Pass -- Yeas = 85, Nays = 54"  # S 218
+HOUSE_PR3 = "Which was agreed to on a Roll Call Passed -- Needed 70 of 140 to Pass -- Yeas = 125, Nays = 15"  # PR 3
+HOUSE_CONCURRED_IN_AMENDMENT = "Which was agreed to on a Roll Call Passed -- Needed 68 of 135 to Pass -- Yeas = 133, Nays = 2"  # H 657
+HOUSE_THIRD_READING_ORDERED = "Which was agreed to on a Roll Call Passed -- Needed 69 of 138 to Pass -- Yeas = 87, Nays = 51"  # H 141
+HOUSE_COMMITTEE_REPORT = "Which was agreed to on a Roll Call Passed -- Needed 71 of 141 to Pass -- Yeas = 120, Nays = 21"  # H 772
+SENATE_PR = "Proposed Constitutional Amendment agreed to on roll call, Passed -- Needed 15 of 29 to Pass -- Yeas = 29, Nays = 0"
+SENATE_ORDERED = "3rd reading ordered on roll call Passed -- Needed 15 of 30 to Pass -- Yeas = 29, Nays = 1"  # S 44
+SENATE_REFUSED = (
+    "3rd reading refused on roll call, requested by Senator Ram Hinsdale, "
+    "Failed -- Needed 16 of 30 to Pass -- Yeas = 15, Nays = 16"
+)  # H 772
+SENATE_PASSED_IN_CONCURRENCE = (
+    "Read 3rd time & passed in concurrence on roll call, requested by Senator Beck, "
+    "Passed -- Needed 15 of 30 to Pass -- Yeas = 17, Nays = 13"
+)  # H 489
+SENATE_ADOPTED = (
+    "Read 3rd time & adopted on roll call requested by Senator Ingalls, "
+    "Passed -- Needed 14 of 27 to Pass -- Yeas = 27, Nays = 0"
+)  # SR 25
+VETO = "Veto of the Governor sustained by a vote of Yeas = 83, Nays = 52"  # H 727
+
+HOUSE_PASSAGE = [
+    ("H. 218", HOUSE_PASSED, "Passed"),
+    ("S. 218", HOUSE_IN_CONCURRENCE, "Passed in concurrence"),
+    ("S. 126", HOUSE_PASSED, "Read third time and passed in concurrence with proposal of amendment"),
+    ("PR. 3", HOUSE_PR3, "Adopted in concurrence"),
+]  # fmt: skip
+
+
+@pytest.mark.parametrize("number,text,previous", HOUSE_PASSAGE)
+def test_house_passage_and_adoption_roll_calls_are_passage(number, text, previous):
+    (vote,) = scrape_votes(text, previous_action=previous, bill_number=number)
+    assert vote.motion_classification == ["passage"]
+
+
+def test_house_failed_passage_vote_is_passage_too():
+    text = HOUSE_PASSED.replace("agreed", "disagreed").replace("Passed --", "Failed --")
+    (vote,) = scrape_votes(text, previous_action="Passed", bill_number="H. 218")
+    assert vote.motion_classification == ["passage"] and vote.result == "fail"
+
+
+@pytest.mark.parametrize(
+    "text,previous",
+    [
+        (HOUSE_THIRD_READING_ORDERED, "Third Reading ordered"),
+        (HOUSE_COMMITTEE_REPORT, "Report of Committee on General and Housing, as amended, agreed to"),
+        (HOUSE_CONCURRED_IN_AMENDMENT, "Senate proposal of amendment concurred in"),
+        (DISAGREED, "Rep. Maguire of Rutland City demanded yeas and nays"),
+    ],
+)  # fmt: skip
+def test_house_second_reading_committee_report_and_concurrence_in_amendment_are_not_passage(
+    text, previous
+):
+    (vote,) = scrape_votes(text, previous_action=previous, bill_number="H. 141")
+    assert vote.motion_classification == []
+
+
+@pytest.mark.parametrize(
+    "number,text,previous,chamber",
+    [
+        ("H.R. 12", HOUSE_PASSED, "Adopted", "H"),  # House resolution
+        ("J.R.S. 56", HOUSE_PR3, "Adopted in concurrence", "H"),  # adjournment joint resolution
+        ("S.R. 25", SENATE_ADOPTED, "Rules suspended & bill placed on all remaining stages of passage", "S"),
+        ("J.R.S. 42", SENATE_ORDERED, None, "S"),
+        ("H.C.R. 1", HOUSE_PASSED, "Passed", "H"),
+        ("J.R.H. 1", THIRD_READING, None, "S"),
+    ],
+)  # fmt: skip
+def test_a_resolution_other_than_a_constitutional_amendment_is_never_passage(
+    number, text, previous, chamber
+):
+    (vote,) = scrape_votes(
+        text, chamber_code=chamber, previous_action=previous, bill_number=number
+    )
+    assert vote.motion_classification == []
+
+
+@pytest.mark.parametrize("number", ["PR. 3", "PR. 4"])
+def test_constitutional_amendment_adoption_is_passage_in_both_chambers(number):
+    (senate,) = scrape_votes(SENATE_PR, chamber_code="S", bill_number=number)
+    (house,) = scrape_votes(
+        HOUSE_PR3, previous_action="Adopted in concurrence", bill_number=number
+    )
+    assert senate.motion_classification == [
+        "passage"
+    ] and house.motion_classification == ["passage"]
+
+
+def test_senate_second_reading_ordered_and_refused_are_not_passage():
+    (ordered,) = scrape_votes(SENATE_ORDERED, chamber_code="S", bill_number="S. 44")
+    (refused,) = scrape_votes(SENATE_REFUSED, chamber_code="S", bill_number="H. 772")
+    assert ordered.motion_classification == [] and refused.motion_classification == []
+    assert refused.result == "fail"
+
+
+def test_senate_passed_in_concurrence_is_passage_but_concurred_in_amendment_is_not():
+    (passed,) = scrape_votes(
+        SENATE_PASSED_IN_CONCURRENCE, chamber_code="S", bill_number="H. 489"
+    )
+    (concurred,) = scrape_votes(
+        bare("Collamore", "Passed"),
+        chamber_code="S",
+        previous_action="House proposal of amendment concurred in",
+        bill_number="S. 190",
+    )  # fmt: skip
+    assert passed.motion_classification == ["passage"]
+    assert concurred.motion_classification == []
+
+
+def test_whole_bill_veto_override_stays_passage():
+    (vote,) = scrape_votes(
+        VETO,
+        previous_action="Rules suspended and taken up for immediate consideration",
+        bill_number="H. 727",
+    )
+    assert vote.motion_classification == ["passage"] and vote.result == "fail"
+
+
+@pytest.mark.parametrize("bill_type", ["bill", "constitutional amendment"])
+def test_the_gate_keeps_passage_for_a_bill_and_a_constitutional_amendment(bill_type):
+    assert vote_classification(SENATE_PASSED_IN_CONCURRENCE, None, bill_type) == [
+        "passage"
+    ]
+
+
+@pytest.mark.parametrize(
+    "bill_type", ["resolution", "joint resolution", "concurrent resolution"]
+)
+def test_the_gate_removes_passage_for_a_resolution_of_any_kind(bill_type):
+    assert vote_classification(SENATE_PASSED_IN_CONCURRENCE, None, bill_type) == []
+
+
+@pytest.mark.parametrize(
+    "previous",
+    [
+        "Passed over",  # not seen: shaped like the real ones, to pin that the rule is not a prefix match
+        "Adopted recommendation of amendment by Committee on Judiciary",
+        "Passed in concurrence with Senate proposal of amendment, motion to amend",
+        "Read third time and passed in concurrence with proposal of amendment, as amended",
+    ],
+)
+def test_house_passage_rule_is_not_a_prefix_match(previous):
+    (vote,) = scrape_votes(HOUSE_PASSED, previous_action=previous, bill_number="H. 218")
     assert vote.motion_classification == []

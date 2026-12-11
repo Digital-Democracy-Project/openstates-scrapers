@@ -379,7 +379,17 @@ jurisdictions:
     bill_action:
       passage:
         - '^committee of conference report (adopted|not adopted)\b[^:]*: which was (dis)?agreed to on a roll call'
-        - '^(committee of conference report (adopted|not adopted)|house proposal of amendment concurred in)\b[^:]*: roll call, requested by senator'
+        - '^committee of conference report (adopted|not adopted)\b[^:]*: roll call, requested by senator'
+        # OPEN-1606 (the owner, 2026-12-11): the House's roll-call text is always the generic "Which was agreed to / disagreed
+        # to on a Roll Call", so the action before it says what was voted on (Mac replica, the 151 events of the 12-10
+        # scrape). A chamber's own passage or adoption of the measure is passage: "Passed" (5: H 218, H 454, H 545, H 790,
+        # H 951), "Passed in concurrence" and "Read third time and passed in concurrence with proposal of amendment" (the
+        # House passing a Senate bill: S 218, S 126; whole-bill votes), "Adopted in concurrence" (PR 3, PR 4). The action must be exactly one of those forms (anything longer, an amendment
+        # "adopted" for instance, stays unlabelled). Whether the
+        # measure counts is not decided here but by vote_classification() in vt/bills.py (a resolution never counts).
+        # Not matched, so still unlabelled: the House's votes on "Third Reading ordered" (second reading), on a committee's
+        # report, on an amendment, and on "Senate proposal of amendment concurred in" (a vote on the other chamber's amendment).
+        - '^((passed|adopted)( in concurrence)?|read third time and passed( in concurrence( with proposal of amendment)?)?): which was (dis)?agreed to on a roll call'
     not_passage:
       - "^which was (dis)?agreed to on a roll call"
       - "^proposal of amendment\\b"
@@ -387,6 +397,12 @@ jurisdictions:
       - "\\bmotion to (re)?commit\\b"
       - "\\bmotion to amend\\b"
       - "^roll call, requested by senator\\b"
+      # OPEN-1606 (the owner, 2026-12-11): the Senate's "Shall the bill be read a third time" vote is a second-reading vote
+      # (19 ordered, 1 refused: H 772), not the bill's passage. The Senate's bare roll call after "House proposal of
+      # amendment concurred in" (S 190, S 193) is a vote on the other chamber's amendment, so it is not matched by the
+      # bill_action rule above and falls to the bare-roll-call rule here; the true third reading ("Read 3rd time & passed",
+      # "... passed in concurrence", a whole-bill vote) keeps the default and is the chamber's last passage vote again.
+      - "^3rd reading (ordered|refused)\\b"
     default: passage
 
   # OPEN-689 (Kentucky, gate E). The motion text is the motion line of one page of a bill's vote_history.pdf
