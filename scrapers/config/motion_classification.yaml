@@ -1396,7 +1396,21 @@ jurisdictions:
   # unlabelled (default null). Concurrence is not passage (Ramon 2026-12-01 for ca, 2026-12-07 for nj; ks, co and oh count
   # it): FOR RAMON, whether Indiana follows ca and nj (this block does).
   # Patterns are by shape, never a bill number or a member's name. An unseen text stays unclassified, never passage.
+  # OPEN-1599: the bare texts are told apart by the bill action the roll call belongs to (the scraper pairs them by chamber and the
+  # PDF header's "Roll Call N"; no single match, no action, nothing below applies). Measured on the 2026 session (Mac replica,
+  # 689 vote events; the action of the same chamber and day with the same yeas and nays): a conference committee report adopted
+  # by a chamber is passage (54 events: "Rules Suspended. Conference Committee Report n: adopted by the House; Roll Call n: ..."
+  # and the same without "Rules Suspended."); a resolution adopted by roll call is passage (12 events: "Second reading: adopted
+  # Roll Call n" x11, "First reading: adopted Roll Call n" x1, on HCR, SCR and HR). A concurrence ("House concurred with Senate
+  # amendments" and the Senate's twin, 86 events; "Concurrence defeated", 1) is a vote on the other chamber's AMENDMENTS to a bill the chamber already
+  # passed on third reading: not passage, no rule (never a rule on the word "concur"). Amendment votes ("Amendment #n (member)
+  # failed/prevailed"), committee reports and appeals of the chair have no rule here. The wording of a REFUSED conference report
+  # is not stored for any bill (none was refused in 2026): its word list is a shape and is NOT verified on a real text.
   in:
+    bill_action:
+      passage:
+        - '^(rules suspended\. )?conference committee report \d+: (adopted|not adopted|rejected|defeated)\b'
+        - '^(first|second) reading: (adopted|rejected|defeated|failed) roll call \d+: yeas \d+, nays \d+: (hcr|scr|hr|sr) \d+ - '
     not_passage:
       - '^[a-z]+ \d+ - .+ - 2nd reading$'      # an amendment vote on second reading
       - '^committee report\b'
