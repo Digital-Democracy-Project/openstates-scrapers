@@ -163,10 +163,19 @@ class COBillScraper(Scraper, LXMLMixin):
         yield bill
 
     def scrape_actions(self, bill: Bill, page: lxml.html.HtmlElement):
+        # The page lists a bill's history newest first, a day's actions included, and gives a date only. Read it oldest
+        # first: reverse the page order, then a stable sort on the date, so a day keeps its reversed page order and the
+        # few rows entered out of date sequence land by date (OPEN-1571, as OPEN-528 for Alabama).
+        rows = []
         for row in page.cssselect("div#bill-histories tbody tr"):
             action_date = dateutil.parser.parse(
                 self.clean(row.xpath("td[1]/span"))
             ).date()
+            rows.append((action_date, row))
+        rows.reverse()
+        rows.sort(key=lambda item: item[0])
+
+        for action_date, row in rows:
             actor = self.clean(row.xpath("td[2]/span"))
 
             if actor == "ConfComm":
