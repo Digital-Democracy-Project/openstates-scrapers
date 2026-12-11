@@ -139,7 +139,7 @@ def test_the_scraper_hands_the_rule_the_tally_action():
     src = open(
         os.path.join(os.path.dirname(__file__), "..", "scrapers", "ca", "bills.py")
     ).read()
-    assert "passed_action, tally_action" in src
+    assert "passed_action, tally_action" in " ".join(src.split())
     assert "last_passage_action_with_tally(" in src
 
 

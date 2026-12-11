@@ -1159,6 +1159,15 @@ jurisdictions:
     tally_action:
       passage:
         - '^read third time\.( urgency clause adopted\.)? passed\..*: (?!.*\b(appeal|concur|tabl|laid|withdr))(.* )?(third|3rd) reading .*\brecon(sider)?\s*$'
+    # OPEN-1593: a chamber's floor passage that leginfo titles by the reading, not "3rd Reading": the Senate's "2nd Reading AB825
+    # Petrie-Norris et al. By Becker" (AB4, AB715, AB825, AB870, AB940, AB1098, AB1207, AB596) and the Assembly's "SB 851 Cervantes
+    # Senate Second Reading By Pellerin". Real committee and amendment texts carry the same words ("Be ordered to second reading",
+    # "AB 379 Krell Assembly Second Reading Amend By SCHULTZ Set #1"), so the words alone cannot say: it is passage only when the
+    # vote's yes/no count equals a same-day, same-chamber "Read third time. Passed." action (the scraper passes that action as
+    # count_action then). A text naming an amendment, an appeal, a concurrence, a tabling, a reconsideration or a withdrawal never matches.
+    count_action:
+      passage:
+        - '^read third time\.( urgency clause adopted\.)? passed\..*: (?!.*\b(amend|appeal|concur|tabl|laid|reconsider|withdr))(((2nd|second) reading (ab|sb)\s?\d+ .*)|((ab|sb)\s?\d+ .*\b(senate|assembly) second reading( by .+)?))$'
     not_passage:
       - '\bconcur(s|red|ring|rence)?\b'                      # "Unfinished Business ... Concurrence": the other house's amendments, not the vote on the bill
       - '^do pass\b'                        # committee report: "Do pass", "Do pass as amended", "Do pass, but first be re-referred ..."
