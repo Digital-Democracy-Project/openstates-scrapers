@@ -13,6 +13,7 @@ counts-only floor events that match one LegiScan roll call. Without a dataset pa
 """
 import datetime
 import os
+from time import sleep
 
 import scrapelib
 from openstates.scrape import Bill, Scraper, VoteEvent
@@ -37,6 +38,20 @@ class IlRepositoryBillScraper(Scraper):
         self._text_listings = (
             {}
         )  # type folder URL -> parsed listing, or None when it could not be read (read once per run)
+
+    def get_patiently(self, url):
+        """self.get, except that a 503 is waited out (repo.RETRY_503_WAITS) and asked again. Any other error, and a 503 after the last
+        wait, is raised unchanged, so the caller's stop rules and a loud failure stay as they were (OPEN-1558)."""
+        for wait in repo.RETRY_503_WAITS + (None,):
+            try:
+                return self.get(url)
+            except scrapelib.HTTPError as e:
+                if getattr(e.response, "status_code", None) != 503 or wait is None:
+                    raise
+                self.warning(
+                    "%s answered 503: waiting %s s before asking again", url, wait
+                )
+                sleep(wait)
 
     def listing_url(self, ga):
         return f"{self.repository}/Legislation/{ga}/BillStatus/XML/"
@@ -65,7 +80,9 @@ class IlRepositoryBillScraper(Scraper):
         self.legiscan = self.open_legiscan(
             ga, legiscan_dataset or os.environ.get("IL_LEGISCAN_DATASET"), people_dir
         )
-        files = repo.bill_files(self.get(self.listing_url(ga)).text, ga, since)
+        files = repo.bill_files(
+            self.get_patiently(self.listing_url(ga)).text, ga, since
+        )
         self.info(
             "%s: %s bill-status file(s) to read%s",
             session,
@@ -78,7 +95,7 @@ class IlRepositoryBillScraper(Scraper):
                 continue
             url = self.listing_url(ga) + f["name"]
             try:
-                content = self.get(url).content
+                content = self.get_patiently(url).content
             except scrapelib.HTTPError as e:
                 status = getattr(e.response, "status_code", None)
                 if status in repo.STOP_STATUSES:
@@ -139,7 +156,7 @@ class IlRepositoryBillScraper(Scraper):
             return []
         if listing_url not in self._text_listings:
             try:
-                html = self.get(listing_url).text
+                html = self.get_patiently(listing_url).text
                 self._text_listings[listing_url] = repo.parse_text_listing(html, ga)
             except scrapelib.HTTPError as e:
                 status = getattr(e.response, "status_code", None)

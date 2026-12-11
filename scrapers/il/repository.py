@@ -26,6 +26,9 @@ REQUESTS_PER_MINUTE = 120
 # A refusal, throttle or outage ends the run at once; other errors on single files are skipped, but never more than this many in a row.
 STOP_STATUSES = (401, 403, 429, 503)
 MAX_CONSECUTIVE_ERRORS = 5
+# OPEN-1558: a 503 (an outage, not a refusal) is waited out this many seconds, once per entry, before the same request is asked again;
+# a 503 after the last wait ends the run exactly as before. 401, 403 and 429 are never retried.
+RETRY_503_WAITS = (30, 60, 120)
 # The listing's times are the server's own clock, whose zone is not stated: re-read files changed in the day before the marker too.
 LISTING_MARGIN = datetime.timedelta(days=1)
 
