@@ -227,27 +227,35 @@ def same_day_passage_action(measure_type, seen_actions, chamber, date):
 
 
 def last_passage_action_with_tally(measure_type, action_log, chamber, date, yes, no):
-    """OPEN-1595: the bill's LAST same-day, same-chamber "Read third time. [Urgency clause adopted.] Passed." action, but only
-    when its "(Ayes N. Noes M." equals this vote's yes/no count; None otherwise.
+    """OPEN-1595: the bill's LAST same-day, same-chamber "Read third time. [Urgency clause adopted.] Passed." action when it
+    comes after a same-day "Reconsideration granted." and its "(Ayes N. Noes M." equals this vote's yes/no count; else None.
 
     After "Reconsideration granted" the chamber passes the bill again the same day, so one day can hold two such actions
-    (27-10, then 26-10) and three votes whose texts all end "Reconsider". The last action is the chamber's real passage."""
+    (27-10, then 26-10) and three votes whose texts all end "Reconsider". The last action is the chamber's real passage.
+    Without a passage after the reconsideration (AB1741: passed 40-0, reconsideration granted 40-0, nothing after) the
+    reconsideration vote may carry the same count as the earlier passage, so a count alone proves nothing: None."""
     if measure_type not in ("AB", "SB"):
         return None
-    last = next(
-        (
-            act
-            for (act_actor, act, act_date) in reversed(action_log)
-            if act_actor == chamber
-            and act_date == date
-            and re.match(
-                r"read third time\.( urgency clause adopted\.)? passed\.",
-                act.strip().lower(),
-            )
-        ),
-        None,
-    )
-    tally = re.search(r"\(ayes (\d+)\.\s*noes (\d+)\.", last or "", flags=re.I)
+    today = [
+        act.strip()
+        for (act_actor, act, act_date) in action_log
+        if act_actor == chamber and act_date == date
+    ]
+    passed = [
+        i
+        for i, act in enumerate(today)
+        if re.match(
+            r"read third time\.( urgency clause adopted\.)? passed\.", act.lower()
+        )
+    ]
+    if not passed:
+        return None
+    last = today[passed[-1]]
+    if not any(
+        act.lower().startswith("reconsideration granted") for act in today[: passed[-1]]
+    ):
+        return None
+    tally = re.search(r"\(ayes (\d+)\.\s*noes (\d+)\.", last, flags=re.I)
     if tally and (int(tally.group(1)), int(tally.group(2))) == (yes, no):
         return last
     return None

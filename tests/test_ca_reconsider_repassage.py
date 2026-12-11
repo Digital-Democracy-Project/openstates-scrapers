@@ -135,3 +135,41 @@ def test_the_scraper_hands_the_rule_the_tally_action():
     ).read()
     assert "passed_action, tally_action" in src
     assert "last_passage_action_with_tally(" in src
+
+
+# AB1741 (Pacheco), Senate, 2026-08-27, real actions in order: the reconsideration vote (40-0, text "... By Rubio Reconsider")
+# carries the SAME count as the passage before it, and nothing passes the bill after it. It must stay unlabelled.
+AB1741_PASSED = (
+    "Read third time. Passed. Ordered to the Assembly. (Ayes 40. Noes 0. Page 6032.)."
+)
+AB1741_LOG = [
+    ("upper", AB1741_PASSED, datetime.date(2026, 8, 27)),
+    (
+        "upper",
+        "Reconsideration granted. (Ayes 40. Noes 0. Page 6036.)",
+        datetime.date(2026, 8, 27),
+    ),
+]
+
+
+def test_a_reconsideration_vote_with_the_same_count_as_the_earlier_passage_is_not_passage():
+    day = datetime.date(2026, 8, 27)
+    assert last_passage_action_with_tally("AB", AB1741_LOG, "upper", day, 40, 0) is None
+    text = "3rd Reading AB1741 Pacheco By Rubio Reconsider"
+    assert classify_motion("ca", text, None, None) == []
+
+
+def test_the_count_may_come_before_ordered_to_in_the_action_text():
+    """The legislature writes the count either before or after "Ordered to the ..." (SB274 vs AB1741)."""
+    day = datetime.date(2026, 8, 27)
+    log = [
+        ("upper", "Reconsideration granted. (Ayes 39. Noes 0. Page 1.)", day),
+        ("upper", AB1741_PASSED, day),
+    ]
+    assert (
+        last_passage_action_with_tally("AB", log, "upper", day, 40, 0) == AB1741_PASSED
+    )
+
+
+def test_a_passage_before_the_reconsideration_is_never_the_repassage():
+    assert last_passage_action_with_tally("SB", LOG[:2], "upper", DAY, 27, 10) is None
