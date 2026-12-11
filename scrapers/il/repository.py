@@ -296,11 +296,16 @@ def split_names(text):
     return [n for n in names if n]
 
 
+# Characters XML 1.0 forbids (every control character except tab, line feed and carriage return). The repository's files are single-byte
+# (ISO-8859-1 declared), so removing these bytes never cuts into a character. HB 3350 holds a raw code 2 and was skipped as "not XML" (OPEN-1589).
+INVALID_XML_BYTES = re.compile(rb"[\x00-\x08\x0b\x0c\x0e-\x1f]")
+
+
 def parse_bill_status(xml_bytes):
     """One bill-status file as a dict: identifier, prefix, title, sponsors [(name, "primary"|"cosponsor")], actions [{date, chamber,
     text}] (the flat statusdate/chamber/action triples), synopsis. Raises ValueError for a file that is not a bill status."""
     try:
-        root = lxml.etree.fromstring(xml_bytes)
+        root = lxml.etree.fromstring(INVALID_XML_BYTES.sub(b"", xml_bytes))
     except lxml.etree.XMLSyntaxError as e:
         raise ValueError(f"not XML: {e}") from e
     title = _text(root, "title")
