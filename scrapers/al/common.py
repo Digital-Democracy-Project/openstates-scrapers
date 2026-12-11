@@ -86,3 +86,40 @@ def _log_refusal(scraper, error, sent_headers: dict, what: str) -> None:
         f"response header names {sorted(response.headers)}, "
         f"request header names {sorted(request_headers)}, user-agent {user_agent!r}"
     )
+
+
+def require_gql_data(scraper, response, parsed, what: str):
+    """Return `parsed`; raise a clear RuntimeError when it is a reply without usable `data` (OPEN-1545).
+
+    Alabama's first bill-list reply on v176 had no `data` key and the caller died on a bare
+    KeyError that said nothing. A reply that has `data`, even with partial `errors`, is returned
+    unchanged. Before raising, one warning line holds the HTTP status, the top-level key names and
+    the first 3 error messages (300 characters each) with their extensions.code; never the request
+    body, a header value, a cookie or a token. The line can never replace the RuntimeError."""
+    if not isinstance(parsed, dict) or parsed.get("data") is not None:
+        return parsed
+    status = getattr(response, "status_code", None)
+    try:
+        _log_no_data(scraper, status, parsed, what)
+    except Exception:  # noqa: BLE001
+        pass
+    raise RuntimeError(
+        f"ALISON answered {what} with HTTP {status} and a reply with no data "
+        f"(top-level keys {sorted(parsed)})"
+    )
+
+
+def _log_no_data(scraper, status, parsed: dict, what: str) -> None:
+    errors = parsed.get("errors")
+    shown = []
+    for error in (errors if isinstance(errors, list) else [])[:3]:
+        if not isinstance(error, dict):
+            continue
+        text = str(error.get("message"))[:300]
+        extensions = error.get("extensions")
+        code = extensions.get("code") if isinstance(extensions, dict) else None
+        shown.append(f"{text!r} (code {str(code)[:100]!r})" if code else repr(text))
+    scraper.warning(
+        f"ALISON answered {what} with no data: HTTP {status}, "
+        f"top-level keys {sorted(parsed)}, errors {shown}"
+    )
