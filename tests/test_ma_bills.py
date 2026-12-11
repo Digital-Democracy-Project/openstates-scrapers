@@ -9,11 +9,14 @@ which had the identical unguarded urlretrieve() pattern.
 These tests only prove the guard swallows the exception and signals failure to the
 caller (None/False) instead of raising -- not full end-to-end bill scraping.
 """
+import datetime
+import logging
 import os
 import sys
 from unittest import mock
 
 import lxml.html
+import pytest
 import requests
 from openstates.scrape import Bill
 
@@ -605,3 +608,175 @@ def test_an_earlier_sessions_similar_bill_does_not_hide_an_action_link_of_the_sa
         if rb["identifier"] == "H 2630"
     )
     assert h2630 == [("193rd", "Similar Bills"), ("194th", None)]
+
+
+# ── OPEN-1601: an empty or unparseable page is skipped, counted and re-read next run ──────────────────────────
+
+SD3020 = "https://malegislature.gov/Bills/194/SD3020"
+
+COSPONSOR_PAGE = (
+    "<table><tbody>"
+    "<tr><td>Jane Roe</td><td>1st Suffolk</td></tr>"
+    "<tr><td>John Doe*</td><td>2nd Essex</td></tr>"
+    "</tbody></table>"
+)
+
+
+def _ajax(text):
+    return mock.Mock(return_value=mock.Mock(text=text))
+
+
+def _cosponsors(scraper, body, url=SD3020):
+    monkey_bill = mock.Mock(sponsorships=[])
+    scraper.get_as_ajax = _ajax(body)
+    scraper.scrape_cosponsors(monkey_bill, url)
+    return monkey_bill
+
+
+def test_an_empty_cosponsor_page_is_skipped_and_read_again_next_run(caplog):
+    scraper = make_scraper()
+
+    bill = _cosponsors(scraper, "")
+
+    bill.add_sponsorship.assert_not_called()
+    assert SD3020 in scraper.failed_histories
+    assert scraper.skipped_pages == [("cosponsor", SD3020 + "/CoSponsor")]
+    assert "Skipping cosponsors for {} -- empty page".format(SD3020) in caplog.text
+
+
+def test_a_whitespace_only_cosponsor_page_is_skipped_and_read_again_next_run():
+    scraper = make_scraper()
+
+    bill = _cosponsors(scraper, " \n\t ")
+
+    bill.add_sponsorship.assert_not_called()
+    assert SD3020 in scraper.failed_histories
+
+
+def test_a_normal_cosponsor_page_still_adds_its_rows():
+    scraper = make_scraper()
+
+    bill = _cosponsors(scraper, COSPONSOR_PAGE)
+
+    assert [c.args[0] for c in bill.add_sponsorship.call_args_list] == [
+        "Jane Roe",
+        "John Doe",
+    ]
+    assert SD3020 not in scraper.failed_histories
+    assert scraper.skipped_pages == []
+
+
+def test_a_failed_cosponsor_fetch_is_read_again_next_run():
+    scraper = make_scraper()
+    scraper.get_as_ajax = mock.Mock(return_value=None)
+
+    scraper.scrape_cosponsors(mock.Mock(sponsorships=[]), SD3020)
+
+    assert SD3020 in scraper.failed_histories
+
+
+def test_an_unparseable_cosponsor_page_is_skipped():
+    scraper = make_scraper()
+
+    # a lone comment is not a document: lxml raises ParserError
+    bill = _cosponsors(scraper, "<!-- -->")
+
+    bill.add_sponsorship.assert_not_called()
+    assert SD3020 in scraper.failed_histories
+
+
+def test_another_exception_from_the_parser_is_not_swallowed(monkeypatch):
+    scraper = make_scraper()
+    monkeypatch.setattr(
+        "ma.bills.lxml.html.fromstring", mock.Mock(side_effect=RuntimeError("bug"))
+    )
+
+    with pytest.raises(RuntimeError):
+        _cosponsors(scraper, "<p>text</p>")
+
+    assert scraper.skipped_pages == []
+    assert SD3020 not in scraper.failed_histories
+
+
+def test_an_empty_bill_history_page_gives_none_and_the_bill_is_read_again(caplog):
+    scraper = make_scraper()
+    scraper.get_as_ajax = _ajax("")
+
+    assert list(scraper.scrape_actions(mock.Mock(), SD3020, "194th")) == []
+
+    assert SD3020 in scraper.failed_histories
+    assert scraper.skipped_pages == [
+        ("bill history", SD3020 + "/BillHistory?pageNumber=1")
+    ]
+
+
+def test_an_empty_bill_page_takes_the_server_error_path(caplog):
+    scraper = make_scraper()
+    scraper.fetch_bill_page = mock.Mock(return_value="")
+    meta = {"BillNumber": None, "DocketNumber": "SD3020"}
+
+    assert list(scraper.scrape_bill("194th", meta, "upper")) == []
+
+    assert "Server Error on {}".format(SD3020) in caplog.text
+    assert scraper.skipped_pages == [("bill", SD3020)]
+
+
+def test_an_empty_amendment_paper_page_is_skipped_not_prefetched(monkeypatch):
+    scraper = make_scraper()
+    monkeypatch.setattr("ma.bills.non_bill_kind", mock.Mock(), raising=False)
+    scraper.bill_list = [{"DocketNumber": None, "BillNumber": "S2512"}]
+    scraper.fetch_bill_page = mock.Mock(return_value="  ")
+
+    scraper.scrape_amendment_papers("194th")
+
+    assert scraper.prefetched_pages == {}
+    assert scraper.skipped_pages[0][0] == "amendment paper"
+
+
+def test_an_empty_journal_index_still_fails_the_source_read(monkeypatch):
+    scraper = make_scraper()
+    scraper.fetch_ok = mock.Mock(return_value=mock.Mock(text=""))
+
+    with pytest.raises(ValueError):
+        scraper.journal_bills("194", datetime.date(2026, 12, 1))
+
+    assert [what for what, _ in scraper.skipped_pages] == ["journal index"]
+
+
+def test_scrape_summarises_the_skipped_pages(caplog):
+    caplog.set_level(logging.INFO)
+    scraper = make_scraper()
+    scraper.scrape_bill_list = mock.Mock()
+    scraper.scrape_amendment_papers = mock.Mock()
+    scraper.chamber_bill_list = mock.Mock(return_value=[])
+    scraper.skipped_pages = [("cosponsor", SD3020 + "/CoSponsor")]
+
+    assert list(scraper.scrape(session="194th")) == []
+
+    assert "1 pages skipped" in caplog.text
+    assert SD3020 + "/CoSponsor" in caplog.text
+
+
+BILL_PAGE = (
+    '<div class="followable"><h1>Bill SD3020</h1></div>'
+    '<h2 class="col-xs-12 col-md-8">An Act relative to docket papers</h2>'
+)
+HISTORY_PAGE = "<table><tbody></tbody></table>"
+
+
+def test_a_skipped_cosponsor_page_survives_scrape_bill_and_the_bill_is_still_saved():
+    scraper = make_scraper()
+    scraper.fetch_bill_page = mock.Mock(return_value=BILL_PAGE)
+    scraper.get = mock.Mock(return_value=mock.Mock(content=b"<ul></ul>"))
+
+    def ajax(url):
+        return mock.Mock(text="" if url.endswith("/CoSponsor") else HISTORY_PAGE)
+
+    scraper.get_as_ajax = ajax
+    meta = {"BillNumber": None, "DocketNumber": "SD3020"}
+
+    bills = [o for o in scraper.scrape_bill("194th", meta, "upper") if isinstance(o, Bill)]
+
+    assert [b.identifier for b in bills] == ["SD3020"]
+    assert bills[0].sponsorships == []
+    assert SD3020 in scraper.failed_histories
