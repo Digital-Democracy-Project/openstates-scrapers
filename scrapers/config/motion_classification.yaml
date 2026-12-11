@@ -1148,7 +1148,9 @@ jurisdictions:
     # On the 236 stored 2025-26 votes this labels 7 of 8 consent-type votes (Ayes equal the action's Ayes in all 7).
     bill_action:
       passage:
-        - '^read third time\.( urgency clause adopted\.)? passed\..*: (?!.*\b(amend|appeal|concur|tabl|laid|reconsider|withdr))(consent calendar 2nd( .*)?|special consent( .*)?|(.* )?consent calendar second day)$'   # a suffix naming an amendment, an appeal, a concurrence, a tabling, a reconsideration or a withdrawal is never matched
+        - '^read third time\.( urgency clause adopted\.)? passed\..*: (?!.*\b(amend(?!ments consent calendar\b)|appeal|concur|tabl|laid|reconsider|withdr))(consent calendar 2nd( .*)?|special consent( .*)?|(.* )?consent calendar second day( by .+)?)$'   # a suffix naming an amendment, an appeal, a concurrence, a tabling, a reconsideration or a withdrawal is never matched. OPEN-1594: every "amend..." form still excludes, except the committee name's "Amendments Consent Calendar" ("Elections and Constitutional Amendments Consent Calendar Second Day" is not an amendment vote) and the Assembly's trailing "By <member>" is allowed after "second day"
+        # OPEN-1594: a Senate special-consent vote whose text is only "<bill> <author> By <member>" (AB2524 08-26: "AB2524 Gipson By Cabaldon", 39-0 = the same day's "Read third time. Passed." action); no consent, reading or other word names it, so only the bill, the author and the mover remain; any word naming another kind of vote is excluded
+        - '^read third time\.( urgency clause adopted\.)? passed\..*: (?!.*\b(amend|appeal|concur|tabl|laid|reconsider|withdr|reading|consent|do pass|be adopted))(ab|sb)\s?\d+( [^ ]+){1,3} by [^ ]+( [^ ]+)?$'
     # OPEN-1595: after "Reconsideration granted" a chamber passes the bill again the same day (SB274, 2025-06-03: 27-10, the
     # reconsideration 39-0, the re-passage 26-10), and all three votes read "3rd Reading ... Motion to Reconsider". The
     # re-passage is the one whose yes/no count equals the day's LAST "Read third time. Passed." action (the scraper passes
