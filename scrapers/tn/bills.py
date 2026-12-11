@@ -6,6 +6,21 @@ from openstates.scrape import Bill, Scraper, VoteEvent
 from classify_motion import classify_motion
 from .actions import categorize_action
 
+# OPEN-1607 (the owner, 2026-12-11): passage is only ever a bill's roll call (HB, SB) or a constitutional amendment's
+# (a joint resolution whose subject is "Constitutional Amendments": 6 in the 114th, all SJR). Every memorial, simple,
+# confirmation and other joint resolution stays unlabelled, whatever its motion says (they share the bills' wording).
+CONSTITUTIONAL_AMENDMENT_SUBJECT = "constitutional amendments"
+
+
+def counts_for_passage(bill):
+    classification = bill.classification or []
+    if "bill" in classification:
+        return True
+    return "joint resolution" in classification and any(
+        (subject or "").strip().lower() == CONSTITUTIONAL_AMENDMENT_SUBJECT
+        for subject in bill.subject or []
+    )
+
 
 def actions_from_table(bill, actions_table):
     """"""
@@ -416,10 +431,14 @@ class TNBillScraper(Scraper):
                     motion_count += 1
                 seen_motions.add(motion)
 
+                classification = classify_motion("tn", motion)
+                if "passage" in classification and not counts_for_passage(bill):
+                    classification = []
+
                 vote = VoteEvent(
                     motion_text=motion,
                     start_date=vote_date.strftime("%Y-%m-%d") if vote_date else None,
-                    classification=classify_motion("tn", motion),
+                    classification=classification,
                     result="pass" if passed else "fail",
                     chamber=chamber,
                     bill=bill,

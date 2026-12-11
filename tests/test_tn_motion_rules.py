@@ -36,6 +36,8 @@ PASSAGE = [
     "FLOOR VOTE: REGULAR CALENDAR - PASSAGE ON THIRD CONSIDERATION as Amended Third Consideration 1/29/2025 Passed",
     "Passed on Third Consideration 01/10/2026",
     "FLOOR VOTE: Third Consideration 1/29/2025 Failed",  # a lost passage vote still counts
+    # OPEN-1607: the Senate's consent-calendar roll call on a bill is worded just "Motion to Adopt <date>" (SJR 6003, 32-0)
+    "FLOOR VOTE: Motion to Adopt 1/30/2025 Passed",
 ]
 NOT_PASSAGE = [
     # OPEN-1552: "with amendment" outside the committee's "recommended for passage" report is still an amendment wording
@@ -43,7 +45,6 @@ NOT_PASSAGE = [
     "FLOOR VOTE: PASSAGE ON THIRD CONSIDERATION WITH AMENDMENT 1/29/2025",
     "FLOOR VOTE: PASSAGE ON THIRD CONSIDERATION W/AMENDMENT 1/29/2025",
     "FLOOR VOTE: REGULAR CALENDAR - MOTION TO ADOPT AMENDMENT # 1 BY SMITH",
-    "FLOOR VOTE: Motion to Adopt 1/30/2025 Passed",
     "FLOOR VOTE: LAY ON THE TABLE AMENDMENT # 2 1/29/2025",
     "FLOOR VOTE: MOTION TO RECONSIDER THIRD CONSIDERATION 1/29/2025",
     "FLOOR VOTE: AMENDMENT # 3 BY SMITH ADOPTED THIRD CONSIDERATION 1/29/2025",  # constructed: the word "amendment" alone is enough
@@ -97,7 +98,7 @@ def test_the_scraper_labels_each_roll_call_from_its_motion():
     scraper = TNBillScraper.__new__(TNBillScraper)
     scraper.logger = logging.getLogger("tn-test")
 
-    bill = Bill("HB 6001", "114S1", "Taxes")
+    bill = Bill("HB 6001", "114S1", "Taxes", classification="bill")
 
     for motion, expected in (
         ("Passed on Third Consideration 01/10/2026", ["passage"]),
