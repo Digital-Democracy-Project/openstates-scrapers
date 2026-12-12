@@ -95,6 +95,13 @@ GA_LINK_RE = re.compile(r"[?&]ga=(\d+)", re.I)
 GA_HEADER_RE = re.compile(r"(\d+)(?:st|nd|rd|th) General Assembly")
 
 
+# OPEN-1649: on a per-assembly listing the bill links are the BillInfo/Default pages (the listing also
+# carries other ga= links, so the plain content-span links are not all bills).
+PAST_BILL_LINK_XPATH = (
+    '//span[@id="content"]//a[contains(@href, "BillInfo/Default")]/@href'
+)
+
+
 def listing_matches_chamber(listing, chamber):
     """Returns True if the listing url matches the passed chamber
 
@@ -127,7 +134,7 @@ class TNBillScraper(Scraper):
         session_details = self.jurisdiction.sessions_by_id[session]
         if session_details["classification"] == "special":
             yield from self.scrape_special(session)
-        else:
+        elif self.is_current_assembly(session):
             index_page = (
                 f"https://wapp.capitol.tn.gov/apps/indexes/BillsByIndex/?year={session}"
             )
@@ -136,6 +143,59 @@ class TNBillScraper(Scraper):
             self.check_index_assembly(session, index_list_page)
             for chamber in chambers:
                 yield from self.scrape_chamber(chamber, session, index_list_page)
+        else:
+            yield from self.scrape_past_assembly(session, chambers)
+
+    def is_current_assembly(self, session):
+        """True for the newest regular session in the manifest (the one the site's ?year= index serves).
+
+        OPEN-1649: the site's BillsByIndex ignores ?year= and always answers with the current assembly,
+        so any older regular session has to be read with the per-assembly form (?ga=).
+        """
+        regular = [
+            int(identifier)
+            for identifier, details in self.jurisdiction.sessions_by_id.items()
+            if details["classification"] != "special" and str(identifier).isdigit()
+        ]
+        return not regular or int(session) >= max(regular)
+
+    def scrape_past_assembly(self, session, chambers):
+        """OPEN-1649: read an assembly that is no longer the current one, by its own ga= URLs.
+
+        The index is BillsByIndex?ga=<session>, whose range links lead to BillIndex?...&ga=<session>
+        listings; every bill page is BillInfo/Default?BillNumber=..&ga=<session>. The session id is
+        the one asked for and is never read back from a page. Fails closed: a wrong-assembly index or
+        listing raises, a wrong-assembly bill page is skipped and counted, and a run that stores no
+        bill raises.
+        """
+        self.wrong_assembly_skipped = 0
+        index_page = (
+            f"https://wapp.capitol.tn.gov/apps/Indexes/BillsByIndex?ga={session}"
+        )
+        index_list_page = lxml.html.fromstring(self.get(index_page).text)
+        index_list_page.make_links_absolute(index_page)
+        self.check_index_assembly(session, index_list_page)
+        bills = 0
+        for chamber in chambers:
+            for obj in self.scrape_chamber(
+                chamber, session, index_list_page, past_assembly=True
+            ):
+                if isinstance(obj, Bill):
+                    bills += 1
+                yield obj
+        self.logger.info(
+            "TN %s: %d bills, %d bill pages skipped for the wrong assembly",
+            session,
+            bills,
+            self.wrong_assembly_skipped,
+        )
+        if bills == 0:
+            raise Exception(
+                "Tennessee session {} produced no bills ({} bill pages skipped for the "
+                "wrong assembly); failing so an empty run is not taken for success".format(
+                    session, self.wrong_assembly_skipped
+                )
+            )
 
     def check_index_assembly(self, session, index_list_page):
         """Raise unless the index page is the General Assembly of the session asked for.
@@ -170,7 +230,42 @@ class TNBillScraper(Scraper):
         for bill_link in page.xpath("//a[contains(@href, '/BillInfo/Default')]"):
             yield from self.scrape_bill(session, bill_link.xpath("@href")[0])
 
-    def scrape_chamber(self, chamber, session, index_list_page):
+    def check_listing_assembly(self, session, bill_listing, bill_list_page):
+        """Raise unless this BillIndex listing page belongs to the session's assembly (OPEN-1649).
+
+        Every link on the page that carries a ga= value must carry the session's, and the page must
+        have at least one bill link: an empty listing for a range the index offered is an error.
+        """
+        assemblies = {
+            ga
+            for href in bill_list_page.xpath("//a/@href")
+            for ga in GA_LINK_RE.findall(href)
+        }
+        if not assemblies:
+            assemblies = set(GA_HEADER_RE.findall(bill_list_page.text_content()))
+        if assemblies != {session}:
+            raise Exception(
+                "Tennessee listing {} for session {} is the General Assembly {} page; "
+                "stopping so no bill is stored under the wrong session".format(
+                    bill_listing,
+                    session,
+                    ", ".join(sorted(assemblies)) or "(not found)",
+                )
+            )
+        if not bill_list_page.xpath(PAST_BILL_LINK_XPATH):
+            raise Exception(
+                "Tennessee listing {} for session {} has no bill links".format(
+                    bill_listing, session
+                )
+            )
+
+    def bill_page_in_assembly(self, session, bill_url, page):
+        """True only if the bill URL carries ga=<session> and the page says it is that assembly (OPEN-1649)."""
+        if GA_LINK_RE.findall(bill_url) != [session]:
+            return False
+        return set(GA_HEADER_RE.findall(page.text_content())) == {session}
+
+    def scrape_chamber(self, chamber, session, index_list_page, past_assembly=False):
         print(f"SCRAPE CHAMBER {chamber} {session}")
         # The index page gives us links to the paginated bill pages
         xpath = '//td[contains(@class,"webindex")]/a'
@@ -196,16 +291,30 @@ class TNBillScraper(Scraper):
             bill_list_page = lxml.html.fromstring(bill_list_page)
             bill_list_page.make_links_absolute(bill_listing)
 
-            bill_link_xpath = '//span[@id="content"]//a/@href'
-            for bill_link in set(bill_list_page.xpath(bill_link_xpath)):
-                bill = self.scrape_bill(session, bill_link)
+            if past_assembly:
+                self.check_listing_assembly(session, bill_listing, bill_list_page)
+                bill_link_xpath = PAST_BILL_LINK_XPATH
+            else:
+                bill_link_xpath = '//span[@id="content"]//a/@href'
+            for bill_link in sorted(set(bill_list_page.xpath(bill_link_xpath))):
+                bill = self.scrape_bill(
+                    session, bill_link, require_assembly=past_assembly
+                )
                 if bill:
-                    yield bill
+                    yield from bill
 
-    def scrape_bill(self, session, bill_url):
+    def scrape_bill(self, session, bill_url, require_assembly=False):
         page = self.get(bill_url).text
         page = lxml.html.fromstring(page)
         page.make_links_absolute(bill_url)
+
+        if require_assembly and not self.bill_page_in_assembly(session, bill_url, page):
+            self.wrong_assembly_skipped = getattr(self, "wrong_assembly_skipped", 0) + 1
+            self.logger.warning(
+                "Skipping %s: not the General Assembly %s page (url or page marker)."
+                % (bill_url, session)
+            )
+            return
 
         try:
             bill_id = page.cssselect("div#udpBillInfo h2 a")[1].text
