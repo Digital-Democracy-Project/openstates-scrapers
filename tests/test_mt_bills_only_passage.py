@@ -21,7 +21,8 @@ from mt.bills import (  # noqa: E402
     vote_classification,
 )
 
-# (prefix, bill action, motion) of the 273 + 6 resolution roll calls that carried passage in 2025
+# (prefix, bill action, motion) of the 279 resolution roll calls that carried passage in 2025 (274 of them were a
+# chamber's counted last vote on a resolution)
 RESOLUTION_ROWS = [
     ("HJ", "(H) 3rd Reading Passed", "Do Pass"),
     ("HJ", "(H) 3rd Reading Passed as Amended by Senate", "Do Concur"),
