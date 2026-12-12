@@ -1,4 +1,5 @@
 import re
+import time
 import requests
 from utils import checked_requests
 
@@ -359,6 +360,11 @@ def rollcall_of(vote):
     if "#senate-" in key:
         return None
     return key.rsplit("#", 1)[0]
+
+
+# OPEN-1650: waits between the tries of the session's bill list (see MABillScraper.fetch_bill_list): 4 tries, 10 minutes.
+BILL_LIST_BACKOFF_SECONDS = (90, 180, 330)
+BILL_LIST_ATTEMPTS = len(BILL_LIST_BACKOFF_SECONDS) + 1
 
 
 class MABillScraper(Scraper):
@@ -913,6 +919,45 @@ class MABillScraper(Scraper):
             return None
         return response.text
 
+    def fetch_bill_list(self, api_url):
+        """OPEN-1650: the session's bill list, the one request the whole run depends on, tried again on a
+        transient failure. Two v188 runs ended on one connect timeout of this request (business hours, run
+        ids ma-a1e431d671a0 and ma-5556f665cd30) and nothing was collected.
+
+        BILL_LIST_ATTEMPTS tries (4) with 90, 180 and 330 seconds between them: 10 minutes of waiting, and that
+        is the cap. ONLY this request is retried: retry_attempts stays 0 for every other request (the per-bill
+        pages must not be hammered). A request error, a server error (5xx) or 429 is worth another try; any other
+        answer that is not 200 fails at once. The last failure is raised as it came, after one error line naming
+        the url, the number of tries and the error (the core's retry_on_connection_error was not used: it logs a
+        second error line of its own and cannot be given a fixed schedule)."""
+        for attempt in range(1, BILL_LIST_ATTEMPTS + 1):
+            try:
+                response = self.get(api_url)
+                if response.status_code >= 500 or response.status_code == 429:
+                    raise requests.exceptions.HTTPError(
+                        "HTTP {}".format(response.status_code)
+                    )
+                if response.status_code != 200:
+                    raise ValueError(
+                        "HTTP {} from {}".format(response.status_code, api_url)
+                    )
+                return response
+            except requests.exceptions.RequestException as e:
+                if attempt == BILL_LIST_ATTEMPTS:
+                    self.error(
+                        "MA bill list {} failed after {} tries, giving up: {!r}".format(
+                            api_url, attempt, e
+                        )
+                    )
+                    raise
+                wait = BILL_LIST_BACKOFF_SECONDS[attempt - 1]
+                self.warning(
+                    "MA bill list error on try {}/{}: {!r}; trying again in {}s".format(
+                        attempt, BILL_LIST_ATTEMPTS, e, wait
+                    )
+                )
+                time.sleep(wait)
+
     def scrape_bill_list(self, session, start=None):
         session_numeric = re.sub(r"[^0-9]", "", session)
         # note -- this returns XML to a browser, but json to curl/python
@@ -960,7 +1005,7 @@ class MABillScraper(Scraper):
                 "cheaper signal exists."
             )
 
-        list_data = self.get(api_url).content
+        list_data = self.fetch_bill_list(api_url).content
         for row in json.loads(list_data):
             chambers = ["H", "S"]
 

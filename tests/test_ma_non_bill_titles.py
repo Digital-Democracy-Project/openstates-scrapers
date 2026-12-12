@@ -89,6 +89,7 @@ def scraper(rows):
     s = MABillScraper(Massachusetts(), "/tmp/")
     s.bill_list = []
     resp = mock.Mock()
+    resp.status_code = 200
     resp.content = __import__("json").dumps(rows).encode()
     s.get = mock.Mock(return_value=resp)
     s.info = mock.Mock()
