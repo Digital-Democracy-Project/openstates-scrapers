@@ -1180,6 +1180,17 @@ jurisdictions:
       - '^passed$'                                             # the chamber's vote on the bill
     default: passage                                           # an unseen wording stays as the scraper labelled it
 
+  # OPEN-1632 (Arkansas, gate E). An Arkansas vote page shows only a tally and the member lists, never "passed" or "failed"
+  # (real 2025 pages HB1889 and SB445, prod read ddp-open-states f1f25527 section 4); the result words are only in the bill
+  # history. The scraper therefore classifies the bill's history line (the same chamber, the same date), not the vote page:
+  # "Read the third time and passed." / "... and failed." is the chamber's final-passage vote (a failed one is still passage,
+  # result fail). Amendment, committee and other roll calls match no history line and stay unlabelled. Only these two wordings
+  # are seen so far; any other history wording stays unlabelled (default null), never guessed.
+  ar:
+    passage:
+      - '^read the third time and (passed|failed)\b'
+    default: null
+
   # OPEN-1162 (California, gate E). The scraper tested the raw text for "Third Reading" / "3rd Reading" (passage) and
   # for "Do Pass" with a capital P (passage), everything else []. Real committee texts are written "Do pass ..." in lower
   # case, so the second test never matched: the stored labels were right by accident and would break if the legislature
