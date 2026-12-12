@@ -1165,13 +1165,19 @@ jurisdictions:
   # 2025-06-26, SB 56 House 2025-11-20) and the other two passage. Now all are passage; the scraper lets this line win
   # over the committee flag for conference-report text only. A rejected report is passage with result fail (as ak, co, sd
   # label a lost vote); its Ohio wording is not stored yet, any "Conference report ..." text takes the same label.
+  # OPEN-1629 (Ramon 2026-12-04/05 and 2026-12-11 "Count only a whole-bill vote"; Rule 2, a line-item override never counts):
+  # a concurrence ("Concurred in Senate/House amendments", 75 stored) and a refusal to concur (3, result fail) are votes on the
+  # other chamber's amendment, and "Item passed notwithstanding objections of the Governor" (2, HB 96) is a line-item veto
+  # override; none is passage. The broker's Ohio row used to hide the first two by text pattern; the labels now say it.
   oh:
     committee_passage:
       - '^reported$'                                           # a committee's report (31 of 31 carry the committee flag)
+    not_passage:
+      - '^(concurred|refused to concur)\b'                     # a vote on the other chamber's amendments, never the bill
+      - '^item passed notwithstanding\b'                       # a line-item veto override, never counts (Rule 2)
     passage:
       - '^conference report\b'                                 # the chamber adopting (or rejecting) a conference report
       - '^passed$'                                             # the chamber's vote on the bill
-      - '^concurred in (senate|house) amendments$'             # the vote on the other chamber's amendments
     default: passage                                           # an unseen wording stays as the scraper labelled it
 
   # OPEN-1162 (California, gate E). The scraper tested the raw text for "Third Reading" / "3rd Reading" (passage) and

@@ -47,8 +47,9 @@ def test_a_floor_passed_vote_is_passage_whether_or_not_the_bill_was_amended(amen
     assert _labels("Passed", amended) == ["passage"]
 
 
-def test_the_other_floor_wordings_are_unchanged_when_amended():
-    assert _labels("Concurred in Senate amendments", True) == ["passage"]
+def test_a_concurrence_is_not_passage_whether_or_not_the_bill_was_amended():
+    # OPEN-1629: a vote on the other chamber's amendment never counts
+    assert _labels("Concurred in Senate amendments", True) == []
 
 
 def test_committee_reports_keep_their_labels():
