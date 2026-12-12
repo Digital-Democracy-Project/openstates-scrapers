@@ -190,6 +190,63 @@ class NHBillScraper(Scraper):
         response = self.get(url)
         return lxml.html.fromstring(response.content)
 
+    def name_sponsors_from_status_page(
+        self, bill, lsr, session, row_count, unnamed_employees
+    ):
+        """
+        OPEN-1030: a carried-over bill has no billinfo page, so its sponsors come from
+        LsrSponsors.txt, and a row whose employee id is missing from legislators.txt (a former
+        member such as Vose, Cordelli, Bouchard) cannot be named and was dropped: the bill was
+        one sponsor short of the legislature's page. The legacy bill_status page (the same
+        bs2016 family as the docket page already fetched for these bills) lists every sponsor by
+        name. Fail closed: the page replaces the roster-named list only when it names exactly as
+        many sponsors as LsrSponsors.txt has rows for the bill, otherwise the roster-named
+        sponsors stay as they are.
+        """
+        url = (
+            "https://gc.nh.gov/bill_status/legacy/bs2016/bill_status.aspx"
+            f"?lsr={lsr}&sy={session}&sortoption=&txtsessionyear={session}"
+            f"&txtbillnumber={bill.identifier}"
+        )
+        try:
+            content = self.get(
+                url,
+                allow_redirects=True,
+                headers={
+                    "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
+                },
+            ).content
+            page = lxml.html.fromstring(content)
+        except (requests.exceptions.RequestException, lxml.etree.ParserError) as e:
+            self.warning(
+                f"{bill.identifier}: no sponsor names for unlisted employee ids "
+                f"{unnamed_employees}: status page failed: {e!r}"
+            )
+            return
+        sponsors = []
+        for item in page.xpath("//ul[@class='sponsor-list']/li"):
+            name_elem = item.xpath(
+                "./*[self::a or self::span][not(@class='sponsor-meta')][1]"
+            )
+            name = " ".join(name_elem[0].text_content().split()) if name_elem else ""
+            if name:
+                sponsors.append((name, bool(item.xpath(".//strong[@class='prime']"))))
+        if len(sponsors) != row_count:
+            self.warning(
+                f"{bill.identifier}: the status page names {len(sponsors)} sponsors but "
+                f"LsrSponsors.txt has {row_count} rows; keeping the roster-named sponsors "
+                f"(employee ids {unnamed_employees} unnamed)"
+            )
+            return
+        bill.sponsorships = []
+        for name, is_prime in sponsors:
+            bill.add_sponsorship(
+                classification="primary" if is_prime else "cosponsor",
+                name=name,
+                entity_type="person",
+                primary=is_prime,
+            )
+
     def scrape_versions_from_web_2026(self, bill, bill_page):
         version_selector_options = bill_page.xpath(
             "//select[@name='ctl00$pageBody$ddlBillVersions']/option"
@@ -639,6 +696,10 @@ class NHBillScraper(Scraper):
         bills_with_page_sponsors = {
             lsr for lsr, bill in self.bills.items() if bill.sponsorships
         }
+        # OPEN-1030 (roster gap): employee ids of LsrSponsors.txt rows that legislators.txt
+        # cannot name (former members), per fallback bill, and every bill's row count
+        unnamed_ids = {}
+        sponsor_rows = {}
         for line in (
             self.get(
                 f"https://gc.nh.gov/dynamicdatadump/LsrSponsors.txt?x={self.cachebreaker}",
@@ -662,6 +723,7 @@ class NHBillScraper(Scraper):
                 # populated sponsors for this bill.
                 if lsr in bills_with_page_sponsors:
                     continue
+                sponsor_rows[lsr] = sponsor_rows.get(lsr, 0) + 1
 
                 sp_type = "primary" if primary == "1" else "cosponsor"
                 try:
@@ -676,6 +738,12 @@ class NHBillScraper(Scraper):
                     )
                 except KeyError:
                     self.warning("Error, can't find person %s" % employee)
+                    unnamed_ids.setdefault(lsr, []).append(employee)
+
+        for lsr, employees in unnamed_ids.items():
+            self.name_sponsors_from_status_page(
+                self.bills[lsr], lsr, session, sponsor_rows[lsr], employees
+            )
 
         # actions
         action_lines = (
