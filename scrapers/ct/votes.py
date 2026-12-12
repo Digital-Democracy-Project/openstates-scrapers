@@ -1,8 +1,9 @@
 import re
 import datetime
 import string
+import time
 import urllib3
-from ftplib import FTP
+from ftplib import FTP, error_temp
 
 from io import BytesIO
 
@@ -53,30 +54,63 @@ def ct_motion_text(url, roll_call, bill_id, label, necessary_for):
     return f"{text} on {bill_id}: {detail}"
 
 
+FTP_HOST = "ftp.cga.ct.gov"
+FTP_ATTEMPTS = 4
+FTP_BACKOFF_SECONDS = (2, 4, 8)
+# OPEN-1616: what is worth another try. ConnectionResetError, socket timeouts and DNS errors are OSError;
+# a dropped session is EOFError; 4xx replies are error_temp. error_perm (5xx: 530, 550) is not listed: it
+# is permanent and fails at once.
+FTP_TRANSIENT_ERRORS = (OSError, EOFError, error_temp)
+
+
 class CTVoteScraper(Scraper):
+    def retry_ftp(self, func):
+        """OPEN-1616: call func, trying again on a transient FTP error (the first v189 scrape died on one
+        "Connection reset by peer" at login, 65 minutes in). Up to FTP_ATTEMPTS tries with a 2/4/8 second
+        wait between them; the last failure is raised as it came."""
+        for attempt in range(1, FTP_ATTEMPTS + 1):
+            try:
+                return func()
+            except FTP_TRANSIENT_ERRORS as e:
+                if attempt == FTP_ATTEMPTS:
+                    self.error(
+                        f"CT FTP failed on attempt {attempt}/{FTP_ATTEMPTS}, giving up: {e!r}"
+                    )
+                    raise
+                wait = FTP_BACKOFF_SECONDS[attempt - 1]
+                self.warning(
+                    f"CT FTP error on attempt {attempt}/{FTP_ATTEMPTS}: {e!r}; new connection in {wait}s"
+                )
+                time.sleep(wait)
+
+    def list_vote_pdfs(self, session, chambers):
+        """The roll-call PDF urls on the legislature's FTP server: one connection, opened fresh each try."""
+        chamber_map = {"lower": "h", "upper": "s"}
+        pdf_urls = []
+        ftp = FTP(FTP_HOST)
+        try:
+            ftp.login()
+            for chamber in chambers:
+                ftp_uri = f"/{session}/vote/{chamber_map[chamber]}/pdf/"
+                ftp.cwd(ftp_uri)
+                files = ftp.nlst()
+                pdf_urls += [
+                    (f"https://www.cga.ct.gov{ftp_uri}{file_name}", session, chamber)
+                    for file_name in files
+                ]
+        finally:
+            try:
+                ftp.close()
+            except OSError:
+                pass
+        return pdf_urls
+
     def scrape(self, chamber=None, session=None):
         chambers = [chamber] if chamber is not None else ["upper", "lower"]
         yield from self.scrape_votes(session, chambers)
 
     def scrape_votes(self, session, chambers):
-        chamber_map = {"lower": "h", "upper": "s"}
-
-        pdf_urls = []
-
-        ftp_host = "ftp.cga.ct.gov"
-        ftp = FTP(ftp_host)
-        ftp.login()
-
-        for chamber in chambers:
-            ftp_uri = f"/{session}/vote/{chamber_map[chamber]}/pdf/"
-            ftp.cwd(ftp_uri)
-            files = ftp.nlst()
-            pdf_urls += [
-                (f"https://www.cga.ct.gov{ftp_uri}{file_name}", session, chamber)
-                for file_name in files
-            ]
-
-        ftp.close()
+        pdf_urls = self.retry_ftp(lambda: self.list_vote_pdfs(session, chambers))
 
         for pdf_url, session, chamber in pdf_urls:
             yield from self.parse_vote(pdf_url, session, chamber)
