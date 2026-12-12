@@ -14,6 +14,25 @@ BAD_BILLS = [("134", "SB 92")]
 
 requests.packages.urllib3.disable_warnings()
 
+# OPEN-1635 (Ramon 2026-12-12, "bills plus constitutional amendments only"): an Ohio resolution's adoption is not
+# passage, except a joint resolution that proposes an amendment to the Ohio Constitution. Ohio marks those with a title
+# starting "CA:" ("CA: Require identification to vote"; HJR 4's reads "CA:Reconcile ..."); the subject tag
+# "Constitutional Amendment" is NOT the test (HJR 3, SJR 3 and SJR 6 carry it and only apply to Congress).
+RESOLUTION_TYPES = frozenset({"HR", "SR", "HCR", "SCR", "HJR", "SJR"})
+JOINT_RESOLUTION_TYPES = frozenset({"HJR", "SJR"})
+CONSTITUTIONAL_AMENDMENT_TITLE = re.compile(r"^CA:")
+
+
+def drops_passage(identifier, title):
+    """True when a roll call on this measure must not carry the passage label (a resolution that is not a "CA:" joint resolution)."""
+    bill_type = ((identifier or "").split() or [""])[0].upper()
+    if bill_type not in RESOLUTION_TYPES:
+        return False
+    return not (
+        bill_type in JOINT_RESOLUTION_TYPES
+        and CONSTITUTIONAL_AMENDMENT_TITLE.match(title or "")
+    )
+
 
 class OHBillScraper(Scraper):
     short_base_url = "https://search-prod.lis.state.oh.us"
@@ -270,6 +289,9 @@ class OHBillScraper(Scraper):
                 # says the bill was amended, not that the vote was on an amendment, and the old
                 # amendment-only label left the bill-chamber with no passage vote
                 classifications = classify_motion("oh", action["description"])
+            if drops_passage(bill.identifier, bill.title):
+                # OPEN-1635: a resolution's adoption is not passage (a committee report keeps its own label)
+                classifications = [c for c in classifications if c != "passage"]
             if action["result"] in self.passing_results:
                 result = "pass"
             else:

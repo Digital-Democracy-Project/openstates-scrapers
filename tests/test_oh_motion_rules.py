@@ -27,7 +27,7 @@ SAMPLE = [
 ]
 
 
-def run(description, cmte, amended, result="Passed"):
+def run(description, cmte, amended, result="Passed", bill_id="HB 1", title="A bill"):
     scraper = OHBillScraper.__new__(OHBillScraper)
     scraper.legislators = {"a1": "Ann Able", "b2": "Bob Baker"}
     actions = [
@@ -45,7 +45,7 @@ def run(description, cmte, amended, result="Passed"):
     ]
     scraper.get = lambda url: types.SimpleNamespace(json=lambda: actions)
     scraper.warning = lambda *a, **k: None
-    bill = Bill("HB 1", "136", "A bill", chamber="lower")
+    bill = Bill(bill_id, "136", title, chamber="lower")
     (vote,) = list(scraper.scrape_votes_api(bill, "136", {"number": "hb1"}))
     return vote
 
@@ -156,3 +156,79 @@ def test_a_line_item_veto_override_is_not_passage():
     text = "Item passed notwithstanding objections of the Governor"
     assert run(text, None, False).motion_classification == []
     assert classify_motion("oh", text) == []
+
+
+# OPEN-1635 (Ramon 2026-12-12, "bills plus constitutional amendments only"): real titles and wordings from the Mac replica
+# (session 136): 85 "Adopted" + "Resolution Adopted" (HR 9) + "Resolution for Immediate Adoption - Agreed To" (SJR 5).
+RESOLUTION_ROWS = [
+    ("HR 9", "Urge Congress to act", "Resolution Adopted"),
+    ("SR 5", "Honor a teacher", "Adopted"),
+    ("HCR 3", "Delegate who writes ballot arguments for amendments", "Adopted"),
+    ("SCR 4", "Recognize a day", "Adopted"),
+    (
+        "SJR 5",
+        "Confirm the appointment of James Tressel as Lieutenant Governor",
+        "Adopted",
+    ),
+    (
+        "SJR 5",
+        "Confirm the appointment of James Tressel as Lieutenant Governor",
+        "Resolution for Immediate Adoption - Agreed To",
+    ),
+    # the subject tag "Constitutional Amendment" is on these, but the titles say they only apply to Congress
+    ("HJR 2", "Applies to Congress for a Convention of the States", "Adopted"),
+    ("HJR 3", "Apply for Convention of the States re: term limits", "Adopted"),
+    (
+        "SJR 3",
+        "Apply to Congress: Constitutional Convention for certain purposes",
+        "Adopted",
+    ),
+    ("SJR 6", "Apply for Convention of the States re: term limits", "Adopted"),
+    # an amendment-looking title on a plain resolution is still not counted: only a joint resolution can be one
+    ("HR 20", "CA: Something", "Adopted"),
+    ("HCR 20", "CA: Something", "Adopted"),
+    # only the literal marker counts: anything else stays out until someone reads it
+    ("SJR 11", "ca: lower case", "Adopted"),
+    ("SJR 12", " CA: leading space", "Adopted"),
+]
+AMENDMENT_ROWS = [
+    ("SJR 10", "CA: Require identification to vote", "Adopted"),
+    (
+        "HJR 4",
+        "CA:Reconcile same sex marriage law; right to interracial marriage",
+        "Adopted",
+    ),
+    ("HJR 1", "CA: Establish a constitutional right to hunt and fish", "Adopted"),
+]
+
+
+@pytest.mark.parametrize("bill_id,title,text", RESOLUTION_ROWS)
+def test_a_resolution_adoption_is_not_passage(bill_id, title, text):
+    vote = run(text, None, False, result="Adopted", bill_id=bill_id, title=title)
+    assert vote.motion_classification == []
+
+
+@pytest.mark.parametrize("bill_id,title,text", AMENDMENT_ROWS)
+def test_a_ca_joint_resolution_adoption_is_still_passage(bill_id, title, text):
+    vote = run(text, None, False, result="Adopted", bill_id=bill_id, title=title)
+    assert vote.motion_classification == ["passage"]
+
+
+def test_a_committee_report_on_a_resolution_keeps_its_label():
+    vote = run("Reported", "Government Oversight", False, bill_id="SR 5", title="Honor")
+    assert vote.motion_classification == ["committee-passage"]
+
+
+def test_bills_are_unchanged_whatever_the_title_says():
+    for bill_id in ("HB 5", "SB 7"):
+        assert run(
+            "Passed", None, False, bill_id=bill_id, title="x"
+        ).motion_classification == ["passage"]
+        assert run(
+            "Adopted", None, False, result="Adopted", bill_id=bill_id, title="x"
+        ).motion_classification == ["passage"]
+
+
+def test_a_failed_resolution_vote_is_not_passage_either():
+    vote = run("Adopted", None, False, result="Failed", bill_id="HR 1", title="x")
+    assert vote.motion_classification == [] and vote.result == "fail"
