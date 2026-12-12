@@ -1362,6 +1362,10 @@ jurisdictions:
       - '\bamendment\b'                                       # "Amendment in the Nature of a Substitute (Allen)"
     passage:
       - '^final reading\b'                                      # "Final Reading", "Final Reading, CC"
+      # OPEN-1627: a whole-bill veto override (D.C. Code 1-204.04(e); Ramon 2026-12-11, Rule 2: it counts). The only one
+      # stored is B 26-0614, "Override of Mayor's Veto", 2026-03-31, 13-0, which carried no label. A text that names a
+      # budget item (1-204.04(f)) is not seen and stays unlabelled; bills.py keeps passage for an act (B) only.
+      - '^override of mayor[''’]?s veto$'
     default: null
 
   # OPEN-1369 (Minnesota, gate E). Both scrapers labelled every vote that was not an amendment "passage": the House
