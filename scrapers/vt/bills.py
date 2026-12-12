@@ -27,6 +27,24 @@ def action_before_roll_call(actions, i):
     return None
 
 
+# OPEN-1606 (the owner, 2026-12-11): Vermont counts a bill (H, S) and a proposal of amendment to the Constitution (PR)
+# only; every other resolution (H.R., S.R., J.R.H., J.R.S., H.C.R., S.C.R.) is a statement or housekeeping, whatever its
+# roll call says. These are the bill types vt/bills.py assigns from the BillNumber prefix.
+COUNTED_BILL_TYPES = frozenset({"bill", "constitutional amendment"})
+
+
+def vote_classification(motion_text, previous_action, bill_type):
+    """The roll call's classification: the `vt` rules of motion_classification.yaml, then the passage gate.
+
+    A resolution's adoption is never passage (OPEN-1606), so passage is removed when the measure is not a bill or a
+    constitutional amendment; the yaml decides what a motion is, this decides what is counted.
+    """
+    classification = classify_motion("vt", motion_text, bill_action=previous_action)
+    if bill_type not in COUNTED_BILL_TYPES:
+        classification = [c for c in classification if c != "passage"]
+    return classification
+
+
 def visible_link_text(link):
     # the legislature's links carry a screen-reader-only span ("Opens in a new
     # window") that text_content() would append to the name
@@ -409,8 +427,8 @@ class VTBillScraper(Scraper, LXMLMixin):
                     result="pass" if did_pass else "fail",
                     # the "vt" block of config/motion_classification.yaml (OPEN-1073); it used to be
                     # "passage" for every roll call, amendment votes included
-                    classification=classify_motion(
-                        "vt", motion_text, bill_action=previous_action
+                    classification=vote_classification(
+                        motion_text, previous_action, bill_type
                     ),
                     legislative_session=session,
                 )
