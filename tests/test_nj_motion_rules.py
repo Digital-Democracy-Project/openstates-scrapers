@@ -18,8 +18,8 @@ from test_nj_bill_order import _db_zip, _vote_zip  # noqa: E402
 
 REAL_ACTIONS = {
     "3RDG FINAL PASSAGE": ["passage"],
-    "CONCUR IN SA": [],  # Ramon 2026-12-07: not passage
-    "CONCUR ASMB AMEND": [],  # Ramon 2026-12-07: not passage
+    "CONCUR IN SA": ["passage"],  # OPEN-1637 (Ramon 2026-12-12): Assembly final passage
+    "CONCUR ASMB AMEND": [],  # the Senate's concurrence: not passage (Ramon 2026-12-07, kept 2026-12-12)
     "ADOPT GR": [],  # Ramon 2026-12-07: not passage
     "MOTION TAB MOTION": [],
     "TABLE MOTION": [],
@@ -45,12 +45,20 @@ ROWS = {
 def test_passage_rows_before_and_after():
     before = sum(ROWS.values())
     after = sum(n for a, n in ROWS.items() if classify_motion("nj", a) == ["passage"])
-    assert (before, after) == (32000, 30080)
+    assert (before, after) == (32000, 30080 + 1440)
 
 
-@pytest.mark.parametrize("action", ["CONCUR IN SA", "CONCUR ASMB AMEND", "ADOPT GR"])
-def test_concurrence_and_governor_recommendations_are_not_passage(action):
+@pytest.mark.parametrize("action", ["CONCUR ASMB AMEND", "ADOPT GR"])
+def test_senate_concurrence_and_governor_recommendations_are_not_passage(action):
     assert "passage" not in classify_motion("nj", action)
+
+
+def test_assembly_concurrence_is_passage():
+    """OPEN-1637: 'CONCUR IN SA' is the Assembly's final passage vote on the bill (18 stored, all passed)."""
+    assert classify_motion("nj", "CONCUR IN SA") == ["passage"]
+    assert classify_motion("nj", "  concur in sa ") == ["passage"]
+    # only that exact text: a longer wording is unseen, so unlabelled
+    assert classify_motion("nj", "CONCUR IN SA AND REFER") == []
 
 
 def test_override_is_passage():
