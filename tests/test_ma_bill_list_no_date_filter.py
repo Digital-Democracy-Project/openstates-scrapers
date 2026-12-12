@@ -68,6 +68,7 @@ def make_scraper(payload=None) -> MABillScraper:
     scraper.house_pdf_cache = {}
     scraper.bill_list = []
     resp = mock.Mock()
+    resp.status_code = 200
     resp.content = __import__("json").dumps(
         LIST_PAYLOAD if payload is None else payload
     ).encode()
