@@ -31,6 +31,16 @@ def vote_classification(action, bill_classification):
     return classification
 
 
+# OPEN-1638: New Jersey's roll-call files give a vote its day only (no time, no roll-call number), so a chamber's
+# "3RDG FINAL PASSAGE" and its "CONCUR IN SA" on one day tie in the broker's "latest passage vote per chamber" rule
+# (A 3318, A 4015, A 4745, A 5328). A concurrence follows the same chamber's own passage on the bill (the other chamber's
+# amendment comes between) and a veto override follows both, so this is the order the chamber had to take them in.
+# The broker reads any vote extras key ending "rollcall-num" into Motion.rollcall_num and orders same-day votes by it
+# (OPEN-685, OPEN-628; the same synthetic sequence as Massachusetts' OPEN-924).
+VOTE_SEQUENCE = {"3rdg final passage": 1, "concur in sa": 2, "override": 3}
+VOTE_SEQUENCE_KEY = "nj-sequence-rollcall-num"
+
+
 class NJBillScraper(Scraper, MDBMixin):
 
     _bill_types = {
@@ -490,6 +500,9 @@ class NJBillScraper(Scraper, MDBMixin):
                                 bill=bill_dict[bill_id],
                             )
                             votes[vote_id].dedupe_key = vote_id
+                            sequence = VOTE_SEQUENCE.get(action.strip().lower())
+                            if sequence is not None:
+                                votes[vote_id].extras[VOTE_SEQUENCE_KEY] = str(sequence)
                             vote_bill_ids[vote_id] = bill_id
                         leg_key = (vote_id, leg)
                         if leg_key not in recorded_votes:

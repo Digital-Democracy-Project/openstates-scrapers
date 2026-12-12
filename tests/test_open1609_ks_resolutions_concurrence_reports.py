@@ -130,10 +130,10 @@ def test_a_rejected_report_is_a_failed_passage_vote(bill, yes, no, action):
 def test_the_other_report_wordings_are_unchanged():
     assert classify_motion("ks", "Conference Committee Report was adopted;") == ["passage"]
     assert result("Conference Committee Report was adopted;", 87, 37) == "pass"
-    # HB 2535 (107-14): the motion to NOT adopt passed; its result stays the motion's, a YES is against the report
+    # HB 2535 (107-14): the motion to NOT adopt passed; OPEN-1636: it is not a passage vote and carries no mark; its result stays the motion's
     not_adopt = "Motion to not adopt Conference Committee Report passed; (Bill is killed)"
-    assert classify_motion("ks", not_adopt) == ["passage"]
-    assert yes_is_against("ks", not_adopt)
+    assert classify_motion("ks", not_adopt) == []
+    assert not yes_is_against("ks", not_adopt)
     assert result(not_adopt, 107, 14) == "pass"
     # bill actions that are not roll calls (real): the second conference, "agree to disagree"
     assert classify_motion("ks", "Conference Committee Report agree to disagree, not adopted") == []
@@ -154,9 +154,10 @@ def test_parse_vote_applies_the_title_rule_and_the_result_to_a_real_roll_call_pa
     assert rejected.motion_classification == ["passage"]
     assert rejected.result == "fail"
     assert "ddp_yes_is_against" not in rejected.extras
-    # the reversed wording keeps its mark on a bill, and a resolution's unlabelled vote carries none
+    # OPEN-1636: the reversed wording is unlabelled and unmarked, on a bill or a resolution
     (reversed_report,) = list(scraper.parse_vote("HB 2535", "u", SESSION, "Motion to not adopt Conference Committee Report passed;"))
-    assert reversed_report.extras.get("ddp_yes_is_against") is True
+    assert reversed_report.motion_classification == []
+    assert "ddp_yes_is_against" not in reversed_report.extras
     (unmarked,) = list(scraper.parse_vote("HR 6033", "u", SESSION, "Motion to not adopt Conference Committee Report passed;"))
     assert unmarked.motion_classification == []
     assert "ddp_yes_is_against" not in unmarked.extras

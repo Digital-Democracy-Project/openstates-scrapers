@@ -333,6 +333,7 @@ jurisdictions:
       - "^motion to advance to emergency final action"      # procedural: moves the bill to the vote, is not the vote
       - "^final action - appointment confirmed"             # a Senate confirmation of an appointment (measure "No. 1580"), not a bill
       - '^motion to override .*line.?item'                   # only a whole-bill override counts (Ramon); no line-item wording seen yet, so a text that names one is never passage
+      - "^motion to not adopt conference committee report"   # OPEN-1636 (Ramon 2026-12-12): the REFUSAL of a conference report is not the vote on the bill (HB 2535 House 107-14 must not replace the 98-18 passage); whichever way it went
       # OPEN-1609 (Ramon 2026-12-11, "Count only a whole-bill vote"): Kansas Joint Rule 3(b) makes the origin chamber's CONCUR
       # in the other chamber's amendments "action on the final passage of the bill", so a vote that concurred (below) is that
       # chamber's passage vote. A vote that did NOT concur ("Motion to concur with amendments failed;", HCR 5008 House 59-62
@@ -342,16 +343,13 @@ jurisdictions:
     passage:
       - '^(emergency )?final action\b'                       # Final Action - Passed / Passed as amended / Failed; Emergency Final Action - Adopted as amended ...
       - "^conference committee report was adopted"           # the vote that decides a conference bill
-      - "^motion to not adopt conference committee report"   # the vote on the report, direction reversed: yes_is_against below (Ramon: Maine BROKER-564, NC OPEN-926)
-      - "^conference committee report not adopted"           # OPEN-1609 (Ramon 2026-12-11, conference reports: adoption AND rejection count): the chamber rejecting the report is its failed vote on the bill, a passage-kind vote with result fail (the in, oh, ak, co and sd convention); a YES is for the report here, so no yes_is_against (the "Motion to not adopt" wording above is the reversed one). The scraper stores result fail whatever the tally (a constitutional amendment's report needs two thirds)
+      - "^conference committee report not adopted"           # OPEN-1609 (Ramon 2026-12-11, conference reports: adoption AND rejection count): the chamber rejecting the report is its failed vote on the bill, a passage-kind vote with result fail (the in, oh, ak, co and sd convention); a YES is for the report here, so no yes_is_against (the reversed "Motion to not adopt" wording is not passage at all, OPEN-1636, above). The scraper stores result fail whatever the tally (a constitutional amendment's report needs two thirds)
       - "^concurred with amendments"                         # OPEN-1609: the origin chamber concurring, plain or "in conference" = its whole-bill passage vote (Joint Rule 3(b), above)
       - "^consent calendar passed"                           # the Senate's roll call passing one bill on the consent calendar (as Kentucky's consent passage)
       - "^motion to override veto"                           # a whole-bill override
     default: null
-    # OPEN-1008 (Ramon's precedent, Maine OPEN-698 / North Carolina OPEN-926): a YES on these is a vote AGAINST the bill.
-    # The ks scraper marks the roll call (extras ddp_yes_is_against) and the broker's scorecards turn each legislator's round.
-    yes_is_against:
-      - "^motion to not adopt conference committee report"
+    # OPEN-1008 first labelled the refusal passage with yes_is_against; OPEN-1636 (Ramon, 2026-12-12) replaced that: no label,
+    # so no mark is needed and ks has no yes_is_against list any more.
 
   # OPEN-1073 (Vermont, gate E). Every roll call on a bill's action list (an action with a VoteHeaderID) is a VoteEvent
   # whose motion is the action's FullStatus, "<what happened> Passed|Failed -- Needed N of M to Pass -- Yeas = x, Nays
@@ -1133,6 +1131,9 @@ jurisdictions:
   # other chamber's amendments (CONCUR IN SA, CONCUR ASMB AMEND) and on the Governor's recommendations (ADOPT GR).
   # A committee's report out is committee-passage, "without recommendation" too; "Not reported" is not. "Without
   # recommendation" is FOR RAMON.
+  # OPEN-1637 (Ramon 2026-12-12, counted list 465 bill-chambers on 340 bills): the Assembly's "CONCUR IN SA" now IS passage and
+  # replaces the same chamber's earlier passage vote; the Senate's "CONCUR ASMB AMEND" and "ADOPT GR" (S 4477's vote on the
+  # Governor's conditional-veto recommendations) stay not passage. The two concurrence texts never share a chamber.
   # An unseen text stays unclassified, never passage.
   nj:
     not_passage:
@@ -1140,12 +1141,13 @@ jurisdictions:
       - '^(motion )?tab(le)?( motion)?$'
       - '^reconsider$'
       - '^not rep'
-      - '^concur (in sa|asmb amend)$'   # OPEN-1383 (Ramon 2026-12-07): concurrence is not passage and replaces no earlier vote
+      - '^concur asmb amend$'            # OPEN-1383 (Ramon 2026-12-07), kept 2026-12-12: the SENATE's concurrence is a vote on the Assembly's amendments, not passage
       - '^adopt gr$'                     # same: the vote on the Governor's recommendations is not passage
     committee_passage:
       - '^reported\b'
     passage:
       - '^3rdg final passage$'
+      - '^concur in sa$'                 # OPEN-1637 (Ramon 2026-12-12): the ASSEMBLY's concurrence is its vote on final passage (Assembly Rule 15:21(b)); it replaces the earlier Assembly passage (18 stored votes, all in the Assembly files)
       - '^override$'                     # veto override: untouched by OPEN-1383 (question for Ramon, see the PR)
     default: null
 
