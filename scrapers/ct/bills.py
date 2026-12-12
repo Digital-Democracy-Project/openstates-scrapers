@@ -13,6 +13,7 @@ import lxml.html
 from openstates.scrape import Scraper, Bill
 from .utils import parse_directory_listing, open_csv
 from .actions import Categorizer
+from .votes import preflight_vote_listing
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -28,6 +29,8 @@ class CTBillScraper(Scraper):
 
     def scrape(self, chamber=None, session=None):
         chambers = [chamber] if chamber is not None else ["upper", "lower"]
+        # OPEN-1619: reach the FTP host (and read the vote PDF lists) before the long bills step
+        preflight_vote_listing(self, session)
         self.bills = defaultdict(list)
         self._committee_names = {}
         self._subjects = defaultdict(list)
