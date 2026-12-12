@@ -65,6 +65,7 @@ def classify_motion(
     bill_action: str = None,
     tally_action: str = None,
     count_action: str = None,
+    rescinded_action: str = None,
 ) -> list:
     """Return an OpenStates motion_classification list for a vote event.
 
@@ -84,11 +85,29 @@ def classify_motion(
                       vote count equals this roll call's (any, not only after a reconsideration);
                       None when no action has the same count. Patterns under count_action.passage
                       are matched on "<action>: <motion>", before not_passage.
+        rescinded_action: Optional (California, OPEN-1621): the bill's LATER action that undid this
+                      chamber's floor passage; None when there is none. When it matches a
+                      rescinded_action pattern, a "passage" result becomes [] (the chamber has
+                      no standing passage vote).
 
     Returns:
         A list such as ["passage"], ["committee-passage"], or [].
         Unknown jurisdictions log a warning and return [].
     """
+    result = _classify_motion(
+        jurisdiction, motion_text, bill_action, tally_action, count_action
+    )
+    cfg = _config["jurisdictions"].get(jurisdiction) or {}
+    if rescinded_action and "passage" in result:
+        a = rescinded_action.strip().lower()
+        if any(re.search(p, a) for p in cfg.get("rescinded_action", [])):
+            return []
+    return result
+
+
+def _classify_motion(
+    jurisdiction, motion_text, bill_action, tally_action, count_action
+) -> list:
     cfg = _config["jurisdictions"].get(jurisdiction)
     if cfg is None:
         logger.warning(

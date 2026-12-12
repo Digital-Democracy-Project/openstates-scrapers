@@ -298,6 +298,41 @@ def same_day_passage_action_with_count(
     return None
 
 
+def rescinded_passage_action(measure_type, action_log, chamber, date):
+    """OPEN-1621: the bill's action that later undid this chamber's floor passage of `date`, else None.
+
+    leginfo words it "Action rescinded whereby [the] bill was read third time, passed, and [ordered] to the Senate|Assembly" and
+    files it under the chamber that rescinds, but the chamber it names is the one whose passage it undoes ("... to the Senate" =
+    the Assembly's passage). It undoes the passage when it is dated after the vote, or the same day and listed after that day's
+    "Read third time. Passed." action; a re-passage after it is a later vote and is not touched. Only bills (AB/SB) have one."""
+    if measure_type not in ("AB", "SB"):
+        return None
+    passed_at = [
+        i
+        for i, (act_actor, act, act_date) in enumerate(action_log)
+        if act_actor == chamber
+        and act_date == date
+        and re.match(
+            r"read third time\.( urgency clause adopted\.)? passed\.",
+            act.strip().lower(),
+        )
+    ]
+    for i, (_, act, act_date) in enumerate(action_log):
+        m = re.match(
+            r"action rescinded whereby (the )?bill was read (a )?third time, passed,"
+            r" and (ordered )?to (the )?(senate|assembly)\b",
+            act.strip().lower(),
+        )
+        if not m:
+            continue
+        target = "lower" if m.group(5) == "senate" else "upper"
+        if target == chamber and (
+            act_date > date or (act_date == date and passed_at and i > passed_at[-1])
+        ):
+            return act
+    return None
+
+
 class CABillScraper(Scraper, LXMLMixin):
     categorizer = CACategorizer()
 
@@ -717,12 +752,20 @@ class CABillScraper(Scraper, LXMLMixin):
                         vote_ayes,
                         vote_noes,
                     )
+                    # OPEN-1621: a later "Action rescinded whereby bill was read third time, passed, ..." undoes the passage
+                    rescinded_action = rescinded_passage_action(
+                        bill.measure_type,
+                        action_log,
+                        vote_chamber,
+                        vote.vote_date_time.date(),
+                    )
                     vtype = classify_motion(
                         "ca",
                         strip_session_suffix(motion),
                         passed_action,
                         tally_action,
                         count_action,
+                        rescinded_action,
                     )
 
                     motion = motion.strip()
