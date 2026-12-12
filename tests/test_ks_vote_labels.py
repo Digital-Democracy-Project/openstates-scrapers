@@ -61,7 +61,7 @@ LIST_ROWS = [
     ("Conference Committee Report was adopted;", ["passage"]),
     (
         "Motion to not adopt Conference Committee Report passed; (Bill is killed)",
-        ["passage"],
+        [],
     ),
     ("Motion to concur with amendments failed;", []),  # OPEN-1609: never replaces the passage vote
     ("Conference Committee Report was adopted;", ["passage"]),
@@ -152,13 +152,16 @@ def test_a_row_without_an_action_stays_unlabelled():
         # constructed (no line-item wording is in the saved sample): an override that names a line item is not passage
         ("Motion to override line item veto prevailed;", []),
         ("Motion to override veto of line items prevailed;", []),
-        # the report's rejection: a vote on the bill with the direction reversed (yes_is_against, see below)
+        # OPEN-1636: the report's refusal is not the vote on the bill, whichever way it went (HB 2535 House 107-14, HCR 5011 Senate 26-14)
+        ("Motion to not adopt Conference Committee Report passed; (Bill is killed)", []),
         (
-            "Motion to not adopt Conference Committee Report passed; (Bill is killed)",
-            ["passage"],
+            "Motion to not adopt Conference Committee Report passed; Yea 107, Nay 14, Absent 4 (Bill is killed)",
+            [],
         ),
         # constructed (not in the saved sample): the same motion lost
-        ("Motion to not adopt Conference Committee Report failed;", ["passage"]),
+        ("Motion to not adopt Conference Committee Report failed;", []),
+        # the chamber's own rejection of the report is its failed vote (OPEN-1609): still passage
+        ("Conference Committee Report not adopted; Yea 37, Nay 88", ["passage"]),
         # the Senate's roll call passing one bill on the consent calendar
         ("Consent Calendar Passed", ["passage"]),
         # not counted: a confirmation of an appointment (not a bill), the motion that moves a bill to its vote, an
@@ -175,26 +178,13 @@ def test_the_ks_wordings(text, expected):
     assert classify_motion("ks", text) == expected
 
 
-NOT_ADOPT = "Motion to not adopt Conference Committee Report"
+def test_no_ks_vote_is_marked_yes_is_against():
+    votes, _ = run(read("votes_list_page1.html"))
 
-
-def test_only_the_reports_rejection_is_marked_yes_is_against():
-    votes, _ = run(as_bills(read("votes_list_page1.html")))
-
-    marked = [
-        action
-        for vote, (action, _) in zip(votes, LIST_ROWS)
-        if vote.extras.get("ddp_yes_is_against")
-    ]
-    assert len(marked) == 1 and marked[0].startswith(NOT_ADOPT)
-
-
-def test_yes_is_against_covers_the_motion_whichever_way_it_went():
-    assert yes_is_against("ks", NOT_ADOPT + " passed; (Bill is killed)")
-    assert yes_is_against("ks", NOT_ADOPT + " failed;")
-    assert not yes_is_against("ks", "Conference Committee Report was adopted;")
-    assert not yes_is_against("ks", "Motion to concur with amendments failed;")
-    assert not yes_is_against("ks", "")
+    assert not [v for v in votes if v.extras.get("ddp_yes_is_against")]
+    assert not yes_is_against(
+        "ks", "Motion to not adopt Conference Committee Report passed;"
+    )
 
 
 # the 100 rows of five pages read across the session (page 20, 35, 50, 62, 72 of 75; 16 days of 2025 and 2026): the
