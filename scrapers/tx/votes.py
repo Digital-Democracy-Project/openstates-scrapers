@@ -238,6 +238,42 @@ def first_int(res):
 # resolution is one). Concurrent (HCR, SCR) and simple (HR, SR) resolutions are not counted, whatever their motion says.
 COUNTED_BILL_TYPE = re.compile(r"^(?:CS)?[HS](?:B|JR)\s*\d+\b", re.IGNORECASE)
 
+# OPEN-1631: a joint resolution (HJR, SJR: a constitutional amendment) needs two thirds of ALL the members of the house voting on it
+# (Texas Constitution art. XVII sec. 1): 100 of 150 House members, 21 of 31 senators. It can win a majority and still fail.
+JOINT_RESOLUTION = re.compile(r"^(?:CS)?[HS]JR\s*\d+\b", re.IGNORECASE)
+TWO_THIRDS_OF_MEMBERS = {"lower": 100, "upper": 21}
+
+
+def short_of_two_thirds(bill_id, voting_chamber, yeas, classifications):
+    """True for the passage-class roll call of a joint resolution whose yeas are under two thirds of the house's members."""
+    return (
+        "passage" in classifications
+        and JOINT_RESOLUTION.match((bill_id or "").strip()) is not None
+        and yeas < TWO_THIRDS_OF_MEMBERS[voting_chamber]
+    )
+
+
+# OPEN-1630: the journal's own sentence about a bill's vote names the bill first, e.g. (House Journal 89C2, 2025-08-20 and 08-26,
+# Senate Journal 89S2, 2025-08-22):
+#   "HB 4 was passed by (Record 30): 88 Yeas, 52 Nays, 0 Present, not voting."
+#   "HB 8, as amended, was passed by (Record 86): 82 Yeas, 56 Nays, ..."
+#   "HB 4 was passed by the following vote: Yeas 18, Nays 11."
+#   "HJR 1 failed of adoption (not receiving the necessary two-thirds vote) by (Record 88): 84 Yeas, 53 Nays, ..."
+# Only such a sentence makes a roll call the bill's own vote. A vote without it (a motion, a rule, a point of order) is "other".
+OWN_VOTE_SENTENCE = re.compile(
+    r"^\s*(?:CS)?[HS][JC]?[BR][\s\xa0]+\d+(?:,\s*as amended,)?\s+"
+    r"(?:(was passed to engrossment)|was passed|was adopted|(failed of adoption))",
+    re.IGNORECASE,
+)
+
+
+def own_vote_motion(text):
+    """The motion text for a sentence that names the bill's own vote, or None when it is not one."""
+    found = OWN_VOTE_SENTENCE.match(" ".join((text or "").split()))
+    if found is None:
+        return None
+    return "passage to engrossment" if found.group(1) else "passage"
+
 
 def identify_classification(
     motion_text: str, passed: bool, bill_id: Optional[str]
@@ -325,6 +361,11 @@ class MaybeVote(BaseVote):
     )
     record_pattern = re.compile(r"\(record[\s\xa0]+(\d+)\)", re.IGNORECASE)
     passed_pattern = re.compile(r"(adopted|passed|prevailed)", re.IGNORECASE)
+    # OPEN-1631: "HJR 1 failed of adoption (not receiving the necessary two-thirds vote) by (Record 88): 84 Yeas, 53 Nays"
+    # has more yeas than nays and none of the words above, so it used to be read as passed.
+    failed_pattern = re.compile(
+        r"failed of adoption|not receiving the necessary", re.IGNORECASE
+    )
     check_prev_pattern = re.compile(r"the (motion|resolution)", re.IGNORECASE)
     votes_pattern = re.compile(r"^(yeas|nays|present|absent)", re.IGNORECASE)
     amendment_pattern = re.compile(
@@ -373,6 +414,8 @@ class MaybeVote(BaseVote):
 
     @property
     def passed(self):
+        if self.failed_pattern.search(self.text):
+            return False
         passed_match = self.passed_pattern.search(self.text)
         if passed_match:
             return bool(passed_match)
@@ -415,6 +458,11 @@ class MaybeVote(BaseVote):
 
     @property
     def motion_text(self):
+        # OPEN-1630: the sentence that names the bill's own vote decides first (see OWN_VOTE_SENTENCE)
+        own = own_vote_motion(self.text)
+        if own:
+            return own
+
         # The vote sentence itself is the most reliable source, e.g.
         # "The bill was read third time and was passed by the following
         # vote: Yeas 30, Nays 0."
@@ -605,12 +653,17 @@ def record_votes_with_short_count_notation(root, session, chamber, claimed_parag
         else:
             motion_text = "other"
 
+        classification = identify_classification(motion_text, mv.passed, mv.bill_id)
+        passed = mv.passed and not short_of_two_thirds(
+            mv.bill_id, chamber, mv.counts["yeas"] or 0, classification
+        )
+
         v = VoteEvent(
             chamber=chamber,
             start_date=None,
             motion_text=motion_text,
-            result="pass" if mv.passed else "fail",
-            classification=identify_classification(motion_text, mv.passed, mv.bill_id),
+            result="pass" if passed else "fail",
+            classification=classification,
             legislative_session=session,
             bill=mv.bill_id,
             bill_chamber=mv.chamber,
@@ -674,14 +727,17 @@ def local_calendar_votes(root, session, chamber, claimed_paragraphs):
             else:
                 motion_text = "passage"
             yeas, nays = int(yeas), int(nays)
-            passed = yeas > nays
+            classification = identify_classification(motion_text, True, bill_id)
+            passed = yeas > nays and not short_of_two_thirds(
+                bill_id, chamber, yeas, classification
+            )
 
             v = VoteEvent(
                 chamber=chamber,
                 start_date=None,
                 motion_text=motion_text,
                 result="pass" if passed else "fail",
-                classification=identify_classification(motion_text, passed, bill_id),
+                classification=classification,
                 legislative_session=session,
                 bill=bill_id,
                 bill_chamber=bill_chamber,
@@ -723,19 +779,20 @@ def record_votes_with_yeas(root, session, chamber, claimed_paragraphs):
         if key in claimed_paragraphs:
             continue
 
-        if mv.motion_text:
-            motion_text = mv.motion_text
-        elif mv.passed:
-            motion_text = "passage"
-        else:
-            motion_text = "other"
+        # OPEN-1630: a roll call the scraper cannot read is "other", never "passage" (it used to be "passage" whenever
+        # it passed, so motions, amendments and rules all became the bill's passage vote)
+        motion_text = mv.motion_text or "other"
+        classification = identify_classification(motion_text, mv.passed, mv.bill_id)
+        passed = mv.passed and not short_of_two_thirds(
+            mv.bill_id, chamber, mv.yeas or 0, classification
+        )
 
         v = VoteEvent(
             chamber=chamber,
             start_date=None,
             motion_text=motion_text,
-            result="pass" if mv.passed else "fail",
-            classification=identify_classification(motion_text, mv.passed, mv.bill_id),
+            result="pass" if passed else "fail",
+            classification=classification,
             legislative_session=session,
             bill=mv.bill_id,
             bill_chamber=mv.chamber,
@@ -815,12 +872,13 @@ def viva_voce_votes(root, session, chamber, claimed_paragraphs):
         if key in claimed_paragraphs:
             continue
 
-        if mv.motion_text:
-            motion_text = mv.motion_text
-        elif mv.passed:
-            motion_text = "passage"
-        else:
-            motion_text = "other"
+        # OPEN-1630: only the sentence that names the bill's own vote ("HB 5 was passed by a viva voce vote.") is passage
+        motion_text = (
+            mv.motion_text
+            or own_vote_motion(mv.previous.text_content())
+            or own_vote_motion(mv.text)
+            or "other"
+        )
 
         v = VoteEvent(
             chamber=chamber,

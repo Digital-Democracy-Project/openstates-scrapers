@@ -1270,6 +1270,8 @@ jurisdictions:
       - 'sergeant-at-arms'                                     # a call of the house: send for absentees
       - 'amendment'                                            # "adoption of amendment"
     passage:
+      # OPEN-1630: the scraper writes "passage" only for the journal's own sentence ("HB 4 was passed by (Record 30)", "HJR 1 failed of
+      # adoption ..."); a roll call it cannot read is "other" (it used to be "passage" whenever it passed), so this line labels only that sentence.
       - '^passage$'                                            # the bill's passage vote
       - '^final passage$'                                      # the third-reading vote
       # OPEN-1611 (the owner, 2026-12-11): the whole chamber's vote on a conference committee report counts, adopted (pass) or
