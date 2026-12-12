@@ -1304,7 +1304,9 @@ jurisdictions:
       - '\bconference (committee )?report\b'     # adoption or rejection, whole chamber (unseen in 2026)
       - '\(necessary for passage\)'              # the House's bill vote, re-vote after the other chamber's amendment included
       - '^senate roll call vote \d+ on [hs]b\d+:'  # the Senate's bill vote (everything else was dropped above)
-      - '^(house|senate) roll call vote \d+ on (hj|hr|sj|sr)\d+:'
+    # OPEN-1628 (Ramon 2026-12-11, 'None: bills only'): a resolution (HJ, SJ, HR, SR: 85, 81, 4, 10 stored roll calls, 153 of them
+    # nomination confirmations) carries no passage label. The old line '^(house|senate) roll call vote \d+ on (hj|hr|sj|sr)\d+:'
+    # labelled all 180 passage. A resolution's conference-report rule above is unchanged (none stored).
     default: null
 
   # OPEN-1252 (Delaware, gate E). The de scraper takes a roll call's motion text from the roll call PDF's header

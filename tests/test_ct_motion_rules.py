@@ -39,11 +39,12 @@ REAL_TEXTS = [
     ("Senate Roll Call Vote 31 on SB101: ADOPT AS AMENDED BY SEN A (Necessary for Adoption)", PASSAGE),
     ("Senate Roll Call Vote 32 on SB102: AS AMENDED BY SEN A (Necessary for Adoption)", PASSAGE),
     ("Senate Roll Call Vote 33 on SB103: (Necessary for Adoption)", PASSAGE),  # blank label, 76 stored
-    # resolutions stay passage, as stored today (nominations are the broker rule's call, not this label's)
-    ("Senate Roll Call Vote 5 on SJ3: ADOPT (Necessary for Adoption)", PASSAGE),
-    ("Senate Roll Call Vote 5 on SR3: (Necessary for Adoption)", PASSAGE),
-    ("House Roll Call Vote 9 on HJ7: CONSENT CALENDAR (Necessary for Adoption)", PASSAGE),
-    ("House Roll Call Vote 9 on HR7: (Necessary for Adoption)", PASSAGE),
+    # OPEN-1628: resolutions are not passage (Ramon 2026-12-11, "None: bills only"; 180 stored roll calls, 153 nominations)
+    ("Senate Roll Call Vote 5 on SJ3: ADOPT (Necessary for Adoption)", []),
+    ("Senate Roll Call Vote 5 on SR3: (Necessary for Adoption)", []),
+    ("House Roll Call Vote 9 on HJ7: CONSENT CALENDAR (Necessary for Adoption)", []),
+    ("House Roll Call Vote 9 on HR7: (Necessary for Adoption)", []),
+    ("House Roll Call Vote 9 on HJ7: (Necessary for Adoption)", []),
     # NEVER: an amendment vote
     ("Senate Roll Call Vote 258 on HB5001: ADOPT SENATE AMD A LCO 5904 (Necessary for Adoption)", []),
     ("Senate Roll Call Vote 258 on SB7: ADOPT SENATE AMD BLCO 5904 (Necessary for Adoption)", []),
