@@ -6,8 +6,11 @@ import urllib.parse
 
 from openstates.scrape import Scraper, Bill, VoteEvent
 from openstates.exceptions import EmptyScrape
+from openstates.scrape.popolo import pseudo_organization
 
 import lxml.html
+
+from classify_motion import classify_motion
 
 from .common import get_slug_for_session, get_biennium_year
 
@@ -24,11 +27,13 @@ class ARBillScraper(Scraper):
     ftp_pass = ""
     bills = {}
     sponsors_chamber_cache = {}
+    history = {}
 
     def scrape(self, chamber=None, session=None):
 
         self.slug = get_slug_for_session(session)
         self.votes = []
+        self.history = {}
 
         for i in self.jurisdiction.legislative_sessions:
             if i["identifier"] == session:
@@ -50,7 +55,46 @@ class ARBillScraper(Scraper):
 
         # OPEN-1174: scrape_bill_page yields the votes linked from each bill page; they were
         # being thrown away, so Arkansas never stored a vote.
-        yield from self.votes
+        for vote in self.label_votes():
+            yield vote
+
+    def label_votes(self):
+        """OPEN-1632: label each roll call from the bill's history, not from the vote page.
+
+        An Arkansas vote page shows only a tally and names, so the page cannot say passed or failed.
+        A roll call is the chamber's passage only when the same chamber's history line of the same
+        date reads "Read the third time and passed|failed"; the result comes from that line. When
+        several roll calls of the bill share that chamber and date (an amendment vote on
+        third-reading day), only the one whose own history row also reads that way is labelled; if
+        that does not pick exactly one, the day stays unlabelled. A vote with no matching history
+        line is unlabelled (a veto-override vote keeps its own label).
+        """
+        for bill_id, vote in self.votes:
+            day = str(vote.start_date)[:10]
+            lines = [
+                text
+                for (actor, d, text) in self.history.get(bill_id, [])
+                if pseudo_organization(None, actor, "legislature") == vote.organization
+                and d == day
+                and classify_motion("ar", text)
+            ]
+            same_day = [
+                v
+                for (b, v) in self.votes
+                if b == bill_id
+                and v.organization == vote.organization
+                and str(v.start_date)[:10] == day
+            ]
+            if len(same_day) > 1:
+                same_day = [v for v in same_day if classify_motion("ar", v.motion_text)]
+            if vote.motion_classification == ["veto-override"]:
+                pass
+            elif len(lines) == 1 and same_day == [vote]:
+                vote.motion_classification = ["passage"]
+                vote.result = "fail" if "failed" in lines[0].lower() else "pass"
+            else:
+                vote.motion_classification = []
+            yield vote
 
     def scrape_bill(self, chamber, session):
         url = "LegislativeMeasures.txt"
@@ -111,7 +155,7 @@ class ARBillScraper(Scraper):
 
             # scrape_bill_page is a generator: running it fills the bill and yields its votes,
             # which are kept and yielded by scrape() after the bills (OPEN-1174).
-            self.votes.extend(self.scrape_bill_page(bill))
+            self.votes.extend((bill_id, v) for v in self.scrape_bill_page(bill))
 
             self.bills[bill_id] = bill
 
@@ -142,6 +186,10 @@ class ARBillScraper(Scraper):
 
             action = row[6]
 
+            self.history.setdefault(bill_id, []).append(
+                (actor, date.strftime("%Y-%m-%d"), action)
+            )
+
             action_type = []
             if action.startswith("Filed"):
                 action_type.append("introduction")
@@ -162,10 +210,10 @@ class ARBillScraper(Scraper):
                 action_type.append("executive-signature")
             elif "vetoed by the Governor" in action or "Governor Vetoed" in action:
                 action_type.append("executive-veto")
-            elif "override" and "veto passed" in action.casefold():
+            elif "override" in action.casefold() and "veto passed" in action.casefold():
                 action_type.append("veto-override-passage")
                 action_type.append("passage")
-            elif "override" and "veto failed" in action.casefold():
+            elif "override" in action.casefold() and "veto failed" in action.casefold():
                 action_type.append("veto-override-failure")
                 action_type.append("failure")
 
@@ -417,10 +465,10 @@ class ARBillScraper(Scraper):
                 )
             )
             passed = yes_count > no_count + not_voting_count + other_count
-            vote_type = []
-            vote_type.append("passage")
-            if "override" and "veto" in motion.casefold():
-                vote_type.append("veto-override")
+            # OPEN-1632: passage is decided later from the bill history (label_votes); the old test
+            # `"override" and "veto" in motion` was true for any motion containing "veto"
+            m = motion.casefold()
+            vote_type = ["veto-override"] if "override" in m and "veto" in m else []
             vote = VoteEvent(
                 start_date=date,
                 motion_text=motion,
