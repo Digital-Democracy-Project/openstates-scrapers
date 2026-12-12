@@ -95,6 +95,9 @@ GA_LINK_RE = re.compile(r"[?&]ga=(\d+)", re.I)
 GA_HEADER_RE = re.compile(r"(\d+)(?:st|nd|rd|th) General Assembly")
 
 
+# The run of non-breaking spaces that separates the lines of a roll call in a vote panel's text.
+VOTE_LINE_SEPARATOR = "\xa0" * 10
+
 # OPEN-1649: on a per-assembly listing the bill links are the BillInfo/Default pages (the listing also
 # carries other ga= links, so the plain content-span links are not all bills).
 PAST_BILL_LINK_XPATH = (
@@ -466,6 +469,10 @@ class TNBillScraper(Scraper):
                     % (bill.identifier, element_id)
                 )
                 continue
+            # OPEN-1649: the 114th's panels separate the roll call's lines with <br/> as well as (or instead of) the
+            # &nbsp; run the reader splits on; mark every <br/> with that run so the lines stay apart in the text.
+            for br in panels[0].iter("br"):
+                br.tail = VOTE_LINE_SEPARATOR + (br.tail or "")
             raw_vote_data = panels[0].text_content()
             votes = self.scrape_votes_for_chamber(
                 chamber, raw_vote_data, bill, link, seen_motions
@@ -485,7 +492,7 @@ class TNBillScraper(Scraper):
             ).groupdict()
             bill_id = f'{bill_parts["prefix"]} {bill_parts["number"]}'
             if bill_id == bill.identifier:
-                raw_vote = raw_vote.split("\xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0")
+                raw_vote = raw_vote.split(VOTE_LINE_SEPARATOR)
                 motion = raw_vote[0]
 
                 if len(raw_vote) < 2:
@@ -502,12 +509,18 @@ class TNBillScraper(Scraper):
                     or "Recommended for passage" in motion
                     or "Rec. for pass" in motion
                     or "Adopted" in raw_vote[1]
+                    # OPEN-1649: the 114th's panel gives the result as a line of its own ("Passed")
+                    or any(line.strip() == "Passed" for line in raw_vote[1:])
                 )
                 vote_regex = re.compile(r"\d+$")
-                aye_regex = re.compile(r"^.+voting aye were: (.+) -", re.IGNORECASE)
-                no_regex = re.compile(r"^.+voting no were: (.+) -", re.IGNORECASE)
+                aye_regex = re.compile(
+                    r"^.+voting aye were: (.+?)(?: -)?$", re.IGNORECASE
+                )
+                no_regex = re.compile(
+                    r"^.+voting (?:no|nay) were: (.+?)(?: -)?$", re.IGNORECASE
+                )
                 not_voting_regex = re.compile(
-                    r"^.+present and not voting were: (.+) -", re.IGNORECASE
+                    r"^.+present and not voting were: (.+?)(?: -)?$", re.IGNORECASE
                 )
                 yes_count = 0
                 no_count = 0
