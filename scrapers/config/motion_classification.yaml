@@ -38,6 +38,10 @@ jurisdictions:
   # a (free) conference committee report also take a second- and a third-reading vote; the third is passage
   # (pa OPEN-617, la OPEN-583). A lost vote is a lost passage vote (pa, al, nc, or). Amendment votes are
   # labelled "amendment" by the scraper after this returns [].
+  # OPEN-1618 (Ramon 2026-12-12): by BILL PREFIX (mt/bills.py bills_only_classification, not this block): a roll call on an HJ, SJ, HR or
+  # SR (joint and simple resolutions, including confirmations) keeps its result and counts but gets no passage label, whatever
+  # its text ("Do Pass", "Do Adopt" and "Do Concur" are the same for a bill and a resolution). HB and SB (amendment and
+  # referendum bills too) are labelled by the rules below.
   mt:
     not_passage:
       - "governor's (proposed )?amendments"      # governor's amendments (amendatory veto): rejecting them does not kill the bill

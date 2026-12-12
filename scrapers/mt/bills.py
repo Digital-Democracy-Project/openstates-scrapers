@@ -35,6 +35,22 @@ def vote_classification(bill_action, motion=None):
     return []
 
 
+# OPEN-1618 (Ramon 2026-12-12): Montana counts bills only. HB and SB (amendment and referendum bills are bills too) carry
+# "passage"; a resolution of every kind (HJ/SJ joint, HR/SR simple, which includes the Senate's confirmations of the
+# Governor's appointees) does not. The motion text is the same for a bill and a resolution ("Do Pass", "Do Adopt",
+# "Do Concur"), so the broker cannot tell them apart: the bill's own prefix decides here. Read on the govbot 2025 data
+# (HB, SB, HJ, SJ, HR, SR only); any other prefix (a draft "LC nnnn", a bill type with a C) stays a bill.
+RESOLUTION_PREFIX = re.compile(r"^\s*[HS][JR]", re.I)
+
+
+def bills_only_classification(bill_id, classification):
+    """The labels of a roll call on bill `bill_id`, minus "passage" for a resolution. Only the passage label goes: the
+    committee_passage and amendment labels of a resolution's roll call stay."""
+    if bill_id and RESOLUTION_PREFIX.match(bill_id):
+        return [label for label in classification if label != "passage"]
+    return classification
+
+
 # OPEN-801: a version's name says its stage. The legislature names each text's file after the bill and its
 # version number ("HB0477_1.pdf" ... "HB0477_5.pdf", then "HB0477_X.pdf"), and the LC draft after its draft
 # number ("LC0382.pdf"). Read on 2025 and 2027 bills (api.legmt.gov and the texts themselves, 2026-11-23):
@@ -626,7 +642,10 @@ class MTBillScraper(Scraper):
                     ),
                     chamber=chamber,
                     bill=bill,
-                    classification=classification,
+                    # OPEN-1618: the result above is read from the unfiltered label, so it does not change
+                    classification=bills_only_classification(
+                        bill.identifier, classification
+                    ),
                 )
 
                 vote.set_count("yes", int(action["yesVotes"]))
@@ -893,7 +912,10 @@ class MTBillScraper(Scraper):
                 ),
                 chamber=chamber,
                 bill=bill,
-                classification=classification,
+                # OPEN-1618: the result above is read from the unfiltered label, so it does not change
+                classification=bills_only_classification(
+                    bill.identifier, classification
+                ),
             )
 
             vote.dedupe_key = dedupe_key
