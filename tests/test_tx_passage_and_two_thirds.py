@@ -249,3 +249,19 @@ def test_the_journals_failed_of_adoption_sentence_decides_even_above_the_member_
         "Yeas &#x2014; Alders; Allen.",
     )
     assert rows(events) == [("HJR 5", "passage", ["passage"], "fail", 101, 40)]
+
+
+def test_a_viva_voce_vote_is_passage_only_when_its_sentence_names_the_bills_own_vote():
+    # shape from the scanner's own comments: the sentence announcing the vote sits just before "All Members are deemed ..."
+    events = house(
+        "The House met at 10 a.m. Wednesday, August 20, 2025",
+        "<b>HOUSE BILL 5 ON THIRD READING</b>",
+        "HB 5 was passed by a viva voce vote.",
+        "All Members are deemed to have voted Yea except as follows:",
+        "The motion to adjourn prevailed by a viva voce vote.",
+        "All Members are deemed to have voted Yea except as follows:",
+    )
+    assert [(e.motion_text, e.motion_classification) for e in events] == [
+        ("passage", ["passage"]),
+        ("other", []),
+    ]
