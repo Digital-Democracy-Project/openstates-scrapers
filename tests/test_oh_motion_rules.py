@@ -3,7 +3,7 @@ scrapers/config/motion_classification.yaml.
 
 The table is prod's read of the 100-bill probe sample (dev-probe-oh-20261201-v110-100, 65 roll calls, note d03007b,
 counts only): each motion text with the labels the scraper stored before this change. The block is built to change none of
-them: "Passed" and "Concurred in Senate amendments" are passage, "Reported" is a committee report. The House form of the
+them: "Passed" is passage, "Reported" is a committee report ("Concurred in Senate amendments" was passage until OPEN-1629). The House form of the
 concurrence ("Concurred in House amendments") is NOT in the sample and is constructed here.
 """
 import os
@@ -23,7 +23,7 @@ SAMPLE = [
     ("Passed", None, False, ["passage"], 30),
     ("Reported", "Judiciary", False, ["committee-passage"], 25),
     ("Reported", "Judiciary", True, ["amendment", "committee-passage"], 6),
-    ("Concurred in Senate amendments", None, False, ["passage"], 4),
+    ("Concurred in Senate amendments", None, False, [], 4),  # OPEN-1629: was passage
 ]
 
 
@@ -61,18 +61,16 @@ def test_every_sampled_wording_keeps_the_label_it_was_stored_with(
     assert run(text, cmte, amended).motion_classification == stored
 
 
-def test_the_text_rule_alone_names_the_three_wordings():
+def test_the_text_rule_alone_names_the_wordings():
     assert classify_motion("oh", "Passed") == ["passage"]
-    assert classify_motion("oh", "Concurred in Senate amendments") == ["passage"]
+    assert classify_motion("oh", "Concurred in Senate amendments") == []
     assert classify_motion("oh", "Reported") == ["committee-passage"]
 
 
-def test_the_house_form_of_the_concurrence_is_passage_too():
+def test_the_house_form_of_the_concurrence_is_not_passage_either():
     # constructed: the Senate's bills get this wording
-    assert classify_motion("oh", "Concurred in House amendments") == ["passage"]
-    assert run("Concurred in House amendments", None, False).motion_classification == [
-        "passage"
-    ]
+    assert classify_motion("oh", "Concurred in House amendments") == []
+    assert run("Concurred in House amendments", None, False).motion_classification == []
 
 
 def test_a_wording_not_yet_seen_stays_passage_as_before():
@@ -143,9 +141,18 @@ def test_the_conference_rule_is_text_only_committee_reports_keep_their_label():
     ]
 
 
-def test_concurrence_and_refusal_wordings_are_not_touched():
-    # "Refused to concur" is not a conference report; it keeps its stored label (the broker rule drops it)
-    assert run(
-        "Refused to concur in Senate amendments", None, False, result="Failed"
-    ).motion_classification == ["passage"]
+def test_concurrence_and_refusal_are_not_passage_and_conference_report_is():
+    # OPEN-1629: a vote on the other chamber's amendment never counts (the broker row no longer has to hide it)
+    for text in (
+        "Refused to concur in Senate amendments",
+        "Refused to concur in House amendments",
+    ):
+        assert run(text, None, False, result="Failed").motion_classification == []
     assert classify_motion("oh", "Conference report agreed to") == ["passage"]
+
+
+def test_a_line_item_veto_override_is_not_passage():
+    # HB 96, House 2025-07-21 61-28 and Senate 2025-10-01 21-11 (Mac replica); Rule 2: a line-item override never counts
+    text = "Item passed notwithstanding objections of the Governor"
+    assert run(text, None, False).motion_classification == []
+    assert classify_motion("oh", text) == []
