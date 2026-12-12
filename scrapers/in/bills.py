@@ -35,6 +35,25 @@ def correct_bill_identifier(display_name, bill_type):
         return display_name
 
 
+# OPEN-1599 (the owner, 2026-12-11): passage is only ever a bill's roll call (HB, SB) or a constitutional-amendment joint
+# resolution (HJR, SJR; the only one that voted in 2026 is SJR 1). Concurrent and simple resolutions (HCR, SCR, HR, SR) and
+# any other prefix never carry it, whatever the text says. A concurrence stays an amendment vote with no label.
+COUNTED_BILL_PREFIXES = ("HB", "SB", "HJR", "SJR")
+
+
+def counts_for_passage(bill_id):
+    """True when the bill's letters ("HB 1002", "SJR 1") are exactly one of the counted prefixes; a missing id is not."""
+    match = re.match(r"\s*([A-Za-z]+)", bill_id or "")
+    return bool(match) and match.group(1).upper() in COUNTED_BILL_PREFIXES
+
+
+def classify_in_vote(motion, bill_id, bill_action=None):
+    classification = classify_motion("in", motion, bill_action=bill_action)
+    if "passage" in classification and not counts_for_passage(bill_id):
+        classification = [c for c in classification if c != "passage"]
+    return classification
+
+
 class INBillScraper(Scraper):
     categorizer = Categorizer()
 
@@ -224,7 +243,7 @@ class INBillScraper(Scraper):
                 start_date=vote_date,
                 motion_text=motion,
                 result="pass" if passed else "fail",
-                classification=classify_motion("in", motion, bill_action=bill_action),
+                classification=classify_in_vote(motion, bill_id, bill_action),
             )
 
             # Historically we've counted yeas/nays/excused/NV from parsing the PDF

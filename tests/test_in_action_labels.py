@@ -46,17 +46,17 @@ PAIRS = [
         "HB 1052 - Manning",
         PASSAGE,
     ),
-    # a resolution adopted by roll call is passage
+    # OPEN-1599 follow-up: a resolution adopted by roll call is NOT passage (bills and constitutional amendments only)
     (
         "Second reading: adopted Roll Call 35: yeas 93, nays 0",
         "HCR 1 - Aylesworth",
-        PASSAGE,
+        [],
     ),
-    ("First reading: adopted Roll Call 2: yeas 29, nays 19", "SCR 1 - Bray", PASSAGE),
+    ("First reading: adopted Roll Call 2: yeas 29, nays 19", "SCR 1 - Bray", []),
     (
         "Second reading: adopted Roll Call 273: yeas 91, nays 0",
         "HR 28 - O'Brien",
-        PASSAGE,
+        [],
     ),
     # concurrence is a vote on the other chamber's amendments, never passage (and never keyed on the word)
     (
@@ -137,16 +137,14 @@ def test_without_the_action_a_bare_text_is_never_passage(action, text, labels):
     assert classify_motion("in", text) == expected
 
 
-def test_only_conference_reports_and_resolutions_are_new_passage_labels():
+def test_only_conference_reports_are_new_passage_labels():
     new = [
         (a, t)
         for a, t, labels in PAIRS
         if labels == PASSAGE and classify_motion("in", t) == []
     ]
-    assert len(new) == 7
-    assert all(
-        "onference Committee Report" in a or "reading: adopted" in a for a, _ in new
-    )
+    assert len(new) == 4
+    assert all("onference Committee Report" in a for a, _ in new)
 
 
 def test_the_word_concur_alone_never_makes_passage():
@@ -230,7 +228,7 @@ CONF = "Rules Suspended. Conference Committee Report 1: adopted by the House; Ro
 CONCUR = "House concurred with Senate amendments; Roll Call {n}: yeas 72, nays 21"
 
 
-def _scrape_one(name, actions):
+def _scrape_one(name, actions, bill_id="HB 1"):
     scraper = in_bills.INBillScraper.__new__(in_bills.INBillScraper)
     path = os.path.join(FIXTURES, name)
     scraper.warning = lambda *a, **k: None
@@ -247,7 +245,9 @@ def _scrape_one(name, actions):
             types.SimpleNamespace(headers={"Content-Type": "application/pdf"}),
         )
         (vote,) = list(
-            scraper._process_votes([rollcall], "HB 1", "lower", "2026", client, actions)
+            scraper._process_votes(
+                [rollcall], bill_id, "lower", "2026", client, actions
+            )
         )
     return vote
 
@@ -316,3 +316,74 @@ def _counts(path):
         elif "Nay" in line:
             nay = int(line.split()[-1])
     return {"yea": yea, "nay": nay}
+
+
+# --- OPEN-1599 follow-up: passage only on a bill or a constitutional-amendment joint resolution --------------------------
+
+
+@pytest.mark.parametrize(
+    "bill_id,expected",
+    [
+        ("HB 1002", True),
+        ("SB 76", True),
+        ("HJR 3", True),
+        ("SJR 1", True),
+        ("sjr 1", True),
+        ("HCR 1", False),
+        ("SCR 4", False),
+        ("HR 28", False),
+        ("SR 9", False),
+        ("HC 1", False),
+        ("", False),
+        (None, False),
+    ],
+)
+def test_passage_only_on_a_bill_or_a_joint_resolution(bill_id, expected):
+    assert in_bills.counts_for_passage(bill_id) is expected
+
+
+@pytest.mark.parametrize("bill_id", ["HCR 1", "SCR 1", "HR 28", "SR 9", "XX 1"])
+def test_a_third_reading_text_on_a_resolution_is_not_passage(bill_id):
+    text = f"{bill_id} - Someone - 3rd Reading"
+    assert classify_motion("in", text) == PASSAGE  # the text alone says passage
+    assert in_bills.classify_in_vote(text, bill_id) == []
+
+
+@pytest.mark.parametrize("bill_id", ["HCR 1", "SCR 1", "HR 28", "SR 9"])
+def test_a_resolution_adoption_action_is_not_passage(bill_id):
+    action = "Second reading: adopted Roll Call 35: yeas 93, nays 0"
+    assert in_bills.classify_in_vote(f"{bill_id} - Someone", bill_id, action) == []
+
+
+@pytest.mark.parametrize("bill_id", ["HB 1002", "SB 76", "HJR 3", "SJR 1"])
+def test_a_third_reading_on_a_bill_or_joint_resolution_stays_passage(bill_id):
+    text = f"{bill_id} - Someone - 3rd Reading"
+    assert in_bills.classify_in_vote(text, bill_id) == PASSAGE
+
+
+@pytest.mark.parametrize("bill_id", ["HB 1303", "SB 91", "SJR 1", "HCR 1"])
+def test_a_concurrence_is_unlabelled_on_every_prefix(bill_id):
+    for action in (
+        "House concurred with Senate amendments; Roll Call 377: yeas 96, nays 0",
+        "Concurrence defeated; Roll Call 399: yeas 48, nays 42",
+    ):
+        assert in_bills.classify_in_vote(f"{bill_id} - X", bill_id, action) == []
+
+
+def test_a_conference_report_on_a_bill_stays_passage_and_on_a_resolution_does_not():
+    action = CONF.format(n=1)
+    assert in_bills.classify_in_vote("HB 1 - X", "HB 1", action) == PASSAGE
+    assert in_bills.classify_in_vote("HCR 1 - X", "HCR 1", action) == []
+
+
+@pytest.mark.parametrize(
+    "bill_id,labels",
+    [("HB 1001", PASSAGE), ("SJR 1", PASSAGE), ("HCR 1", []), ("SR 2", [])],
+)
+def test_scraper_drops_passage_for_a_resolution_vote(bill_id, labels):
+    vote = _scrape_one(
+        "HB1001-107-H.pdf",
+        [_action("House", "Third reading: passed; Roll Call 107: yeas 76, nays 15")],
+        bill_id,
+    )
+    assert vote.motion_classification == labels
