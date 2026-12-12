@@ -1133,6 +1133,9 @@ jurisdictions:
   # other chamber's amendments (CONCUR IN SA, CONCUR ASMB AMEND) and on the Governor's recommendations (ADOPT GR).
   # A committee's report out is committee-passage, "without recommendation" too; "Not reported" is not. "Without
   # recommendation" is FOR RAMON.
+  # OPEN-1637 (Ramon 2026-12-12, counted list 465 bill-chambers on 340 bills): the Assembly's "CONCUR IN SA" now IS passage and
+  # replaces the same chamber's earlier passage vote; the Senate's "CONCUR ASMB AMEND" and "ADOPT GR" (S 4477's vote on the
+  # Governor's conditional-veto recommendations) stay not passage. The two concurrence texts never share a chamber.
   # An unseen text stays unclassified, never passage.
   nj:
     not_passage:
@@ -1140,12 +1143,13 @@ jurisdictions:
       - '^(motion )?tab(le)?( motion)?$'
       - '^reconsider$'
       - '^not rep'
-      - '^concur (in sa|asmb amend)$'   # OPEN-1383 (Ramon 2026-12-07): concurrence is not passage and replaces no earlier vote
+      - '^concur asmb amend$'            # OPEN-1383 (Ramon 2026-12-07), kept 2026-12-12: the SENATE's concurrence is a vote on the Assembly's amendments, not passage
       - '^adopt gr$'                     # same: the vote on the Governor's recommendations is not passage
     committee_passage:
       - '^reported\b'
     passage:
       - '^3rdg final passage$'
+      - '^concur in sa$'                 # OPEN-1637 (Ramon 2026-12-12): the ASSEMBLY's concurrence is its vote on final passage (Assembly Rule 15:21(b)); it replaces the earlier Assembly passage (18 stored votes, all in the Assembly files)
       - '^override$'                     # veto override: untouched by OPEN-1383 (question for Ramon, see the PR)
     default: null
 
