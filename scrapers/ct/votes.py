@@ -55,55 +55,96 @@ def ct_motion_text(url, roll_call, bill_id, label, necessary_for):
 
 
 FTP_HOST = "ftp.cga.ct.gov"
-FTP_ATTEMPTS = 4
 FTP_BACKOFF_SECONDS = (2, 4, 8)
+FTP_ATTEMPTS = len(FTP_BACKOFF_SECONDS) + 1
+# OPEN-1619: the start-of-run check (preflight) waits longer, about 4 minutes of waiting in all (6 tries, 230 s), because the
+# legislature's FTP host has refused connections for minutes at a time (two 65-minute Fargate runs were lost
+# to it). It is still bounded: a host that stays down fails the run, with a clear line, before the bills step.
+FTP_PREFLIGHT_BACKOFF_SECONDS = (5, 15, 30, 60, 120)
+FTP_PREFLIGHT_ATTEMPTS = len(FTP_PREFLIGHT_BACKOFF_SECONDS) + 1
 # OPEN-1616: what is worth another try. ConnectionResetError, socket timeouts and DNS errors are OSError;
 # a dropped session is EOFError; 4xx replies are error_temp. error_perm (5xx: 530, 550) is not listed: it
 # is permanent and fails at once.
 FTP_TRANSIENT_ERRORS = (OSError, EOFError, error_temp)
 
+CHAMBER_FOLDER = {"lower": "h", "upper": "s"}
+# OPEN-1619: the PDF lists read by the preflight, keyed (session, chamber); the votes step uses them instead
+# of opening a second FTP connection about an hour later.
+_VOTE_PDF_LISTINGS = {}
+
+
+def retry_ftp(scraper, func, backoff=FTP_BACKOFF_SECONDS):
+    """OPEN-1616: call func, trying again on a transient FTP error (the first v189 scrape died on one
+    "Connection reset by peer" at login, 65 minutes in). One try plus one more after each wait in backoff;
+    the last failure is raised as it came. scraper only supplies .warning and .error."""
+    attempts = len(backoff) + 1
+    for attempt in range(1, attempts + 1):
+        try:
+            return func()
+        except FTP_TRANSIENT_ERRORS as e:
+            if attempt == attempts:
+                scraper.error(
+                    f"CT FTP failed on attempt {attempt}/{attempts}, giving up: {e!r}"
+                )
+                raise
+            wait = backoff[attempt - 1]
+            scraper.warning(
+                f"CT FTP error on attempt {attempt}/{attempts}: {e!r}; new connection in {wait}s"
+            )
+            time.sleep(wait)
+
+
+def list_vote_pdfs_on_ftp(session, chambers):
+    """The roll-call PDF urls on the legislature's FTP server: one connection, opened fresh each try."""
+    pdf_urls = []
+    ftp = FTP(FTP_HOST)
+    try:
+        ftp.login()
+        for chamber in chambers:
+            ftp_uri = f"/{session}/vote/{CHAMBER_FOLDER[chamber]}/pdf/"
+            ftp.cwd(ftp_uri)
+            files = ftp.nlst()
+            pdf_urls += [
+                (f"https://www.cga.ct.gov{ftp_uri}{file_name}", session, chamber)
+                for file_name in files
+            ]
+    finally:
+        try:
+            ftp.close()
+        except OSError:
+            pass
+    return pdf_urls
+
+
+def preflight_vote_listing(scraper, session):
+    """OPEN-1619: read the vote PDF lists for both chambers at the START of the run (the bills scraper calls
+    this first), with the longer preflight wait, and keep them for the votes step. If the FTP host cannot be
+    reached the run fails here, in minutes, before the ~65-minute bills step; nothing is loaded either way."""
+    chambers = list(CHAMBER_FOLDER)
+    try:
+        urls = retry_ftp(
+            scraper,
+            lambda: list_vote_pdfs_on_ftp(session, chambers),
+            FTP_PREFLIGHT_BACKOFF_SECONDS,
+        )
+    except FTP_TRANSIENT_ERRORS as e:
+        scraper.error(
+            f"CT FTP preflight failed: {FTP_HOST} is unreachable ({e!r}); stopping before the bills step"
+        )
+        raise
+    for chamber in chambers:
+        _VOTE_PDF_LISTINGS[(session, chamber)] = [u for u in urls if u[2] == chamber]
+
 
 class CTVoteScraper(Scraper):
     def retry_ftp(self, func):
-        """OPEN-1616: call func, trying again on a transient FTP error (the first v189 scrape died on one
-        "Connection reset by peer" at login, 65 minutes in). Up to FTP_ATTEMPTS tries with a 2/4/8 second
-        wait between them; the last failure is raised as it came."""
-        for attempt in range(1, FTP_ATTEMPTS + 1):
-            try:
-                return func()
-            except FTP_TRANSIENT_ERRORS as e:
-                if attempt == FTP_ATTEMPTS:
-                    self.error(
-                        f"CT FTP failed on attempt {attempt}/{FTP_ATTEMPTS}, giving up: {e!r}"
-                    )
-                    raise
-                wait = FTP_BACKOFF_SECONDS[attempt - 1]
-                self.warning(
-                    f"CT FTP error on attempt {attempt}/{FTP_ATTEMPTS}: {e!r}; new connection in {wait}s"
-                )
-                time.sleep(wait)
+        return retry_ftp(self, func)
 
     def list_vote_pdfs(self, session, chambers):
-        """The roll-call PDF urls on the legislature's FTP server: one connection, opened fresh each try."""
-        chamber_map = {"lower": "h", "upper": "s"}
-        pdf_urls = []
-        ftp = FTP(FTP_HOST)
-        try:
-            ftp.login()
-            for chamber in chambers:
-                ftp_uri = f"/{session}/vote/{chamber_map[chamber]}/pdf/"
-                ftp.cwd(ftp_uri)
-                files = ftp.nlst()
-                pdf_urls += [
-                    (f"https://www.cga.ct.gov{ftp_uri}{file_name}", session, chamber)
-                    for file_name in files
-                ]
-        finally:
-            try:
-                ftp.close()
-            except OSError:
-                pass
-        return pdf_urls
+        """The roll-call PDF urls: from the preflight's lists when it read them, else a live listing."""
+        if all((session, c) in _VOTE_PDF_LISTINGS for c in chambers):
+            return [u for c in chambers for u in _VOTE_PDF_LISTINGS[(session, c)]]
+        return list_vote_pdfs_on_ftp(session, chambers)
 
     def scrape(self, chamber=None, session=None):
         chambers = [chamber] if chamber is not None else ["upper", "lower"]
