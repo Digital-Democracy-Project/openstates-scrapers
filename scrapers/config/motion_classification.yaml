@@ -1215,6 +1215,12 @@ jurisdictions:
     count_action:
       passage:
         - '^read third time\.( urgency clause adopted\.)? passed\..*: (?!.*\b(amend|appeal|concur|tabl|laid|reconsider|withdr))(((2nd|second) reading (ab|sb)\s?\d+ .*)|((ab|sb)\s?\d+ .*\b(senate|assembly) second reading( by .+)?))$'
+    # OPEN-1621: "Action rescinded whereby [the] bill was read third time, passed, and [ordered] to the Senate|Assembly" undoes the
+    # passage vote of the chamber it names ("to the Senate" = the Assembly's passage), though leginfo files it under the chamber that
+    # rescinds. AB1447 (Senate 07-17), SB1189 and SB493 (Assembly) kept a "passage" label and were counted. The scraper passes this
+    # action as rescinded_action when it follows the vote's own date in the bill's actions for that chamber; "passage" is then dropped.
+    rescinded_action:
+      - '^action rescinded whereby (the )?bill was read (a )?third time, passed\b'
     not_passage:
       - '\bconcur(s|red|ring|rence)?\b'                      # "Unfinished Business ... Concurrence": the other house's amendments, not the vote on the bill
       - '^do pass\b'                        # committee report: "Do pass", "Do pass as amended", "Do pass, but first be re-referred ..."
