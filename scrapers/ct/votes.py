@@ -57,7 +57,7 @@ def ct_motion_text(url, roll_call, bill_id, label, necessary_for):
 FTP_HOST = "ftp.cga.ct.gov"
 FTP_BACKOFF_SECONDS = (2, 4, 8)
 FTP_ATTEMPTS = len(FTP_BACKOFF_SECONDS) + 1
-# OPEN-1619: the start-of-run check (preflight) waits longer, about 3.5 minutes in all (6 tries), because the
+# OPEN-1619: the start-of-run check (preflight) waits longer, about 4 minutes of waiting in all (6 tries, 230 s), because the
 # legislature's FTP host has refused connections for minutes at a time (two 65-minute Fargate runs were lost
 # to it). It is still bounded: a host that stays down fails the run, with a clear line, before the bills step.
 FTP_PREFLIGHT_BACKOFF_SECONDS = (5, 15, 30, 60, 120)
