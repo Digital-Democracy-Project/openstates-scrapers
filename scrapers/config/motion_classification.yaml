@@ -1440,6 +1440,12 @@ jurisdictions:
       - '^(otpa?|ought to pass( w/amendment)?)$'
       - &nh_itl '^(itl|inexpedient to legislate)$'     # a YES is against the bill
       - '^adopt cofc report$'
+      # OPEN-1592: the Senate's own wordings of the same two votes (6 of 403 stored events, 2026): a divided OTPA question
+      # ("Ought to Pass w/ Amendment - Remainder", "... Sections 14, 15 & effective date", "Ought to Pass with Amendment-
+      # Sections 1-10 and the effective date") and its adoption of a conference report ("Conference Committee Report").
+      # "Floor Amendment - Remainder" and every other amendment text stay unlabelled.
+      - '^ought to pass (w/ ?|with )amendments?\s*(-\s*remainder|-?\s*sections\b.*)$'
+      - '^conference committee report$'
       - &nh_veto '^(veto override|veto message - roll call required)$'
     default: null
     yes_is_against:

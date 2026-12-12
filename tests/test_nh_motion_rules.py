@@ -122,3 +122,32 @@ def test_scraper_labels_each_kind_of_vote():
         "Adopt Floor Amendment": ([], None),
         "Concur": ([], None),
     }
+
+
+# OPEN-1592: the six Senate floor votes that carried other wordings (replica 2026-12-12, NH 2026, 403 events)
+SIX_SENATE_TEXTS = [
+    "Ought to Pass with Amendment- Sections 1-10 and the effective date",  # HB 1268
+    "Ought to Pass w/ Amendment Sections 14, 15 & effective date",  # HB 751
+    "Ought To Pass w/ Amendment - Remainder",  # HB 751, HB 1735
+    "Conference Committee Report",  # HB 1300, HB 609
+]
+
+
+@pytest.mark.parametrize("text", SIX_SENATE_TEXTS)
+def test_senate_wordings_are_passage(text):
+    assert classify_motion("nh", text) == ["passage"]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Floor Amendment - Remainder",
+        "Floor Amendment- Sections 14, 15, & effective date",
+        "Adopt Floor Amendment",
+        "Committee Amendment",
+        "Conference Committee Report Filed",
+        "Ought to Pass with Amendment on the Remainder",  # not a stored text: stays unlabelled
+    ],
+)
+def test_amendment_and_near_miss_texts_stay_unlabelled(text):
+    assert classify_motion("nh", text) == []
