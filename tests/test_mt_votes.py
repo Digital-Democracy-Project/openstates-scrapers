@@ -300,9 +300,9 @@ REAL_BILLS = {
         ("(H) Committee Executive Action", "do_pass", C, "pass"),
         ("(S) Committee Executive Action", "be_concurred_in", C, "pass"),
     ],
-    # a Senate resolution: adopted on second reading, its only floor vote
+    # a Senate resolution: adopted on second reading, its only floor vote (OPEN-1618: no passage label, same result)
     "SR33": [
-        ("(S) 2nd Reading", "Do Adopt", P, "pass"),
+        ("(S) 2nd Reading", "Do Adopt", N, "pass"),
         ("(S) Committee Executive Action", "resolution_adopted", C, "pass"),
     ],
     # a floor amendment, and a lost committee vote (still a committee vote on the bill)
