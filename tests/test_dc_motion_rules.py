@@ -50,6 +50,16 @@ def test_every_sample_text_is_decided_as_judged():
         # an amendment vote is not passage (judgement call 3)
         ("Amendment in the Nature of a Substitute (Allen)", []),
         ("Final Reading of the Amendment in the Nature of a Substitute", []),
+        # OPEN-1627: a whole-bill veto override is passage (B 26-0614)
+        ("Override of Mayor's Veto", ["passage"]),
+        ("Override of Mayor\u2019s Veto", ["passage"]),
+        ("override of mayors veto", ["passage"]),
+        # a motion about the override, or a budget item's override, is not covered
+        ("Motion to Reconsider Override of Mayor's Veto", []),
+        ("Override of Mayor's Veto of Line Item 5", []),
+        ("Mayor's Veto", []),
+        ("Override of MayorXs Veto", []),
+        ("Override of Mayor-s Veto", []),
         # not seen in any sample: stays unlabelled, never passage
         ("Second Reading", []),
         ("Third Reading", []),
@@ -148,3 +158,29 @@ def test_first_reading_is_unchanged_for_every_kind(number):
 )
 def test_is_act(number, expected):
     assert is_act(number) is expected
+
+
+def _override_labels(number):
+    s = DCBillScraper.__new__(DCBillScraper)
+    row = dict(BILL["bulk_row"], legislationNumber=number)
+    details = copy.deepcopy(BILL["details"])
+    act = copy.deepcopy(
+        next(a for a in details["actions"] if (a["action"] or "").startswith("Final"))
+    )
+    act["action"] = "Override of Mayor's Veto"
+    details["actions"] = [act]
+
+    s.post = lambda url, headers=None: _Resp(
+        {"1": [row]}.get(url.split("BulkData/")[1].split("/")[0], [])
+    )
+    s.get = lambda url, headers=None: _Resp(details)
+    return [
+        v.motion_classification
+        for v in s.scrape(session="26")
+        if hasattr(v, "motion_text")
+    ]
+
+
+def test_an_act_override_is_passage_and_a_resolution_override_is_not():
+    assert _override_labels("B26-0614") == [["passage"]]
+    assert _override_labels("PR26-0003") == [[]]
