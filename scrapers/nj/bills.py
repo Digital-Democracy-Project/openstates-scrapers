@@ -16,6 +16,21 @@ from .utils import MDBMixin
 
 TIMEZONE = pytz.timezone("US/Eastern")
 
+# OPEN-1639 (Ramon 2026-12-12): the counted list is bills plus joint resolutions. A roll call on a concurrent or simple
+# resolution (ACR, SCR, AR, SR: commemorations and days) keeps its result and counts but gets no passage label, whatever
+# its text ("3RDG FINAL PASSAGE" is the same for a bill and a resolution). Same pattern as Vermont OPEN-1606 and Montana
+# OPEN-1618; the bill's own classification is set from its BillType in _bill_types.
+COUNTED_BILL_CLASSIFICATIONS = frozenset({"bill", "joint resolution"})
+
+
+def vote_classification(action, bill_classification):
+    """The roll call's classification: the `nj` rules of motion_classification.yaml, then the passage gate."""
+    classification = classify_motion("nj", action)
+    if not COUNTED_BILL_CLASSIFICATIONS.intersection(bill_classification):
+        classification = [c for c in classification if c != "passage"]
+    return classification
+
+
 # OPEN-1638: New Jersey's roll-call files give a vote its day only (no time, no roll-call number), so a chamber's
 # "3RDG FINAL PASSAGE" and its "CONCUR IN SA" on one day tie in the broker's "latest passage vote per chamber" rule
 # (A 3318, A 4015, A 4745, A 5328). A concurrence follows the same chamber's own passage on the bill (the other chamber's
@@ -478,9 +493,9 @@ class NJBillScraper(Scraper, MDBMixin):
                                 start_date=TIMEZONE.localize(date),
                                 chamber=chamber,
                                 motion_text=action,
-                                classification=classify_motion(
-                                    "nj", action
-                                ),  # OPEN-1175
+                                classification=vote_classification(
+                                    action, bill_dict[bill_id].classification
+                                ),  # OPEN-1175, OPEN-1639
                                 result=None,
                                 bill=bill_dict[bill_id],
                             )
