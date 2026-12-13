@@ -80,7 +80,9 @@ def test_house_sb_12_passed_to_third_reading_is_not_passage():
     assert rows(events) == [("SB 12", "second reading passage", [], "pass", 85, 54)]
 
 
-def test_house_sb_8_as_amended_passed_to_third_reading_is_not_passage():
+def test_house_sb_8_as_amended_second_reading_keeps_no_passage_label():
+    # A label guard, NOT a recognition test: the sentence's " ," before "as amended" already kept it out of the own-vote
+    # pattern, so it reads "other" on main as well; this test stops a later change from making it passage.
     events = scrape(
         "lower",
         "SB 8 - (consideration continued) SB 8 , as amended, was passed to third reading by (Record 124): 86 Yeas, 43 Nays",
