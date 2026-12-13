@@ -422,8 +422,22 @@ class TNBillScraper(Scraper):
             sponsor = sponsor_links[0].text_content()
             sponsor = sponsor.replace("*", "").strip()
         else:
+            # OPEN-1661: the 114th pages (special session 114S1) print the prime
+            # sponsor as plain text, `<small><div>by *Lamberth</div>
+            # <div id="divCoPrimeSponsors">...</div></small>`, with no link.
+            # Read the first div that is not the co-prime list; the 115th link
+            # path above is unchanged and co-prime sponsors are not emitted on
+            # either path.
             sponsor = ""
-            self.logger.warning("%s detail page has no sponsor link." % bill_id)
+            for div in page.cssselect("div#udpBillInfo h2 small > div"):
+                if div.get("id"):
+                    continue
+                text = div.text_content().strip()
+                text = re.sub(r"^by\s+", "", text, flags=re.I)
+                sponsor = text.replace("*", "").strip()
+                break
+            if not sponsor:
+                self.logger.warning("%s detail page has no sponsor link." % bill_id)
         if sponsor:
             bill.add_sponsorship(
                 sponsor, classification="primary", entity_type="person", primary=True
