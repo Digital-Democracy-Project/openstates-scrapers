@@ -1277,6 +1277,17 @@ jurisdictions:
       - '\btable(d)?\b|\btabling\b'  # OPEN-1411: a motion to lay on the table sets a motion or amendment aside (Assembly Rule 86); the bill's own words in the text do not make it the vote on the bill
     passage:
       - '\b(third|3rd) reading\b'            # the floor vote of either house, with or without "(Urgency Clause)" or a bill-number prefix
+      # OPEN-1680 (Ramon, 2026-12-13, "Yes, count them"): the whole house adopting a conference report, or rejecting it, is passage of the bill,
+      # whatever the result, so no result flag is needed (unlike the concurrence block above). Only these two wordings exist, unchanged from 2001
+      # to 2019 (the lookup of the saved 2025-26 file: 153 conference motion rows, last AB 74 Ting, 2019-06-13): "AB 74 Ting Conference Report [By
+      # TING]" and "Conference Report(s) AB74 Ting [By Mitchell]", with an optional "Urgency Added|Clause" or "-Urgency Added". Both name the bill,
+      # so anchoring on "ab|sb" before the number keeps resolutions out (a resolution never starts with them) and needs no scraper gate. This list
+      # sits after not_passage on purpose: "Conference Reports SB77 Ducheny Reconsider", "... Appeal the Decision of the Chair" and
+      # "Conference Reports SB488 Correa Concurrence" are dropped there first; a refer, withdraw or rule motion (none seen) is dropped by the pattern's own lookahead. The committee motions "From Committee on Conference: Be adopted."
+      # and "From Conference Committee: ..." and the calendar rows "In Conference AB1740 Ducheny" have no leading bill number: not matched.
+      # No 2025-26 vote uses a conference motion, so the vote-table row of one (location, tally) has not been seen.
+      - '^(ab|sb)\s?\d+ (?!.*\b(refer|withdr|rule\b))(.* )?conference report\b'     # "AB 74 Ting Conference Report", "SB 901 Dodd Conference Report By HOLDEN"
+      - '^conference reports? (ab|sb)\s?\d+ (?!.*\b(refer|withdr|rule\b))'          # "Conference Report AB74 Ting By Mitchell", "Conference Reports SB129 Peace"
     default: null
 
   # OPEN-1210 (Texas, gate E). The tx scraper labelled a roll call "passage" whenever it passed and nothing otherwise, whatever

@@ -85,8 +85,9 @@ def test_reconsider_appeal_table_texts_stay_excluded(text):
 
 
 def test_conference_wording_is_untouched():
-    # no conference rule was added (none in the data); such a text is unlabelled with or without the flag
-    for text in ("AB 100 Smith Conference Report Adopt", "Conference Report"):
+    # OPEN-1680 added the conference rule (tests/test_ca_conference_report.py): it needs the bill named, and it does not
+    # depend on the concurrence flag; a bare "Conference Report" is unlabelled with or without the flag
+    for text in ("Conference Report", "From Committee on Conference: Be adopted."):
         assert classify_motion("ca", text, concurrence_counts=True) == []
 
 
