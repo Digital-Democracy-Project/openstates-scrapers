@@ -387,3 +387,77 @@ def test_scraper_drops_passage_for_a_resolution_vote(bill_id, labels):
         bill_id,
     )
     assert vote.motion_classification == labels
+
+
+# --- OPEN-1660: the bill's actions are read twice (action loop, then the roll-call pairing) ---------------------------------
+
+
+def test_scrape_gives_the_pairing_the_actions_the_loop_already_read(monkeypatch):
+    """Drives INBillScraper.scrape with a fake API: the real ApiClient.unpaginate generator feeds the action loop and then
+    _process_votes. On the v192 code the generator was used up by the loop, so the conference adoption got no label."""
+    name = "HB1001-372-H.pdf"
+    path = os.path.join(FIXTURES, name)
+    action = {
+        "chamber": {"name": "House"},
+        "description": CONF.format(n=372),
+        "date": "2026-02-20T10:00:00",
+        "sequence": 1,
+    }
+    bill_json = {
+        "description": "A bill",
+        "originChamber": "House",
+        "latestVersion": {"subjects": [], "digest": None},
+        "actions": {"link": "/actions"},
+        "all_rollcalls": [{"link": "/2026/rollcalls/372", "results": _counts(path)}],
+        "versions": [],
+    }
+
+    real_unpaginate = in_bills.ApiClient.unpaginate
+
+    class FakeClient:
+        root = "https://x/"
+
+        def __init__(self, scraper):
+            pass
+
+        def get_session_no(self, session):
+            return 1
+
+        def get(self, resource, **kwargs):
+            if resource == "bills":
+                return {
+                    "items": [
+                        {
+                            "billName": "HB1001",
+                            "displayName": "HB 1001",
+                            "link": "/b",
+                            "type": "BILL",
+                        }
+                    ]
+                }
+            if resource == "bill":
+                return bill_json
+            return {"items": [action]}  # bill_actions: one page, no nextLink
+
+        def unpaginate(self, result):
+            return real_unpaginate(self, result)  # the real generator
+
+        def identify_redirect_url(self, link):
+            return "https://x/" + name
+
+    monkeypatch.setattr(in_bills, "ApiClient", FakeClient)
+    scraper = in_bills.INBillScraper.__new__(in_bills.INBillScraper)
+    scraper.warning = lambda *a, **k: None
+    scraper.logger = types.SimpleNamespace(warning=lambda *a, **k: None)
+    with tempfile.TemporaryDirectory() as d:
+        copy = os.path.join(d, name)
+        shutil.copy(path, copy)
+        scraper.urlretrieve = lambda url, headers=None: (
+            copy,
+            types.SimpleNamespace(headers={"Content-Type": "application/pdf"}),
+        )
+        vote = next(
+            o for o in scraper.scrape("2026") if isinstance(o, in_bills.VoteEvent)
+        )
+    assert vote.motion_text == "HB 1001 - Miller D"
+    assert vote.motion_classification == PASSAGE
