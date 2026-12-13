@@ -57,7 +57,7 @@ REAL_2025 = [
     (P, "(H) 3rd Reading Concurred", 45, 54, "fail"),  # SB150, 04-23
     (P, "(H) 3rd Reading Concurred", 39, 60, "fail"),  # SB15, 03-28
     (P, "(H) 3rd Reading Concurred", 50, 50, "fail"),  # SB535, a tie later retried
-    (P, "(S) 3rd Reading Concurred", 26, 24, "pass"),  # made up: a won tally keeps its win
+    (P, "(S) 3rd Reading Concurred", 26, 24, "pass"),  # made up: a win stays
     # made up, not stored data: the rule is about the tally, not the word "Concurred"
     (P, "(S) 3rd Reading Passed", 20, 30, "fail"),
     # a motion to take a bill from committee that lost a 60-vote threshold on a majority
