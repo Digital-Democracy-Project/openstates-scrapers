@@ -92,8 +92,33 @@ def test_ordinary_passed_vote_unchanged(monkeypatch):
     assert v["result"] == "pass"
 
 
-def test_committee_line_without_tally_keeps_page_word(monkeypatch):
-    # the 9 stored House committee lines: "Rec. for pass", no tally, stored pass
+# The committee heading below is the REAL wording of a saved HB 6001 House Finance, Ways, and Means panel (ddp-open-states
+# bf8c57ca): the committee name, a <br />, "Rec. for pass; ... 1/29/2025", another <br/>, then "Passed" and the tally. The
+# bill number and sponsor are the real ones; the names are not in it. Which lines follow is what each test below sets.
+COMMITTEE_NAME = "HOUSE FINANCE, WAYS, AND MEANS COMMITTEE OF EXTRAORDINARY SESSION: "
+COMMITTEE_REC = "Rec. for pass; ref to Calendar & Rules Committee of 1st Extraordinary Session  1/29/2025 "
+
+
+def committee_panel(*lines):
+    return f"HB6001 by Lamberth - {COMMITTEE_NAME}<br />{COMMITTEE_REC}<br/>" + "".join(
+        f"{line}<br/>" for line in lines
+    )
+
+
+def test_committee_roll_call_with_tally_and_passed_word_is_pass(monkeypatch):
+    # the real 20-5 tally of that panel (the real "Passed" line); a committee roll call WITH a tally is read like any other
+    body = committee_panel("Passed", tally("Ayes", 20), tally("Noes", 5))
+    (v,) = votes(monkeypatch, "HB6001", "HB 6001", body)
+    assert v["start_date"] == "2025-01-29"
+    assert v["result"] == "pass"
+    assert (v["counts"][0]["value"], v["counts"][1]["value"]) == (20, 5)
+
+
+def test_made_up_one_line_committee_heading_with_passed_and_no_tally_keeps_page_word(
+    monkeypatch,
+):
+    # MADE UP shape (no real page has it: the real date sits on the line after the committee name): the date on the first
+    # line and a "Passed" line, no tally. This is vote_result's no-tally branch (0 yes, 0 no keeps the page's word).
     motion = (
         "HOUSE CALENDAR & RULES COMMITTEE OF EXTRAORDINARY SESSION: Rec. for pass; "
         "ref to Calendar & Rules Committee of Extraordinary Session 1/29/2025"
@@ -101,6 +126,19 @@ def test_committee_line_without_tally_keeps_page_word(monkeypatch):
     body = f"HB6001 by Reedy - {motion}<br/>Passed<br/>"
     (v,) = votes(monkeypatch, "HB6001", "HB 6001", body)
     assert v["result"] == "pass"
+
+
+def test_real_shape_committee_stub_with_no_tally_and_no_passed_yields_no_vote(
+    monkeypatch, caplog
+):
+    # OPEN-1026 / v195: the 114S1 committee stubs the page lists with the heading and nothing after it (0 yes, 0 no, no
+    # voters, no "Passed" line). v192 stored these as "pass"; v195 emits no vote event for them (the warning lines the prod
+    # agent counted). Pinned here so a change that stores them again fails.
+    body = committee_panel()
+    with caplog.at_level(logging.WARNING, logger="tn-test"):
+        vs = votes(monkeypatch, "HB6001", "HB 6001", body)
+    assert vs == []
+    assert "no date in its motion line" in caplog.text
 
 
 def test_higher_bar_motion_keeps_page_word(monkeypatch):
