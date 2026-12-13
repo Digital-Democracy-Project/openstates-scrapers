@@ -20,7 +20,7 @@ SPONSOR_CHAMBER_MAP = {
 ROLL_CALL_HEADER = re.compile(
     r"YEAS:\s*(\d+)\s+NAYS:\s*(\d+)\s+EXCUSED:\s*(\d+)\s+ABSENT:\s*(\d+)"
 )
-TOTAL_LABEL = re.compile(r"TOTALS?:?\s*$")
+TOTAL_LABEL = re.compile(r"(?<![A-Za-z])TOTALS?:?\s*$")
 ROLL_CALL_LABELS = (
     ("Yeas", "yes"),
     ("Nays", "no"),

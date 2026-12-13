@@ -213,3 +213,9 @@ def test_a_names_less_header_not_labelled_total_is_not_merged():
     assert page != read(HB57)
     calls = parse_journal_roll_calls(page)
     assert calls[2]["total"] is False and calls[2]["voters"] is None
+
+
+def test_a_subtotal_label_is_not_a_total():
+    page = read(HB57).replace("TOTAL: YEAS", "SUBTOTAL: YEAS")
+    assert page != read(HB57)
+    assert parse_journal_roll_calls(page)[2]["total"] is False
