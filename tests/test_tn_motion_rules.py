@@ -114,3 +114,40 @@ def test_the_scraper_labels_each_roll_call_from_its_motion():
             )
         )
         assert [v.motion_classification for v in votes] == [expected], motion
+
+
+# OPEN-1551. REAL wordings, quoted from govbot's 114th Tennessee roll calls (CAMS replay sheet 2026-12-13; dates shortened to
+# the date field govbot keeps): a procedural motion whose text also ends "PASSAGE ON THIRD CONSIDERATION".
+PROCEDURAL_THIRD_CONSIDERATION = [
+    "FLOOR VOTE: REGULAR CALENDAR REREFER TO COMMITTEE AS AMENDED PASSAGE ON THIRD CONSIDERATION  3/26/2026  Failed",  # SB 0419 House
+    "FLOOR VOTE: REGULAR CALENDAR REREFER TO COMMITTEE PASSAGE ON THIRD CONSIDERATION  2/19/2026  Failed",  # HB 1473 House
+    "FLOOR VOTE: REGULAR CALENDAR REFER TO COMMITTEE AS AMENDED PASSAGE ON THIRD CONSIDERATION  4/10/2025  Passed",  # HB 0562 House 61-31
+    "FLOOR VOTE: REGULAR CALENDAR MOTION TO DEFER AS AMENDED PASSAGE ON THIRD CONSIDERATION  4/21/2026  Failed",  # HB 0397 House
+    "FLOOR VOTE: REGULAR CALENDAR MOTION TO DEFER AS AMENDED PASSAGE ON THIRD CONSIDERATION  4/21/2026  Passed",  # HB 2359 House
+    "FLOOR VOTE: REGULAR CALENDAR MOTION TO HOLD ON THE DESK AS AMENDED PASSAGE ON THIRD CONSIDERATION  4/21/2026  Failed",  # HB 2359 House
+    "FLOOR VOTE: REGULAR CALENDAR MOTION AS AMENDED PASSAGE ON THIRD CONSIDERATION  3/17/2025  Failed",  # HB 0065 House 17-76
+    "FLOOR VOTE: Re-Refer to Committee Third Consideration  4/21/2025  Passed",  # HB 0679 Senate
+]
+# The same bills' real passage votes (the ones that must keep the label).
+REAL_PASSAGE = [
+    "FLOOR VOTE: REGULAR CALENDAR   AS AMENDED PASSAGE ON THIRD CONSIDERATION  3/17/2025  Passed (1)",  # HB 0065 House 79-11
+    "FLOOR VOTE: REGULAR CALENDAR PASSAGE ON THIRD CONSIDERATION  4/23/2026  Passed",
+    "FLOOR VOTE: Third Consideration  4/7/2025  Passed",
+    "FLOOR VOTE: as Amended Third Consideration  4/22/2026  Failed",
+]
+
+
+def test_a_procedural_motion_on_third_consideration_is_not_passage():
+    for text in PROCEDURAL_THIRD_CONSIDERATION:
+        assert classify_motion("tn", text) == [], text
+
+
+def test_the_real_passage_wordings_keep_the_label():
+    for text in REAL_PASSAGE:
+        assert classify_motion("tn", text) == ["passage"], text
+
+
+def test_a_committee_report_that_says_refer_is_not_touched():
+    # made up from the committee wordings above: "refer to Committee" with no third consideration stays committee-passage
+    text = "SENATE JUDICIARY COMMITTEE: Recommended for passage, refer to Committee on Finance 3/4/2025 Passed"
+    assert classify_motion("tn", text) == ["committee-passage"]
