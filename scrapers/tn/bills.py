@@ -470,8 +470,17 @@ class TNBillScraper(Scraper):
             if not sponsor:
                 self.logger.warning("%s detail page has no sponsor link." % bill_id)
         if sponsor:
+            # OPEN-1671: the 114th page gives only a last name, and several members share one (Johnson, White).
+            # The prime sponsor of a House bill is a House member and of a Senate bill a Senator, so the lookup is
+            # limited to the bill's own chamber: a surname unique there resolves, one still shared stays unresolved
+            # (core never guesses). The 115th link path keeps the plain name lookup (its text is not a bare surname
+            # known to be ambiguous; not changed without evidence).
             bill.add_sponsorship(
-                sponsor, classification="primary", entity_type="person", primary=True
+                sponsor,
+                classification="primary",
+                entity_type="person",
+                primary=True,
+                chamber=None if sponsor_links else primary_chamber,
             )
 
         # bill text
