@@ -480,7 +480,10 @@ jurisdictions:
       - "^3rd reading & final passage"
       - "^final passage"
       - "^adoption"                              # "Adoption as Recommended by Conference Committee", "Adoption as Amended"
-      - "^concur in"                             # chamber concurrence in amendments
+    # OPEN-1685 (Ramon, 2026-12-13, "count only the Final passage roll call"): "Concur in Senate Amendment(s)" /
+    # "Concur in House amendment(s)" are NOT passage (was "^concur in"). The roll call that follows it, "Final Passage
+    # as Amended by the Senate/House", is the one that counts. "Adoption as Recommended by Conference Committee" stays
+    # passage (Ramon, 2026-12-11: conference adoption and rejection count).
     default: null
     # NOTE: "Motion to Place Measure on 3rd Reading & Final Passage" starts with "Motion"
     # and does NOT match these anchored patterns — confirmed by explicit test.

@@ -271,6 +271,35 @@ def test_wa_not_passage(text):
     assert classify_motion("wa", text) == []
 
 
+# OPEN-1685 (Ramon, 2026-12-13): a "Concur in" roll call is not passage in Washington; only the Final passage roll
+# call counts. Wordings are the five stored 'Concur in' vote events (Mac copy of prod, read 2026-12-13), verbatim,
+# plus the stored "Do Not Concur" (never labelled).
+@pytest.mark.parametrize("text", [
+    "Concur in Senate Amendment(s) (#1)",     # HB 1409 and HB 1217 (the failed one, House, 2025-04-23, 48-50)
+    "Concur in Senate Amendment(s) (#12)",    # HB 1296
+    "Concur in Senate Amendment(s) (#3)",     # HB 1651
+    "Concur in House amendment(s) (#13)",     # SB 6346 (Senate)
+    "Do Not Concur in House Amendment(s) (#5)",  # SB 5041
+    "Concur in House Amendment(s) (#2)",      # made up: the House-amendment form in the other capitalisation
+])
+def test_wa_concur_in_is_not_passage(text):
+    assert classify_motion("wa", text) == []
+
+
+@pytest.mark.parametrize("text", [
+    "Final Passage as Amended by the Senate (#13)",                      # HB 1296: the roll call after the concurrence
+    "Final Passage As Amended by the House (#14)",                       # SB 6346
+    "3rd Reading & Final Passage as Amended by the Senate (#25)",       # HB 1217
+    "Final Passage as Recommended by the Conference Committee (#5)",     # HB 1217
+    # Ramon 2026-12-11: conference adoption stays passage (the four stored, plus HR 4607's "Adoption as Amended")
+    "Adoption as Recommended by the Conference Committee (#4)",          # HB 1217, SB 5167, SB 5041
+    "Adoption as Recommended by the Conference Committee (#10)",         # SB 5161
+    "Adoption as Amended (#3)",                                          # HR 4607
+])
+def test_wa_the_other_passage_wordings_still_count(text):
+    assert classify_motion("wa", text) == ["passage"]
+
+
 @pytest.mark.parametrize("text,expected", [
     ("Passage  R", ["passage"]),
     ("H VOTE:", ["passage"]),
