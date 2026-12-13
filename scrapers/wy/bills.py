@@ -2,8 +2,10 @@ import pytz
 import datetime
 import json
 import re
+import time
 
 import lxml.html
+import requests
 
 from openstates.exceptions import EmptyScrape
 from openstates.scrape import Scraper, Bill, VoteEvent
@@ -15,6 +17,11 @@ from classify_motion import classify_motion
 
 
 TIMEZONE = pytz.timezone("US/Mountain")
+
+# OPEN-1656: waits between the tries of the year's bill list (see WYBillScraper.fetch_bill_list): 4 tries, 10 minutes.
+# The same schedule as Massachusetts (OPEN-1650); each scraper keeps its own copy so neither imports the other's module.
+BILL_LIST_BACKOFF_SECONDS = (90, 180, 330)
+BILL_LIST_ATTEMPTS = len(BILL_LIST_BACKOFF_SECONDS) + 1
 _COMMITTEE_NAME_MAPPING = {
     "Agriculture": "Agriculture, State and Public Lands and Water Resources",
     "BlockChain/Technology": "Blockchain, Financial Technology and Digital Innovation Technology Select",
@@ -165,6 +172,38 @@ class WYBillScraper(Scraper, LXMLMixin):
             return True
         return last >= cutoff
 
+    def fetch_bill_list(self, url):
+        """OPEN-1656: the year's bill list, the one request the whole run depends on, tried again on a transient
+        failure. Run wy-e7119b31520f (2026-12-13) ended on one HTTP 500 from lsoservice.wyoleg.gov and nothing was loaded.
+
+        BILL_LIST_ATTEMPTS tries (4) with 90, 180 and 330 seconds between them: 10 minutes of waiting, and that is the
+        cap (each try still has the scraper's own short HTTP retries underneath, unchanged). ONLY this request is
+        retried: scrape_bill's per-bill requests are not. A request error, a server error (5xx) or 429 is worth another
+        try; any other error answer (404, 403, ...) is raised at once. The last failure is raised as it came, after one
+        error line naming the url, the number of tries and the error (the core's retry_on_connection_error was not used:
+        it logs a second error line of its own and cannot be given a fixed schedule). Same shape as MA's (OPEN-1650)."""
+        for attempt in range(1, BILL_LIST_ATTEMPTS + 1):
+            try:
+                return self.get(url)
+            except requests.exceptions.RequestException as e:
+                status = getattr(getattr(e, "response", None), "status_code", None)
+                if status is not None and status < 500 and status != 429:
+                    raise
+                if attempt == BILL_LIST_ATTEMPTS:
+                    self.error(
+                        "WY bill list {} failed after {} tries, giving up: {!r}".format(
+                            url, attempt, e
+                        )
+                    )
+                    raise
+                wait = BILL_LIST_BACKOFF_SECONDS[attempt - 1]
+                self.warning(
+                    "WY bill list error on try {}/{}: {!r}; trying again in {}s".format(
+                        attempt, BILL_LIST_ATTEMPTS, e, wait
+                    )
+                )
+                time.sleep(wait)
+
     def scrape_chamber(self, chamber, session, cutoff=None, counts=None):
         counts = {"listed": 0, "selected": 0} if counts is None else counts
         chamber_abbrev = {"upper": "S", "lower": "H"}[chamber]
@@ -190,7 +229,7 @@ class WYBillScraper(Scraper, LXMLMixin):
                 "$filter=Year%20eq%20{}&$orderby=BillNum".format(session)
             )
 
-        response = self.get(bill_json_url)
+        response = self.fetch_bill_list(bill_json_url)
         bill_list = json.loads(response.content.decode("utf-8"))
 
         for bill_json in bill_list:
