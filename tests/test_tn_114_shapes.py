@@ -147,7 +147,12 @@ def test_nay_worded_list_is_read(monkeypatch):
 
 
 def test_a_failed_vote_is_not_marked_passed(monkeypatch):
-    house = HOUSE.replace("Passed<br/>", "Failed<br/>", 1)
+    # OPEN-1662: the result follows the tally, so a failed vote is one the tally lost (here 10 aye, 60 no)
+    house = (
+        HOUSE.replace("Passed<br/>", "Failed<br/>", 1)
+        .replace(tally("Ayes", 93), tally("Ayes", 10))
+        .replace(tally("Noes", 1), tally("Noes", 60))
+    )
     assert votes(monkeypatch, bill_page(panels(house, SENATE)))[0]["result"] == "fail"
 
 
