@@ -47,8 +47,19 @@ REAL_2025 = [
     (P, "(H) 3rd Reading Concurred", 49, 48, "pass"),  # SB535, after a reconsideration
     (P, "(H) 3rd Reading Not Passed as Amended by Senate", 40, 60, "fail"),
     (P, "(H) 3rd Reading Conference Committee Report Rejected", 30, 70, "fail"),
-    # an outcome word beats the tally in the other direction too
-    (P, "(S) 3rd Reading Passed", 20, 30, "pass"),
+    # OPEN-1663: the bills API words a lost or tied third reading "Concurred"; the tally decides (all stored as pass
+    # before; every one of these bills died in process)
+    (P, "(S) 3rd Reading Concurred", 23, 27, "fail"),  # HB176, 03-31
+    (P, "(S) 3rd Reading Concurred", 24, 26, "fail"),  # HB557, 04-18
+    (P, "(S) 3rd Reading Concurred", 25, 25, "fail"),  # HB827, 04-23, a tie
+    (P, "(S) 3rd Reading Concurred", 22, 27, "fail"),  # HB856, 04-28
+    (P, "(S) 3rd Reading Concurred", 24, 26, "fail"),  # HB93, 04-12
+    (P, "(H) 3rd Reading Concurred", 45, 54, "fail"),  # SB150, 04-23
+    (P, "(H) 3rd Reading Concurred", 39, 60, "fail"),  # SB15, 03-28
+    (P, "(H) 3rd Reading Concurred", 50, 50, "fail"),  # SB535, a tie later retried
+    (P, "(S) 3rd Reading Concurred", 26, 24, "pass"),  # made up: a won tally keeps its win
+    # made up, not stored data: the rule is about the tally, not the word "Concurred"
+    (P, "(S) 3rd Reading Passed", 20, 30, "fail"),
     # a motion to take a bill from committee that lost a 60-vote threshold on a majority
     (N, "(H) Motion Failed", 51, 47, "fail"),  # HB552
     (N, "(H) Motion Failed", 50, 48, "fail"),  # HB640
