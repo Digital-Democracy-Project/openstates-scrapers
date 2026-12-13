@@ -106,3 +106,39 @@ def test_surname_starting_with_by_is_not_truncated(monkeypatch):
     html = REAL_114S1_HEADER.replace("by *Lamberth", "by *Byrd")
     (bill,) = scrape(monkeypatch, html)
     assert [s["name"] for s in bill.sponsorships] == ["Byrd"]
+
+
+# OPEN-1671: the 114th's bare surname is looked up in the bill's own chamber (HB/HJR/HR House, SB/SJR/SR Senate). REAL: the
+# header above (HB 6001 by *Lamberth) and the stored Senate-origin bills SB 6001 by Johnson, SJR 6001 by White (Mac copy
+# 2026-12-13). MADE UP: the page body around them is the same hand-built header with the bill number and sponsor swapped.
+def sponsor_pseudo_id(monkeypatch, html):
+    from openstates.utils.generic import get_pseudo_id
+
+    (bill,) = scrape(monkeypatch, html)
+    (s,) = bill.sponsorships
+    return get_pseudo_id(s["person_id"])
+
+
+def test_house_bill_plain_text_sponsor_is_looked_up_among_house_members(monkeypatch):
+    assert sponsor_pseudo_id(monkeypatch, REAL_114S1_HEADER) == {
+        "name": "Lamberth",
+        "chamber": "lower",
+    }
+
+
+def test_senate_bill_plain_text_sponsor_is_looked_up_among_senators(monkeypatch):
+    for bill_id, name in (("SB 6001", "Johnson"), ("SJR 6001", "White")):
+        html = REAL_114S1_HEADER.replace("HB 6001", bill_id).replace(
+            "by *Lamberth", f"by *{name}"
+        )
+        assert sponsor_pseudo_id(monkeypatch, html) == {
+            "name": name,
+            "chamber": "upper",
+        }
+
+
+def test_link_path_sponsor_keeps_the_plain_name_lookup(monkeypatch):
+    (bill,) = scrape(monkeypatch, page_html())
+    from openstates.utils.generic import get_pseudo_id
+
+    assert get_pseudo_id(bill.sponsorships[0]["person_id"]) == {"name": "Smith"}
