@@ -226,6 +226,14 @@ def same_day_passage_action(measure_type, seen_actions, chamber, date):
     )
 
 
+def concurrence_can_count(measure_type, passed):
+    """OPEN-1668: True only for a PASSED vote on a bill (AB/SB): the only floor concurrence that can be passage.
+
+    A failed concurrence never replaces the chamber's earlier passage vote (Ramon, 2026-12-13), and a resolution's
+    concurrence (ACR, AJR, SCR, SJR, ACA, SCA) is out. The motion text carries neither fact, so the scraper decides here."""
+    return bool(passed) and measure_type in ("AB", "SB")
+
+
 def last_passage_action_with_tally(measure_type, action_log, chamber, date, yes, no):
     """OPEN-1595: the bill's LAST same-day, same-chamber "Read third time. [Urgency clause adopted.] Passed." action when it
     comes after a same-day "Reconsideration granted." and its "(Ayes N. Noes M." equals this vote's yes/no count; else None.
@@ -766,6 +774,11 @@ class CABillScraper(Scraper, LXMLMixin):
                         tally_action,
                         count_action,
                         rescinded_action,
+                        # OPEN-1668: only a PASSED concurrence on an AB/SB can be passage (a failed one never replaces the
+                        # earlier passage vote; a resolution's is out); the text alone cannot say whether it passed
+                        concurrence_counts=concurrence_can_count(
+                            bill.measure_type, result
+                        ),
                     )
 
                     motion = motion.strip()
