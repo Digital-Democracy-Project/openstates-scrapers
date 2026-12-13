@@ -272,8 +272,9 @@ def test_wa_not_passage(text):
 
 
 # OPEN-1685 (Ramon, 2026-12-13): a "Concur in" roll call is not passage in Washington; only the Final passage roll
-# call counts. Wordings are the five stored 'Concur in' vote events (Mac copy of prod, read 2026-12-13), verbatim,
-# plus the stored "Do Not Concur" (never labelled).
+# call counts. The five stored 'Concur in' vote events (Mac copy of prod, read 2026-12-13) have FOUR distinct wordings
+# ("(#1)" is HB 1409's and HB 1217's); they are first four below, verbatim. Then a stored "Do Not Concur" (never
+# labelled passage, a negative control: not one of the five) and one made-up form.
 @pytest.mark.parametrize("text", [
     "Concur in Senate Amendment(s) (#1)",     # HB 1409 and HB 1217 (the failed one, House, 2025-04-23, 48-50)
     "Concur in Senate Amendment(s) (#12)",    # HB 1296
