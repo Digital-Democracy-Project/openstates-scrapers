@@ -20,6 +20,7 @@ SPONSOR_CHAMBER_MAP = {
 ROLL_CALL_HEADER = re.compile(
     r"YEAS:\s*(\d+)\s+NAYS:\s*(\d+)\s+EXCUSED:\s*(\d+)\s+ABSENT:\s*(\d+)"
 )
+TOTAL_LABEL = re.compile(r"(?<![A-Za-z])TOTALS?:?\s*$")
 ROLL_CALL_LABELS = (
     ("Yeas", "yes"),
     ("Nays", "no"),
@@ -103,14 +104,48 @@ def parse_journal_roll_calls(html):
                 "counts": counts,
                 "voters": _read_roll_call_names(text[header.end() : end], counts),
                 "anchors": [],
+                "total": bool(
+                    TOTAL_LABEL.search(
+                        text[max(0, header.start() - 12) : header.start()]
+                    )
+                ),
             }
         )
+    # OPEN-1684: a joint-session veto vote is printed as the two chambers' roll calls, each with its own names, then a
+    # "TOTAL(S): YEAS: 46 NAYS: 14 ..." line that has no names of its own. That line is the one the action's tally
+    # (Y46 N14) matches, so its names are the two chamber calls' names together.
+    for i, call in enumerate(calls):
+        if call["total"] and call["voters"] is None and i >= 2:
+            call["voters"] = _merge_chamber_roll_calls(
+                calls[i - 2], calls[i - 1], call["counts"]
+            )
     for name, offset in anchors:
         for call, header in zip(calls, headers):
             if header.start() >= offset:  # the first roll call at or after the anchor
                 call["anchors"].append(name)
                 break
     return calls
+
+
+def _merge_chamber_roll_calls(first, second, total_counts):
+    """The names of a joint-session roll call: the two chamber calls just before its TOTAL line, together. None (the vote then keeps
+    its counts only) unless both chamber calls were read, their counts add up to the TOTAL's in every option (each chamber call's names already match its own
+    header): never a guess."""
+    if (
+        first["voters"] is None
+        or second["voters"] is None
+        or first["total"]
+        or second["total"]
+    ):
+        return None
+    merged = {}
+    for option in ("yes", "no", "excused", "absent"):
+        if first["counts"][option] + second["counts"][option] != total_counts[option]:
+            return None
+        names = first["voters"].get(option, []) + second["voters"].get(option, [])
+        if names or option in first["voters"] or option in second["voters"]:
+            merged[option] = names
+    return merged
 
 
 def _read_roll_call_names(segment, counts):
@@ -474,7 +509,13 @@ class AKBillScraper(Scraper):
                     absent += int(vote_count[1:])
         other = excused + absent
 
-        if "PASSED" in action:
+        # OPEN-1684: a joint-session veto vote is on the override, so "VETO SUSTAINED" is an override that failed (the
+        # veto stood) even though more members voted yes than no (Y33 N27: two thirds of the 60 members is 40)
+        if re.search(r"\bGOVERNOR VETO SUSTAINED\b", action):
+            result = "fail"
+        elif re.search(r"\bGOVERNOR VETO OVERRIDDEN\b", action):
+            result = "pass"
+        elif "PASSED" in action:
             result = "pass"
         elif "FAILED" in action:
             result = "fail"
