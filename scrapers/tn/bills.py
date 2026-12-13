@@ -16,10 +16,33 @@ def counts_for_passage(bill):
     classification = bill.classification or []
     if "bill" in classification:
         return True
-    return "joint resolution" in classification and any(
+    return is_constitutional_amendment(bill)
+
+
+# OPEN-1662 (the owner, 2026-12-13, "tally wins", the rule Montana has: scrapers/mt/bills.py vote_result): a vote stored as
+# pass needs more yeas than nays. HB 6004's House third consideration (114S1, 54 aye / 44 no, signed as Public Chapter 7)
+# has a motion line that ends "Failed", so it was stored as a failed passage vote. A roll call with a tally takes its result
+# from the tally, except where the bar is not a simple majority: a constitutional amendment (a joint resolution on that subject) and any
+# motion that names a higher bar keep the page's own word. A roll call with no tally (a committee's voice
+# recommendation, 0 and 0) keeps the page's word too.
+HIGHER_BAR = re.compile(
+    r"two[- ]thirds|2/3|three[- ]fifths|3/5|override|constitution", re.IGNORECASE
+)
+
+
+def is_constitutional_amendment(bill):
+    """A joint resolution whose subject is "Constitutional Amendments" (the same test counts_for_passage uses)."""
+    return "joint resolution" in (bill.classification or []) and any(
         (subject or "").strip().lower() == CONSTITUTIONAL_AMENDMENT_SUBJECT
         for subject in bill.subject or []
     )
+
+
+def vote_result(passed, yes, no, motion, bill):
+    """A roll call's result: the page's word (passed) unless it has a tally and a simple majority decides it."""
+    if yes + no == 0 or HIGHER_BAR.search(motion) or is_constitutional_amendment(bill):
+        return "pass" if passed else "fail"
+    return "pass" if yes > no else "fail"
 
 
 def actions_from_table(bill, actions_table):
@@ -561,7 +584,7 @@ class TNBillScraper(Scraper):
                     motion_text=motion,
                     start_date=vote_date.strftime("%Y-%m-%d") if vote_date else None,
                     classification=classification,
-                    result="pass" if passed else "fail",
+                    result=vote_result(passed, yes_count, no_count, motion, bill),
                     chamber=chamber,
                     bill=bill,
                 )
