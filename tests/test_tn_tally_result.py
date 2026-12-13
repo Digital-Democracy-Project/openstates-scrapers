@@ -210,3 +210,43 @@ def test_made_up_constitutional_amendment_third_consideration_below_50_keeps_pag
         subject = ["Constitutional Amendments"]
 
     assert vote_result(True, 49, 3, REAL_MOTION, CA(), "lower") == "pass"
+
+
+# OPEN-1669: v193 ended the 114S1 run on a roll call whose motion line has no date (start_date None, core validation error).
+# The undated line below is hand-built (where the date lives on the real failing panel is not known); HB 6004's real
+# dated motion beside it must still be read.
+UNDATED_MOTION = "FLOOR VOTE: Third Consideration"
+
+
+def test_undated_roll_call_is_skipped_not_emitted_with_no_date(monkeypatch, caplog):
+    house = roll("HB6004", UNDATED_MOTION, 60, 10, "Passed") + roll(
+        "HB6004", REAL_MOTION, 54, 44
+    )
+    with caplog.at_level(logging.WARNING, logger="tn-test"):
+        vs = votes(monkeypatch, "HB6004", "HB 6004", house)
+    assert [v["start_date"] for v in vs] == ["2025-01-30"]
+    assert all(v["start_date"] for v in vs)
+    assert vs[0]["result"] == "pass" and vs[0]["motion_text"] == REAL_MOTION.strip()
+    assert "no date in its motion line" in caplog.text
+
+
+def test_only_undated_roll_call_still_yields_the_bill(monkeypatch):
+    url = f"{BASE}/BillInfo/Default?BillNumber=HB6001&ga=114"
+    s = TNBillScraper.__new__(TNBillScraper)
+    s.logger = logging.getLogger("tn-test")
+    html = page(
+        "HB6001",
+        "HB 6001",
+        roll("HB6001", UNDATED_MOTION, 60, 10, "Passed"),
+        "Taxes - Sets a tax.",
+    )
+    html = html.replace(
+        '<small>by <a href="#">*Reedy</a></small>',
+        '<small><div>by *Lamberth</div><div id="divCoPrimeSponsors">Cochran, Zachary</div></small>',
+    )
+    monkeypatch.setattr(s, "get", lambda u: FakeResponse(html), raising=False)
+    out = list(s.scrape_bill("114S1", url))
+    kinds = [o.__class__.__name__ for o in out]
+    assert kinds == ["Bill"]
+    sponsors = [(x["name"], x["primary"]) for x in out[0].as_dict()["sponsorships"]]
+    assert sponsors == [("Lamberth", True)]

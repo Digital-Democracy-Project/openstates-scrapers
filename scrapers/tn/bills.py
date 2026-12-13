@@ -558,6 +558,16 @@ class TNBillScraper(Scraper):
                     vote_date = datetime.datetime.strptime(
                         vote_date.group(), "%m/%d/%Y"
                     )
+                else:
+                    # OPEN-1669: a roll call whose motion line carries no m/d/yyyy has no date we can read (where the
+                    # date lives on such a 114th panel is not known): skip THAT vote, as the reader did before the
+                    # <br/> lines were split (it never saw such a roll call), rather than emit start_date None,
+                    # which the core validation rejects and which ended the whole 114S1 run on v193.
+                    self.logger.warning(
+                        "%s: skipping a %s roll call with no date in its motion line: %r"
+                        % (bill.identifier, chamber, motion.strip()[:120])
+                    )
+                    continue
 
                 passed = (
                     "Passed" in motion
@@ -614,7 +624,7 @@ class TNBillScraper(Scraper):
 
                 vote = VoteEvent(
                     motion_text=motion,
-                    start_date=vote_date.strftime("%Y-%m-%d") if vote_date else None,
+                    start_date=vote_date.strftime("%Y-%m-%d"),
                     classification=classification,
                     result=vote_result(
                         passed, yes_count, no_count, motion, bill, chamber
