@@ -61,6 +61,33 @@ def _classify_action(action):
     return (None, ctty)
 
 
+def _action_column(page):
+    """1-based column of the history table's "Action" header, or None when it cannot be read.
+
+    OPEN-1654 (upstream openstates-scrapers #6144): the site moved the action text from the 4th column to the
+    3rd. Reading the column the header names handles both layouts."""
+    for i, th in enumerate(
+        page.xpath('//table[@id="detailsHistory"]/thead/tr/th'), start=1
+    ):
+        if th.text_content().strip().lower() == "action":
+            return i
+    return None
+
+
+def _action_cell(row, column):
+    """The cell holding the action text (or the bill-text link) of one history row.
+
+    With no readable header: the 4th cell as before, or the 3rd when the 4th is absent or blank."""
+    if column is not None:
+        cells = row.xpath(f"td[{column}]")
+        return cells[0] if cells else None
+    for n in (4, 3):
+        cells = row.xpath(f"td[{n}]")
+        if cells and cells[0].text_content().strip():
+            return cells[0]
+    return None
+
+
 # OPEN-814: the Department of Legislative Services' analyses of a bill that its history table also lists as
 # "Text - <name>". The bill page lists the Racial Equity Impact Note under "Analysis" beside the Fiscal and
 # Policy Note (Pubs/BudgetFiscal/<session>-<bill>-REIN.pdf); it is an analysis of the bill, not a text of it,
@@ -366,15 +393,23 @@ class MDBillScraper(Scraper):
 
     def scrape_bill_actions(self, bill, page):
         chamber_map = {"Senate": "upper", "House": "lower", "Post Passage": "executive"}
+        column = _action_column(page)
         for row in page.xpath('//table[@id="detailsHistory"]/tbody/tr'):
+            cell = _action_cell(row, column)
+            if cell is None:
+                continue
             # actions have something in the first column
             potential_chamber = row.xpath("td[1]/text()")
-            if len(potential_chamber) > 0:
+            if len(potential_chamber) > 0 and potential_chamber[0].strip():
+                action_text = cell.text_content().strip()
+                # a row with no action description cannot be stored (upstream #6144); skip it before its
+                # chamber and date are read, so a blank row with an odd date cannot stop the bill
+                if not action_text:
+                    continue
                 chamber = chamber_map[potential_chamber[0].strip()]
                 action_date = row.xpath("td[2]/text()")[0].strip()
                 # self._TZ.localize(
                 action_date = datetime.datetime.strptime(action_date, "%m/%d/%Y")
-                action_text = row.xpath("td[4]/text()")[0].strip()
                 atype, committee = _classify_action(action_text)
                 related = (
                     [{"type": "committee", "name": committee}]
@@ -388,8 +423,8 @@ class MDBillScraper(Scraper):
                     classification=atype,
                     related_entities=related,
                 )
-            elif row.xpath("td[4]/a"):
-                link = row.xpath("td[4]/a")[0]
+            elif cell.xpath("a"):
+                link = cell.xpath("a")[0]
                 link_text = link.text_content().strip()
                 if link_text.startswith("Text"):
                     name = version_name(link_text, link.get("href"))
