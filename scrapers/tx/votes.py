@@ -253,6 +253,10 @@ def short_of_two_thirds(bill_id, voting_chamber, yeas, classifications):
     )
 
 
+# OPEN-1665: the motion text of a second-reading vote ("was passed to third reading"). It matches no passage pattern of the tx block
+# and has no "third reading" in it, so it is neither passage nor the reading-3 marker; the vote's own sentence is the only source.
+SECOND_READING_PASSAGE = "second reading passage"
+
 # OPEN-1630: the journal's own sentence about a bill's vote names the bill first, e.g. (House Journal 89C2, 2025-08-20 and 08-26,
 # Senate Journal 89S2, 2025-08-22):
 #   "HB 4 was passed by (Record 30): 88 Yeas, 52 Nays, 0 Present, not voting."
@@ -262,7 +266,7 @@ def short_of_two_thirds(bill_id, voting_chamber, yeas, classifications):
 # Only such a sentence makes a roll call the bill's own vote. A vote without it (a motion, a rule, a point of order) is "other".
 OWN_VOTE_SENTENCE = re.compile(
     r"^\s*(?:CS)?[HS][JC]?[BR][\s\xa0]+\d+(?:,\s*as amended,)?\s+"
-    r"(?:(was passed to engrossment)|was passed|was adopted|(failed of adoption))",
+    r"(?:(was passed to engrossment)|(was passed to third reading)|was passed|was adopted|(failed of adoption))",
     re.IGNORECASE,
 )
 
@@ -272,7 +276,12 @@ def own_vote_motion(text):
     found = OWN_VOTE_SENTENCE.match(" ".join((text or "").split()))
     if found is None:
         return None
-    return "passage to engrossment" if found.group(1) else "passage"
+    if found.group(1):
+        return "passage to engrossment"
+    # OPEN-1665: second reading, not the bill's passage ("SB 12 was passed to third reading by (Record 79): 85 Yeas, 54 Nays")
+    if found.group(2):
+        return SECOND_READING_PASSAGE
+    return "passage"
 
 
 def identify_classification(
@@ -390,7 +399,7 @@ class MaybeVote(BaseVote):
     # e.g. "The bill was read third time and was passed by the following
     # vote: ..." or "... read second time and was passed to engrossment ..."
     reading_motion_pattern = re.compile(
-        r"read (second|third) time and was (passed to engrossment|passed|adopted)",
+        r"read (second|third) time and was (passed to engrossment|passed to third reading|passed|adopted)",
         re.IGNORECASE,
     )
     # A journal's MESSAGE FROM THE HOUSE/SENATE section reports the other
@@ -481,6 +490,8 @@ class MaybeVote(BaseVote):
                 return "adoption"
             if action == "passed to engrossment":
                 return "passage to engrossment"
+            if action == "passed to third reading":
+                return SECOND_READING_PASSAGE
             return "final passage" if ordinal == "third" else "passage"
 
         # OPEN-1611: a chamber's vote on a conference committee report, adopted or refused, is one motion text
