@@ -43,9 +43,9 @@ def is_constitutional_amendment(bill):
 # a majority of ALL the members to which each house is entitled. The chambers have 99 and 33 seats (confirmed from the stored
 # Tennessee seat counts, 2026-12-13), so 50 and 17. This is stricter than yeas > nays only for a bill's third-consideration
 # passage roll call; second consideration, resolutions and every other roll call keep the plain tally rule.
-THIRD_CONSIDERATION_PASSAGE = re.compile(
-    r"passage on third consideration", re.IGNORECASE
-)
+# OPEN-1678: the House words it "PASSAGE ON THIRD CONSIDERATION" and the Senate just "Third Consideration" ("FLOOR VOTE: as
+# Amended Third Consideration  4/22/2026  Failed", SB 1585, 16 yes / 14 no), so the phrase is "third consideration".
+THIRD_CONSIDERATION_PASSAGE = re.compile(r"third consideration", re.IGNORECASE)
 MAJORITY_OF_ALL_MEMBERS = {"lower": 50, "upper": 17}
 
 
