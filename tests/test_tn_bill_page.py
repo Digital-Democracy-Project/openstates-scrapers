@@ -64,3 +64,45 @@ def test_no_action_table_warns_and_keeps_the_bill(monkeypatch, caplog):
     assert bill.actions == []
     assert [s["name"] for s in bill.sponsorships] == ["Smith"]
     assert "no action table" in caplog.text
+
+
+# OPEN-1661: the real 114S1 HB 6001 header (prod agent note ed10085d, whitespace
+# squeezed, trimmed to what was quoted): the prime sponsor is plain text, there
+# is no link inside <small>.
+REAL_114S1_HEADER = (
+    """<html><body>
+<div id="udpBillInfo"><h2><a><a href='https://capitol.tn.gov/Bills/114/Bill/HB6001.pdf' target='_blank'>HB 6001</a></a>
+<small><div>
+ by *Lamberth
+</div><div id="divCoPrimeSponsors" class="hidden-info">
+ Cochran, Zachary, Todd, Terry, McCalmon, Davis, Warner, Fritts, Littleton, Stevens, Moon, Russell, Howell, Cepicky, Leatherwood, Raper, Martin G, Bulso, Reeves, Grills, Reedy, Moody, Powers
+</div></small></h2>
+<div class="padded-20"><hr />
+<h3>(<a href='https://wapp.capitol.tn.gov/apps/BillInfo/Default?BillNumber=SB6002&GA=114' target='_blank'>SB 6002</a>)
+<small>by *Johnson <div id="divCompBillCoPrimeSponsors" class="hidden-info"><span class="FixText">Watson, Yager</span></div></small></h3>
+</div></div>
+<div class="abstract-container">Taxes - Sets a tax.</div>
+"""
+    + ACTIONS
+    + """
+<div id="pnlHouseVotes"></div><div id="pnlSenateVotes"></div></body></html>"""
+)
+
+
+def test_real_114s1_plain_text_sponsor_is_stored(monkeypatch):
+    (bill,) = scrape(monkeypatch, REAL_114S1_HEADER)
+    assert [(s["name"], s["primary"]) for s in bill.sponsorships] == [
+        ("Lamberth", True)
+    ]
+
+
+def test_only_a_co_prime_list_is_not_taken_as_the_sponsor(monkeypatch):
+    html = REAL_114S1_HEADER.replace("<div>\n by *Lamberth\n</div>", "")
+    (bill,) = scrape(monkeypatch, html)
+    assert bill.sponsorships == []
+
+
+def test_surname_starting_with_by_is_not_truncated(monkeypatch):
+    html = REAL_114S1_HEADER.replace("by *Lamberth", "by *Byrd")
+    (bill,) = scrape(monkeypatch, html)
+    assert [s["name"] for s in bill.sponsorships] == ["Byrd"]
