@@ -379,6 +379,14 @@ class MaybeVote(BaseVote):
         r"the motion to (adopt the conference committee report on [A-Z]+[\s\xa0]+\d+)\b",
         re.IGNORECASE,
     )
+    # OPEN-1664: the SENATE prints the same event without the motion words and without a Record number (Senate Journal 89S2,
+    # 2025-09-03): "On motion of Senator Huffman, the Conference Committee Report was adopted by the following vote: Yeas 26,
+    # Nays 0." It names no bill; the bill is the one in the heading above it ("CONFERENCE COMMITTEE REPORT ON SENATE BILL 5
+    # ADOPTED."). Only "was adopted by the following vote" is read; no Senate wording for a refusal has been seen.
+    senate_conference_report_pattern = re.compile(
+        r"the\s+conference\s+committee\s+report\s+was\s+adopted\s+by\s+the\s+following\s+vote",
+        re.IGNORECASE,
+    )
     # e.g. "The bill was read third time and was passed by the following
     # vote: ..." or "... read second time and was passed to engrossment ..."
     reading_motion_pattern = re.compile(
@@ -479,6 +487,10 @@ class MaybeVote(BaseVote):
         conference = self.conference_report_pattern.search(self.text)
         if conference:
             return " ".join(conference.group(1).split()) + "."
+
+        # OPEN-1664: the Senate's adoption names no bill in the sentence: use the bill the heading above it names
+        if self.senate_conference_report_pattern.search(self.text) and self.bill_id:
+            return f"adopt the conference committee report on {self.bill_id}."
 
         # e.g. "The amendment to HB 900 was read and failed of adoption
         # by the following vote: Yeas 12, Nays 19."
