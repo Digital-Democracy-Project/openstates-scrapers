@@ -250,6 +250,47 @@ def test_made_up_constitutional_amendment_third_consideration_below_50_keeps_pag
     assert vote_result(True, 49, 3, REAL_MOTION, CA(), "lower") == "pass"
 
 
+# OPEN-1678: the Senate words its bill passage vote "Third Consideration" (no "passage on"). REAL row, govbot 114th: SB 1585,
+# Senate, 2026-04-22, 16 yes / 14 no, page word Failed, the action line says "Failed to pass Senate" (CAMS replay sheet,
+# 2026-12-13). The 17-yea floor must apply to it. The 17-yea and 16-yea rows with the other real Senate wordings are made up.
+SENATE_MOTION = "FLOOR VOTE: as Amended Third Consideration  4/22/2026  Failed"
+
+
+def test_real_sb1585_senate_16_14_third_consideration_is_fail():
+    class B:
+        classification = ["bill"]
+        subject = []
+
+    assert vote_result(False, 16, 14, SENATE_MOTION, B(), "upper") == "fail"
+
+
+def test_made_up_senate_wording_17_yeas_passes_and_16_fails_for_both_wordings():
+    class B:
+        classification = ["bill"]
+        subject = []
+
+    plain = "FLOOR VOTE: Third Consideration  4/7/2025  Passed"
+    for motion in (SENATE_MOTION, plain):
+        assert vote_result(True, 17, 3, motion, B(), "upper") == "pass", motion
+        assert vote_result(True, 16, 3, motion, B(), "upper") == "fail", motion
+
+
+def test_senate_wording_on_a_resolution_and_a_second_reading_keep_the_plain_tally():
+    class R:
+        classification = ["resolution"]
+        subject = []
+
+    class B:
+        classification = ["bill"]
+        subject = []
+
+    assert vote_result(False, 16, 14, SENATE_MOTION, R(), "upper") == "pass"
+    assert (
+        vote_result(True, 16, 14, "FLOOR VOTE: Second Consideration", B(), "upper")
+        == "pass"
+    )
+
+
 # OPEN-1669: v193 ended the 114S1 run on a roll call whose motion line has no date (start_date None, core validation error).
 # The undated line below is hand-built (where the date lives on the real failing panel is not known); HB 6004's real
 # dated motion beside it must still be read.
