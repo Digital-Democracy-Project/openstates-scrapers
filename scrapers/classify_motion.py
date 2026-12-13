@@ -66,6 +66,7 @@ def classify_motion(
     tally_action: str = None,
     count_action: str = None,
     rescinded_action: str = None,
+    concurrence_counts: bool = False,
 ) -> list:
     """Return an OpenStates motion_classification list for a vote event.
 
@@ -89,13 +90,24 @@ def classify_motion(
                       chamber's floor passage; None when there is none. When it matches a
                       rescinded_action pattern, a "passage" result becomes [] (the chamber has
                       no standing passage vote).
+        concurrence_counts: Optional (California, OPEN-1668): True only when the scraper has
+                      found the vote passed AND the measure is a bill (AB/SB). Patterns under
+                      the jurisdiction's `concurrence.passage` list (a floor concurrence) are
+                      then matched before not_passage. The motion text does not say whether
+                      the vote passed, so a failed concurrence, or any resolution's, never
+                      gets it and stays under not_passage.
 
     Returns:
         A list such as ["passage"], ["committee-passage"], or [].
         Unknown jurisdictions log a warning and return [].
     """
     result = _classify_motion(
-        jurisdiction, motion_text, bill_action, tally_action, count_action
+        jurisdiction,
+        motion_text,
+        bill_action,
+        tally_action,
+        count_action,
+        concurrence_counts,
     )
     cfg = _config["jurisdictions"].get(jurisdiction) or {}
     if rescinded_action and "passage" in result:
@@ -106,7 +118,12 @@ def classify_motion(
 
 
 def _classify_motion(
-    jurisdiction, motion_text, bill_action, tally_action, count_action
+    jurisdiction,
+    motion_text,
+    bill_action,
+    tally_action,
+    count_action,
+    concurrence_counts=False,
 ) -> list:
     cfg = _config["jurisdictions"].get(jurisdiction)
     if cfg is None:
@@ -134,6 +151,10 @@ def _classify_motion(
     if count_action and (ca_cfg := cfg.get("count_action")):
         a = count_action.strip().lower()
         if any(re.search(p, f"{a}: {t}") for p in ca_cfg.get("passage", [])):
+            return ["passage"]
+
+    if concurrence_counts and (cc_cfg := cfg.get("concurrence")):
+        if any(re.search(p, t) for p in cc_cfg.get("passage", [])):
             return ["passage"]
 
     if any(re.search(p, t) for p in cfg.get("not_passage", [])):

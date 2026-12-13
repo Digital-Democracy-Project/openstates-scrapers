@@ -1240,8 +1240,22 @@ jurisdictions:
     # action as rescinded_action when it follows the vote's own date in the bill's actions for that chamber; "passage" is then dropped.
     rescinded_action:
       - '^action rescinded whereby (the )?bill was read (a )?third time, passed\b'
+    # OPEN-1668 (Ramon, 2026-12-13, reversing his 2026-12-01 "No"): a floor CONCURRENCE counts, because the house of origin concurring in the
+    # other house's amendments is its final passage of the bill as amended (California's own procedure). It is matched only when the scraper
+    # passes concurrence_counts: the vote PASSED and the measure is an AB or SB. The text does not say whether the vote passed, so a failed
+    # concurrence ("refused to concur": AB1128, AB596, AB1231 in the saved data) never replaces the earlier passage vote and gets no label, and a
+    # resolution's concurrence (ACR, AJR, SCR, SJR, ACA) stays out (resolutions are out). Real wordings, from the 2025-26 votes: the
+    # Assembly's "AB 1572 Alanis Concurrence in Senate Amendments", "... Concurrence in Senate Amendments By GABRIEL", "AB 502 Pellerin
+    # Concurrence - Urgency Added"; the Senate's "Unfinished Business SB124 B. & F.R. (Wiener) Concurrence". A suffix naming a reconsideration
+    # ("Concurrence Reconsider"), an appeal, a tabling, a withdrawal or a previous-question motion is never matched (a motion about the vote, not
+    # the vote), and the committee vote "That the Senate amendments be concurred in" has no "concurrence" word. No conference-report pattern:
+    # none exists in the data, so its wording would be a guess.
+    concurrence:
+      passage:
+        - '^(ab|sb)\s?\d+ (?!.*\b(appeal|tabl|laid|reconsider|recon|withdr|previous question))(.* )?concurrence (in (senate|assembly) amendments?|- urgency added)( by .+)?$'
+        - '^unfinished business (ab|sb)\s?\d+ (?!.*\b(appeal|tabl|laid|reconsider|recon|withdr|previous question))(.* )?concurrence( - urgency added)?$'
     not_passage:
-      - '\bconcur(s|red|ring|rence)?\b'                      # "Unfinished Business ... Concurrence": the other house's amendments, not the vote on the bill
+      - '\bconcur(s|red|ring|rence)?\b'                      # "Unfinished Business ... Concurrence": the other house's amendments, not the vote on the bill. OPEN-1668: a PASSED floor concurrence on an AB or SB is matched earlier, by the concurrence block above; a failed one, a resolution's and a committee "be concurred in" stay here
       - '^do pass\b'                        # committee report: "Do pass", "Do pass as amended", "Do pass, but first be re-referred ..."
       - '^be adopted\b'                     # OPEN-1554: a resolution's committee report ("Be adopted. To third reading.", "Be adopted. To Consent Calendar."): the committee moving it to the floor, not the floor vote
       - '^that the measure be returned to (the )?(senate|assembly) floor\b'   # OPEN-1622: a committee report sending the measure back to the floor ("That the measure be returned to Senate Floor for consideration. Ordered to third reading.", AB735, 5-0): the committee, not a floor vote; its "third reading" words matched the passage rule
