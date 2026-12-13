@@ -211,14 +211,17 @@ SECOND_VOTE_REQUIRED = re.compile(r"; 2nd (?:House|Chamber) Vote Required")
 def vote_result(classification, action_text, yes, no) -> str:
     """The result of a roll call, "pass" or "fail": a passage vote (or a bare floor motion) takes the outcome its action
     text states, else (no outcome stated, or any other roll call) yeas > nays. An action that says a second vote
-    is required and states no outcome is a first vote that fell short."""
+    is required and states no outcome is a first vote that fell short. A stated pass needs yeas > nays too."""
     if action_text and (
         "passage" in classification or BARE_MOTION.fullmatch(action_text)
     ):
         if STATED_FAILED.search(action_text):
             return "fail"
         if STATED_PASSED.search(action_text):
-            return "pass"
+            # OPEN-1663: the bills API words a lost or tied third reading "3rd Reading Concurred" too (2025: Senate
+            # HB 176 23-27, HB 557, HB 827 25-25, HB 856, HB 93; House SB 150, SB 15; each bill died in process). No
+            # Montana vote passes without more yeas than nays, so a stated pass on a lost tally is a loss.
+            return "pass" if yes > no else "fail"
         if SECOND_VOTE_REQUIRED.search(action_text):
             return "fail"
     return "pass" if yes > no else "fail"
