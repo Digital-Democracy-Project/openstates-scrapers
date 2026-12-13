@@ -1,10 +1,17 @@
+import logging
+
+import requests
 from openstates.scrape import State
 from utils import scrapable_from
 from .bills import CTBillScraper
 from .events import CTEventScraper
 from .votes import CTVoteScraper
 
+logger = logging.getLogger(__name__)
+
 settings = {"SCRAPELIB_RPM": 20}
+
+SESSION_LIST_URL = "https://search.cga.state.ct.us/r/basic/Fbuttons.asp"
 
 # OPEN-1435, as West Virginia's OPEN-1428 and Georgia's OPEN-605: the 2027 regular session becomes the
 # active session on its start date and 2026 switches off then. Read once per run. Start: the CGA home
@@ -198,12 +205,38 @@ class Connecticut(State):
     def get_session_list(self):
         from utils.lxmlize import url_xpath
 
-        return set(
-            [
+        # OPEN-1655, ported from upstream PR #6146 (commit e0403cabb): this legacy host is only used to
+        # cross-check our session list (no CT scraper reads data from it). When it is down (HTTP 5xx or
+        # cannot connect) use the sessions we already know, with one clear log line. Any other error
+        # (404, a bad page, a certificate failure) still fails the run.
+        try:
+            return set(
                 x.strip()
                 for x in url_xpath(
-                    "https://search.cga.state.ct.us/r/basic/Fbuttons.asp",
-                    "//select[@name='which_year']/option/text()",
+                    SESSION_LIST_URL, "//select[@name='which_year']/option/text()"
                 )
-            ]
+            )
+        except requests.exceptions.HTTPError as e:
+            status = getattr(e.response, "status_code", None)
+            if status is None or status < 500:
+                raise
+            self._log_session_fallback(f"HTTP {status}")
+        except requests.exceptions.SSLError:
+            raise
+        except requests.exceptions.ConnectionError as e:  # includes ConnectTimeout
+            self._log_session_fallback(f"{type(e).__name__}")
+        return self.known_session_names()
+
+    def _log_session_fallback(self, what):
+        logger.warning(
+            "CT session list %s failed (%s): using the known session names from "
+            "legislative_sessions instead",
+            SESSION_LIST_URL,
+            what,
         )
+
+    def known_session_names(self):
+        return {
+            session.get("_scraped_name", session["identifier"])
+            for session in self.legislative_sessions
+        }
