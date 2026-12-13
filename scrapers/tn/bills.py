@@ -139,6 +139,19 @@ GA_HEADER_RE = re.compile(r"(\d+)(?:st|nd|rd|th) General Assembly")
 # The run of non-breaking spaces that separates the lines of a roll call in a vote panel's text.
 VOTE_LINE_SEPARATOR = "\xa0" * 10
 
+# OPEN-1670: a line of a roll call that starts the tally or the name lists; the lines before the first such line are the
+# roll call's heading (committee name, motion, date, result word).
+TALLY_OR_LIST_LINE = re.compile(
+    r"^(?:Ayes|Noes|Present and not voting)\.\.\.|voting (?:aye|no|nay) were:|present and not voting were:",
+    re.IGNORECASE,
+)
+
+# OPEN-1670: a name list on the page ends with the list's own total, "-- 74." (the 114S1 floor votes: "Mr. Speaker Sexton
+# -- 74." is the last Aye name and the 74 ayes; "Towns -- 23." the last No name and the 23 noes), or with the older
+# " -". Both are cut off the last name. (v192 cut at the last " -" and so dropped the total; the anchored pattern of
+# OPEN-1649 kept it on the name.)
+LIST_END = r"(?:\s*--\s*\d+\.?|\s-)?\s*$"
+
 # OPEN-1649: on a per-assembly listing the bill links are the BillInfo/Default pages (the listing also
 # carries other ga= links, so the plain content-span links are not all bills).
 PAST_BILL_LINK_XPATH = (
@@ -548,8 +561,22 @@ class TNBillScraper(Scraper):
             bill_id = f'{bill_parts["prefix"]} {bill_parts["number"]}'
             if bill_id == bill.identifier:
                 raw_vote = raw_vote.split(VOTE_LINE_SEPARATOR)
-                motion = raw_vote[0]
 
+                if len(raw_vote) < 2:
+                    continue
+
+                # OPEN-1670: the roll call's heading is every line before the first tally or name-list line, joined
+                # as the page's own text (the text v192 read, where a <br/> added nothing): a 114th committee panel
+                # puts the committee name, then (after a <br />) "Rec. for pass; ... 1/29/2025", then (after another
+                # <br/>) "Passed" on separate lines (ddp-open-states bf8c57ca), and a floor panel puts "Passed" on
+                # a line after the motion line. With no tally or list line the heading is the first line, as before.
+                heading = 1
+                for i, line in enumerate(raw_vote[1:], start=1):
+                    if TALLY_OR_LIST_LINE.search(line.strip()):
+                        heading = i
+                        break
+                motion = "".join(raw_vote[:heading])
+                raw_vote = [motion] + raw_vote[heading:]
                 if len(raw_vote) < 2:
                     continue
 
@@ -579,13 +606,13 @@ class TNBillScraper(Scraper):
                 )
                 vote_regex = re.compile(r"\d+$")
                 aye_regex = re.compile(
-                    r"^.+voting aye were: (.+?)(?: -)?$", re.IGNORECASE
+                    r"^.+voting aye were: (.+?)" + LIST_END, re.IGNORECASE
                 )
                 no_regex = re.compile(
-                    r"^.+voting (?:no|nay) were: (.+?)(?: -)?$", re.IGNORECASE
+                    r"^.+voting (?:no|nay) were: (.+?)" + LIST_END, re.IGNORECASE
                 )
                 not_voting_regex = re.compile(
-                    r"^.+present and not voting were: (.+?)(?: -)?$", re.IGNORECASE
+                    r"^.+present and not voting were: (.+?)" + LIST_END, re.IGNORECASE
                 )
                 yes_count = 0
                 no_count = 0
