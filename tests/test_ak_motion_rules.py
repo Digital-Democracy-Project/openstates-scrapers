@@ -47,6 +47,9 @@ PASSAGE = {
     "(H) FAILED CONCUR (S) AM",
     "(H) CC REPORT ADOPTED CCS HB N",
     "(S) CC REPORT ADOPTED CCS HB N",
+    # OPEN-1684: the joint session's veto vote (Ramon, 2026-12-13, "count it")
+    "(H) GOVERNOR VETO OVERRIDDEN",
+    "(H) GOVERNOR VETO SUSTAINED",
 }
 
 
@@ -66,13 +69,13 @@ def test_every_sample_roll_call_gets_the_label_its_wording_names():
     assert PASSAGE <= set(labelled)  # every wording named above was in the sample
 
 
-def test_the_sample_has_101_passage_roll_calls_of_327():
+def test_the_sample_has_106_passage_roll_calls_of_327():
     n = sum(
         r["events"]
         for r in SAMPLE
         if classify_motion("ak", r["motion_text"]) == ["passage"]
     )
-    assert n == 101
+    assert n == 106
 
 
 @pytest.mark.parametrize(
@@ -105,9 +108,22 @@ def test_the_sample_has_101_passage_roll_calls_of_327():
         ("(H) DISCHARGE FROM EDC, RULE 23(D), PASSED Y25 N14 E1 #5", []),
         ("(S) RECON SAME DAY VOTE Y10 N10 - IN 3RD RDG #6", []),
         ("(H) MOTION TO ADJOURN FAILED Y10 N29 E1 #7", []),
-        # a veto vote: the text does not say whole bill or line item, so it is left unclassified
-        ("(H) GOVERNOR VETO OVERRIDDEN Y30 N10 #8", []),
-        ("(H) GOVERNOR VETO SUSTAINED Y20 N20 #9", []),
+        # OPEN-1684: the joint session's veto vote, verbatim from the 34th Legislature (all 12 stored events)
+        ("(H) GOVERNOR VETO SUSTAINED Y33 N27 #850", ["passage"]),
+        ("(H) GOVERNOR VETO OVERRIDDEN Y46 N14 #1334", ["passage"]),
+        ("(H) GOVERNOR VETO OVERRIDDEN Y45 N14 E1 #1403", ["passage"]),
+        ("(S) GOVERNOR VETO OVERRIDDEN Y43 N16 E1 #1434", ["passage"]),
+        ("(S) GOVERNOR VETO SUSTAINED Y35 N25 #1501", ["passage"]),
+        ("(S) GOVERNOR VETO SUSTAINED Y38 N22 #2469", ["passage"]),
+        ("(H) GOVERNOR VETO SUSTAINED Y33 N27 #2911", ["passage"]),
+        ("(S) GOVERNOR VETO SUSTAINED Y38 N22 #3039", ["passage"]),
+        ("(H) GOVERNOR VETO OVERRIDDEN Y43 N17 #3106", ["passage"]),
+        ("(S) GOVERNOR VETO SUSTAINED Y39 N21 #3041", ["passage"]),
+        ("(H) GOVERNOR VETO OVERRIDDEN Y45 N15 #3104", ["passage"]),
+        ("(H) GOVERNOR VETO SUSTAINED Y36 N24 #3101", ["passage"]),
+        # not the override vote: the motion to override is an action with no tally, a ruling of the chair is procedure
+        ("(S) MOTION TO OVERRIDE VETO", []),
+        ("(H) SUSTAINED RULING OF CHAIR Y21 N19 #1153", []),
         ("", []),
     ],
 )
@@ -177,3 +193,52 @@ def test_open1341_changes_no_other_state(monkeypatch):
     changed = {k for (k, t) in with_rule if with_rule[(k, t)] != without_rule[(k, t)]}
     assert changed == {"ak"}
     assert all(without_rule[("ak", t)] == [] for t in FAILED_PASSAGE)
+
+
+# OPEN-1684: the 12 stored joint-session veto votes, verbatim (Mac replica, 34th Legislature, 2026-12-13): the action text as the
+# scraper receives it (no journal number) and the result the journal's own wording gives. Every overridden tally is
+# 43 to 46 yes of 60, every sustained one 33 to 39: two thirds of the members is 40, so wording and tally agree.
+VETO_VOTES = [
+    ("(H) GOVERNOR VETO SUSTAINED Y33 N27 ", "fail"),
+    ("(H) GOVERNOR VETO OVERRIDDEN Y46 N14 ", "pass"),
+    ("(H) GOVERNOR VETO OVERRIDDEN Y45 N14 E1 ", "pass"),
+    ("(S) GOVERNOR VETO OVERRIDDEN Y43 N16 E1 ", "pass"),
+    ("(S) GOVERNOR VETO SUSTAINED Y35 N25 ", "fail"),
+    ("(S) GOVERNOR VETO SUSTAINED Y38 N22 ", "fail"),
+    ("(H) GOVERNOR VETO SUSTAINED Y33 N27 ", "fail"),
+    ("(S) GOVERNOR VETO SUSTAINED Y38 N22 ", "fail"),
+    ("(H) GOVERNOR VETO OVERRIDDEN Y43 N17 ", "pass"),
+    ("(S) GOVERNOR VETO SUSTAINED Y39 N21 ", "fail"),
+    ("(H) GOVERNOR VETO OVERRIDDEN Y45 N15 ", "pass"),
+    ("(H) GOVERNOR VETO SUSTAINED Y36 N24 ", "fail"),
+]
+
+
+@pytest.mark.parametrize("action,result", VETO_VOTES)
+def test_open1684_a_veto_vote_is_passage_and_a_sustained_veto_fails(scraper, action, result):
+    bill = Bill("HB 10", legislative_session="34", title="t")
+    (vote,) = list(
+        scraper.parse_vote(
+            bill, "850", action, "lower", datetime.datetime(2025, 4, 22), "http://x/y"
+        )
+    )
+
+    assert vote.motion_classification == ["passage"]
+    assert vote.result == result
+
+
+def test_open1684_the_result_of_other_votes_is_unchanged(scraper):
+    bill = Bill("HB 10", legislative_session="34", title="t")
+    for action, result in [
+        ("(H) PASSED Y35 N2 E3 ", "pass"),
+        ("(H) FAILED PASSAGE Y21 N19 ", "fail"),
+        ("(H) AM NO 3 FAILED Y9 N28 E3 ", "fail"),
+        ("(H) MOTION TO ADJOURN FAILED Y10 N29 E1 ", "fail"),
+        ("(H) SUSTAINED RULING OF CHAIR Y21 N19 ", "pass"),
+    ]:
+        (vote,) = list(
+            scraper.parse_vote(
+                bill, "7", action, "lower", datetime.datetime(2025, 5, 7), "http://x/y"
+            )
+        )
+        assert vote.result == result, action

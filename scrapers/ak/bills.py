@@ -474,7 +474,13 @@ class AKBillScraper(Scraper):
                     absent += int(vote_count[1:])
         other = excused + absent
 
-        if "PASSED" in action:
+        # OPEN-1684: a joint-session veto vote is on the override, so "VETO SUSTAINED" is an override that failed (the
+        # veto stood) even though more members voted yes than no (Y33 N27: two thirds of the 60 members is 40)
+        if re.search(r"\bVETO SUSTAINED\b", action):
+            result = "fail"
+        elif re.search(r"\bVETO OVERRIDDEN\b", action):
+            result = "pass"
+        elif "PASSED" in action:
             result = "pass"
         elif "FAILED" in action:
             result = "fail"
