@@ -30,6 +30,19 @@ HIGHER_BAR = re.compile(
 )
 
 
+# OPEN-1677: a constitutional amendment's floor votes use wordings the yaml cannot label (a bare "Motion to Concur" is a vote on
+# the other chamber's amendment when it is on a bill, so no yaml line may read it). Real govbot 114th texts: the Senate's
+# "FLOOR VOTE: Motion to Adopt Third and Final Reading  3/26/2025  Passed" (SJR 1, 551, 618, 624) and "FLOOR VOTE: Motion to
+# Adopt as Amended  3/3/2025  Passed" (SJR 9), and the House's "FLOOR VOTE: REGULAR CALENDAR    MOTION TO CONCUR  4/21/2025
+# Passed" (all 6). The House's "REGULAR CALENDAR   PREVIOUS QUESTION MOTION TO CONCUR" is not matched (the calendar name must be
+# followed straight by the motion, and the motion straight by its date, so a concurrence in a named amendment stays out).
+CONSTITUTIONAL_AMENDMENT_FLOOR_VOTE = re.compile(
+    r"^floor vote:\s*(?:regular calendar\s+)?"
+    r"(?:motion to adopt\s+(?:third and final reading|as amended)|motion to concur)\s+\d+/\d+/\d{4}",
+    re.IGNORECASE,
+)
+
+
 def is_constitutional_amendment(bill):
     """A joint resolution whose subject is "Constitutional Amendments" (the same test counts_for_passage uses)."""
     return "joint resolution" in (bill.classification or []) and any(
@@ -655,6 +668,12 @@ class TNBillScraper(Scraper):
                 seen_motions.add(motion)
 
                 classification = classify_motion("tn", motion)
+                if (
+                    not classification
+                    and is_constitutional_amendment(bill)
+                    and CONSTITUTIONAL_AMENDMENT_FLOOR_VOTE.search(motion)
+                ):
+                    classification = ["passage"]
                 if "passage" in classification and not counts_for_passage(bill):
                     classification = []
 
