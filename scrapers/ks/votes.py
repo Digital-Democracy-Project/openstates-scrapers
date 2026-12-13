@@ -1,6 +1,7 @@
 import datetime
 import re
 import time
+from urllib.parse import unquote
 
 import lxml.html
 
@@ -24,6 +25,18 @@ AMENDMENT_PROPOSING_TITLE = re.compile(
     r"^proposing (?:(?:an amendment to|to amend)\b.*\bconstitution\b|a constitutional amendment\b)",
     re.IGNORECASE,
 )
+
+
+# OPEN-1667: the roll-call file's name in the vote's source URL starts with its number, "vote_151_SB339.odt" (Senate) or
+# "0074_HB2711.odt" (House); numbers run in the order the chamber took the votes, per chamber and per year of the biennium.
+FILE_NUMBER = re.compile(r"/vote_records/(?:vote_)?(\d+)_")
+
+
+def vote_file_number(link):
+    """The number the vote's file name starts with, as a plain whole number (no leading zeros), or None when the URL has
+    none (never guessed)."""
+    found = FILE_NUMBER.search(unquote(link or ""))
+    return str(int(found.group(1))) if found else None
 
 
 class KSVoteScraper(Scraper):
@@ -281,6 +294,13 @@ class KSVoteScraper(Scraper):
         vote.set_count("absent", absent_count)
 
         vote.add_source(link)
+
+        # OPEN-1667: two votes on one bill in one chamber on one day (SB 339, Senate, 2026-03-10) can only be told apart by
+        # the file number; the broker reads a key ending "rollcall-num" to order them (higher is later).
+        file_number = vote_file_number(link)
+        if file_number is not None:
+            chamber_word = "senate" if chamber == "upper" else "house"
+            vote.extras[f"{chamber_word}-rollcall-num"] = file_number
 
         # Individual member votes are stored as:
         #   data-status="yea"
