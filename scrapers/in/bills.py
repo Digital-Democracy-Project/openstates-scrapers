@@ -467,6 +467,9 @@ class INBillScraper(Scraper):
             except scrapelib.HTTPError:
                 self.logger.warning("Could not find bill actions page")
                 actions = []
+            # a list, not the generator: the action loop below and _process_votes (the roll-call pairing) both read it.
+            # Outside the try, so a failing later page still raises as before instead of quietly dropping actions
+            actions = list(actions)
 
             committee_name_match_regex = r"committee on (.*?)( pursuant to|$)"
             for action in actions:
