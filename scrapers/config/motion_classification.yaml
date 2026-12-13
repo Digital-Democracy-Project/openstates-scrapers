@@ -1115,6 +1115,11 @@ jurisdictions:
       - 'motion to (reconsider|table|lay|withdraw|postpone)'       # reconsideration, tabling
       - '(?<!for passage with )(?<!for passage w/)amendment'        # an amendment vote, and a concurrence "in House Amendment # 1"; not the committee report "recommended for passage with amendment/s" or "w/amendment" (OPEN-1552)
       - 'lay on the table'
+      # OPEN-1551: a procedural motion worded "<motion> ... PASSAGE ON THIRD CONSIDERATION" is that motion's vote, not the bill's passage
+      # (govbot 114th, 11 roll calls: "REREFER TO COMMITTEE", "Re-Refer to Committee Third Consideration", "REFER TO COMMITTEE AS AMENDED",
+      # "MOTION TO DEFER AS AMENDED", "MOTION TO HOLD ON THE DESK AS AMENDED", "MOTION AS AMENDED"). Needs "third consideration" so a
+      # committee's "refer to ..." report is untouched; the real passage wording "AS AMENDED PASSAGE ON THIRD CONSIDERATION" has none of these.
+      - '\b(re-?refer\b|refer to committee|motion to (defer|hold)|motion as amended).*third consideration'
     committee_passage:
       - '\brec(ommended|\.)? for pass'                             # "Rec. for pass; ref to Calendar", "Recommended for passage, refer to ..."
     passage:
