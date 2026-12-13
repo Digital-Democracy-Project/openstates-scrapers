@@ -130,10 +130,83 @@ def test_vote_result_unit():
         classification = ["joint resolution"]
         subject = ["Constitutional Amendments"]
 
-    assert vote_result(False, 54, 44, REAL_MOTION, B()) == "pass"
-    assert vote_result(True, 44, 54, "x", B()) == "fail"
-    assert vote_result(True, 0, 0, "x", B()) == "pass"
-    assert vote_result(False, 0, 0, "x", B()) == "fail"
-    assert vote_result(False, 60, 30, "x", J()) == "pass"
-    assert vote_result(False, 60, 30, "x", CA()) == "fail"
-    assert vote_result(True, 60, 30, "x", CA()) == "pass"
+    assert vote_result(False, 54, 44, REAL_MOTION, B(), "lower") == "pass"
+    assert vote_result(True, 44, 54, "x", B(), "lower") == "fail"
+    assert vote_result(True, 0, 0, "x", B(), "lower") == "pass"
+    assert vote_result(False, 0, 0, "x", B(), "lower") == "fail"
+    assert vote_result(False, 60, 30, "x", J(), "lower") == "pass"
+    assert vote_result(False, 60, 30, "x", CA(), "lower") == "fail"
+    assert vote_result(True, 60, 30, "x", CA(), "lower") == "pass"
+
+
+# OPEN-1666: a bill's third-consideration passage needs a majority of ALL members (House 50, Senate 17). The 54-44 row above is
+# real; the rows below are MADE-UP tallies on the real motion wording, labelled as such.
+def test_made_up_house_40_20_third_consideration_is_fail(monkeypatch):
+    (v,) = votes(monkeypatch, "HB6004", "HB 6004", roll("HB6004", REAL_MOTION, 40, 20))
+    assert v["result"] == "fail"
+
+
+def test_made_up_house_50_3_is_pass_and_49_3_is_fail(monkeypatch):
+    (a,) = votes(monkeypatch, "HB6004", "HB 6004", roll("HB6004", REAL_MOTION, 50, 3))
+    (b,) = votes(monkeypatch, "HB6004", "HB 6004", roll("HB6004", REAL_MOTION, 49, 3))
+    assert (a["result"], b["result"]) == ("pass", "fail")
+
+
+def test_made_up_senate_17_3_pass_16_3_fail(monkeypatch):
+    senate = lambda n: roll("SB0020", REAL_MOTION, n, 3)  # noqa: E731
+    page_for = lambda body: page(
+        "SB0020", "SB 0020", "", "Taxes - Sets a tax."
+    ).replace(  # noqa: E731
+        '<asp:Panel ID="pnlSenateVotes"></asp:Panel>',
+        f'<asp:Panel ID="pnlSenateVotes">{body}</asp:Panel>',
+    )
+    out = []
+    for n in (17, 16):
+        url = f"{BASE}/BillInfo/Default?BillNumber=SB0020&ga=114"
+        s = TNBillScraper.__new__(TNBillScraper)
+        s.logger = logging.getLogger("tn-test")
+        monkeypatch.setattr(
+            s, "get", lambda u, n=n: FakeResponse(page_for(senate(n))), raising=False
+        )
+        (v,) = [
+            o.as_dict()
+            for o in s.scrape_bill("114", url, require_assembly=True)
+            if o.__class__.__name__ == "VoteEvent"
+        ]
+        out.append((v["result"], v["organization"]))
+    assert [r for r, _ in out] == ["pass", "fail"]
+
+
+def test_made_up_second_consideration_and_resolution_keep_plain_tally(monkeypatch):
+    second = "FLOOR VOTE: REGULAR CALENDAR PASSAGE ON SECOND CONSIDERATION 1/30/2025"
+    (v,) = votes(monkeypatch, "HB6004", "HB 6004", roll("HB6004", second, 40, 20))
+    assert v["result"] == "pass"
+    resolution = type(
+        "R", (), {"classification": ["resolution"], "subject": ["Education"]}
+    )()
+    assert vote_result(False, 40, 20, REAL_MOTION, resolution, "lower") == "pass"
+
+
+def test_made_up_higher_bar_and_no_tally_keep_rules():
+    class B:
+        classification = ["bill"]
+        subject = []
+
+    assert (
+        vote_result(True, 30, 2, "PASSAGE ON THIRD CONSIDERATION 2/3", B(), "lower")
+        == "pass"
+    )
+    assert (
+        vote_result(True, 0, 0, "PASSAGE ON THIRD CONSIDERATION", B(), "lower")
+        == "pass"
+    )
+    assert vote_result(True, 49, 3, REAL_MOTION, B(), "lower") == "fail"
+    assert vote_result(True, 50, 3, REAL_MOTION, B(), "lower") == "pass"
+
+
+def test_made_up_constitutional_amendment_third_consideration_below_50_keeps_page_word():
+    class CA:
+        classification = ["joint resolution"]
+        subject = ["Constitutional Amendments"]
+
+    assert vote_result(True, 49, 3, REAL_MOTION, CA(), "lower") == "pass"

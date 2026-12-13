@@ -38,10 +38,28 @@ def is_constitutional_amendment(bill):
     )
 
 
-def vote_result(passed, yes, no, motion, bill):
-    """A roll call's result: the page's word (passed) unless it has a tally and a simple majority decides it."""
+# OPEN-1666: Tennessee Constitution Article II section 18 (text read on the University of Tennessee MTAS reference copy, a
+# state-affiliated page, not on a legislature or courts page): on third and final consideration a bill needs the assent of
+# a majority of ALL the members to which each house is entitled. The chambers have 99 and 33 seats (confirmed from the stored
+# Tennessee seat counts, 2026-12-13), so 50 and 17. This is stricter than yeas > nays only for a bill's third-consideration
+# passage roll call; second consideration, resolutions and every other roll call keep the plain tally rule.
+THIRD_CONSIDERATION_PASSAGE = re.compile(
+    r"passage on third consideration", re.IGNORECASE
+)
+MAJORITY_OF_ALL_MEMBERS = {"lower": 50, "upper": 17}
+
+
+def vote_result(passed, yes, no, motion, bill, chamber):
+    """A roll call's result: the page's word (passed) unless it has a tally and a simple majority decides it. A bill's
+    third-consideration passage also needs a majority of all the chamber's members."""
     if yes + no == 0 or HIGHER_BAR.search(motion) or is_constitutional_amendment(bill):
         return "pass" if passed else "fail"
+    if (
+        "bill" in (bill.classification or [])
+        and THIRD_CONSIDERATION_PASSAGE.search(motion)
+        and yes < MAJORITY_OF_ALL_MEMBERS.get(chamber, 0)
+    ):
+        return "fail"
     return "pass" if yes > no else "fail"
 
 
@@ -598,7 +616,9 @@ class TNBillScraper(Scraper):
                     motion_text=motion,
                     start_date=vote_date.strftime("%Y-%m-%d") if vote_date else None,
                     classification=classification,
-                    result=vote_result(passed, yes_count, no_count, motion, bill),
+                    result=vote_result(
+                        passed, yes_count, no_count, motion, bill, chamber
+                    ),
                     chamber=chamber,
                     bill=bill,
                 )
