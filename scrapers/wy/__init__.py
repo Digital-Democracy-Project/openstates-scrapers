@@ -182,7 +182,7 @@ class Wyoming(State):
             "name": "2027 General Session",
             "start_date": "2027-01-12",
             "end_date": "2027-03-10",  # tentative planned last day (Day 38); two more days may be used
-            "active": False,  # not started: switch on at the start date
+            "active": True,  # OPEN-1692: wyoleg.gov/Legislation/2027 already lists 53 numbered bills (read 2026-12-14); start_date unchanged
         },
     ]
     ignored_scraped_sessions = [
