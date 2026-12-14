@@ -9,7 +9,7 @@ import scrapelib
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scrapers"))
 
 from nj import NewJersey  # noqa: E402
-from nj.bills import NJBillScraper, VOTE_SEQUENCE_KEY  # noqa: E402
+from nj.bills import NJBillScraper, VOTE_SEQUENCE, VOTE_SEQUENCE_KEY  # noqa: E402
 from test_nj_bill_order import _csv, _db_zip  # noqa: E402
 
 
@@ -74,6 +74,28 @@ def test_override_follows_passage_and_concurrence(tmp_path):
 def test_other_actions_carry_no_sequence(tmp_path):
     votes = _scrape(
         tmp_path,
-        [_row("A3", "AMEND"), _row("A3", "CONCUR ASMB AMEND"), _row("A3", "ADOPT GR")],
+        [_row("A3", "AMEND"), _row("A3", "ADOPT GR")],
     )
     assert votes and all(VOTE_SEQUENCE_KEY not in v.extras for v in votes)
+
+
+def test_senate_concurrence_follows_same_day_passage(tmp_path):
+    """S 3412 / S 4162: the Senate's passage and its CONCUR ASMB AMEND on one day; the concurrence is the later one."""
+    votes = {
+        v.motion_text: v
+        for v in _scrape(
+            tmp_path,
+            [_row("A3", a) for a in ("CONCUR ASMB AMEND", "3RDG FINAL PASSAGE")],
+        )
+    }
+    passage, concur = votes["3RDG FINAL PASSAGE"], votes["CONCUR ASMB AMEND"]
+    assert int(concur.extras[VOTE_SEQUENCE_KEY]) > int(
+        passage.extras[VOTE_SEQUENCE_KEY]
+    )
+
+
+def test_senate_concurrence_has_the_assembly_concurrences_rank_and_precedes_override():
+    """The Senate's concurrence is the same step as the Assembly's (rank 2), after passage (1), before an override (3)."""
+    seq = VOTE_SEQUENCE
+    assert seq["concur asmb amend"] == seq["concur in sa"] == 2
+    assert seq["3rdg final passage"] < seq["concur asmb amend"] < seq["override"]

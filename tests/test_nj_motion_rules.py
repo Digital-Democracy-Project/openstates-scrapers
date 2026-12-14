@@ -19,7 +19,9 @@ from test_nj_bill_order import _db_zip, _vote_zip  # noqa: E402
 REAL_ACTIONS = {
     "3RDG FINAL PASSAGE": ["passage"],
     "CONCUR IN SA": ["passage"],  # OPEN-1637 (Ramon 2026-12-12): Assembly final passage
-    "CONCUR ASMB AMEND": [],  # the Senate's concurrence: not passage (Ramon 2026-12-07, kept 2026-12-12)
+    "CONCUR ASMB AMEND": [
+        "passage"
+    ],  # the Senate's concurrence: final passage (Ramon 2026-12-14)
     "ADOPT GR": [],  # Ramon 2026-12-07: not passage
     "MOTION TAB MOTION": [],
     "TABLE MOTION": [],
@@ -45,12 +47,19 @@ ROWS = {
 def test_passage_rows_before_and_after():
     before = sum(ROWS.values())
     after = sum(n for a, n in ROWS.items() if classify_motion("nj", a) == ["passage"])
-    assert (before, after) == (32000, 30080 + 1440)
+    assert (before, after) == (32000, 30080 + 1440 + 440)
 
 
-@pytest.mark.parametrize("action", ["CONCUR ASMB AMEND", "ADOPT GR"])
-def test_senate_concurrence_and_governor_recommendations_are_not_passage(action):
-    assert "passage" not in classify_motion("nj", action)
+def test_governor_recommendations_are_not_passage():
+    assert "passage" not in classify_motion("nj", "ADOPT GR")
+
+
+def test_senate_concurrence_is_passage():
+    """Ramon 2026-12-14: 'CONCUR ASMB AMEND' (11 stored, all Senate, all passed) counts as final passage."""
+    assert classify_motion("nj", "CONCUR ASMB AMEND") == ["passage"]
+    assert classify_motion("nj", "  concur asmb amend ") == ["passage"]
+    # only that exact text
+    assert classify_motion("nj", "CONCUR ASMB AMEND AND REFER") == []
 
 
 def test_assembly_concurrence_is_passage():
