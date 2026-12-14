@@ -127,6 +127,7 @@ class INBillScraper(Scraper):
             "REJECTED": False,
         }
 
+        keys_seen = set()
         for r in rollcalls:
             # each value in rollcalls is an API metadata object describing the rollcall:
             # it does not include the PDF link explicitly (this can be requested from the "link" url)
@@ -235,6 +236,19 @@ class INBillScraper(Scraper):
                 self.logger.warning("Vote format is weird, skipping")
                 continue
 
+            # OPEN-1515: the vote's key is the API's own address of the roll call (its link carries the session year and the
+            # roll call's id, not the PDF's number, which restarts every session) with the bill it is read under and the chamber. Not the PDF's
+            # redirect address (a storage url the API hands out per request), not motion text or date (Indiana holds a dozen
+            # same-day same-chamber amendment votes). The bill and chamber are in the key because the importer matches on the key alone (no saved API answer shows whether ids are shared across chambers),
+            # and a repeat in one load fails it.
+            dedupe_key = f"{r['link']}#{bill_id}#{chamber}"
+            if dedupe_key in keys_seen:
+                self.warning(
+                    f"Roll call {r['link']} listed twice for {bill_id}, kept once"
+                )
+                continue
+            keys_seen.add(dedupe_key)
+
             vote = VoteEvent(
                 chamber=chamber,
                 legislative_session=session,
@@ -245,6 +259,7 @@ class INBillScraper(Scraper):
                 result="pass" if passed else "fail",
                 classification=classify_in_vote(motion, bill_id, bill_action),
             )
+            vote.dedupe_key = dedupe_key
 
             # Historically we've counted yeas/nays/excused/NV from parsing the PDF
             # but now the API response provides yea and nay counts
