@@ -63,8 +63,11 @@ class OHEventScraper(Scraper):
     dedupe_keys = set()
 
     def scrape(self, start=None, end=None):
-        # pull the newest session id from __init__.py
-        self.session_id = self.jurisdiction.legislative_sessions[-1]["identifier"]
+        # pull the newest ACTIVE session id from __init__.py (OPEN-1708: a listed but
+        # switched-off future session, such as the 137th before it convenes, must not be picked)
+        self.session_id = [
+            s for s in self.jurisdiction.legislative_sessions if s.get("active")
+        ][-1]["identifier"]
 
         if start is None:
             start = dt.datetime.today()

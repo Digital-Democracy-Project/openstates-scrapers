@@ -72,6 +72,22 @@ class Ohio(State):
             "end_date": "2026-12-31",  # OPEN-1266: UPPER BOUND, not the sine die: the 136th has not adjourned (last scheduled floor day 2026-12-16, secondary source); set the sine die after the Dec 17-31 re-check
             "active": True,
         },
+        {
+            # OPEN-1708: the 137th convenes Mon 2027-01-04 (Ohio Constitution Art. II Sec. 8:
+            # first Monday of January in the odd-numbered year; tests/test_oh_session_dates.py).
+            # Switched OFF: core scrapes only active sessions and events.py follows the newest
+            # active one, so 136 stays the scraped session until 137 is flipped to active.
+            # _scraped_name follows the legislature's selector wording ("136th (2025-2026)");
+            # legislature.ohio.gov did not list the 137th yet on 2026-12-14. end_date is an
+            # UPPER BOUND by the OPEN-1266 convention, not a sine die.
+            "_scraped_name": "137th (2027-2028)",
+            "classification": "primary",
+            "identifier": "137",
+            "name": "137th Legislature (2027-2028)",
+            "start_date": "2027-01-04",
+            "end_date": "2028-12-31",
+            "active": False,
+        },
     ]
     ignored_scraped_sessions = [
         "130th (2013-2014)",
