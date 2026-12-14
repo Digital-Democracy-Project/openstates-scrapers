@@ -41,6 +41,12 @@ JOINT_COMMITTEE = re.compile(r"^(Conference Committee|Committee on Legal Service
 # (votes.senate_president_by_session, utils/presiding_officers.py), as Louisiana and Rhode Island do
 PRESIDING_OFFICERS = {"President": ("upper", "senate_president_by_session")}
 
+# OPEN-1706: a floor roll call's page address ends in the legislature's own roll-call id (bill_votes/29577). The ids rise in
+# step with the order the votes were taken (stored 2026A: 267 of 268 same-day groups with a known motion order agree, the one
+# other is the interleaved "PERM" motions; the scraper reads no time from the page), so the id orders two same-day votes the stored
+# date cannot; the broker reads a key ending "rollcall-num" and takes the higher as the later vote
+ROLL_CALL_ID = re.compile(r"/bill_votes/(\d+)(?:[/?#]|$)")
+
 AMENDMENT_MOTION = re.compile(r"(adopt amendment|amd|amend)\b", re.I)
 
 HEADERS = {
@@ -451,6 +457,13 @@ class COBillScraper(Scraper, LXMLMixin):
                 votes_page = lxml.html.fromstring(votes_page)
 
                 vote.add_source(votes_url)
+                # OPEN-1706: the order key (no key when the address has no id: never guessed)
+                found = ROLL_CALL_ID.search(votes_url)
+                if found:
+                    chamber_word = "senate" if chamber == "upper" else "house"
+                    vote.extras[f"{chamber_word}-rollcall-num"] = str(
+                        int(found.group(1))
+                    )
                 # OPEN-1565: a vacant seat is a row too ("District 21 ... Vacant", counted apart as "1 Vacant"
                 # on the page); it is no voter and no vote
                 vote_rows = [
