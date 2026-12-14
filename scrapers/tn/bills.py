@@ -330,10 +330,18 @@ class TNBillScraper(Scraper):
             )
 
     def bill_page_in_assembly(self, session, bill_url, page):
-        """True only if the bill URL carries ga=<session> and the page says it is that assembly (OPEN-1649)."""
+        """True only if the bill URL carries ga=<session> and the page's own assembly marker says so.
+
+        OPEN-1649 made this a guard against the site serving another assembly's page for a ga= URL.
+        OPEN-1707: the marker is the FIRST "Nth General Assembly" string in the page (its header),
+        not every such string in the page: a bill's title or amendment text can name another
+        assembly ("assist the 115th General Assembly", HR 168 and SB 524) and used to get a
+        114th bill skipped. A page of another assembly still carries that assembly in its header.
+        """
         if GA_LINK_RE.findall(bill_url) != [session]:
             return False
-        return set(GA_HEADER_RE.findall(page.text_content())) == {session}
+        header = GA_HEADER_RE.search(page.text_content())
+        return header is not None and header.group(1) == session
 
     def scrape_chamber(self, chamber, session, index_list_page, past_assembly=False):
         print(f"SCRAPE CHAMBER {chamber} {session}")
