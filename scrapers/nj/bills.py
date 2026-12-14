@@ -37,7 +37,12 @@ def vote_classification(action, bill_classification):
 # amendment comes between) and a veto override follows both, so this is the order the chamber had to take them in.
 # The broker reads any vote extras key ending "rollcall-num" into Motion.rollcall_num and orders same-day votes by it
 # (OPEN-685, OPEN-628; the same synthetic sequence as Massachusetts' OPEN-924).
-VOTE_SEQUENCE = {"3rdg final passage": 1, "concur in sa": 2, "override": 3}
+VOTE_SEQUENCE = {
+    "3rdg final passage": 1,
+    "concur in sa": 2,
+    "concur asmb amend": 2,  # the Senate's concurrence: S 3412 and S 4162 have it the same day as the Senate's passage
+    "override": 3,
+}
 VOTE_SEQUENCE_KEY = "nj-sequence-rollcall-num"
 
 
