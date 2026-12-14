@@ -1144,6 +1144,8 @@ jurisdictions:
   # OPEN-1637 (Ramon 2026-12-12, counted list 465 bill-chambers on 340 bills): the Assembly's "CONCUR IN SA" now IS passage and
   # replaces the same chamber's earlier passage vote; the Senate's "CONCUR ASMB AMEND" and "ADOPT GR" (S 4477's vote on the
   # Governor's conditional-veto recommendations) stay not passage. The two concurrence texts never share a chamber.
+  # Ramon 2026-12-14 (/ask-me, OPEN-1029): the Senate's "CONCUR ASMB AMEND" (11 votes, all Senate) now IS passage too and, like
+  # CONCUR IN SA, replaces the Senate's earlier passage vote on the bill; "ADOPT GR" stays not passage.
   # An unseen text stays unclassified, never passage.
   nj:
     not_passage:
@@ -1151,13 +1153,13 @@ jurisdictions:
       - '^(motion )?tab(le)?( motion)?$'
       - '^reconsider$'
       - '^not rep'
-      - '^concur asmb amend$'            # OPEN-1383 (Ramon 2026-12-07), kept 2026-12-12: the SENATE's concurrence is a vote on the Assembly's amendments, not passage
-      - '^adopt gr$'                     # same: the vote on the Governor's recommendations is not passage
+      - '^adopt gr$'                     # OPEN-1383 (Ramon 2026-12-07): the vote on the Governor's recommendations is not passage
     committee_passage:
       - '^reported\b'
     passage:
       - '^3rdg final passage$'
       - '^concur in sa$'                 # OPEN-1637 (Ramon 2026-12-12): the ASSEMBLY's concurrence is its vote on final passage (Assembly Rule 15:21(b)); it replaces the earlier Assembly passage (18 stored votes, all in the Assembly files)
+      - '^concur asmb amend$'            # Ramon 2026-12-14 (/ask-me): the SENATE's concurrence counts as final passage, like the Assembly's CONCUR IN SA (OPEN-1637); 11 stored votes, all Senate
       - '^override$'                     # veto override: untouched by OPEN-1383 (question for Ramon, see the PR)
     default: null
 
