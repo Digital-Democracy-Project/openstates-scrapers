@@ -1264,6 +1264,16 @@ jurisdictions:
       passage:
         - '^(ab|sb)\s?\d+ (?!.*\b(appeal|tabl|laid|reconsider|recon|withdr|previous question))(.* )?concurrence (in (senate|assembly) amendments?|- urgency added)( by .+)?$'
         - '^unfinished business (ab|sb)\s?\d+ (?!.*\b(appeal|tabl|laid|reconsider|recon|withdr|previous question))(.* )?concurrence( - urgency added)?$'
+    # OPEN-1693 (Ramon, 2026-12-14, /ask-me: "Count them"): the Senate stores 110 of its concurrence roll calls (108 bill-chambers, 2025-26)
+    # under "Special Consent" or "W/O REF. TO FILE" (also "... (Urgency Clause)", "... SB1046 Blakespear et al.", "W/O REF. TO FILE SB194
+    # B. & F.R."), the words it also uses for a first-passage consent vote, so the text cannot say which it is. The scraper passes the bill's
+    # same-day, same-chamber "[Urgency clause adopted.] Assembly|Senate amendments concurred in." action, and only for a PASSED vote on an
+    # AB/SB; the vote is then the concurrence, which Joint Rule 29 makes the vote on final passage, labelled passage as OPEN-1668 labels a
+    # floor concurrence. A suffix naming an appeal, a tabling, a reconsideration, a withdrawal or a previous-question motion is never matched.
+    # The action part may not contain ": " (so the pattern cannot slide into the text). A same-day third-reading vote is labelled earlier, by bill_action.
+    concurrence_action:
+      passage:
+        - '^(urgency clause adopted\. )?(senate|assembly) amendments concurred in\.[^:]*: (?!.*\b(appeal|tabl|laid|reconsider|recon|withdr|previous question))(special consent|w/o ref\. to file)\b'
     not_passage:
       - '\bconcur(s|red|ring|rence)?\b'                      # "Unfinished Business ... Concurrence": the other house's amendments, not the vote on the bill. OPEN-1668: a PASSED floor concurrence on an AB or SB is matched earlier, by the concurrence block above; a failed one, a resolution's and a committee "be concurred in" stay here
       - '^do pass\b'                        # committee report: "Do pass", "Do pass as amended", "Do pass, but first be re-referred ..."
