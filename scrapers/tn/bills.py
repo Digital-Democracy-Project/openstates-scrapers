@@ -165,6 +165,13 @@ TALLY_OR_LIST_LINE = re.compile(
 # OPEN-1649 kept it on the name.)
 LIST_END = r"(?:\s*--\s*\d+\.?|\s-)?\s*$"
 
+# OPEN-1679: a House or Senate panel holds several roll calls, each headed "<bill> by <sponsor> - <motion>"; this is the split
+# between them. The sponsor part took letters, digits and spaces only, so a hyphenated sponsor ("HB0466 by Helton-Haynes -
+# HOUSE HEALTH COMMITTEE") never split: a companion bill's committee roll calls stayed inside the floor roll call before them
+# (SB 1385, SB 1414, SB 1654: the last "Ayes" line won, 8-0, 6-0, 5-0 stored where the House voted 95-0, 82-4, 94-1) and a
+# hyphenated sponsor's own bill kept no House votes at all. The sponsor part now also takes a hyphen or an apostrophe.
+SPONSOR_SPLIT = r"(\w+?) by [\w '-]+?\s+-"
+
 # OPEN-1649: on a per-assembly listing the bill links are the BillInfo/Default pages (the listing also
 # carries other ga= links, so the plain content-span links are not all bills).
 PAST_BILL_LINK_XPATH = (
@@ -579,7 +586,7 @@ class TNBillScraper(Scraper):
                 yield vote
 
     def scrape_votes_for_chamber(self, chamber, vote_data, bill, link, seen_motions):
-        raw_vote_data = re.split(r"(\w+?) by [\w ]+?\s+-", vote_data.strip())[1:]
+        raw_vote_data = re.split(SPONSOR_SPLIT, vote_data.strip())[1:]
         bill_to_motion = zip(raw_vote_data[::2], raw_vote_data[1::2])
 
         motion_count = 1
