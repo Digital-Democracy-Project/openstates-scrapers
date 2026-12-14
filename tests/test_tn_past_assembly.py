@@ -268,3 +268,95 @@ def test_newest_assembly_still_emits_its_bills_unchanged(monkeypatch):
     assert (bill.identifier, bill.legislative_session) == ("HB 0001", "115")
     assert len(bill.actions) == 2
     assert [s["name"] for s in bill.sponsorships] == ["Smith"]
+
+
+# OPEN-1707: the assembly marker is the page's header (first "Nth General Assembly"), not every such
+# string in the body. FIXTURES: reconstructed from the scraper's own selectors, NOT saved pages (no
+# TN page was saved). REAL strings: SB 202's page (read 2026-12-14 by Research Questions, OPEN-1026
+# c33859) has the visible header "114th General Assembly (2025-2026)" and, inside its bill text, the
+# "90th General Assembly" (Butler Highway) and "101st General Assembly" (SJR 225) wordings, quoted
+# below. RECONSTRUCTED: HR 168 / SB 524 / HB 213, whose pages were not opened: the 115th wordings come
+# from govbot's titles; the page layout around them is a guess.
+def page_in_assembly(scraper, session, url, html):
+    import lxml.html
+
+    return scraper.bill_page_in_assembly(session, url, lxml.html.fromstring(html))
+
+
+def body_page(number, body, marker="114th General Assembly"):
+    return bill_html(number, marker).replace(
+        "Taxes - Sets a tax.", "Taxes - Sets a tax. " + body
+    )
+
+
+@pytest.mark.parametrize(
+    "number,body",
+    [
+        ("HR0168", "A RESOLUTION to assist the 115th General Assembly in agriculture."),
+        ("SB0524", "AN ACT to provide pay beginning with the 115th General Assembly."),
+        (
+            "SB0202",
+            "Amendment: as in the 90th General Assembly and the 101st General Assembly.",
+        ),
+        (
+            "HB0213",
+            "Amendment: as in the 90th General Assembly and the 101st General Assembly.",
+        ),
+        ("HB0296", "Rules of the 114th General Assembly."),
+    ],
+)
+def test_header_114_with_other_assemblies_named_in_the_body_is_accepted(
+    monkeypatch, number, body
+):
+    scraper, _ = make_scraper(monkeypatch, {})
+    assert page_in_assembly(
+        scraper, "114", bill_url(number, "114"), body_page(number, body)
+    )
+
+
+def test_real_sb202_strings_header_114_then_90th_and_101st_in_the_bill_text(
+    monkeypatch,
+):
+    scraper, _ = make_scraper(monkeypatch, {})
+    html = body_page(
+        "SB0202",
+        "Representative Bobby H. Butler Highway ... during the 90th General Assembly ... "
+        'pursuant to Senate Joint Resolution 225 of the 101st General Assembly as the "John B. '
+        'Deakins, Sr. Highway"',
+        "114th General Assembly (2025-2026)",
+    )
+    assert page_in_assembly(scraper, "114", bill_url("SB0202", "114"), html)
+
+
+def test_header_of_another_assembly_is_skipped_even_if_body_names_the_114th(
+    monkeypatch,
+):
+    scraper, _ = make_scraper(monkeypatch, {})
+    html = body_page(
+        "HB0001", "See the 114th General Assembly.", "115th General Assembly"
+    )
+    assert not page_in_assembly(scraper, "114", bill_url("HB0001", "114"), html)
+
+
+def test_url_of_another_assembly_is_skipped_even_with_a_114_header(monkeypatch):
+    scraper, _ = make_scraper(monkeypatch, {})
+    assert not page_in_assembly(
+        scraper, "114", bill_url("HB0001", "115"), body_page("HB0001", "x")
+    )
+
+
+def test_page_with_no_assembly_marker_is_skipped(monkeypatch):
+    scraper, _ = make_scraper(monkeypatch, {})
+    html = bill_html("HB0001", "no marker here")
+    assert not page_in_assembly(scraper, "114", bill_url("HB0001", "114"), html)
+
+
+def test_run_stores_a_bill_whose_title_names_the_115th(monkeypatch):
+    pages = happy_pages()
+    pages[bill_url("HB0032", "114")] = body_page(
+        "HB0032", "to assist the 115th General Assembly"
+    )
+    scraper, _ = make_scraper(monkeypatch, pages)
+    bills = bills_of(flat(run(scraper)))
+    assert "HB 0032" in [b.identifier for b in bills]
+    assert scraper.wrong_assembly_skipped == 0
