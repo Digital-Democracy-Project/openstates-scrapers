@@ -10,12 +10,16 @@ settings = {"SCRAPELIB_RPM": 30}
 
 # OPEN-1009: the legislature's session list (billsearch.php) has offered "127 - (2027-2028)" since
 # before 2026-11-29. As with Arizona's and New Mexico's 2027 sessions, 127 becomes the active
-# session on its start date and 126 stops being active then; until then 126 stays the only active
-# one. Read once per run.
+# session on its start date and 126 stops being active then (OPEN-1691: 127 is active before that,
+# see below). Read once per run.
 # UNCONFIRMED: no legislature page we hold gives 127's dates. The start is the second Tuesday of
 # January (the rule behind 2025-01-14, 2023-01-10, 2021-01-12), and the end is the second Thursday
 # of May (the rule behind 2025-05-08); a single read of the 2027 session calendar on
 # scstatehouse.gov would confirm both.
+# OPEN-1691: the 127th's row is active now, not from its start date: scstatehouse.gov/sessphp/prefil27.php already
+# lists about 677 pre-filed bills (House batch dated 2026-12-11, H.3002 to H.3678; OPEN-1095 comment 33429) and a run
+# reads only active sessions. Same as Texas (OPEN-1464): start_date and end_date stay the scheduled ones; 126 stays
+# active until the start date (SESSION_127_STARTED below), then goes off.
 SESSION_127_START = "2027-01-12"
 SESSION_127_STARTED = scrapable_from(SESSION_127_START)
 
@@ -101,7 +105,7 @@ class SouthCarolina(State):
             # UNCONFIRMED start and end (see SESSION_127_START above)
             "start_date": SESSION_127_START,
             "end_date": "2027-05-13",
-            "active": SESSION_127_STARTED,
+            "active": True,  # OPEN-1691: pre-filed bills are listed; scrape them before 2027-01-12
         },
     ]
     ignored_scraped_sessions = [

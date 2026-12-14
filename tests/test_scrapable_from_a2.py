@@ -57,7 +57,7 @@ GATED_ROWS = [
     ("in", "2027", "2027-01-04", True),
     ("md", "2027", "2027-01-13", True),
     ("sc", "2025-2026", "2027-01-12", False),
-    ("sc", "2027-2028", "2027-01-12", True),
+    # sc 2027-2028 is a literal True since OPEN-1691 (see test_south_carolina_127_stays_a_literal_true)
 ]
 
 
@@ -133,13 +133,27 @@ CHECK_DAYS = [
 ]
 
 
+@pytest.mark.parametrize(
+    "day", ["2026-12-14", "2027-01-11", "2027-01-12", "2029-01-01"]
+)
+def test_south_carolina_127_stays_a_literal_true(monkeypatch, day):
+    # OPEN-1691: scstatehouse.gov lists ~677 pre-filed bills for the 127th now, so it is on before its start;
+    # the 126th (still gated by SESSION_127_STARTED) is on only until 2027-01-12.
+    rows = _sessions(monkeypatch, "sc", day)
+    assert rows["2027-2028"]["active"] is True
+    assert rows["2025-2026"]["active"] is (day < "2027-01-12")
+
+
 @pytest.mark.parametrize("state", STATES)
 def test_new_session_is_on_from_its_start_and_some_row_is_always_on(monkeypatch, state):
     ident, start = NEW_SESSIONS[state]
     for day in CHECK_DAYS:
         rows = _sessions(monkeypatch, state, day)
         assert rows[ident]["start_date"] == start
-        if day >= start:
+        if state == "sc":
+            # OPEN-1691: South Carolina's 127th is on from its pre-filing, not from its start date
+            assert rows[ident]["active"] is True, (state, day)
+        elif day >= start:
             assert rows[ident]["active"] is True, (state, day)
         else:
             assert rows[ident]["active"] is False, (state, day)
