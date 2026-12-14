@@ -133,3 +133,54 @@ def test_the_scraper_hands_the_rule_the_count_action():
     ).read()
     assert "same_day_passage_action_with_count(" in src
     assert "passed_action, tally_action, count_action" in " ".join(src.split())
+
+
+# OPEN-1702: the text the scraper classifies is the RAW leginfo text, "Assembly 2nd Reading AB825 ..." (BILL_MOTION_TBL ids 183716,
+# 187247, 187251, 187252 ... in the saved 2025 file); the "Assembly " is stripped only from the stored text, after classifying.
+RAW_PREFIXED = [
+    ("Assembly 2nd Reading AB4 Gabriel et al. By Wiener", 36, 0),
+    ("Assembly 2nd Reading AB596 Ortega By Cervantes", 26, 9),
+    ("Assembly 2nd Reading AB1098 Fong et al. By Padilla", 38, 0),
+    ("Assembly 2nd Reading AB1207 Irwin et al. By Limón Urgency Clause", 29, 6),
+    ("Assembly 2nd Reading AB825 Petrie-Norris et al. By Becker", 34, 0),
+    ("Assembly 2nd Reading AB870 Hadwick By Seyarto", 38, 0),
+    ("Assembly 2nd Reading AB715 Zbur et al. By Wiener", 35, 0),
+    ("Assembly 2nd Reading AB940 Wicks et al. By Grayson", 37, 0),
+]
+
+
+@pytest.mark.parametrize("text,yes,no", RAW_PREFIXED)
+def test_the_raw_senate_text_with_the_assembly_word_is_passage_on_the_count(
+    text, yes, no
+):
+    assert label(text, yes, no) == ["passage"]
+
+
+@pytest.mark.parametrize("text,yes,no", RAW_PREFIXED)
+def test_the_raw_senate_text_is_not_passage_without_the_matching_count(text, yes, no):
+    assert label(text, yes + 1, no, real=(yes, no)) == []
+    assert label(text, yes, no, log=[("upper", "Read first time.", DAY)]) == []
+    assert classify_motion("ca", text) == []
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Assembly 2nd Reading AB825 Petrie-Norris Amend By Becker",
+        "Assembly 2nd Reading AB825 Petrie-Norris By Becker Appeal the Decision of the Chair",
+        "Assembly 2nd Reading AB825 Petrie-Norris By Becker Motion to Lay on the Table",
+        "Assembly 2nd Reading AB825 Petrie-Norris By Becker Reconsider",
+        "Assembly 2nd Reading AB825 Petrie-Norris Concurrence By Becker",
+        "Assembly 2nd Reading SR115 Cabaldon",
+        "Assembly 1st Reading AB825 Petrie-Norris By Becker",
+        "Assembly Second Reading",
+    ],
+)
+def test_prefixed_amendment_appeal_reconsider_and_other_texts_stay_unlabelled(text):
+    assert label(text, 34, 0) == []
+
+
+def test_the_prefixed_third_reading_rule_does_not_need_the_count():
+    assert classify_motion("ca", "Assembly 3rd Reading AB825 Petrie-Norris") == [
+        "passage"
+    ]
