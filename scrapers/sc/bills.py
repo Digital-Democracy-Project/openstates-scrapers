@@ -522,7 +522,8 @@ class SCBillScraper(Scraper):
 
         # find versions
         version_url = doc.xpath('//a[text()="View full text"]/@href')[0]
-        version_html = self.get(version_url).text
+        version_resp = self.get(version_url)
+        version_html = version_resp.text
         version_doc = lxml.html.fromstring(version_html)
         version_doc.make_links_absolute(version_url)
         for version in version_doc.xpath('//a[contains(@href, "/prever/")]'):
@@ -547,6 +548,31 @@ class SCBillScraper(Scraper):
                 on_duplicate="ignore",
                 media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
             )
+        else:
+            # OPEN-1703: the 127th (2027-2028) pages link to /billtext.php?session=127&bill=NNNN, which
+            # redirects to /sess127_2027-2028/bills/NNNN (final URL has no extension). Record the "Filed"
+            # version from the URL the request ended at, and the Word file from the page's own anchor.
+            final_url = getattr(version_resp, "url", None) or version_url
+            if "/bills/" in final_url.lower():
+                bill.add_version_link(
+                    note="Filed",
+                    url=final_url,
+                    on_duplicate="ignore",
+                    media_type="text/html",
+                )
+                # re-parse: version_doc's relative links were already made absolute against the
+                # billtext.php link, which is not the directory the page's "3002.docx" is relative to
+                final_doc = lxml.html.fromstring(version_html)
+                final_doc.make_links_absolute(final_url)
+                for docx_url in final_doc.xpath(
+                    '//a[substring(@href, string-length(@href) - 4) = ".docx"]/@href'
+                )[:1]:
+                    bill.add_version_link(
+                        note="Filed",
+                        url=docx_url,
+                        on_duplicate="ignore",
+                        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                    )
 
         # actions
         for row in bill_div.xpath("table/tr"):
