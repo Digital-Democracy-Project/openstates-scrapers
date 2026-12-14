@@ -67,6 +67,7 @@ def classify_motion(
     count_action: str = None,
     rescinded_action: str = None,
     concurrence_counts: bool = False,
+    concurrence_action: str = None,
 ) -> list:
     """Return an OpenStates motion_classification list for a vote event.
 
@@ -96,6 +97,10 @@ def classify_motion(
                       then matched before not_passage. The motion text does not say whether
                       the vote passed, so a failed concurrence, or any resolution's, never
                       gets it and stays under not_passage.
+        concurrence_action: Optional (California, OPEN-1693): the bill's same-day, same-chamber
+                      "amendments concurred in." action, passed only for a PASSED vote on an AB/SB.
+                      Patterns under the jurisdiction's `concurrence_action.passage` list match
+                      "<action>: <motion>" (a "Special Consent" or "W/O REF. TO FILE" concurrence).
 
     Returns:
         A list such as ["passage"], ["committee-passage"], or [].
@@ -108,6 +113,7 @@ def classify_motion(
         tally_action,
         count_action,
         concurrence_counts,
+        concurrence_action,
     )
     cfg = _config["jurisdictions"].get(jurisdiction) or {}
     if rescinded_action and "passage" in result:
@@ -124,6 +130,7 @@ def _classify_motion(
     tally_action,
     count_action,
     concurrence_counts=False,
+    concurrence_action=None,
 ) -> list:
     cfg = _config["jurisdictions"].get(jurisdiction)
     if cfg is None:
@@ -155,6 +162,11 @@ def _classify_motion(
 
     if concurrence_counts and (cc_cfg := cfg.get("concurrence")):
         if any(re.search(p, t) for p in cc_cfg.get("passage", [])):
+            return ["passage"]
+
+    if concurrence_action and (cca_cfg := cfg.get("concurrence_action")):
+        a = concurrence_action.strip().lower()
+        if any(re.search(p, f"{a}: {t}") for p in cca_cfg.get("passage", [])):
             return ["passage"]
 
     if any(re.search(p, t) for p in cfg.get("not_passage", [])):

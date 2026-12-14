@@ -234,6 +234,30 @@ def concurrence_can_count(measure_type, passed):
     return bool(passed) and measure_type in ("AB", "SB")
 
 
+def same_day_concurrence_action(measure_type, passed, action_log, chamber, date):
+    """OPEN-1693: the bill's same-day, same-chamber "[Urgency clause adopted.] Assembly|Senate amendments concurred in." action
+    when this PASSED vote is on a bill (AB/SB); else None.
+
+    The Senate stores some concurrence roll calls as "Special Consent" or "W/O REF. TO FILE" (the words it also uses for a
+    first-passage consent vote), so the text cannot say; the action of the same day can (Joint Rule 29: the concurrence vote is
+    the vote on final passage). A failed vote, a resolution and a "Concurrence ... pending" or refused action never match."""
+    if measure_type not in ("AB", "SB") or not passed:
+        return None
+    return next(
+        (
+            act
+            for (act_actor, act, act_date) in action_log
+            if act_actor == chamber
+            and act_date == date
+            and re.match(
+                r"(urgency clause adopted\. )?(senate|assembly) amendments concurred in\.",
+                act.strip().lower(),
+            )
+        ),
+        None,
+    )
+
+
 def last_passage_action_with_tally(measure_type, action_log, chamber, date, yes, no):
     """OPEN-1595: the bill's LAST same-day, same-chamber "Read third time. [Urgency clause adopted.] Passed." action when it
     comes after a same-day "Reconsideration granted." and its "(Ayes N. Noes M." equals this vote's yes/no count; else None.
@@ -767,6 +791,14 @@ class CABillScraper(Scraper, LXMLMixin):
                         vote_chamber,
                         vote.vote_date_time.date(),
                     )
+                    # OPEN-1693: a passed vote on the day of the chamber's own "amendments concurred in." action
+                    concurrence_action = same_day_concurrence_action(
+                        bill.measure_type,
+                        result,
+                        action_log,
+                        vote_chamber,
+                        vote.vote_date_time.date(),
+                    )
                     vtype = classify_motion(
                         "ca",
                         strip_session_suffix(motion),
@@ -779,6 +811,7 @@ class CABillScraper(Scraper, LXMLMixin):
                         concurrence_counts=concurrence_can_count(
                             bill.measure_type, result
                         ),
+                        concurrence_action=concurrence_action,
                     )
 
                     motion = motion.strip()
