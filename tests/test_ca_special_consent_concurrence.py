@@ -131,3 +131,26 @@ def test_scraper_finds_the_same_day_same_chamber_concurrence_action(
 ):
     got = same_day_concurrence_action(mt, passed, LOG, chamber, date)
     assert (got is not None) is found
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        # unlisted motion texts: the concurrence_action rule names only "special consent" and "w/o ref. to file"
+        ("Consent Calendar", []),
+        ("Consent Calendar 2nd", []),
+        ("Special Order", []),
+        ("Unfinished Business", []),
+        ("Do pass", []),
+        ("Not special consent at all", []),  # the phrase mid-string
+        ("Mr. Special Consent", []),
+        ("Special Consentx", []),  # \b after the phrase
+        # already passage by the existing third-reading rule, with or without the action: the new rule adds nothing
+        ("Third Reading", ["passage"]),
+        ("Third reading: passed", ["passage"]),
+    ],
+)
+def test_unlisted_motion_text_is_not_widened_by_the_action(text, expected):
+    # the label with the same-day concurrence action equals the label without it, so only a text the rule names can change
+    assert classify_motion("ca", text, concurrence_action=ACT) == expected
+    assert classify_motion("ca", text) == expected
