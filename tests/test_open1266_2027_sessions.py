@@ -77,8 +77,8 @@ def test_each_new_session_has_its_dates_and_is_not_active(
         classification,
     )
     assert datetime.date.fromisoformat(start) < datetime.date.fromisoformat(end)
-    # OPEN-1319 switched on the ones with pre-filed bills listed (MO, ME): the others stay off until their start date
-    expected = (state, ident) in {("mo", "2027"), ("me", "133R1")}
+    # OPEN-1319 switched on the ones with pre-filed bills listed (MO, ME), OPEN-1692 WY (53 numbered bills listed): the others stay off until their start date
+    expected = (state, ident) in {("mo", "2027"), ("me", "133R1"), ("wy", "2027")}
     assert (
         s["active"] is expected
     ), "switch a session on at its start date, in its own pull request"
