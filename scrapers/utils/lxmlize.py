@@ -6,13 +6,26 @@ import logging
 from . import checked_requests
 
 
+# OPEN-1723: five attempts in all (four retries). With urllib3's backoff of
+# backoff_factor * 2 ** (retry number - 1), and no wait before the first retry, the
+# waits are 0, 30, 60 and 120 s: at most about 3.5 minutes of waiting (plus the time
+# each attempt itself takes; there is no request timeout) before the error is raised
+# (the old Retry(total=3, backoff_factor=2) gave up after 12 s). Connection-level
+# errors (TLS EOF, reset, timeout) are counted by `total`; status codes are not retried,
+# as before. No backoff_max here: urllib3 1.x does not accept it, and its default cap
+# (120 s) is the longest wait this schedule reaches anyway.
+URL_XPATH_ATTEMPTS = 5
+URL_XPATH_BACKOFF_FACTOR = 15
+
+
 def url_xpath(url, path, user_agent=None):
     headers = {"user-agent": user_agent} if user_agent else None
 
-    # retry transient connection/TLS errors, like scrapelib does for self.get();
+    # retry transient connection/TLS errors (scrapelib does not retry an SSLError);
     # certificates checked by core's per-host rule (OPEN-803)
     session = checked_requests.Session()
-    session.mount("https://", HTTPAdapter(max_retries=Retry(total=3, backoff_factor=2)))
+    retry = Retry(total=URL_XPATH_ATTEMPTS - 1, backoff_factor=URL_XPATH_BACKOFF_FACTOR)
+    session.mount("https://", HTTPAdapter(max_retries=retry))
     res = session.get(url, headers=headers)
     try:
         res.raise_for_status()
