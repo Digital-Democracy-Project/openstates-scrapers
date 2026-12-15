@@ -122,6 +122,7 @@ class ALBillScraper(Scraper):
     bill_ids = set()
     vote_keys = set()
     count = 0
+    sponsorless = 0
 
     gql_headers = {
         "Accept": "*/*",
@@ -171,8 +172,14 @@ class ALBillScraper(Scraper):
         self.session_type = scraper_ids["session_type"]
         self.session_identifier = session
 
+        self.sponsorless = 0  # a count for this scrape only
+
         for bill_type in ["B", "R"]:
             yield from self.scrape_bill_type(session, bill_type, 0, 50)
+
+        self.info(
+            f"{self.sponsorless} bills have no sponsor in ALISON, stored without one"
+        )
 
         if self.count == 0:
             raise EmptyScrape
@@ -279,8 +286,9 @@ class ALBillScraper(Scraper):
                     primary=True,
                 )
             else:
-                self.warning(f"No sponsors for {bill_id}")
-                continue
+                # OPEN-1733: ALISON gives some bills no sponsor (the House's SPECIAL ORDER CALENDAR
+                # resolutions): keep the bill with no sponsorship, never an invented one
+                self.sponsorless += 1
 
             histories = self.scrape_rest(bill, row)
             self.scrape_versions(bill, row, histories)
