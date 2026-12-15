@@ -298,8 +298,11 @@ class NHBillScraper(Scraper):
             try_num += 1
 
         docket_page = lxml.html.fromstring(docket_content)
+        # OPEN-1734: the live page's table is <table class="docket-table"> with no id; the
+        # legacy layout used id="Table1". Accept either so a layout change cannot empty the list.
         version_elems = docket_page.xpath(
-            "//table[@id='Table1']//a[contains(@href, 'billtext.aspx') or contains(@href, 'billText.aspx')]"
+            "//table[@id='Table1' or contains(concat(' ', normalize-space(@class), ' '), ' docket-table ')]"
+            "//a[contains(@href, 'billtext.aspx') or contains(@href, 'billText.aspx')]"
         )
         version_urls_seen = []
         for version_elem in version_elems:
