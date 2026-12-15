@@ -1324,3 +1324,170 @@ def test_bare_roll_call_as_the_first_row_does_not_crash(monkeypatch):
         no=0,
     )
     assert got == [("roll", [], "pass")]
+
+
+# --- OPEN-1082: a roll call the journal page does not hold; several members on one roster line ---
+#
+# The action texts below are the real stored texts of the four Senate votes of 2026-07-03 that
+# were stored as "fail" 0-0-0 with no voters (HB 5249 #191, SB 373 #193, HB 4746 #176, HB 5570
+# #174), and of the two "defeated" rows in the 7 lost votes. The journal PAGES are constructed
+# (the real Senate Journal No. 62 was not read: Michigan is a WAF state), shaped as the
+# diagnosis infers: a readable journal with an opening roll and other roll calls, but no
+# "Roll Call No. <n>" paragraph for the one asked for.
+
+_JOURNAL_WITHOUT_THE_ROLL_CALL = _journal(
+    SENATE_OPENING_ROLL,
+    "<p>Roll Call No. 1</p><p>Yeas—1</p><p>Albert</p><p>In The Chair: Brinks</p>",
+)
+
+
+def _votes_from_page(monkeypatch, journal, journal_ref, action):
+    scraper = _make_scraper()
+    monkeypatch.setattr(
+        "mi.bills.mi_waf_get", lambda request_func: FakeVoteResponse(journal)
+    )
+    return list(
+        scraper.scrape_votes(
+            _bill("SB 1"), _history_html([("07/03/2026", journal_ref, action)])
+        )
+    )
+
+
+@pytest.mark.parametrize(
+    "action, yes, no, other",
+    [
+        (  # HB 5249
+            "PASSED; GIVEN IMMEDIATE EFFECT ROLL CALL # 191 YEAS 36 NAYS 0 EXCUSED 2 NOT VOTING 0",
+            36,
+            0,
+            2,
+        ),
+        (
+            "PASSED ROLL CALL # 193 YEAS 24 NAYS 12 EXCUSED 2 NOT VOTING 0",
+            24,
+            12,
+            2,
+        ),  # SB 373
+        (
+            "PASSED ROLL CALL # 176 YEAS 35 NAYS 1 EXCUSED 2 NOT VOTING 0",
+            35,
+            1,
+            2,
+        ),  # HB 4746
+        (
+            "PASSED ROLL CALL # 174 YEAS 33 NAYS 3 EXCUSED 2 NOT VOTING 0",
+            33,
+            3,
+            2,
+        ),  # HB 5570
+        ("PASSED ROLL CALL # 9 YEAS 30 NAYS 1 EXCUSED 3 NOT VOTING 4", 30, 1, 7),
+    ],
+)
+def test_missing_roll_call_keeps_the_action_texts_tally_and_passes(
+    monkeypatch, action, yes, no, other
+):
+    (vote,) = _votes_from_page(
+        monkeypatch, _JOURNAL_WITHOUT_THE_ROLL_CALL, "SJ 62", action
+    )
+    counts = {c["option"]: c["value"] for c in vote.counts}
+    assert counts == {"yes": yes, "no": no, "other": other}
+    assert vote.result == "pass"
+    assert vote.votes == []  # no voter is invented
+    assert vote.motion_classification == ["passage"]
+
+
+@pytest.mark.parametrize(
+    "action, yes, no",
+    [
+        (
+            "defeated Roll Call #167 Yeas 52 Nays 51 Excused 0 Not Voting 7",
+            52,
+            51,
+        ),  # HB 4214
+        ("PASSED ROLL CALL # 5 YEAS 10 NAYS 20 EXCUSED 0 NOT VOTING 0", 10, 20),
+    ],
+)
+def test_missing_roll_call_result_follows_the_texts_wording_and_counts(
+    monkeypatch, action, yes, no
+):
+    (vote,) = _votes_from_page(
+        monkeypatch, _JOURNAL_WITHOUT_THE_ROLL_CALL, "HJ 62", action
+    )
+    assert vote.result == "fail"
+    assert (vote.counts[0]["value"], vote.counts[1]["value"]) == (yes, no)
+
+
+def test_a_roll_call_that_is_found_still_counts_the_names_not_the_text(monkeypatch):
+    # the fork's existing handling: the names read from the page decide the tally
+    html = _journal(
+        SENATE_OPENING_ROLL,
+        "<p>Roll Call No. 184</p><p>Yeas—2</p><p>Albert Bellino</p>",
+        "<p>Nays—1</p><p>Hauck</p><p>In The Chair: Brinks</p>",
+    )
+    (vote,) = _votes_from_page(
+        monkeypatch,
+        html,
+        "SJ 62",
+        "PASSED ROLL CALL # 184 YEAS 20 NAYS 15 EXCUSED 3 NOT VOTING 0",
+    )
+    counts = {c["option"]: c["value"] for c in vote.counts}
+    assert counts == {"yes": 2, "no": 1, "other": 0}
+    assert len(vote.votes) == 3
+
+
+def test_missing_roll_call_page_is_warned_about(monkeypatch, caplog):
+    with caplog.at_level(logging.WARNING):
+        _votes_from_page(
+            monkeypatch,
+            _JOURNAL_WITHOUT_THE_ROLL_CALL,
+            "SJ 62",
+            "PASSED ROLL CALL # 193 YEAS 24 NAYS 12 EXCUSED 2 NOT VOTING 0",
+        )
+    assert "Roll Call No. 193 not found" in caplog.text
+
+
+# CONSTRUCTED fixture (not a real page): SB 49's stored yes count was 12 of 20 because two roll
+# lines held five names each and the roster took one name per line.
+_FIVE_PER_LINE_ROLL = (
+    "<p>Albert—present</p><p>Bellino—present</p>"
+    "<p>Chang—present Cherry—present Geiss—present Greene—present McDonald Rivet—present</p>"
+    "<p>Hauck—present Hertel—present Irwin—present Klinefelt—present McCann—present</p>"
+)
+
+
+def test_a_roster_line_holding_several_members_splits_them_all(monkeypatch):
+    html = _journal(
+        _FIVE_PER_LINE_ROLL,
+        "<p>Roll Call No. 151</p><p>Yeas—12</p>",
+        "<p>Albert Bellino</p>",
+        "<p>Chang Cherry Geiss Greene McDonald Rivet</p>",
+        "<p>Hauck Hertel Irwin Klinefelt McCann</p>",
+        "<p>Nays—0</p><p>Excused—0</p><p>In The Chair: Brinks</p>",
+    )
+    results = _parse(monkeypatch, html, rc_num="151")
+
+    assert results["yes"] == [
+        "Albert", "Bellino", "Chang", "Cherry", "Geiss", "Greene",
+        "McDonald Rivet", "Hauck", "Hertel", "Irwin", "Klinefelt", "McCann",
+    ]  # fmt: skip
+
+
+def test_a_roll_call_that_is_found_but_has_no_names_is_not_the_missing_case(
+    monkeypatch,
+):
+    # found-but-empty keeps the normal path (zero names, zero counts), not the action text's
+    html = _journal(
+        SENATE_OPENING_ROLL,
+        "<p>Roll Call No. 184</p><p>Yeas—0</p><p>Nays—0</p><p>In The Chair: Brinks</p>",
+    )
+    (vote,) = _votes_from_page(
+        monkeypatch,
+        html,
+        "SJ 62",
+        "PASSED ROLL CALL # 184 YEAS 20 NAYS 15 EXCUSED 3 NOT VOTING 0",
+    )
+    assert {c["option"]: c["value"] for c in vote.counts} == {
+        "yes": 0,
+        "no": 0,
+        "other": 0,
+    }

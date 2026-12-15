@@ -369,6 +369,8 @@ def _history_rows(page: lxml.html.HtmlElement) -> list:
 # in the House). The row before decides what the vote was on (OPEN-1082).
 _BARE_ROLL_CALL = re.compile(r"^(roll call:?\s*)?roll call\s*#", re.IGNORECASE)
 _FAILED_ROLL_CALL = re.compile(r"(defeated|not adopted)\b", re.IGNORECASE)
+# parse_roll_call returns this when the journal page is read but holds no such roll call (OPEN-1082)
+ROLL_CALL_NOT_FOUND = object()
 
 
 class MIBillScraper(MIResilientScraperMixin, MIWafCircuitBreakerMixin, Scraper):
@@ -919,11 +921,32 @@ class MIBillScraper(MIResilientScraperMixin, MIWafCircuitBreakerMixin, Scraper):
                 )
 
                 if results is not None:
+                    not_found = results is ROLL_CALL_NOT_FOUND
+                    if not_found:
+                        # no roll call in the journal page (OPEN-1082): the tally printed in the
+                        # action text is all there is, and no voter is invented
+                        results = collections.defaultdict(list)
+                        text_counts = {
+                            option: int(m.group(1))
+                            for option in ("yeas", "nays", "excused", "not voting")
+                            if (m := re.search(rf"{option} (\d+)", action, re.I))
+                        }
+                        n_yes = text_counts.get("yeas", 0)
+                        n_no = text_counts.get("nays", 0)
+                        n_other = text_counts.get("excused", 0) + text_counts.get(
+                            "not voting", 0
+                        )
+                    else:
+                        n_yes, n_no, n_other = (
+                            len(results["yes"]),
+                            len(results["no"]),
+                            len(results["other"]),
+                        )
                     # "defeated" / "not adopted" is the chamber's own word for a vote that failed
                     # even with more yeas than nays (it needs a majority of the members elected,
                     # or two thirds): HB 4214 "defeated ... Yeas 52 Nays 51" (OPEN-1082)
                     # (a bare roll call row takes this from the row before: HJR M "not adopted", then the tally)
-                    vote_passed = len(results["yes"]) > len(results["no"]) and not (
+                    vote_passed = n_yes > n_no and not (
                         _FAILED_ROLL_CALL.match(
                             (row_before or "")
                             if _BARE_ROLL_CALL.match(action)
@@ -946,7 +969,7 @@ class MIBillScraper(MIResilientScraperMixin, MIWafCircuitBreakerMixin, Scraper):
                     # Verify vote count matching the expected count in the action string
                     count = re.search(r"YEAS (\d+)", action, re.IGNORECASE)
                     count = int(count.groups()[0]) if count else 0
-                    if count != len(results["yes"]):
+                    if not not_found and count != len(results["yes"]):
                         self.warning(
                             "vote count mismatch for %s %s, %d != %d"
                             % (bill.identifier, action, count, len(results["yes"]))
@@ -954,15 +977,15 @@ class MIBillScraper(MIResilientScraperMixin, MIWafCircuitBreakerMixin, Scraper):
 
                     count = re.search(r"NAYS (\d+)", action, re.IGNORECASE)
                     count = int(count.groups()[0]) if count else 0
-                    if count != len(results["no"]):
+                    if not not_found and count != len(results["no"]):
                         self.warning(
                             "vote count mismatch for %s %s, %d != %d"
                             % (bill.identifier, action, count, len(results["no"]))
                         )
 
-                    vote.set_count("yes", len(results["yes"]))
-                    vote.set_count("no", len(results["no"]))
-                    vote.set_count("other", len(results["other"]))
+                    vote.set_count("yes", n_yes)
+                    vote.set_count("no", n_no)
+                    vote.set_count("other", n_other)
                     possible_vote_results = ["yes", "no", "other"]
                     for pvr in possible_vote_results:
                         for name in results[pvr]:
@@ -1068,6 +1091,10 @@ class MIBillScraper(MIResilientScraperMixin, MIWafCircuitBreakerMixin, Scraper):
         for i, (p, _row) in enumerate(pieces):
             if p.startswith(f"Roll Call No. {rc_num}"):
                 break
+        else:
+            # the page is read but holds no such roll call: the caller keeps the action text's tally
+            self.warning(f"Roll Call No. {rc_num} not found in {url}")
+            return ROLL_CALL_NOT_FOUND
 
         vtype = None
         results = collections.defaultdict(list)
@@ -1076,9 +1103,11 @@ class MIBillScraper(MIResilientScraperMixin, MIWafCircuitBreakerMixin, Scraper):
         # name ends and the next begins in a collapsed line of names
         roster = set()
         for p, _row in pieces:
-            member = re.match(r"(.+?)—(?:present|excused|absent)", p.strip(), re.I)
-            if member:
-                roster.add(member.group(1))
+            # a line can hold several members ("Chang—present Cherry—present"): take each
+            roster.update(
+                m.strip()
+                for m in re.findall(r"(.+?)—(?:present|excused|absent)", p, re.I)
+            )
 
         # Once we find the roll call, go through voters
         # A header printed in a table row labels the names from the NEXT row on; names that
