@@ -52,11 +52,59 @@ def test_sponsor_object_is_stored_as_the_short_name():
     assert sponsorship["primary"] is True
 
 
-def test_bill_without_a_sponsor_is_skipped_with_a_warning():
+def test_bill_without_a_sponsor_is_kept_with_no_sponsorship():
+    # OPEN-1733: ALISON lists the House's SPECIAL ORDER CALENDAR resolutions with `sponsor: null`
     for sponsor in (None, {}, {"lastNameFirstInitial": "  "}):
-        out, scraper = scraped_list(lambda row: row.update(sponsor=sponsor))
-        assert not [o for o in out if isinstance(o, Bill)]
-        scraper.warning.assert_any_call("No sponsors for HB2")
+        out, scraper = scraped_list(
+            lambda row: row.update(
+                sponsor=sponsor,
+                subject="SPECIAL ORDER CALENDAR",
+                currentStatus="Passed by House of Origin",
+            )
+        )
+        (bill,) = [o for o in out if isinstance(o, Bill)]
+        assert bill.identifier == "HB2"
+        assert bill.sponsorships == []
+        assert bill.actions  # the history is still read
+        assert bill.versions
+        assert scraper.sponsorless == 1
+        assert not [
+            c for c in scraper.warning.call_args_list if "No sponsors" in c.args[0]
+        ]
+
+
+def test_scrape_logs_one_count_of_sponsorless_bills():
+    scraper = make_scraper()
+    scraper.jurisdiction = mock.Mock()
+    scraper.jurisdiction.get_scraper_ids.return_value = {
+        "session_year": "2026",
+        "session_type": "2026 Regular Session",
+    }
+    scraper.info = mock.Mock()
+
+    def one_bill(session, bill_type, offset, limit):
+        scraper.count += 1
+        scraper.sponsorless += 2
+        return iter(())
+
+    scraper.scrape_bill_type = one_bill
+    list(scraper.scrape("2026rs"))
+    scraper.info.assert_called_once_with(
+        "4 bills have no sponsor in ALISON, stored without one"
+    )
+    # the same scraper object scraping again reports its own count, not a running total
+    scraper.info.reset_mock()
+    list(scraper.scrape("2026rs"))
+    scraper.info.assert_called_once_with(
+        "4 bills have no sponsor in ALISON, stored without one"
+    )
+
+
+def test_bill_with_a_sponsor_is_unchanged():
+    out, scraper = scraped_list()
+    (sponsorship,) = out[-1].sponsorships
+    assert sponsorship["name"] and sponsorship["primary"] is True
+    assert scraper.sponsorless == 0
 
 
 def test_list_row_still_supplies_the_version_files_and_the_site_id():
