@@ -25,7 +25,10 @@ ACTION_CHAMBERS = {
     "Senate": "upper",
     "House": "lower",
     "Governor": "executive",
-    "Joint": "joint",
+    # OPEN-1725: the conference committee's actor ("ConfComm" on the page) is a joint body, but "joint" is not an
+    # organization classification core accepts, so core silently skipped every bill carrying such an action (five
+    # 2026A bills never stored). "legislature" is what the committee's votes use (OPEN-1565) and core accepts.
+    "Joint": "legislature",
 }
 
 BILL_CHAMBERS = {
