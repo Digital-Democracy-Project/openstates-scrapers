@@ -288,10 +288,13 @@ class MNBillScraper(Scraper, LXMLMixin):
                 # body: "House" or "Senate"
                 # session: legislative session id
                 # bill: Range start-end (e.g. 1-10)
+                # OPEN-1732: the site's range leaves out its lower bound for some types (House and Senate
+                # bills: bill=1-501 lists 2..501, bill=0-3 lists 1..3), so the window that starts at number 1
+                # asks from 0. The windows after it keep their numbers and their end point.
                 url = BILL_SEARCH_URL % (
                     search_chamber,
                     search_session,
-                    start,
+                    0 if start == 1 else start,
                     start + stride,
                     current_bill_type,
                 )

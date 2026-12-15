@@ -34,7 +34,7 @@ def _scraper(rows=ROWS):
     def get(url):
         scraper.requested_lists += 1
         # the first page of each bill type has the rows; later pages are empty (the loop stops on an empty page)
-        return mock.Mock(text=_page(rows if "bill=1-" in url else []))
+        return mock.Mock(text=_page(rows if "bill=0-" in url else []))
 
     def bill_info(chamber, session, bill_url, version_url):
         seen.append(bill_url.rsplit("=", 1)[-1])
