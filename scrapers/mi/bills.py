@@ -867,6 +867,7 @@ class MIBillScraper(MIResilientScraperMixin, MIWafCircuitBreakerMixin, Scraper):
 
         # Iterate through vote history table rows
         previous_action = None
+        keys_seen = set()
         for row in _history_rows(page):
             # Extract vote metadata
             when = row.xpath("td[1]/text()")[0]
@@ -914,6 +915,16 @@ class MIBillScraper(MIResilientScraperMixin, MIWafCircuitBreakerMixin, Scraper):
                             chamber=chamber_name,
                         )
                     )
+
+                # The roll call's own address is the vote's dedupe_key: the journal page (it names the
+                # session, the chamber and the sitting) + the roll call's number + the bill. The importer
+                # looks a key up across the whole jurisdiction, so the bill is in it. The bill page can list
+                # one roll call twice ("PASSED ROLL CALL # 183" and "PASSED; GIVEN IMMEDIATE EFFECT ROLL
+                # CALL # 183", HB 4518): that is one vote, kept once (a repeated key fails the import).
+                dedupe_key = f"{vote_url}#{rc_num}#{bill.identifier}"
+                if dedupe_key in keys_seen:
+                    continue
+                keys_seen.add(dedupe_key)
 
                 # Parse and validate vote results
                 results = self.parse_roll_call(
@@ -970,6 +981,8 @@ class MIBillScraper(MIResilientScraperMixin, MIWafCircuitBreakerMixin, Scraper):
                             row_before if _BARE_ROLL_CALL.match(action) else None,
                         ),
                     )
+
+                    vote.dedupe_key = dedupe_key
 
                     # Verify vote count matching the expected count in the action string
                     count = re.search(r"YEAS (\d+)", action, re.IGNORECASE)

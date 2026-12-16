@@ -1625,3 +1625,81 @@ def test_the_eight_real_action_texts_give_their_printed_tally_on_a_found_roll_ca
     (vote,) = _votes_from_page(monkeypatch, html, "SJ 62", action)
     assert _counts(vote) == {"yes": yes, "no": no, "other": other}
     assert vote.result == "pass"
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Each vote carries a dedupe_key from the roll call's own address (journal page + number + bill).
+# The rows are the stored rows of HB 4518 (Mac replica, 2026-12-16: Senate roll call #183 of
+# 2026-07-03 is stored twice, under two motion texts); the page is rebuilt from them, so the
+# fixture is CONSTRUCTED in the shape the other tests here use, not a saved site page.
+# ═══════════════════════════════════════════════════════════════════════════
+
+
+def test_vote_dedupe_key_is_journal_page_number_and_bill(monkeypatch):
+    scraper = _make_scraper()
+    _stub_roll_calls(monkeypatch, scraper, 3, 1)
+    rows = [
+        (
+            "07/03/2026",
+            "SJ 62",
+            "PASSED ROLL CALL # 183 YEAS 35 NAYS 1 EXCUSED 2 NOT VOTING 0",
+        ),
+        ("07/03/2026", "HJ 56", "roll call Roll Call #322 Yeas 107 Nays 1"),
+        # same number, other day and other chamber: other votes
+        ("07/09/2026", "SJ 70", "PASSED ROLL CALL # 183 YEAS 30 NAYS 6"),
+        ("07/09/2026", "HJ 70", "roll call Roll Call #183 Yeas 60 Nays 40"),
+    ]
+    votes = list(scraper.scrape_votes(_bill("HB 4518"), _history_html(rows)))
+    keys = [v.dedupe_key for v in votes]
+    assert len(keys) == 4 and len(set(keys)) == 4
+    assert keys[0] == (
+        "https://legislature.mi.gov/documents/2025-2026/Journal/Senate/htm/"
+        "2025-SJ 62.htm#183#HB 4518"
+    )
+    assert keys[1].endswith("/House/htm/2025-HJ 56.htm#322#HB 4518")
+
+
+def test_vote_dedupe_key_differs_per_bill(monkeypatch):
+    scraper = _make_scraper()
+    _stub_roll_calls(monkeypatch, scraper, 3, 1)
+    rows = [("07/03/2026", "SJ 62", "PASSED ROLL CALL # 183 YEAS 35 NAYS 1")]
+    a = list(scraper.scrape_votes(_bill("HB 4518"), _history_html(rows)))
+    b = list(scraper.scrape_votes(_bill("HB 4519"), _history_html(rows)))
+    assert a[0].dedupe_key != b[0].dedupe_key
+
+
+def test_one_roll_call_listed_twice_is_one_vote(monkeypatch):
+    # HB 4518: "PASSED ROLL CALL # 183" and "PASSED; GIVEN IMMEDIATE EFFECT ROLL CALL # 183" are
+    # the same Senate roll call. A repeated key fails the import, so it is yielded once.
+    scraper = _make_scraper()
+    _stub_roll_calls(monkeypatch, scraper, 3, 1)
+    rows = [
+        (
+            "07/03/2026",
+            "SJ 62",
+            "PASSED ROLL CALL # 183 YEAS 35 NAYS 1 EXCUSED 2 NOT VOTING 0",
+        ),
+        (
+            "07/03/2026",
+            "SJ 62",
+            "PASSED; GIVEN IMMEDIATE EFFECT ROLL CALL # 183 YEAS 35 NAYS 1 EXCUSED 2 NOT VOTING 0",
+        ),
+    ]
+    votes = list(scraper.scrape_votes(_bill("HB 4518"), _history_html(rows)))
+    assert len(votes) == 1
+    assert votes[0].motion_text.startswith("PASSED ROLL CALL")
+
+
+def test_vote_dedupe_key_differs_across_sessions(monkeypatch):
+    # the importer looks a key up across every session: the same bill number and roll call number
+    # in another session must not match this one (the journal address carries the session)
+    scraper = _make_scraper()
+    _stub_roll_calls(monkeypatch, scraper, 3, 1)
+    rows = [("07/03/2026", "SJ 62", "PASSED ROLL CALL # 183 YEAS 35 NAYS 1")]
+    old = Bill("HB 4518", "2023-2024", "t", chamber="lower", classification="bill")
+    keys = [
+        next(scraper.scrape_votes(b, _history_html(rows))).dedupe_key
+        for b in (_bill("HB 4518"), old)
+    ]
+    assert keys[0] != keys[1]
+    assert "/2023-2024/" in keys[1]
