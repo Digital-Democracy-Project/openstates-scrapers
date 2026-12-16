@@ -176,6 +176,40 @@ EGRESS_LOOKUP_URL = "https://api.ipify.org"
 _log = logging.getLogger("openstates")
 
 
+def block_number_and_day(header):
+    """(the block's RCS# paragraph, its number, its day as printed) for a roll call block's header
+    paragraph, or None when it has no number line; the day is None when the line under it has none."""
+    found = header.xpath(
+        "following-sibling::p[contains(., '***')][1]/preceding-sibling::p[contains(., 'RCS#')][1]"
+    )
+    if not found:
+        return None
+    rcs_p = found[0]
+    rcs_line = rcs_p.xpath("string()").replace("\xa0", " ")
+    rcs = re.search(r"RCS#\s+(\d+)", rcs_line).group(1)
+    day = re.search(r"\d+/\d+/\d+", rcs_p.getnext().xpath("string()"))
+    return rcs_p, rcs, day.group(0) if day else None
+
+
+def block_header_text(header, rcs_p):
+    """OPEN-884: a block's header text, down to its roll call number line."""
+    lines = [header.xpath("string()")]
+    for sib in header.xpath("following-sibling::p"):
+        lines.append(sib.xpath("string()"))
+        if sib is rcs_p:
+            break
+    return " ".join(lines)
+
+
+def block_day(text):
+    """A block's printed day as a date, or the text itself when it is not a date (OPEN-666: it still
+    tells two blocks apart; the vote's own date parse, further down, raises on it as it always did)."""
+    try:
+        return datetime.datetime.strptime(text, "%m/%d/%Y").date()
+    except ValueError:
+        return text
+
+
 def log_egress_address():
     """OPEN-892: once per run, log the address our requests leave from (what a public lookup
     service sees), so a connect timeout on the legislature's site can be told apart from a
@@ -537,11 +571,34 @@ class OKBillScraper(Scraper):
         )
         page = html.fromstring(html_content)
 
-        seen_rcs = set()
+        # OPEN-666: a roll call is told apart by its RCS# AND its day. Committee and floor numbers restart
+        # every year, so a bill carried from 2025 into 2026 has two different roll calls with one number on
+        # the same page (SB 201's Senate Education vote of 2025-02-11 and Appropriations vote of 2026-03-04
+        # are both RCS# 8). seen_rcs maps a number to the days already read for it.
+        seen_rcs = {}
         motions = {}
+        # every link of the page's list, by number: (link target, motion text, committee?)
+        link_entries = collections.defaultdict(list)
         # roll calls the page's link list marks as committee votes
         committee_rcs = set()
         headers_xpath = page.xpath('//p[contains(., "Top_of_Page")]')
+        # the newest day of each number on the page (blocks of the other chamber, which are skipped
+        # below, do not count): its block keeps the plain key
+        page_chamber = "lower" if "house" in url.lower() else "upper"
+        newest_day = {}
+        for header in headers_xpath:
+            found = block_number_and_day(header)
+            if found is None or found[2] is None:
+                continue
+            if is_other_chambers_block(
+                block_header_text(header, found[0]), page_chamber
+            ):
+                continue
+            day = block_day(found[2])
+            rank = day if not isinstance(day, str) else datetime.date.min
+            if found[1] not in newest_day or rank > newest_day[found[1]][0]:
+                newest_day[found[1]] = (rank, day)
+        newest_day = {rcs: day for rcs, (_, day) in newest_day.items()}
 
         for motion in page.xpath(
             '//a[contains(@href, "#")][not(contains(@href,"Top_of_Page"))]'
@@ -569,16 +626,21 @@ class OKBillScraper(Scraper):
                 )
                 motion_text = do_pass_motion or "Do Pass"
                 committee_rcs.add(motion_index)
+                is_committee_link = True
             else:
                 motion_index = motion_link.lstrip("0").zfill(1)
                 if "OKLAHOMA" in motion_text:
                     motion_text = "Committee Vote"
                 else:
                     motion_text = motion_text.split("(")[0].strip().title()
-                if motion_text == "Committee Vote":
+                is_committee_link = motion_text == "Committee Vote"
+                if is_committee_link:
                     committee_rcs.add(motion_index)
 
             motions[motion_index] = motion_text
+            link_entries[motion_index].append(
+                (motion.xpath("@href")[0].strip("#"), motion_text, is_committee_link)
+            )
 
         votes_out = []
         for header in headers_xpath:
@@ -589,32 +651,23 @@ class OKBillScraper(Scraper):
             else:
                 chamber = "upper"
 
-            rcs_xpath = header.xpath(
-                "following-sibling::p[contains(., '***')][1]/preceding-sibling::p[contains(., 'RCS#')][1]"
-            )
-
-            if rcs_xpath:
-                rcs_p = rcs_xpath[0]
-                rcs_line = rcs_p.xpath("string()").replace("\xa0", " ")
-                rcs = re.search(r"RCS#\s+(\d+)", rcs_line).group(1)
-                if rcs in seen_rcs:
-                    continue
-                else:
-                    seen_rcs.add(rcs)
-            else:
+            found = block_number_and_day(header)
+            if found is None or found[2] is None:
                 continue
-            # OPEN-884: the block's header text, down to its roll call number line
-            header_lines = [header.xpath("string()")]
-            for sib in header.xpath("following-sibling::p"):
-                header_lines.append(sib.xpath("string()"))
-                if sib is rcs_p:
-                    break
-            if is_other_chambers_block(" ".join(header_lines), chamber):
+            rcs_p, rcs, day = found[0], found[1], block_day(found[2])
+            # OPEN-666: the block's own day is part of its identity
+            if day in seen_rcs.get(rcs, ()):
+                continue  # the page repeats this very roll call
+            if is_other_chambers_block(block_header_text(header, rcs_p), chamber):
                 self.warning(
                     "OPEN-884: %s RCS# %s is the other chamber's roll call, skipped"
                     % (url, rcs)
                 )
                 continue
+            # the newest block of a number keeps the key it always had (so every stored roll call keeps
+            # its row, whatever order the page lists them in); an older one with the same number gets
+            # its day added
+            seen_rcs.setdefault(rcs, set()).add(day)
             committees = [
                 "Administrative Rules",
                 "Aeronautics And Transportation",
@@ -644,10 +697,26 @@ class OKBillScraper(Scraper):
                 "Subcommittee",
             ]
 
-            motion_text = motions.get(rcs, "Committee Vote")
-            # committee only when the link list says so; a roll call missing from it
-            # stays unlabelled (its motion text "Committee Vote" matches no rule)
-            committee = rcs in committee_rcs
+            # OPEN-666: two links of the list can carry one number (two years' roll calls). The block's
+            # own anchor (the `name=` in its header line) is the link's target (Word cuts a long
+            # committee target short, so a prefix counts), which says which link is this block's. A
+            # number whose links still disagree stays unlabelled, like a number missing from the list.
+            motion_text, committee = (
+                motions.get(rcs, "Committee Vote"),
+                rcs in committee_rcs,
+            )
+            entries = link_entries.get(rcs, [])
+            if len({(text, is_cmte) for _, text, is_cmte in entries}) > 1:
+                names = header.xpath(".//a/@name")
+                mine = {
+                    (text, is_cmte)
+                    for target, text, is_cmte in entries
+                    if any(name.startswith(target) for name in names)
+                }
+                if len(mine) == 1:
+                    (motion_text, committee) = mine.pop()
+                elif not all(is_cmte for _, _, is_cmte in entries):
+                    motion_text, committee = "Committee Vote", False
             committee_motion = ""
 
             if "Do Pass" in motion_text or "Committee" in motion_text:
@@ -696,12 +765,7 @@ class OKBillScraper(Scraper):
 
             stated = None
 
-            date_line = rcs_p.getnext().xpath("string()")
-            date = re.search(r"\d+/\d+/\d+", date_line)
-            if not date:
-                continue
-            date = date.group(0)
-            date = datetime.datetime.strptime(date, "%m/%d/%Y").date()
+            date = datetime.datetime.strptime(found[2], "%m/%d/%Y").date()
 
             vtype = None
             counts = collections.defaultdict(int)
@@ -779,6 +843,8 @@ class OKBillScraper(Scraper):
             for name in votes["other"]:
                 self.add_voter(vote, "other", name, chamber, bill.legislative_session)
             vote.dedupe_key = url + "#" + rcs
+            if day != newest_day[rcs]:
+                vote.dedupe_key += "@" + date.isoformat()
             # OPEN-872: oklegislature.gov gives a roll call its day only; its RCS# rises in the order the
             # chamber took its votes (HB 1003's House, 2025-03-26: RCS 432, then 446, both Third Reading).
             # The broker reads this key into Motion.rollcall_num to order two same-day votes in one
