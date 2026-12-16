@@ -20,7 +20,9 @@ def _page(rows):
         f"<td><a>{d}</a></td></tr>"
         for n, d in rows
     )
-    return f'<html><body><table class="table"><tbody>{body}</tbody></table></body></html>'
+    return (
+        f'<html><body><table class="table"><tbody>{body}</tbody></table></body></html>'
+    )
 
 
 def _scraper(rows=ROWS):
@@ -34,7 +36,7 @@ def _scraper(rows=ROWS):
     def get(url):
         scraper.requested_lists += 1
         # the first page of each bill type has the rows; later pages are empty (the loop stops on an empty page)
-        return mock.Mock(text=_page(rows if "bill=0-" in url else []))
+        return mock.Mock(text=_page(rows if "bill=1-" in url else []))
 
     def bill_info(chamber, session, bill_url, version_url):
         seen.append(bill_url.rsplit("=", 1)[-1])
@@ -69,7 +71,9 @@ def test_start_with_nothing_changed_requests_list_pages_only():
 
 
 def test_explicit_bill_has_action_since_wins_over_start():
-    out = _run(_scraper(), start="2026-12-01T04:00:00", bill_has_action_since="2026-12-01")
+    out = _run(
+        _scraper(), start="2026-12-01T04:00:00", bill_has_action_since="2026-12-01"
+    )
     assert out == ["SF3"]
 
 

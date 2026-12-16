@@ -288,14 +288,16 @@ class MNBillScraper(Scraper, LXMLMixin):
                 # body: "House" or "Senate"
                 # session: legislative session id
                 # bill: Range start-end (e.g. 1-10)
-                # OPEN-1732: the site's range leaves out its lower bound for some types (House and Senate
-                # bills: bill=1-501 lists 2..501, bill=0-3 lists 1..3), so the window that starts at number 1
-                # asks from 0. The windows after it keep their numbers and their end point.
+                # OPEN-1732: the site's range includes BOTH end points and lists newest first, but shows at most
+                # 500 rows: a window of 501 numbers (bill=1-501) cuts its LOWEST number, so HF 1 and SF 1 were never
+                # listed (read on the revisor's own page: bill=0-501 "1 to 500 of 501", HF 1 cut; bill=0-500 lists
+                # HF 1 to HF 500). Each window therefore holds exactly `stride` numbers (start .. start+stride-1),
+                # and the next one starts right after it, so no number is cut and none is listed twice.
                 url = BILL_SEARCH_URL % (
                     search_chamber,
                     search_session,
-                    0 if start == 1 else start,
-                    start + stride,
+                    start,
+                    start + stride - 1,
                     current_bill_type,
                 )
                 # Parse HTML
