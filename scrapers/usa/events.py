@@ -13,6 +13,20 @@ from openstates.scrape import Scraper, Event
 from openstates.exceptions import EmptyScrape, ScrapeValueError
 
 
+def congress_number_for(day):
+    """OPEN-1274: the Congress a Senate hearing date falls in, or None for a date no Congress here covers.
+
+    Each Congress runs January 3 to January 3 (the 119th 2025-01-03 to 2027-01-03, the 120th 2027-01-03 to 2029-01-03), the
+    ranges the session entries in __init__.py hold.
+    pm-review: the old inline check left 2025-01-03 (the 119th's first day) out with a strict `>`; the start day belongs to its Congress.
+    """
+    if datetime.date(2025, 1, 3) <= day < datetime.date(2027, 1, 3):
+        return 119
+    if datetime.date(2027, 1, 3) <= day < datetime.date(2029, 1, 3):
+        return 120
+    return None
+
+
 class USEventScraper(Scraper, LXMLMixin):
     _TZ = pytz.timezone("America/New_York")
     s = requests.Session()
@@ -177,16 +191,13 @@ class USEventScraper(Scraper, LXMLMixin):
 
             event.add_source("https://www.senate.gov/committees/hearings_meetings.htm")
 
-            if event_date.date() > datetime.date(
-                2025, 1, 3
-            ) and event_date.date() < datetime.date(2027, 1, 3):
-                congress_num = 119
-            else:
+            congress_num = congress_number_for(event_date.date())
+            if congress_num is None:
                 self.error("Code a congress number here.")
-
-            self.congress_gov_api(
-                congress_num, "senate", event, row.xpath("string(identifier)")
-            )
+            else:
+                self.congress_gov_api(
+                    congress_num, "senate", event, row.xpath("string(identifier)")
+                )
 
             yield event
 
