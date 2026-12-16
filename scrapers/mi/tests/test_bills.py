@@ -1417,24 +1417,6 @@ def test_missing_roll_call_result_follows_the_texts_wording_and_counts(
     assert (vote.counts[0]["value"], vote.counts[1]["value"]) == (yes, no)
 
 
-def test_a_roll_call_that_is_found_still_counts_the_names_not_the_text(monkeypatch):
-    # the fork's existing handling: the names read from the page decide the tally
-    html = _journal(
-        SENATE_OPENING_ROLL,
-        "<p>Roll Call No. 184</p><p>Yeas—2</p><p>Albert Bellino</p>",
-        "<p>Nays—1</p><p>Hauck</p><p>In The Chair: Brinks</p>",
-    )
-    (vote,) = _votes_from_page(
-        monkeypatch,
-        html,
-        "SJ 62",
-        "PASSED ROLL CALL # 184 YEAS 20 NAYS 15 EXCUSED 3 NOT VOTING 0",
-    )
-    counts = {c["option"]: c["value"] for c in vote.counts}
-    assert counts == {"yes": 2, "no": 1, "other": 0}
-    assert len(vote.votes) == 3
-
-
 def test_missing_roll_call_page_is_warned_about(monkeypatch, caplog):
     with caplog.at_level(logging.WARNING):
         _votes_from_page(
@@ -1472,22 +1454,147 @@ def test_a_roster_line_holding_several_members_splits_them_all(monkeypatch):
     ]  # fmt: skip
 
 
-def test_a_roll_call_that_is_found_but_has_no_names_is_not_the_missing_case(
-    monkeypatch,
+# --- OPEN-1082: a roll call that IS found takes its counts from the action text's tally ---
+#
+# The action texts are the real stored texts (Mac replica); the journal PAGES are CONSTRUCTED
+# (the real Senate Journal pages were never read: Michigan is a WAF state).
+
+
+def _counts(vote):
+    return {c["option"]: c["value"] for c in vote.counts}
+
+
+def test_found_roll_call_with_no_names_takes_the_text_tally_and_passes(
+    monkeypatch, caplog
 ):
-    # found-but-empty keeps the normal path (zero names, zero counts), not the action text's
+    # HB 5249 #191-like: the paragraph is found, every option is empty
     html = _journal(
         SENATE_OPENING_ROLL,
-        "<p>Roll Call No. 184</p><p>Yeas—0</p><p>Nays—0</p><p>In The Chair: Brinks</p>",
+        "<p>Roll Call No. 191</p><p>Yeas—0</p><p>Nays—0</p><p>In The Chair: Brinks</p>",
+    )
+    with caplog.at_level(logging.WARNING):
+        (vote,) = _votes_from_page(
+            monkeypatch,
+            html,
+            "SJ 62",
+            "PASSED; GIVEN IMMEDIATE EFFECT ROLL CALL # 191 YEAS 36 NAYS 0 EXCUSED 2 NOT VOTING 0",
+        )
+    assert _counts(vote) == {"yes": 36, "no": 0, "other": 2}
+    assert vote.result == "pass"
+    assert vote.votes == []  # no voter is invented
+    assert "vote count mismatch" in caplog.text
+
+
+def test_found_roll_call_with_a_short_roster_takes_text_counts_and_keeps_names(
+    monkeypatch, caplog
+):
+    # SB 49 #151-like: 3 names read, the journal printed 20 yeas, 15 nays
+    html = _journal(
+        SENATE_OPENING_ROLL,
+        "<p>Roll Call No. 151</p><p>Yeas—20</p><p>Albert Bellino</p>",
+        "<p>Nays—15</p><p>Hauck</p><p>In The Chair: Brinks</p>",
+    )
+    with caplog.at_level(logging.WARNING):
+        (vote,) = _votes_from_page(
+            monkeypatch,
+            html,
+            "SJ 62",
+            "PASSED ROLL CALL # 151 YEAS 20 NAYS 15 EXCUSED 3 NOT VOTING 0",
+        )
+    assert _counts(vote) == {"yes": 20, "no": 15, "other": 3}
+    assert vote.result == "pass"
+    assert sorted((v["option"], v["voter_name"]) for v in vote.votes) == [
+        ("no", "Hauck"),
+        ("yes", "Albert"),
+        ("yes", "Bellino"),
+    ]
+    assert "vote count mismatch for SB 1" in caplog.text
+
+
+def test_found_roll_call_with_names_under_the_wrong_header_takes_text_counts(
+    monkeypatch,
+):
+    # HB 4543 #343-like: all names landed under Yeas, none under Nays
+    html = _journal(
+        SENATE_OPENING_ROLL,
+        "<p>Roll Call No. 343</p><p>Yeas—35</p><p>Albert Bellino Hauck Hoitenga</p>",
+        "<p>Nays—0</p><p>In The Chair: Brinks</p>",
     )
     (vote,) = _votes_from_page(
         monkeypatch,
         html,
         "SJ 62",
-        "PASSED ROLL CALL # 184 YEAS 20 NAYS 15 EXCUSED 3 NOT VOTING 0",
+        "PASSED; GIVEN IMMEDIATE EFFECT ROLL CALL # 343 YEAS 31 NAYS 4 EXCUSED 2 NOT VOTING 0",
     )
-    assert {c["option"]: c["value"] for c in vote.counts} == {
-        "yes": 0,
-        "no": 0,
-        "other": 0,
-    }
+    assert _counts(vote) == {"yes": 31, "no": 4, "other": 2}
+    assert vote.result == "pass"
+
+
+def test_found_roll_call_without_a_tally_in_the_text_keeps_the_roster_counts(
+    monkeypatch,
+):
+    html = _journal(
+        SENATE_OPENING_ROLL,
+        "<p>Roll Call No. 184</p><p>Yeas—2</p><p>Albert Bellino</p>",
+        "<p>Nays—1</p><p>Hauck</p><p>In The Chair: Brinks</p>",
+    )
+    (vote,) = _votes_from_page(monkeypatch, html, "SJ 62", "PASSED ROLL CALL # 184")
+    assert _counts(vote) == {"yes": 2, "no": 1, "other": 0}
+    assert vote.result == "pass"
+
+
+def test_found_roll_call_with_no_names_and_no_tally_stays_zero(monkeypatch):
+    html = _journal(
+        SENATE_OPENING_ROLL,
+        "<p>Roll Call No. 184</p><p>Yeas—0</p><p>Nays—0</p><p>In The Chair: Brinks</p>",
+    )
+    (vote,) = _votes_from_page(monkeypatch, html, "SJ 62", "PASSED ROLL CALL # 184")
+    assert _counts(vote) == {"yes": 0, "no": 0, "other": 0}
+
+
+def test_found_roll_call_defeated_wording_still_fails_with_more_yeas(monkeypatch):
+    # HB 4214 #167-like: the chamber's own word "defeated" beats 52 > 51
+    html = _journal(
+        SENATE_OPENING_ROLL,
+        "<p>Roll Call No. 167</p><p>Yeas—1</p><p>Albert</p>",
+        "<p>Nays—0</p><p>In The Chair: Brinks</p>",
+    )
+    (vote,) = _votes_from_page(
+        monkeypatch,
+        html,
+        "HJ 62",
+        "defeated Roll Call #167 Yeas 52 Nays 51 Excused 0 Not Voting 7",
+    )
+    assert _counts(vote) == {"yes": 52, "no": 51, "other": 7}
+    assert vote.result == "fail"
+
+
+def test_found_roll_call_that_agrees_with_the_text_is_unchanged(monkeypatch, caplog):
+    html = _journal(
+        SENATE_OPENING_ROLL,
+        "<p>Roll Call No. 184</p><p>Yeas—2</p><p>Albert Bellino</p>",
+        "<p>Nays—1</p><p>Hauck</p><p>In The Chair: Brinks</p>",
+    )
+    with caplog.at_level(logging.WARNING):
+        (vote,) = _votes_from_page(
+            monkeypatch,
+            html,
+            "SJ 62",
+            "PASSED ROLL CALL # 184 YEAS 2 NAYS 1 EXCUSED 0 NOT VOTING 0",
+        )
+    assert _counts(vote) == {"yes": 2, "no": 1, "other": 0}
+    assert len(vote.votes) == 3
+    assert "vote count mismatch" not in caplog.text
+
+
+def test_found_roll_call_with_only_a_nays_figure_in_the_text_still_uses_the_text(
+    monkeypatch,
+):
+    html = _journal(
+        SENATE_OPENING_ROLL,
+        "<p>Roll Call No. 184</p><p>Yeas—1</p><p>Albert</p><p>Nays—0</p><p>In The Chair: Brinks</p>",
+    )
+    (vote,) = _votes_from_page(
+        monkeypatch, html, "SJ 62", "FAILED ROLL CALL # 184 NAYS 30"
+    )
+    assert _counts(vote) == {"yes": 0, "no": 30, "other": 0}
