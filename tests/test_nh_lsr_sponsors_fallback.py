@@ -155,3 +155,24 @@ def test_a_bill_whose_page_gave_sponsors_keeps_exactly_the_pages_sponsors():
 
 def test_a_bill_with_no_rows_has_no_sponsors():
     assert run()["HB901"].sponsorships == []
+
+
+def docket(lsr):
+    # written out by hand from the address the legislature's own results page links each bill to
+    return (
+        "https://gc.nh.gov/bill_status/legacy/bs2016/bill_docket.aspx"
+        f"?lsr={lsr}&sy=2026&sortoption=&txtsessionyear=2026"
+    )
+
+
+def test_every_bill_stores_its_lsr_docket_page_as_the_only_source():
+    # OPEN-1030: billinfo.aspx?id= opens an empty page for 2026 and advanced.aspx is a search form
+    bills = run()
+    # HB900 has a version id (billinfo path), the others have none (advanced.aspx path before)
+    for identifier, lsr in [
+        ("HB900", "3999"),
+        ("SB90", "1088"),
+        ("HB104", "0015"),
+        ("HB901", "4000"),
+    ]:
+        assert [s["url"] for s in bills[identifier].sources] == [docket(lsr)]

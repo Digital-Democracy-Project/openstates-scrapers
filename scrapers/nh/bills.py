@@ -277,7 +277,7 @@ class NHBillScraper(Scraper):
         id for them. The docket page can be queried directly with just the
         LSR + session year, so it works as a fallback in that case.
         """
-        docket_url = f"https://gc.nh.gov/bill_status/legacy/bs2016/bill_docket.aspx?lsr={lsr}&sy={session}&sortoption=&txtsessionyear={session}"
+        docket_url = self.docket_url(lsr, session)
         docket_content = None
         try_num = 1
         tries = 3
@@ -483,7 +483,7 @@ class NHBillScraper(Scraper):
                 # Add the modern bill info page as a source and scrape sponsors
                 # from it. The RSS/web branch previously did not scrape sponsors
                 # at all.
-                self.add_source(bills[lsr], version_id)
+                self.add_source(bills[lsr], lsr, session)
                 try:
                     bill_page = self.get_bill_page(version_id)
                     self.scrape_sponsors_from_bill_page(bills[lsr], bill_page)
@@ -796,22 +796,32 @@ class NHBillScraper(Scraper):
     def enrich_bill(self, lsr, bill_id, session):
         if lsr in self.versions_by_lsr:
             version_id = self.versions_by_lsr[lsr]
-            self.add_source(self.bills[lsr], version_id)
+            self.add_source(self.bills[lsr], lsr, session)
             bill_page = self.get_bill_page(version_id)
             self.scrape_versions_from_web_2026(self.bills[lsr], bill_page)
             self.scrape_sponsors_from_bill_page(self.bills[lsr], bill_page)
         else:
             self.warning(f"Missing version_id for {bill_id}, can't build bill page")
-            self.bills[lsr].add_source("https://gc.nh.gov/bill_Status/advanced.aspx")
+            self.add_source(self.bills[lsr], lsr, session)
             # Bill's LSR is missing from the bulk-data dump (e.g. a
             # carryover bill from a prior session year) — fall back
             # to the docket page, which can be queried by LSR + session
             # year directly, to still capture version/document links.
             self.scrape_versions_from_docket(self.bills[lsr], lsr, session)
 
-    def add_source(self, bill: Bill, id: str):
-        bill_url = f"https://gc.nh.gov/bill_Status/billinfo.aspx?id={id}&inflect=2"
-        bill.add_source(bill_url)
+    def docket_url(self, lsr, session):
+        return (
+            "https://gc.nh.gov/bill_status/legacy/bs2016/bill_docket.aspx"
+            f"?lsr={lsr}&sy={session}&sortoption=&txtsessionyear={session}"
+        )
+
+    def add_source(self, bill: Bill, lsr: str, session: str):
+        """
+        OPEN-1030: the stored source is the LSR docket page, the address the legislature's own
+        results list links every bill to. The billinfo.aspx?id= address this used to store opens an
+        empty page for 2026 bills (and the generic advanced.aspx fallback is only a search form).
+        """
+        bill.add_source(self.docket_url(lsr, session))
 
     def scrape_version_ids(self):
 
