@@ -284,6 +284,7 @@ class MTBillScraper(Scraper):
         url = "https://api.legmt.gov/legislators/v1/legislators"
         response = requests.get(url).json()
 
+        no_start_date_ids = []
         for legislator in response:
             self.legislators.append(
                 {
@@ -291,7 +292,6 @@ class MTBillScraper(Scraper):
                     "first_name": legislator["firstName"],
                     "last_name": legislator["lastName"],
                     "middle_name": legislator["middleName"],
-                    "start_date": legislator["startDate"],
                     "end_date": legislator["endDate"],
                     "chamber": "upper"
                     if legislator["chamber"] == "SENATE"
@@ -304,6 +304,12 @@ class MTBillScraper(Scraper):
                     else None,
                 }
             )
+            # OPEN-1737: a record can come without a startDate; leave start_date out for it
+            # (no date is invented) and count it
+            if legislator.get("startDate"):
+                self.legislators[-1]["start_date"] = legislator["startDate"]
+            else:
+                no_start_date_ids.append(legislator["id"])
 
             display_name = " ".join(
                 filter(
@@ -319,6 +325,14 @@ class MTBillScraper(Scraper):
             )
 
             self.legislators_by_id[str(legislator["id"])] = display_name
+
+        if no_start_date_ids:
+            self.warning(
+                "MT OPEN-1737: %d legislator record(s) have no startDate, "
+                "start_date left out for ids %s",
+                len(no_start_date_ids),
+                no_start_date_ids,
+            )
 
     def scrape_requesting_agencies(self):
         self.requesting_agencies = []
