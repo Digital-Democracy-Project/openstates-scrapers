@@ -926,11 +926,16 @@ class MIBillScraper(MIResilientScraperMixin, MIWafCircuitBreakerMixin, Scraper):
                         # no roll call in the journal page (OPEN-1082): the tally printed in the
                         # action text is all there is, and no voter is invented
                         results = collections.defaultdict(list)
-                        text_counts = {
-                            option: int(m.group(1))
-                            for option in ("yeas", "nays", "excused", "not voting")
-                            if (m := re.search(rf"{option} (\d+)", action, re.I))
-                        }
+                    text_counts = {
+                        option: int(m.group(1))
+                        for option in ("yeas", "nays", "excused", "not voting")
+                        if (m := re.search(rf"{option} (\d+)", action, re.I))
+                    }
+                    if "yeas" in text_counts or "nays" in text_counts:
+                        # the journal's own printed tally decides the counts, also when the roll
+                        # call is found: its roster can be empty, short, or have names under the
+                        # wrong header (OPEN-1082: SB 49 20 stored as 12, HB 4543 31-4 as 35-0).
+                        # The parsed names stay as voters; the mismatch warning below still logs.
                         n_yes = text_counts.get("yeas", 0)
                         n_no = text_counts.get("nays", 0)
                         n_other = text_counts.get("excused", 0) + text_counts.get(
