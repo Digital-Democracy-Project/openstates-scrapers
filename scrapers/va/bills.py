@@ -14,6 +14,29 @@ from utils.votes import safe_lookup
 from .actions import Categorizer
 from openstates.utils.transformers import fix_bill_id
 
+# OPEN-1078: the Senate's tied floor votes. LIS lists the 40 senators (and, in one line's text, "Chair: Yea"), never the
+# Lieutenant Governor's tie-breaking vote, so a 20-20 tally is not the result. The result is what the legislature's own
+# action says: "Passed Senate (20-Y 20-N 0-A)", "House substitute agreed to by Senate (20-Y 20-N 0-A)", "Senate concurred
+# in Governor's recommendation (19-Y 19-N 0-A)" (9 stored 2026 votes, all stored "fail" although the bills went on).
+# Every other tie stays "fail": a committee's "Failed to report" and any wording that is not a Senate passage or agreement.
+# The "agreed to by Senate" forms are anchored on what was agreed to: a stored "Reconsideration of Defeated action agreed
+# to by Senate" or "Reconsider receding from amendment agreed to by Senate" only mentions an earlier agreement.
+SENATE_TIE_PASSED_RE = re.compile(
+    r"^(read third time and )?passed senate\b"
+    r"|^(house|senate) (substitute|amendment)s? agreed to by senate\b"
+    r"|^conference report agreed to by senate\b"
+    r"|^senate concurred in\b",
+    re.IGNORECASE,
+)
+
+
+def tie_result(chamber, motion_text):
+    """ "pass" for a tied Senate floor vote whose own wording says it passed or was agreed to, else "fail"."""
+    if chamber == "upper" and SENATE_TIE_PASSED_RE.search(motion_text or ""):
+        return "pass"
+    return "fail"
+
+
 # OPEN-646 (PLAN-companion-lineage §5.3): Virginia states a bill's links inside its summary (the LIS feed's
 # LegislationSummary; there is no link field): "This bill is identical to SB 1." (553 bills of 2026), "This bill
 # incorporates HB 122.", "This bill was incorporated into SB 780.". Ramon, 2026-11-20 ("Yes, same rule"): "identical
@@ -636,6 +659,10 @@ class VaBillScraper(Scraper):
 
                 if tally["Y"] > tally["N"]:
                     v.result = "pass"
+                elif tally["Y"] == tally["N"]:
+                    v.result = tie_result(
+                        self.chamber_map[row["ChamberCode"]], motion_text
+                    )
                 else:
                     v.result = "fail"
 
