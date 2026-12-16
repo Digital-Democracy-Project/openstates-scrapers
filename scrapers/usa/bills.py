@@ -938,6 +938,11 @@ class USBillScraper(Scraper):
             chamber="upper",
         )
 
+        # The roll call's own number is the vote's dedupe_key: congress + the year, chamber and roll call number in
+        # vote_id (numbers restart every year in both chambers) + the bill. The importer looks a key up across the
+        # whole jurisdiction, so everything that makes the roll call unique is in it (OPEN-1274).
+        vote.dedupe_key = f"{session}#{vote_id}#{bill_id}"
+
         vote.add_source(url)
 
         vote.extras["senate-rollcall-num"] = roll_call
@@ -1048,6 +1053,10 @@ class USBillScraper(Scraper):
             bill=bill_id,
             chamber="lower",
         )
+
+        # dedupe_key: see scrape_senate_votes (OPEN-1274).
+        vote.dedupe_key = f"{session}#{vote_id}#{bill_id}"
+
         vote.add_source(url)
 
         vote.extras["house-rollcall-num"] = roll_call
