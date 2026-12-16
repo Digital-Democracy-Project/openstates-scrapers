@@ -76,6 +76,11 @@ STATED_OUTCOME_RE = r"roll called[^.]*\.\s*The resolution was (adopted|rejected)
 # KLEINPETER (#67)" says nothing about what it decided, so it is passage only when this line, on the same chamber
 # and day, states the same yeas and nays (config/motion_classification.yaml, la bill_action).
 STATED_PASSAGE_RE = r"passed by a vote of (\d+) yeas and (\d+) nays"
+# OPEN-1508, the House's wording of the same passage vote ("Read third time by title, amended, roll called on final
+# passage, yeas 100, nays 1. The bill, having received two-thirds vote ..., was finally passed ..."): a House roll
+# call titled only "HB 782 BY BRASS (#340)" is that bill's passage vote when such a line states the same tally.
+# Whether it passed or failed is OPEN-1510's (STATED_VERDICT_RE); here the line only says which vote is the final one.
+STATED_HOUSE_PASSAGE_RE = r"roll called on final passage, yeas (\d+), nays (\d+)"
 
 # OPEN-1510: the House clerk's history line for a bill's passage roll call states the legislature's own verdict
 # ("... roll called on final passage, yeas 68, nays 29. The bill, not having received two-thirds vote of the elected
@@ -283,7 +288,9 @@ class LABillScraper(Scraper, LXMLMixin):
             cells = [x.text for x in action.xpath(".//td")]
             if len(cells) < 4 or not cells[0] or not cells[1] or not cells[3]:
                 continue
-            said = re.search(STATED_PASSAGE_RE, cells[3])
+            said = re.search(STATED_PASSAGE_RE, cells[3]) or re.search(
+                STATED_HOUSE_PASSAGE_RE, cells[3]
+            )
             chamber = self._chambers.get(cells[1])
             if said and chamber:
                 day = dt.datetime.strptime(

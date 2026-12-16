@@ -80,9 +80,25 @@ def test_hb681_senate_839_is_not_passage_when_the_history_states_other_numbers()
     assert label("S HB 681", "HB 681 BY HILFERTY (#839)", "5/13", 36, 0, [HB681]) == []
 
 
-def test_hb782_house_keeps_its_label_as_today():
-    # the House line is worded differently ("roll called on final passage"), not read here; no change
-    assert label("H HB 782", "HB 782 BY BRASS (#340)", "4/7", 100, 1, [HB782]) == []
+def test_hb782_house_by_author_is_passage_when_the_house_line_states_it():
+    # the House clerk words the line "roll called on final passage, yeas 100, nays 1." (real HB 782, 2026-04-07)
+    assert label("H HB 782", "HB 782 BY BRASS (#340)", "4/7", 100, 1, [HB782]) == [
+        "passage"
+    ]
+
+
+def test_a_house_line_with_other_numbers_gives_no_label():
+    assert label("H HB 782", "HB 782 BY BRASS (#340)", "4/7", 99, 1, [HB782]) == []
+
+
+def test_a_failed_house_passage_roll_call_is_still_the_passage_vote():
+    # the real House line of HB 385, 2026-04-21 ("roll called on final passage, yeas 38, nays 62. Failed to pass."), with
+    # a "<bill> BY <author>" title and a roll call of the same tally (HB 385's own stored roll call reads 37-63, a
+    # separate one-vote difference, and is titled FINAL PASSAGE). OPEN-1510 sets the result; the label is passage.
+    hb385 = ("04/21", "H", "Read third time by title, amended, roll called on final passage, yeas 38, nays 62. Failed to pass.")  # fmt: skip
+    assert label("H HB 385", "HB 385 BY SOMEONE (#633)", "4/21", 38, 62, [hb385]) == [
+        "passage"
+    ]
 
 
 def test_no_history_line_means_no_label():
@@ -102,3 +118,10 @@ def test_other_texts_are_untouched_by_a_stated_line():
     # a motion that is not passage stays unlabelled even with a matching stated line that day
     assert label("S SB 243", "PASS TO THIRD READING (#9)", "3/18", 31, 0, [SB243]) == []
     assert label("S SB 243", "FINAL PASSAGE (#9)", "3/18", 12, 1, []) == ["passage"]
+
+
+def test_a_house_line_of_another_day_or_chamber_does_not_count():
+    other_day = ("04/08", "H", HB782[2])
+    other_senate = ("04/07", "S", HB782[2])
+    for row in (other_day, other_senate):
+        assert label("H HB 782", "HB 782 BY BRASS (#340)", "4/7", 100, 1, [row]) == []
