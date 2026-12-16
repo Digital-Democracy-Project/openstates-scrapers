@@ -347,17 +347,20 @@ class Mississippi(State):
             "end_date": "2026-07-17",
             "active": not SESSION_2027_STARTED,
         },
-        # OPEN-1266: the 2026 Second Extraordinary Session, still going on 2026-12-03 (billstatus.ls.state.ms.us/20262E, read
-        # 2026-12-03): its first Daily Action Report is 12/02/2026 (the House calendar of 12/03 is the "2nd CALENDAR DAY", the Senate's of
-        # 12/04 the "3rd"), and the last one with content is 12/03/2026. THE END IS PROVISIONAL: the last day with a report so far (the
-        # 20093E rule, OPEN-759: the last day the chambers met); replace it with the sine die when the session adjourns.
+        # OPEN-1266: the 2026 Second Extraordinary Session (billstatus.ls.state.ms.us/20262E): its first Daily Action Report is
+        # 12/02/2026 (the House calendar of 12/03 is the "2nd CALENDAR DAY", the Senate's of 12/04 the "3rd").
+        # OPEN-669: the end is 2026-12-04: no adjournment date stated; last day of chamber activity (the 20093E rule, OPEN-759: the
+        # last day the chambers met). Read on the legislature's own pages by Onboard New States, 2026-12-16 04:39-04:40Z
+        # (billstatus.lbo.ms.gov/sessions/20262E/daily-actions, and ?date=2026-12-04): actions or attendance on Dec 2, 3 and 4 (a
+        # Senate roll of 44 on Dec 4; HB 1 and SB 2001 "Returned For Enrolling", "Enrolled Bill Signed"); Dec 5 "No actions or
+        # attendance". Note: ddp-agents notes-for-ramon/session-dates-page-checks-20261216.md, item 5.
         {
             "_scraped_name": "2026 Second Extraordinary Session",
             "classification": "special",
             "identifier": "20262E",
             "name": "2026 Second Extraordinary Session",
             "start_date": "2026-12-02",
-            "end_date": "2026-12-03",  # provisional: last day with a Daily Action Report on 2026-12-03
+            "end_date": "2026-12-04",  # no adjournment date stated; last day of chamber activity
             "active": not SESSION_2027_STARTED,
         },
         # OPEN-1486: the 2026 Third Extraordinary Session (billstatus.ls.state.ms.us/20263E, read once by State

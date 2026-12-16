@@ -154,3 +154,18 @@ def test_2024_and_2010_special_sessions_carry_the_legislatures_dates():
     by_id = {s["identifier"]: s for s in SESSIONS}
     for identifier, dates in expected.items():
         assert (by_id[identifier]["start_date"], by_id[identifier]["end_date"]) == dates
+
+
+def test_2026_second_extraordinary_session_ends_on_its_last_day_of_chamber_activity():
+    # OPEN-669: billstatus.lbo.ms.gov/sessions/20262E/daily-actions (read 2026-12-16 by Onboard
+    # New States): actions or attendance on Dec 2, 3 and 4 (HB 1 and SB 2001 enrolled on Dec 4),
+    # "No actions or attendance" on Dec 5, and no adjournment date stated anywhere.
+    session = next(s for s in SESSIONS if s["identifier"] == "20262E")
+    assert (session["start_date"], session["end_date"]) == ("2026-12-02", "2026-12-04")
+
+
+def test_2026_third_extraordinary_session_is_modelled_and_starts_after_the_second_ends():
+    # OPEN-669: 20263E (first actions 12/09/2026) is already in the list; it must not overlap 20262E.
+    by_id = {s["identifier"]: s for s in SESSIONS}
+    assert by_id["20263E"]["classification"] == "special"
+    assert by_id["20263E"]["start_date"] > by_id["20262E"]["end_date"]

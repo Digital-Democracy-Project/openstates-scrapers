@@ -104,11 +104,11 @@ def test_the_fixes_to_existing_dates():
     )
 
 
-def test_the_mississippi_second_extraordinary_session_is_switched_on_with_a_provisional_end():
+def test_the_mississippi_second_extraordinary_session_is_switched_on_and_ends_on_its_last_day_of_activity():
     """MS 20262E is IN SESSION (first Daily Action Report 2026-12-02, read 2026-12-03), so like 20261E it is active; its
-    end 2026-12-03 is the last day with a report so far, PROVISIONAL until the session adjourns."""
+    end 2026-12-04 is the last day of chamber activity (OPEN-669: no adjournment date stated)."""
     (s,) = [s for s in _sessions("ms") if s["identifier"] == "20262E"]
     # OPEN-1456: "active" is now `not SESSION_2027_STARTED` (off from 2027-01-05), read as None here; the wiring is
     # tested in test_session_classification.py
     assert s["classification"] == "special"
-    assert (s["start_date"], s["end_date"]) == ("2026-12-02", "2026-12-03")
+    assert (s["start_date"], s["end_date"]) == ("2026-12-02", "2026-12-04")
