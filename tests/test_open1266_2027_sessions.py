@@ -95,7 +95,8 @@ def test_the_fixes_to_existing_dates():
         "2025-01-06",
         "2025-04-30",
     )
-    assert by["mt", "2027"]["end_date"] == "2027-05-03"
+    # OPEN-670: leadership-adopted calendar (day 90); the 2025 end above stays 04-30
+    assert by["mt", "2027"]["end_date"] == "2027-05-01"
     assert by["ok", "2027"]["start_date"] == "2027-02-01"
     assert by["oh", "135"]["end_date"] == "2024-12-30"
     assert (by["ms", "20262E"]["start_date"], by["ms", "20262E"]["classification"]) == (
