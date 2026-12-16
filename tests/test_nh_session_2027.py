@@ -1,4 +1,4 @@
-"""OPEN-1101: New Hampshire's 2027 session is active from its start date, and get_session_list stays consistent.
+"""OPEN-1101: New Hampshire's 2027 session is active now (pre-filed bills), and get_session_list stays consistent.
 
 The module is imported under a fake clock (the helper reads `utils.datetime`) and reloaded, the way a run on
 that day would compute the flag. The expected flags are written by hand from the legislature's schedule in
@@ -49,13 +49,14 @@ def _active(cls):
 @pytest.mark.parametrize(
     "day,active_2026,active_2027",
     [
-        ("2026-12-07", True, False),
-        ("2027-01-05", True, False),  # the day before the start
-        ("2027-01-06", False, True),  # the start date: 2026 off, 2027 on, the same day
+        # OPEN-1030, Ramon 2026-12-16: 2027 on NOW for pre-filed bills; the one flag turns 2026 off with it
+        ("2026-12-07", False, True),
+        ("2027-01-05", False, True),  # the day before the start
+        ("2027-01-06", False, True),  # the start date
         ("2027-02-01", False, True),
     ],
 )
-def test_2026_flips_off_the_day_2027_flips_on(
+def test_2027_is_on_now_and_2026_is_off_on_every_day(
     monkeypatch, day, active_2026, active_2027
 ):
     flags = _active(_nh(monkeypatch, day))
