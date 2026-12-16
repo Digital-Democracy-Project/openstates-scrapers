@@ -27,21 +27,79 @@ def action_before_roll_call(actions, i):
     return None
 
 
+# OPEN-1068: the roll call's action line the vote was taken on, passing over the lines that only frame a roll call: the
+# Senate's request line and the House's "Rep. X demanded yeas and nays".
+DEMAND_RE = re.compile(r"demanded yeas and nays\s*$", re.IGNORECASE)
+
+# An amendment roll call. The Senate's own text says it ("Proposal of amendment agreed to on roll call, requested by ...",
+# "... motion to amend ... disagreed to on roll call"); the House's text is the generic "Which was agreed to / disagreed to
+# on a Roll Call", and so is the Senate's bare "Roll Call, requested by Senator X", so the action before them says it:
+# "Rep. X moved to amend the bill / the report of the Committee on Y", "First division of amendment agreed to",
+# "Motion to substitute proposal of amendment agreed to", "Pending third reading, Senator X proposal of amendment,
+# disagreed to", "Proposal of amendment not agreed to". Read from the 151 stored roll calls (Mac replica, 2026-12-15).
+AMENDMENT_TEXT_RE = re.compile(
+    r"^(proposal of amendment (agreed|disagreed)|.*\bmotion to amend\b.* (agreed|disagreed) to on roll call)",
+    re.IGNORECASE,
+)
+AMENDMENT_ACTION_RE = re.compile(
+    r"\bmoved to amend the (bill|report)\b"
+    r"|^(first|second|third) division of amendment\b"
+    r"|^division \d+ of the (proposal of )?amendment\b"
+    r"|^motion to substitute proposal of amendment\b"
+    r"|^proposal of amendment not agreed to$"
+    r"|^pending third reading, .*\bproposal of amendment\b",
+    re.IGNORECASE,
+)
+# A roll call on the vote that orders a bill to its third reading is a second-reading vote even when the line before it
+# is an amendment. A vote on concurring in the other chamber's amendment is matched by none of the patterns above and so
+# stays unlabelled (the owner, 2026-12-11).
+SECOND_READING_VOTE_RE = re.compile(
+    r"^(3rd|third) reading (ordered|refused)\b", re.IGNORECASE
+)
+
+
+def subject_before_roll_call(actions, i):
+    """The action the roll call at actions[i] was taken on: the one before it, passing over a roll-call request line and a
+    "demanded yeas and nays" line."""
+    for earlier in reversed(actions[:i]):
+        text = re.sub(r"<.*?>", "", earlier.get("FullStatus") or "").strip()
+        if not ROLL_CALL_REQUEST_RE.match(text) and not DEMAND_RE.search(text):
+            return text
+    return None
+
+
+def is_amendment_vote(motion_text, subject_action):
+    """True for a roll call on an amendment (OPEN-1068). The Senate's "Recommendation of amendment by Committee on X" texts
+    are not matched on purpose: the broker reads a motion text with "committee" in it and no label as a committee motion
+    and keeps it out of a bill's scored scope, and an "amendment" label would change that."""
+    if SECOND_READING_VOTE_RE.search(motion_text):
+        return False
+    return bool(
+        AMENDMENT_TEXT_RE.search(motion_text)
+        or (subject_action and AMENDMENT_ACTION_RE.search(subject_action))
+    )
+
+
 # OPEN-1606 (the owner, 2026-12-11): Vermont counts a bill (H, S) and a proposal of amendment to the Constitution (PR)
 # only; every other resolution (H.R., S.R., J.R.H., J.R.S., H.C.R., S.C.R.) is a statement or housekeeping, whatever its
 # roll call says. These are the bill types vt/bills.py assigns from the BillNumber prefix.
 COUNTED_BILL_TYPES = frozenset({"bill", "constitutional amendment"})
 
 
-def vote_classification(motion_text, previous_action, bill_type):
+def vote_classification(motion_text, previous_action, bill_type, subject_action=None):
     """The roll call's classification: the `vt` rules of motion_classification.yaml, then the passage gate.
 
     A resolution's adoption is never passage (OPEN-1606), so passage is removed when the measure is not a bill or a
     constitutional amendment; the yaml decides what a motion is, this decides what is counted.
+
+    OPEN-1068: a roll call on an amendment that no rule calls passage gets the vocabulary's own "amendment" label, which
+    the broker never reads as passage; every other unlabelled roll call stays unlabelled.
     """
     classification = classify_motion("vt", motion_text, bill_action=previous_action)
     if bill_type not in COUNTED_BILL_TYPES:
         classification = [c for c in classification if c != "passage"]
+    if not classification and is_amendment_vote(motion_text, subject_action):
+        classification = ["amendment"]
     return classification
 
 
@@ -367,6 +425,7 @@ class VTBillScraper(Scraper, LXMLMixin):
                 # committee-relief or amendment vote only by it (OPEN-1393), and so is a bare Senate "Roll Call,
                 # requested by Senator X" (OPEN-1492)
                 previous_action = action_before_roll_call(these_actions, i)
+                subject_action = subject_before_roll_call(these_actions, i)
                 roll_call_id = vote["VoteHeaderID"]
                 roll_call_url = (
                     "http://legislature.vermont.gov/bill/"
@@ -428,7 +487,7 @@ class VTBillScraper(Scraper, LXMLMixin):
                     # the "vt" block of config/motion_classification.yaml (OPEN-1073); it used to be
                     # "passage" for every roll call, amendment votes included
                     classification=vote_classification(
-                        motion_text, previous_action, bill_type
+                        motion_text, previous_action, bill_type, subject_action
                     ),
                     legislative_session=session,
                 )
