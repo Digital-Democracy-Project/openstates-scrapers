@@ -1,5 +1,6 @@
 import logging
 import os
+import re
 import tempfile
 
 import lxml.html
@@ -1598,3 +1599,29 @@ def test_found_roll_call_with_only_a_nays_figure_in_the_text_still_uses_the_text
         monkeypatch, html, "SJ 62", "FAILED ROLL CALL # 184 NAYS 30"
     )
     assert _counts(vote) == {"yes": 0, "no": 30, "other": 0}
+
+
+@pytest.mark.parametrize(
+    "action, yes, no, other",
+    [  # the eight real stored action texts of OPEN-1082, each against a found-but-empty roll call
+        ("PASSED; GIVEN IMMEDIATE EFFECT ROLL CALL # 191 YEAS 36 NAYS 0 EXCUSED 2 NOT VOTING 0", 36, 0, 2),  # HB 5249
+        ("PASSED ROLL CALL # 193 YEAS 24 NAYS 12 EXCUSED 2 NOT VOTING 0", 24, 12, 2),  # SB 373
+        ("PASSED ROLL CALL # 176 YEAS 35 NAYS 1 EXCUSED 2 NOT VOTING 0", 35, 1, 2),  # HB 4746
+        ("PASSED ROLL CALL # 174 YEAS 33 NAYS 3 EXCUSED 2 NOT VOTING 0", 33, 3, 2),  # HB 5570
+        ("PASSED ROLL CALL # 151 YEAS 20 NAYS 15 EXCUSED 3 NOT VOTING 0", 20, 15, 3),  # SB 49
+        ("PASSED ROLL CALL # 152 YEAS 20 NAYS 15 EXCUSED 3 NOT VOTING 0", 20, 15, 3),  # SB 50
+        ("PASSED; GIVEN IMMEDIATE EFFECT ROLL CALL # 343 YEAS 31 NAYS 4 EXCUSED 2 NOT VOTING 0", 31, 4, 2),  # HB 4543
+        ("HOUSE AMENDMENT(S) CONCURRED IN ROLL CALL # 117 YEAS 36 NAYS 1 EXCUSED 1 NOT VOTING 0", 36, 1, 1),  # SB 240
+    ],
+)  # fmt: skip
+def test_the_eight_real_action_texts_give_their_printed_tally_on_a_found_roll_call(
+    monkeypatch, action, yes, no, other
+):
+    rc = re.search(r"ROLL CALL # (\d+)", action).group(1)
+    html = _journal(
+        SENATE_OPENING_ROLL,
+        f"<p>Roll Call No. {rc}</p><p>Yeas—0</p><p>Nays—0</p><p>In The Chair: Brinks</p>",
+    )
+    (vote,) = _votes_from_page(monkeypatch, html, "SJ 62", action)
+    assert _counts(vote) == {"yes": yes, "no": no, "other": other}
+    assert vote.result == "pass"
