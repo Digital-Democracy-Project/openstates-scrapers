@@ -102,7 +102,9 @@ def scrape_votes(
 def test_amendment_roll_calls_are_not_passage(text):
     (vote,) = scrape_votes(text)
     assert vote.motion_text == text
-    assert vote.motion_classification == []
+    assert "passage" not in vote.motion_classification
+    # OPEN-1068: the Senate's own text names the amendment; the generic House text with no action before it stays unlabelled
+    assert vote.motion_classification == (["amendment"] if text == PROPOSAL else [])
 
 
 def test_failed_amendment_keeps_its_fail_result():
@@ -124,7 +126,7 @@ REAL = [
     (
         PROPOSAL,
         "Reported favorably by Senator Lyons for Committee on Appropriations",
-        [],
+        ["amendment"],  # OPEN-1068: the Senate's own text names the amendment
     ),  # H 91 Senate
     (
         RELIEF,
@@ -139,7 +141,7 @@ REAL = [
     (
         DISAGREED,
         "Rep. Maguire of Rutland City moved to amend the report of the Committee on Judiciary",
-        [],
+        ["amendment"],  # OPEN-1068
     ),  # H 2
 ]
 
@@ -167,7 +169,7 @@ def test_failed_conference_report_adoption_is_passage_too():
 
 def test_conference_action_does_not_rescue_an_amendment_text():
     (vote,) = scrape_votes(PROPOSAL, previous_action=CONFERENCE_ACTION)
-    assert vote.motion_classification == []
+    assert vote.motion_classification == ["amendment"]  # OPEN-1068: an amendment, still not passage
 
 
 def test_roll_call_with_no_previous_action_keeps_its_label():
@@ -207,11 +209,17 @@ def bare(senator, result, needed="15 of 30", yeas=17, nays=13):
 
 
 @pytest.mark.parametrize(
-    "text", [RECOMMENDATION, RECOMMENDATION_AS_AMENDED, COMMIT, MOTION_TO_AMEND]
+    "text,label",
+    [
+        (RECOMMENDATION, []),  # names a committee: left unlabelled (OPEN-1068)
+        (RECOMMENDATION_AS_AMENDED, []),
+        (COMMIT, []),
+        (MOTION_TO_AMEND, ["amendment"]),  # OPEN-1068
+    ],
 )
-def test_senate_committee_amendment_and_commit_motion_votes_are_not_passage(text):
+def test_senate_committee_amendment_and_commit_motion_votes_are_not_passage(text, label):
     (vote,) = scrape_votes(text, chamber_code="S")
-    assert vote.motion_classification == []
+    assert vote.motion_classification == label
 
 
 def test_senate_third_reading_vote_stays_passage():
@@ -224,9 +232,9 @@ BARE = [
     ("H 454", "Proposal of amendment by Senator(s) Beck; text", bare("Beck", "Failed", yeas=13, nays=17), []),
     ("H 454", "Rules suspended on motion of Senator Baruth", bare("Gulick", "Passed", "22 of 29", 26, 3), []),
     ("H 489", "Sen. Baruth moved to suspend rules to take up for immediate consideration", bare("White", "Failed", "22 of 29", 16, 13), []),
-    ("H 931", "Proposal of amendment not agreed to", bare("Weeks", "Failed", yeas=11, nays=19), []),
+    ("H 931", "Proposal of amendment not agreed to", bare("Weeks", "Failed", yeas=11, nays=19), ["amendment"]),
     ("H 657", "Motion disagreed to", bare("Weeks", "Failed", yeas=13, nays=17), []),
-    ("H 740", "Motion to substitute proposal of amendment agreed to", bare("Ram Hinsdale", "Passed"), []),
+    ("H 740", "Motion to substitute proposal of amendment agreed to", bare("Ram Hinsdale", "Passed"), ["amendment"]),
     ("H 493", "Point of order on ground of lack of germaneness raised by Senator Baruth sustained", bare("Beck", "Failed", "23 of 30", 13, 17), []),
     ("H 740", "Committee of Conference report adopted", bare("Watson", "Passed"), ["passage"]),
     ("S 325", "Committee of Conference report adopted", bare("Watson", "Passed", yeas=28, nays=2), ["passage"]),
@@ -259,14 +267,14 @@ def test_request_line_is_passed_over_to_the_action_the_vote_was_taken_on():
     assert vote.motion_classification == ["passage"]
 
 
-def test_request_line_after_a_non_final_action_stays_unlabelled():
+def test_request_line_after_a_non_final_action_is_not_passage():
     (vote,) = scrape_votes(
         bare("Hardy", "Failed", yeas=7, nays=23),
         chamber_code="S",
         previous_action="Proposal of amendment not agreed to",
         request_line="Roll Call, Requested by Sen. Hardy",
     )
-    assert vote.motion_classification == []
+    assert vote.motion_classification == ["amendment"]  # OPEN-1068: an amendment vote, not passage
 
 
 def test_conference_action_does_not_rescue_a_committee_amendment_vote():
