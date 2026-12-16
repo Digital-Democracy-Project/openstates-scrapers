@@ -112,7 +112,7 @@ class Montana(State):
             "identifier": "2027",
             "name": "2027 Regular Session",
             "start_date": "2027-01-04",
-            "end_date": "2027-05-03",  # OPEN-1266: legislative day 90 of the DRAFT 2027 calendar (Draft-12/16/2025, not yet adopted by leadership; archive.legmt.gov, read 2026-12-03); 04-30 was day 88. The outer bound; leadership may revise it
+            "end_date": "2027-05-01",  # OPEN-670: the legislature's leadership-adopted 2027 calendar (headed DRAFT, "Leadership Adopted, updated 11/16/26") makes legislative day 90 = 2027-05-01 (was 05-03). Changes only if the legislature publishes a different adopted calendar
             "active": True,
             "extras": {"legislatureOrdinal": 70, "newAPIIdentifier": 3},
         },
