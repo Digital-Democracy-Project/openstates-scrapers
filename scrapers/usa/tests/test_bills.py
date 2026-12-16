@@ -571,3 +571,60 @@ def test_scrape_house_votes_warns_with_a_summary_when_every_voter_is_unmapped(ca
 
     assert vote.votes == []
     assert "2 voter(s) skipped due to an unmapped vote choice" in caplog.text
+
+
+# --- OPEN-1274: each US vote carries a dedupe_key (congress + year-chamber-roll call number + bill).
+# Fixtures are the saved Clerk/Senate pages above; a changed congress/year is set on the parsed page.
+
+HOUSE_URL = "https://clerk.house.gov/evs/2026/roll205.xml"
+SENATE_URL = (
+    "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_275.xml"
+)
+
+
+def _house_key(fixture="roll205_fixture.xml", congress=None, date=None):
+    page = _load_page(fixture)
+    if congress:
+        page.xpath("//rollcall-vote/vote-metadata/congress")[0].text = congress
+    if date:
+        page.xpath("//rollcall-vote/vote-metadata/action-date")[0].text = date
+    return make_scraper().scrape_house_votes(None, page, HOUSE_URL).dedupe_key
+
+
+def _senate_key(fixture="bills_senate_sjres_fixture.xml", congress=None, date=None):
+    page = _load_page(fixture)
+    if congress:
+        page.xpath("//roll_call_vote/congress")[0].text = congress
+    if date:
+        page.xpath("//roll_call_vote/vote_date")[0].text = date
+    return list(make_scraper().scrape_senate_votes(page, SENATE_URL))[0].dedupe_key
+
+
+def test_house_vote_key_is_congress_year_chamber_roll_call_and_bill():
+    assert _house_key() == "119#us-2026-lower-205#HR 8646"
+
+
+def test_senate_vote_key_is_congress_year_chamber_roll_call_and_bill():
+    assert _senate_key() == "119#us-2025-upper-275#SJRES 55"
+
+
+def test_vote_keys_for_the_120th_congress_are_exact():
+    assert (
+        _house_key(congress="120", date="4-Jun-2027") == "120#us-2027-lower-205#HR 8646"
+    )
+    assert (
+        _senate_key(congress="120", date="May 21, 2027, 11:06 PM")
+        == "120#us-2027-upper-275#SJRES 55"
+    )
+
+
+def test_vote_keys_differ_for_another_roll_call_chamber_congress_or_year():
+    house = _house_key()
+    assert _house_key("roll293_hjres_fixture.xml") != house  # another roll call
+    assert _senate_key("bills_senate_amendment_fixture.xml") != _senate_key()
+    assert _house_key(congress="120") != house  # another Congress
+    assert _house_key(date="4-Jun-2027") != house  # numbers restart every year
+    assert _senate_key(congress="120") != _senate_key()
+    assert _senate_key(date="May 21, 2026, 11:06 PM") != _senate_key()
+    # the same number in the two chambers never collides
+    assert len({_house_key(), _senate_key()}) == 2
