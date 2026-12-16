@@ -53,8 +53,7 @@ def _restore_real_clock(monkeypatch):
 GATED_ROWS = [
     ("ak", "34", "2027-01-19", False),
     ("ak", "35", "2027-01-19", True),
-    ("in", "2026", "2027-01-04", False),
-    ("in", "2027", "2027-01-04", True),
+    # in 2026/2027 are a literal on/off since OPEN-1085 (see test_indiana_2027_is_on_now_and_2026_off)
     ("md", "2027", "2027-01-13", True),
     ("sc", "2025-2026", "2027-01-12", False),
     # sc 2027-2028 is a literal True since OPEN-1691 (see test_south_carolina_127_stays_a_literal_true)
@@ -109,7 +108,8 @@ def test_the_helper_never_changes_dates_or_classification(monkeypatch, state):
         d: tuple(s.get("active") for s in _sessions(monkeypatch, state, d).values())
         for d in days
     }
-    assert len(set(flags.values())) > 1
+    if state != "in":  # Indiana's flag is a literal since OPEN-1085: it no longer moves
+        assert len(set(flags.values())) > 1
 
 
 # the new session and its start date (the start date is also the row's start_date)
@@ -144,14 +144,25 @@ def test_south_carolina_127_stays_a_literal_true(monkeypatch, day):
     assert rows["2025-2026"]["active"] is (day < "2027-01-12")
 
 
+@pytest.mark.parametrize(
+    "day", ["2026-12-16", "2027-01-03", "2027-01-04", "2027-06-01", "2029-01-01"]
+)
+def test_indiana_2027_is_on_now_and_2026_off(monkeypatch, day):
+    # OPEN-1085, Ramon 2026-12-16: pre-filed bills are collected now; one flag drives both rows
+    rows = _sessions(monkeypatch, "in", day)
+    assert rows["2027"]["active"] is True
+    assert rows["2026"]["active"] is False
+    assert rows["2027"]["start_date"] == "2027-01-04"  # the start date is unchanged
+
+
 @pytest.mark.parametrize("state", STATES)
 def test_new_session_is_on_from_its_start_and_some_row_is_always_on(monkeypatch, state):
     ident, start = NEW_SESSIONS[state]
     for day in CHECK_DAYS:
         rows = _sessions(monkeypatch, state, day)
         assert rows[ident]["start_date"] == start
-        if state == "sc":
-            # OPEN-1691: South Carolina's 127th is on from its pre-filing, not from its start date
+        if state in ("sc", "in"):
+            # OPEN-1691 / OPEN-1085: on from the pre-filing, not from the start date
             assert rows[ident]["active"] is True, (state, day)
         elif day >= start:
             assert rows[ident]["active"] is True, (state, day)

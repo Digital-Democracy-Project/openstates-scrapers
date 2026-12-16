@@ -1,17 +1,17 @@
 import datetime
 from openstates.scrape import State
-from utils import scrapable_from
 from .bills import NHBillScraper
 from .events import NHEventScraper
 
-# OPEN-1101: the 2027 session becomes the active (scraped) one on its start date; before it only 2026 is
-# active, so the run never has "no active session" and never scrapes a session that has not begun. Read
-# once per run. The flag only; start_date, end_date and classification below are untouched (they keep
-# deciding "current" in api-v3). The dates are as the scraper had them, not re-confirmed against the
+# OPEN-1101 had the 2027 session become the active (scraped) one on its start date. OPEN-1030, Ramon 2026-12-16:
+# "we need to switch on now and start collecting pre-filed bills ... the same for New Hampshire", so 2027 is ON NOW
+# and, because one flag drives both rows, 2026 is off from the same run (NH's bulk dump holds only 2027 rows since
+# 2026-12-16, so a 2026 scrape returns no bills). The flag only; start_date, end_date and classification below are
+# untouched (they keep deciding "current" in api-v3). The dates are as the scraper had them, not re-confirmed against the
 # legislature (no live read from the Mac, Ramon 2026-11-30). NH bans scraping 6am to 9pm Eastern
 # (NHBillScraper.scrape warns): a run for 2027 must stay inside that window, unchanged here.
 SESSION_2027_START = "2027-01-06"
-SESSION_2027_STARTED = scrapable_from(SESSION_2027_START)
+SESSION_2027_STARTED = True
 
 
 # OPEN-1395: gc.nh.gov answered the first 63 requests at the platform's 60 a minute (1.0 s apart), then dropped

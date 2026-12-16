@@ -50,10 +50,8 @@ def test_the_2027_entry_is_the_sites_label_a_regular_session():
 
 def test_the_session_check_accepts_the_list_with_2027(monkeypatch):
     monkeypatch.setattr(indiana.Indiana, "get_session_list", lambda self: site_list())
-    started = datetime.date.today() >= datetime.date.fromisoformat(
-        indiana.SESSION_2027_START
-    )
-    assert check_session_list(indiana.Indiana()) == ({"2027"} if started else {"2026"})
+    # OPEN-1085 (Ramon 2026-12-16): 2027 is on now for pre-filed bills, on any day
+    assert check_session_list(indiana.Indiana()) == {"2027"}
 
 
 def test_the_session_check_fails_when_2027_is_unknown_as_it_did_in_the_probe(
@@ -66,7 +64,12 @@ def test_the_session_check_fails_when_2027_is_unknown_as_it_did_in_the_probe(
     monkeypatch.setattr(
         indiana.Indiana,
         "legislative_sessions",
-        [s for s in indiana.Indiana.legislative_sessions if s["identifier"] != "2027"],
+        # 2026 is off now (OPEN-1085), so keep it active here: the old scraper's only active session
+        [
+            dict(s, active=True) if s["identifier"] == "2026" else s
+            for s in indiana.Indiana.legislative_sessions
+            if s["identifier"] != "2027"
+        ],
     )
     with pytest.raises(CommandError, match="125th General Assembly"):
         check_session_list(indiana.Indiana())
@@ -75,13 +78,13 @@ def test_the_session_check_fails_when_2027_is_unknown_as_it_did_in_the_probe(
 @pytest.mark.parametrize(
     "today,active",
     [
-        (datetime.date(2026, 11, 30), {"2026"}),
-        (datetime.date(2027, 1, 3), {"2026"}),
+        (datetime.date(2026, 11, 30), {"2027"}),
+        (datetime.date(2027, 1, 3), {"2027"}),
         (datetime.date(2027, 1, 4), {"2027"}),
         (datetime.date(2027, 6, 1), {"2027"}),
     ],
 )
-def test_2027_takes_over_as_the_active_session_on_its_start_date(
+def test_2027_is_the_only_active_session_on_every_day_from_now_on(
     monkeypatch, today, active
 ):
     class FakeDate(datetime.date):
