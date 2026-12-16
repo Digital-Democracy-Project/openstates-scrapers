@@ -32,3 +32,21 @@ def test_a_senator_sworn_in_during_the_session_is_inside_it():
     # resolve_person's filter: the seat must start before the session ends
     assert session["start_date"] <= TILLETT_SWORN_IN < session["end_date"]
     assert TILLETT_SWORN_IN <= TILLETT_VOTED <= session["end_date"]
+
+
+# OPEN-570: the dates the legislature's own pages show (Website Upgrades' check of 2026-12-16). Every other NC
+# session is pinned elsewhere or unchanged; these are the two the 2025-2026 biennium's rows depend on.
+EXTRA_SESSION_START = "2026-10-07"
+EXTRA_SESSION_END = (
+    "2026-10-07"  # Resolution 2026-7 (adjourn sine die) ratified 2026-10-07
+)
+
+
+def test_the_2025_session_starts_on_its_opening_day():
+    assert _session("2025")["start_date"] == "2025-01-11"
+
+
+def test_the_2026_first_extra_session_ends_the_day_its_sine_die_resolution_was_ratified():
+    session = _session("2025E1")
+    assert session["start_date"] == EXTRA_SESSION_START
+    assert session["end_date"] == EXTRA_SESSION_END

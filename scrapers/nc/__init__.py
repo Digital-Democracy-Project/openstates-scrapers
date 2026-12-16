@@ -384,7 +384,10 @@ class NorthCarolina(State):
             "identifier": "2025E1",
             "name": "2026 Extra Session 1",
             "start_date": "2026-10-07",
-            "end_date": "2026-10-08",
+            # OPEN-570: the legislature's own pages show the extra session ended on 2026-10-07: its
+            # adjournment-sine-die resolution (Resolution 2026-7, HJR 2 "Adjourn 2026 First Extra
+            # Session Sine Die") was ratified that day (ncleg.gov/BillLookUp/2025E1/H2). The list had said 2026-10-08 before.
+            "end_date": "2026-10-07",
             "active": True,
         },
     ]
