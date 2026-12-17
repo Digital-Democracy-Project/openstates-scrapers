@@ -187,12 +187,13 @@ def scrape_vote(action, page_name, chamber):
         ("(S) GOVERNOR VETO SUSTAINED Y38 N22", SB64, "upper", 38, 22, "fail"),
     ],
 )
-def test_the_scraped_joint_vote_stores_all_sixty_voters_under_the_origin_chamber(
+def test_the_scraped_joint_vote_stores_all_sixty_voters_under_the_legislature(
     action, page, chamber, yes, no, result
 ):
     vote, scraper = scrape_vote(action, page, chamber)
     assert vote.result == result
-    assert '"classification": "%s"' % chamber in vote.organization
+    # OPEN-1684: the joint session is the whole legislature's, whichever journal printed it (core then looks the names up in both chambers)
+    assert '"classification": "legislature"' in vote.organization
     named = {}
     for v in vote.votes:
         named[v["option"]] = named.get(v["option"], 0) + 1
