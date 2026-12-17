@@ -285,28 +285,44 @@ class MTBillScraper(Scraper):
         response = requests.get(url).json()
 
         missing_start = []
+        # OPEN-670: the 2026-12-17 nightly died on KeyError 'chamber' one record after the startDate one. Only id and
+        # the names are read from self.legislators (sponsor and requester names); the other fields are carried along.
+        # A record that lacks one of them (chamber, party, district, email, position) keeps the name and gets None.
+        missing_other = {}
         for legislator in response:
             # OPEN-1737: a record can come without startDate (the 2026-12-16 nightly died on one). The dates are only
             # carried along in this list (nothing reads them), so a missing one stays None; no date is invented.
             if legislator.get("startDate") is None:
                 missing_start.append(legislator.get("id"))
+            chamber = legislator.get("chamber")
+            party = (legislator.get("politicalParty") or {}).get("name")
+            district = (legislator.get("district") or {}).get("number")
+            email = legislator.get("emailAddress")
+            for field, value in (
+                ("chamber", chamber),
+                ("politicalParty", party),
+                ("district", district),
+                ("emailAddress", email),
+            ):
+                if value is None:
+                    missing_other.setdefault(field, []).append(legislator.get("id"))
             self.legislators.append(
                 {
                     "id": legislator["id"],
                     "first_name": legislator["firstName"],
                     "last_name": legislator["lastName"],
-                    "middle_name": legislator["middleName"],
+                    "middle_name": legislator.get("middleName"),
                     "start_date": legislator.get("startDate"),
                     "end_date": legislator.get("endDate"),
-                    "chamber": "upper"
-                    if legislator["chamber"] == "SENATE"
+                    "chamber": None
+                    if chamber is None
+                    else "upper"
+                    if chamber == "SENATE"
                     else "lower",
-                    "party": legislator["politicalParty"]["name"],
-                    "district": legislator["district"]["number"],
-                    "email": legislator["emailAddress"],
-                    "legislative_position": legislator["position"]
-                    if legislator["position"]
-                    else None,
+                    "party": party,
+                    "district": district,
+                    "email": email,
+                    "legislative_position": legislator.get("position") or None,
                 }
             )
 
@@ -314,11 +330,11 @@ class MTBillScraper(Scraper):
                 filter(
                     None,
                     [
-                        legislator["namePrefix"],
+                        legislator.get("namePrefix"),
                         legislator["firstName"],
-                        legislator["middleName"],
+                        legislator.get("middleName"),
                         legislator["lastName"],
-                        legislator["nameSuffix"],
+                        legislator.get("nameSuffix"),
                     ],
                 )
             )
@@ -330,6 +346,13 @@ class MTBillScraper(Scraper):
                 "MT legislators feed: %d record(s) without startDate, start_date left empty: ids %s",
                 len(missing_start),
                 missing_start,
+            )
+        for field, ids in missing_other.items():
+            self.warning(
+                "MT legislators feed: %d record(s) without %s, left empty (name kept): ids %s",
+                len(ids),
+                field,
+                ids,
             )
 
     def scrape_requesting_agencies(self):
