@@ -13,6 +13,7 @@ votes were NOT read from a page.
 """
 import datetime
 import os
+import re
 import sys
 
 import pytest
@@ -165,7 +166,9 @@ def scrape_vote(action, page_name, chamber):
     scraper._journal_pages = {}
     scraper.warnings = []
     scraper.warning = lambda message, *args: scraper.warnings.append(message % args)
-    scraper.get = lambda url, *a, **k: FakeResponse(read(page_name))
+    scraper.get = lambda url, *a, **k: FakeResponse(
+        page_name[7:] if page_name.startswith("inline:") else read(page_name)
+    )
     bill = Bill("HB 57", legislative_session="34", title="t")
     url = "https://www.akleg.gov/basis/Journal/Pages/34?Chamber=H&Bill=HB57&Page=01334#1334"
     (vote,) = list(
@@ -219,3 +222,81 @@ def test_a_subtotal_label_is_not_a_total():
     page = read(HB57).replace("TOTAL: YEAS", "SUBTOTAL: YEAS")
     assert page != read(HB57)
     assert parse_journal_roll_calls(page)[2]["total"] is False
+
+
+# OPEN-1684 (SB 21): the veto vote whose closing total line is garbled on the legislature's own page. The two fixtures are the
+# <pre> text of Senate journal page 3041 (SB 21, 2026-06-19, saved by the Fargate-free Mac read of 2026-12-17) and, as the control,
+# page 3039 (SB 41, the same day, whose total line is printed correctly).
+SB21 = "page_basis-Journal-Pages-34-Chamber-S-Bill-SB21-Page-03041.html"
+SB41 = "page_basis-Journal-Pages-34-Chamber-S-Bill-SB41-Page-03039.html"
+GARBLED = "TOTALS: 39 YEAS: 21 NAYS: EXCUSED: 0 ABSENT: 0"
+SB21_ACTION = "(S) GOVERNOR VETO SUSTAINED Y39 N21"
+
+
+def test_sb21_page_has_two_chamber_calls_and_the_garbled_line_makes_no_phantom_call():
+    page = read(SB21)
+    assert GARBLED in " ".join(re.sub("<[^>]+>", " ", page).split())
+    calls = parse_journal_roll_calls(page)
+    assert [(c["counts"]["yes"], c["counts"]["no"], c["total"]) for c in calls] == [
+        (15, 5, False),
+        (24, 16, False),
+    ]
+    assert [c["chamber"] for c in calls] == ["upper", "lower"]
+
+
+def test_sb21_scraped_vote_gets_all_sixty_voters_from_the_two_chamber_calls():
+    vote, scraper = scrape_vote(SB21_ACTION, SB21, "upper")
+    named = {}
+    for v in vote.votes:
+        named[v["option"]] = named.get(v["option"], 0) + 1
+    assert named == {"yes": 39, "no": 21}
+    assert len({v["voter_name"] for v in vote.votes}) == 60
+    assert scraper.warnings == []
+
+
+def test_sb41_control_is_still_merged_through_its_own_total():
+    calls = parse_journal_roll_calls(read(SB41))
+    assert [c["total"] for c in calls] == [False, False, True]
+    assert calls[2]["voters"] is not None
+    vote, scraper = scrape_vote("(S) GOVERNOR VETO SUSTAINED Y38 N22", SB41, "upper")
+    assert len(vote.votes) == 60 and scraper.warnings == []
+
+
+def counts_only(action, page):
+    vote, scraper = scrape_vote(action, page, "upper")
+    assert vote.votes == []
+    assert len(scraper.warnings) == 1
+    assert "no roll call with the numbers" in scraper.warnings[0]
+
+
+@pytest.mark.parametrize(
+    "action",
+    [
+        "(S) GOVERNOR VETO SUSTAINED Y40 N21",  # yes off by one
+        "(S) GOVERNOR VETO SUSTAINED Y39 N20",  # no off by one
+        "(S) GOVERNOR VETO SUSTAINED Y39 N21 E1",  # an option other than yes/no off by one
+    ],
+)
+def test_a_near_miss_in_any_option_is_not_merged(action):
+    counts_only(action, SB21)
+
+
+def test_the_two_calls_are_not_merged_when_they_are_not_a_senate_and_a_house_call():
+    # both calls labelled the Senate's: the pair is not one chamber each
+    page = read(SB21).replace("The roll of the House", "The roll of the Senate")
+    page = re.sub(r"HOUSE(\s+HCS)", r"SENATE\1", page)
+    assert page != read(SB21)
+    counts_only(SB21_ACTION, "inline:" + page)
+
+
+def test_two_calls_with_a_call_between_them_are_not_merged():
+    # a third call (Senate 1-1) between the Senate call and the House call: no two consecutive calls add up to 39 / 21
+    page = read(SB21)
+    house = page.index("The roll of the House")
+    extra = (
+        "The roll of the Senate was called with the following result: SENATE X\n"
+        "<b>YEAS: 1 NAYS: 1 EXCUSED: 0 ABSENT: 0</b>\nYeas: A\nNays: B\n"
+    )
+    page = page[:house] + extra + page[house:]
+    assert len(parse_journal_roll_calls(page)) == 3
+    counts_only(SB21_ACTION, "inline:" + page)
