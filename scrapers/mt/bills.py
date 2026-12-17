@@ -35,6 +35,23 @@ def vote_classification(bill_action, motion=None):
     return []
 
 
+# OPEN-670: committee roll calls the API lists with voters but no bill status (13 of 13 votes govbot held and we lacked
+# in the 2025 session; 45 such rows on those 13 bills, read 2026-12-17). Stored only for the motions this scraper
+# already stores when they have a status (the stored Montana committee votes carry only these eight motions);
+# "be_amended" (22 of the 45) and "reconsider_previous_action" (2) never have a status and are not stored.
+NULL_STATUS_COMMITTEE_MOTIONS = frozenset(
+    {
+        "do_pass",
+        "do_pass_as_amended",
+        "be_concurred_in",
+        "be_concurred_in_as_amended",
+        "to_table",
+        "to_take_from_the_table",
+        "resolution_adopted",
+        "resolution_adopted_as_amended",
+    }
+)
+
 # OPEN-1618 (Ramon 2026-12-12): Montana counts bills only. HB and SB (amendment and referendum bills are bills too) carry
 # "passage"; a resolution of every kind (HJ/SJ joint, HR/SR simple, which includes the Senate's confirmations of the
 # Governor's appointees) does not. The motion text is the same for a bill and a resolution ("Do Pass", "Do Adopt",
@@ -878,9 +895,18 @@ class MTBillScraper(Scraper):
                     chamber = None
                 when = dateutil.parser.parse(row["dateTime"])
             elif "standingCommitteeMeeting" in row:
-                if not row["billStatusId"] or not row["legislatorVotes"]:
+                if not row["legislatorVotes"]:
                     # voice vote, skip it there's no data
                     self.info(f"Skipping voice vote {row['id']}")
+                    continue
+                if not row["billStatusId"] and (
+                    row["motion"] not in NULL_STATUS_COMMITTEE_MOTIONS
+                ):
+                    # OPEN-670: a roll call with voters but no bill status is kept (below) only for the motions
+                    # that are stored when they do have a status; an amendment roll call ("be_amended") never has one
+                    self.info(
+                        f"Skipping committee roll call {row['id']} with no status"
+                    )
                     continue
 
                 chamber = (
@@ -889,10 +915,16 @@ class MTBillScraper(Scraper):
                     == "HOUSE"
                     else "upper"
                 )
-                status_id = str(row["billStatusId"])
-                if str(row["billStatusId"]) in self.actions_by_id:
-                    bill_action = self.actions_by_id[str(row["billStatusId"])]
+                if not row["billStatusId"]:
+                    # OPEN-670: no status, so no bill action to link (a roll call the committee entered
+                    # without one, or a second entry of a vote); the vote still counts, under its own key
+                    status_id = None
+                    bill_action = None
+                elif str(row["billStatusId"]) in self.actions_by_id:
+                    status_id = str(row["billStatusId"])
+                    bill_action = self.actions_by_id[status_id]
                 else:
+                    status_id = str(row["billStatusId"])
                     self.warning(
                         f"Unable to find bill action {str(row['billStatusId'])}"
                     )
