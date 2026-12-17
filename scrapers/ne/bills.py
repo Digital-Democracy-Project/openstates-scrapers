@@ -12,6 +12,9 @@ from utils import LXMLMixin
 
 TIMEZONE = pytz.timezone("US/Central")
 
+# OPEN-1743: the words of a veto override vote or motion
+OVERRIDE = "notwithstanding the objections of the Governor"
+
 # OPEN-504: the history row's text is the vote's outcome. Bills say "Passed on Final Reading"
 # or "Advanced to E&R"; amendments and motions say "<sponsor> AM123 adopted" or
 # "<sponsor> MO45 prevailed" (or "lost" / "failed"). "Returned to Select File for specific
@@ -388,7 +391,12 @@ class NEBillScraper(Scraper, LXMLMixin):
                     primary=False,
                 )
 
-            if "Governor" in action:
+            # OPEN-1743: an override vote or motion ("... notwithstanding the objections of the Governor")
+            # is the Legislature's own act, whatever body the Governor is named in; any other line
+            # that names the Governor (presented, approved, returned, becomes law) is the executive's
+            if OVERRIDE in action:
+                actor = "legislature"
+            elif "Governor" in action:
                 actor = "executive"
             else:
                 actor = "legislature"
@@ -521,6 +529,14 @@ class NEBillScraper(Scraper, LXMLMixin):
         return cells, int(value) if value else 0
 
     def action_types(self, action):
+        # OPEN-1743: the veto family is read first, as "Passed" and "Failed" would take it otherwise
+        if "Returned by Governor without approval" in action:
+            return "executive-veto"
+        if OVERRIDE in action:
+            if "Failed to become law" in action or "Failed to pass" in action:
+                return "veto-override-failure"
+            if "Passed" in action:
+                return "veto-override-passage"
         if "Date of introduction" in action:
             action_type = "introduction"
         elif "Referred to" in action:
@@ -539,13 +555,11 @@ class NEBillScraper(Scraper, LXMLMixin):
             action_type = "executive-receipt"
         elif "Approved by Governor" in action:
             action_type = "executive-signature"
-        elif "Failed to pass notwithstanding the objections of the Governor" in action:
-            action_type = "executive-veto"
         elif "Failed" in action:
             action_type = "failure"
         elif "Bill withdrawn" in action:
             action_type = "withdrawal"
-        elif "Became law without Governor's signature" in action:
+        elif re.search(r"Becom(es|e) law without Governor's signature", action):
             action_type = "became-law"
         else:
             action_type = None
