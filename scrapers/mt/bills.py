@@ -1,6 +1,8 @@
+import json
 import re
 
 from openstates.scrape import Scraper, Bill, VoteEvent
+from openstates.utils.transformers import fix_bill_id
 
 from .actions import categorize_actions
 import requests
@@ -339,7 +341,41 @@ class MTBillScraper(Scraper):
     # OPEN-952: the same actions with the outcome words added ("(S) 3rd Reading Failed"), for a roll call's result
     action_text_by_id = {}
 
+    # OPEN-670: the importer keeps one bill per (session, identifier), after it spaces and unpads the identifier
+    # ("LC0970" -> "LC 970"), and stops the whole load (DuplicateItemError, nothing written) when two scraped items
+    # reach the same one. The scraper therefore emits the first item of each such identifier and skips the rest.
+    # seen_identifiers: normalized identifier -> hash of the row first read for it
+    # duplicate_identifiers: normalized identifier -> True when a repeat's row differed from the first
+    seen_identifiers = None
+    duplicate_identifiers = None
+
+    def first_of_identifier(self, bill_id, row):
+        """True when this row is the first for its identifier in this scrape; a repeat is counted and skipped."""
+        if self.seen_identifiers is None:
+            self.seen_identifiers, self.duplicate_identifiers = {}, {}
+        key = fix_bill_id(bill_id)
+        digest = hash(json.dumps(row, sort_keys=True, default=str))
+        if key not in self.seen_identifiers:
+            self.seen_identifiers[key] = digest
+            return True
+        differs = self.seen_identifiers[key] != digest
+        self.duplicate_identifiers[key] = (
+            self.duplicate_identifiers.get(key, False) or differs
+        )
+        return False
+
+    def report_duplicate_identifiers(self):
+        dups = self.duplicate_identifiers or {}
+        if dups:
+            differing = sorted(k for k, differs in dups.items() if differs)
+            self.warning(
+                f"MT: {len(dups)} duplicate bill identifiers skipped (kept the first row read, "
+                f"{len(differing)} of them had a different row from the first: {', '.join(differing[:20])}): "
+                f"{', '.join(sorted(dups)[:20])}"
+            )
+
     def scrape(self, session=None):
+        self.seen_identifiers, self.duplicate_identifiers = {}, {}
 
         for i in self.jurisdiction.legislative_sessions:
             if i["identifier"] == session:
@@ -354,6 +390,7 @@ class MTBillScraper(Scraper):
         # if we are missing a new_api_identifier for the session, use the archive endpoint
         if self.new_api_session_identifier is None:
             yield from self.scrape_archive_list_page(session, 0)
+            self.report_duplicate_identifiers()
         else:
             # Get prerequisite data
             self.scrape_standing_committees()
@@ -363,6 +400,7 @@ class MTBillScraper(Scraper):
 
             # scrape bills (TODO: votes)
             yield from self.scrape_list_page(session, 0)
+            self.report_duplicate_identifiers()
 
     def legislator_term(self, legislator):
         """The term that holds a legislator's chamber, district, party, position and dates (OPEN-1741).
@@ -538,6 +576,8 @@ class MTBillScraper(Scraper):
             else:
                 bill_id = row["draft"]["draftNumber"]
                 is_draft = True
+            if not self.first_of_identifier(bill_id, row):
+                continue
 
             chamber = self.bill_chambers[bill_id[0]]
             title = row["draft"]["shortTitle"]
@@ -712,6 +752,8 @@ class MTBillScraper(Scraper):
             else:
                 bill_id = row["id"]["billDraftNumber"]
                 is_draft = True
+            if not self.first_of_identifier(bill_id, row):
+                continue
 
             chamber = self.bill_chambers[bill_id[0]]
             title = row["shortTitle"]
