@@ -441,6 +441,11 @@ def construct(tmp_path_factory=None):
     )
 
 
+def is_committee(o):
+    """OPEN-1608: the committee events (tally-only) among a run's objects; the floor events are everything else."""
+    return o._type == "vote_event" and o.motion_classification == ["committee-passage"]
+
+
 def run(net, **kw):
     scraper = construct()
     scraper.get = (
@@ -480,7 +485,7 @@ def test_a_run_over_the_real_files_asks_only_the_repository_and_yields_every_bil
         "SB 2111": ["bill"],
         "HR 1": ["resolution"],
     }
-    votes = [o for o in objects if o._type == "vote_event"]
+    votes = [o for o in objects if o._type == "vote_event" and not is_committee(o)]
     assert [(v.start_date, v.motion_text, v.result) for v in votes] == [
         ("2025-04-10", "Third Reading - Passed; 048-004-000", "pass"),
         ("2025-10-31", "Third Reading - Short Debate - Passed 072-032-000", "pass"),
@@ -517,9 +522,9 @@ def test_a_run_over_the_real_files_asks_only_the_repository_and_yields_every_bil
         "passage"
     ]  # the repository holds no named voters
     assert (
-        scraper.not_recorded == 9
-    )  # committee and procedural counts: counted and reported, not recorded
-    assert any("9 committee or procedural" in i for i in scraper.infos)
+        scraper.not_recorded == 1
+    )  # the motion to suspend a rule: counted and reported, not recorded (OPEN-1608: the 8 committee votes are recorded)
+    assert any("1 procedural vote(s)" in i for i in scraper.infos)
     assert (
         len(bills["SB 2111"].sponsorships) == 38
         and len(bills["SB 2111"].actions) == 141
@@ -535,7 +540,9 @@ def test_every_object_the_reader_yields_from_the_real_files_passes_the_scrape_sc
             REAL,
         )
     )
-    assert len(objects) == 3 + 4
+    assert (
+        len(objects) == 3 + 4 + 8
+    )  # 3 bills, 4 floor votes, 8 committee votes (OPEN-1608)
     for obj in objects:
         obj.validate()
 
@@ -605,7 +612,7 @@ def test_floor_vote_counts_without_pass_or_fail_wording_make_no_vote_event_and_a
     objects, scraper = run(
         Net(listing(row("10400SB2111.xml")), {"10400SB2111.xml": xml})
     )
-    assert [o._type for o in objects].count("vote_event") == 3
+    assert [o._type for o in objects if not is_committee(o)].count("vote_event") == 3
     assert any("not guessed from the counts" in w for w in scraper.warnings)
 
 
@@ -934,8 +941,9 @@ def test_a_real_run_with_the_real_client_reads_all_three_files_and_counts_the_un
         "HR 1",
         "SB 2111",
     ]
-    assert len([o for o in objects if o._type == "vote_event"]) == 4
-    assert scraper.not_recorded == 9
+    assert len([o for o in objects if o._type == "vote_event"]) == 4 + 8
+    assert len([o for o in objects if is_committee(o)]) == 8
+    assert scraper.not_recorded == 1
     assert [r.split("/Legislation/104/")[1] for r in server.requests] == [
         "BillStatus/XML/",
         "BillStatus/XML/10400HB0001.xml",

@@ -117,7 +117,7 @@ class IlRepositoryBillScraper(Scraper):
             )
         if self.not_recorded:
             self.info(
-                "%s: %s committee or procedural vote(s) carried counts and were not recorded",
+                "%s: %s procedural vote(s) or text(s) we do not read carried counts and were not recorded",
                 session,
                 self.not_recorded,
             )
@@ -173,6 +173,47 @@ class IlRepositoryBillScraper(Scraper):
             for p in (folder or {}).get((prefix.upper(), number), [])
         ]
 
+    def build_committee_vote(
+        self, session, bill, parsed, url, action, actor, counts, seen
+    ):
+        """OPEN-1608: a committee's vote on the bill as the counts its status line carries and nothing else (Ramon, 2026-12-17: "tally-only
+        committee votes"). It is stored under the committee's chamber (the broker reads a vote's organization as a chamber), labelled
+        committee-passage by the "il" block of config/motion_classification.yaml (never passage, so never a scorecard vote), with no
+        voters, and keyed by bill, date, chamber, text and occurrence so a re-run replaces it and it can never meet a floor vote.
+        None when the text is not a committee vote we read."""
+        parsed_vote = repo.committee_vote(action["text"])
+        if parsed_vote is None:
+            return None
+        name, result = parsed_vote
+        classification = classify_motion("il", action["text"])
+        if classification != ["committee-passage"]:
+            self.warning(
+                "%s: %r reads as a committee vote but is not labelled committee-passage (%s): not recorded",
+                url,
+                action["text"],
+                classification,
+            )
+            return None
+        text = " ".join(action["text"].split())
+        stem = (session, parsed["identifier"], action["date"], actor, text)
+        seen[stem] = seen.get(stem, 0) + 1
+        yes, no, present = counts
+        vote = VoteEvent(
+            bill=bill,
+            start_date=action["date"],
+            chamber=actor,
+            motion_text=text,
+            result=result,
+            classification=classification,
+        )
+        vote.dedupe_key = "il-committee|" + "|".join(map(str, stem + (seen[stem],)))
+        vote.extras["ddp_committee"] = name
+        vote.set_count("yes", yes)
+        vote.set_count("no", no)
+        vote.set_count("other", present)
+        vote.add_source(url)
+        return vote
+
     def build_bill(self, session, parsed, url, printings=()):
         classification = repo.CLASSIFICATION.get(parsed["prefix"])
         if classification is None:
@@ -207,6 +248,10 @@ class IlRepositoryBillScraper(Scraper):
                 primary=(kind == "primary"),
             )
         votes = []
+        committee_votes = (
+            []
+        )  # kept out of `votes`: the LegiScan layer attaches names to floor events only
+        committee_seen = {}
         for action in parsed["actions"]:
             actor = repo.action_chamber(action["chamber"])
             classifications, related = _categorize_action(action["text"])
@@ -218,7 +263,13 @@ class IlRepositoryBillScraper(Scraper):
             )
             counts = repo.vote_counts(action["text"])
             if counts and actor and not repo.is_floor_vote(action["text"]):
-                self.not_recorded += 1  # a committee vote or a procedural motion: counted and reported once per run, not recorded
+                committee_vote = self.build_committee_vote(
+                    session, bill, parsed, url, action, actor, counts, committee_seen
+                )
+                if committee_vote is None:
+                    self.not_recorded += 1  # a procedural motion or a text we do not read: counted and reported once per run, not recorded
+                else:
+                    committee_votes.append(committee_vote)
                 continue
             if counts and actor:
                 result = repo.vote_result(action["text"])
@@ -251,4 +302,5 @@ class IlRepositoryBillScraper(Scraper):
             self.legiscan.attach(parsed["identifier"], votes, self.warning)
         for vote, _ in votes:
             yield vote
+        yield from committee_votes
         yield bill

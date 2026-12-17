@@ -326,7 +326,9 @@ def test_a_legiscan_roll_call_without_an_event_is_reported_and_no_event_is_creat
     )
     events, scraper = run_il(dataset, people)
     plain, _ = run_il()
-    assert len(events) == len(plain) == 4  # nothing made from LegiScan alone
+    assert (
+        len(events) == len(plain) == 4 + 8
+    )  # nothing made from LegiScan alone (4 floor, 8 tally-only committee votes, OPEN-1608)
     assert any(
         "roll call 31" in m and "no event of ours, none created" in m
         for m in scraper.infos
@@ -718,7 +720,14 @@ def test_without_a_dataset_the_output_is_byte_identical_to_the_reader_before_thi
     )
     objects, scraper = run(net)
     got = json.dumps(
-        [strip_ids(o.as_dict()) for o in objects], indent=1, sort_keys=True, default=str
+        [
+            strip_ids(o.as_dict())
+            for o in objects
+            if o.as_dict().get("motion_classification") != ["committee-passage"]
+        ],  # OPEN-1608: the golden file is the floor output; the tally-only committee events are tested in test_il_committee_votes.py
+        indent=1,
+        sort_keys=True,
+        default=str,
     )
     seen = (
         {}
