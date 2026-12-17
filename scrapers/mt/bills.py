@@ -913,16 +913,22 @@ class MTBillScraper(Scraper):
                 else:
                     # somehow earlier part of scrape didn't find this action
                     # see if we can find the action in the Vote's copy of the bill data
+                    # OPEN-670: the vote's `bill` object has no `draft` key in the live feed (read 2026-12-17), so
+                    # every step is a .get: with no copy of the statuses the vote is stored with no bill action
+                    statuses = ((row.get("bill") or {}).get("draft") or {}).get(
+                        "billStatuses"
+                    ) or []
                     action_names = [
                         status["billStatusCode"]["name"]
-                        for status in row["bill"]["draft"]["billStatuses"]
-                        if status["id"] == row["billStatus"]["id"]
+                        for status in statuses
+                        if status.get("id") == row["billStatus"]["id"]
+                        and (status.get("billStatusCode") or {}).get("name")
                     ]
                     if len(action_names) > 0:
                         bill_action = action_names[0]
                     else:
                         self.warning(
-                            f"Unable to find Vote's bill action matching {str(row['billStatus']['id'])} on {vote_url}"
+                            f"Unable to find Vote's bill action matching {str(row['billStatus']['id'])} for vote {row['id']} on {vote_url}"
                         )
                         bill_action = None
 
