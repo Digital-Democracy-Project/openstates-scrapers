@@ -216,3 +216,17 @@ def test_a_status_row_of_another_bill_does_not_match():
     twin = run([row(1, None)])
     other_bill = run([row(2, 15902)], ident="HB 2")
     assert list(twin) and "%s#2" % CMTE in other_bill  # each page is its own bill
+
+
+def test_a_voter_listed_twice_counts_by_the_first_entry_as_the_vote_loop_does():
+    # the API sometimes repeats a legislator's vote under a new record id; the loop keeps the first entry
+    twice = row(1, None)
+    twice["legislatorVotes"].append(
+        {"committeeVote": "NO", "membership": {"legislatorId": 1}}
+    )
+    assert keys([twice, row(2, 15902)]) == [2]
+    first_differs = row(3, None, votes={1: "NO", 2: "YES", 3: "NO"})
+    first_differs["legislatorVotes"].append(
+        {"committeeVote": "YES", "membership": {"legislatorId": 1}}
+    )
+    assert keys([first_differs, row(2, 15902)]) == [2, 3]
