@@ -200,3 +200,31 @@ def test_floor_procedural_and_other_texts_are_not_committee_votes(text):
         "committee-passage"
     ]  # the shared yaml rule does not reach them either
     assert repo.committee_vote("Do Pass Executive") is None  # no counts: not a vote
+
+
+@pytest.mark.parametrize("label", [[], ["passage"], ["committee-passage", "passage"]])
+def test_a_committee_text_the_yaml_no_longer_labels_exactly_committee_passage_is_not_recorded(
+    monkeypatch, label
+):
+    """The guard in build_committee_vote: a yaml edit that relabels a committee text must never store it as anything else (a "passage"
+    label would make it a scorecard vote). Only committee-shaped texts are forced; floor texts keep their real label."""
+    from il import repository_bills
+
+    def relabelled(jurisdiction, text, **kw):
+        if repo.committee_vote(text) is not None:
+            return label
+        return classify_motion(jurisdiction, text, **kw)
+
+    monkeypatch.setattr(repository_bills, "classify_motion", relabelled)
+    committee, floor, scraper = sb2111()
+    assert committee == []
+    assert [e.motion_classification for e in floor] == [
+        ["passage"],
+        ["passage"],
+        [],
+        [],
+    ]
+    assert (
+        scraper.not_recorded == 1 + 8
+    )  # the suspend line and the 8 committee lines, counted and reported
+    assert sum("not labelled committee-passage" in w for w in scraper.warnings) == 8
