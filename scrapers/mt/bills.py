@@ -52,6 +52,74 @@ NULL_STATUS_COMMITTEE_MOTIONS = frozenset(
     }
 )
 
+# OPEN-670: of the 21 null-status committee roll calls stored since #667, four were the SAME vote as a roll call the
+# committee entered again with a status (2025 HB 257, SB 404, HB 68, HB 860: same meeting, same motion, every voter in the
+# same position, entered 7 s to 267 s apart), so a bill would show the vote twice. A null-status row is dropped ONLY if a
+# STATUS-BEARING row of the SAME bill (the same page) has (a) the same standingCommitteeMeeting id, (b) the same
+# motion, (c) the same voter-to-position map (positions as the vote loop counts them: YES_BY_PROXY is YES) and
+# (d) a time within 10 minutes. Never between two status rows; one voter's position, the meeting or the motion
+# differing keeps the row. A genuine second vote of a meeting (2025 HB 55: be_concurred_in 14:45:05, then
+# be_concurred_in_as_amended 14:50:22, same 13 voters, a different motion) is kept.
+NULL_STATUS_TWIN_WINDOW_SECONDS = 600
+
+
+def committee_positions(row: dict) -> dict:
+    """Each voter's counted position in a committee roll call: the first entry per legislator, as the vote loop reads it."""
+    positions = {}
+    for v in row["legislatorVotes"]:
+        leg_id = (
+            v["legislatorId"]
+            if "legislatorId" in v
+            else v["membership"]["legislatorId"]
+        )
+        vote_type = v["voteType"] if "voteType" in v else v["committeeVote"]
+        if vote_type in ("YES_EXCUSED", "YES_BY_PROXY", "YES_VOTE"):
+            vote_type = "YES"
+        elif vote_type in ("NO_EXCUSED", "NO_BY_PROXY", "NO_VOTE"):
+            vote_type = "NO"
+        elif vote_type in ("ABSTAIN", "ABSTAINED"):
+            vote_type = "ABSTAIN"
+        positions.setdefault(leg_id, vote_type)
+    return positions
+
+
+def committee_roll_calls_with_status(page: list) -> list:
+    """(meeting id, motion, time, positions) of the page's committee roll calls that have voters and a bill status."""
+    calls = []
+    for row in page:
+        if (
+            isinstance(row, dict)
+            and row.get("billStatusId")
+            and row.get("legislatorVotes")
+            and (row.get("standingCommitteeMeeting") or {}).get("id") is not None
+        ):
+            calls.append(
+                (
+                    row["standingCommitteeMeeting"]["id"],
+                    row["motion"],
+                    dateutil.parser.parse(row["voteTime"]),
+                    committee_positions(row),
+                )
+            )
+    return calls
+
+
+def is_twin_of_status_roll_call(row: dict, status_calls: list) -> bool:
+    """True if a null-status committee roll call repeats one of the bill's roll calls that has a status."""
+    meeting_id = row["standingCommitteeMeeting"].get("id")
+    if meeting_id is None:
+        return False
+    when = dateutil.parser.parse(row["voteTime"])
+    positions = committee_positions(row)
+    return any(
+        meeting_id == c_meeting
+        and row["motion"] == c_motion
+        and positions == c_positions
+        and abs((when - c_when).total_seconds()) <= NULL_STATUS_TWIN_WINDOW_SECONDS
+        for c_meeting, c_motion, c_when, c_positions in status_calls
+    )
+
+
 # OPEN-1618 (Ramon 2026-12-12): Montana counts bills only. HB and SB (amendment and referendum bills are bills too) carry
 # "passage"; a resolution of every kind (HJ/SJ joint, HR/SR simple, which includes the Senate's confirmations of the
 # Governor's appointees) does not. The motion text is the same for a bill and a resolution ("Do Pass", "Do Adopt",
@@ -850,6 +918,7 @@ class MTBillScraper(Scraper):
             return
 
         keys_seen = set()
+        status_calls = committee_roll_calls_with_status(page)
         for row in page:
             # OPEN-760: the API's vote id with the page it came from is the vote's dedupe_key. Floor votes
             # (bills/v1/votes) and committee votes (committees/v1/executiveActions) are numbered separately, so
@@ -960,6 +1029,16 @@ class MTBillScraper(Scraper):
                     # that are stored when they do have a status; an amendment roll call ("be_amended") never has one
                     self.info(
                         f"Skipping committee roll call {row['id']} with no status"
+                    )
+                    continue
+
+                if not row["billStatusId"] and is_twin_of_status_roll_call(
+                    row, status_calls
+                ):
+                    # OPEN-670: the same vote as a roll call of this bill that has a status (see
+                    # NULL_STATUS_TWIN_WINDOW_SECONDS): stored once, with its status
+                    self.info(
+                        f"Skipping committee roll call {row['id']}: repeats a roll call with a status"
                     )
                     continue
 
