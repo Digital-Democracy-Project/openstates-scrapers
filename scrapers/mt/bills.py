@@ -279,6 +279,29 @@ class MTBillScraper(Scraper):
             # scrape bills (TODO: votes)
             yield from self.scrape_list_page(session, 0)
 
+    def legislator_term(self, legislator):
+        """The term that holds a legislator's chamber, district, party, position and dates (OPEN-1741).
+
+        Since 2026-12 the feed keeps those in `legislativeTerms`, not on the record. Choose the term of the legislature
+        being scraped, else the latest by start date. A record without `legislativeTerms` (the old flat shape) is its own
+        term. No usable term gives an empty one (the fields then stay None).
+        """
+        terms = legislator.get("legislativeTerms")
+        if terms is None:
+            return legislator
+        terms = [t for t in terms if t]
+        if self.session_ord is not None:
+            same = [
+                t
+                for t in terms
+                if str((t.get("legislature") or {}).get("ordinals"))
+                == str(self.session_ord)
+            ]
+            terms = same or terms
+        if not terms:
+            return {}
+        return max(terms, key=lambda t: t.get("startDate") or "")
+
     def scrape_legislators(self):
         self.legislators = []
         url = "https://api.legmt.gov/legislators/v1/legislators"
@@ -288,15 +311,17 @@ class MTBillScraper(Scraper):
         # OPEN-670: the 2026-12-17 nightly died on KeyError 'chamber' one record after the startDate one. Only id and
         # the names are read from self.legislators (sponsor and requester names); the other fields are carried along.
         # A record that lacks one of them (chamber, party, district, email, position) keeps the name and gets None.
+        # OPEN-1741: those fields now live in each person's `legislativeTerms` (all 238 records on 2026-12-17), read below.
         missing_other = {}
         for legislator in response:
             # OPEN-1737: a record can come without startDate (the 2026-12-16 nightly died on one). The dates are only
             # carried along in this list (nothing reads them), so a missing one stays None; no date is invented.
-            if legislator.get("startDate") is None:
+            term = self.legislator_term(legislator)
+            if term.get("startDate") is None:
                 missing_start.append(legislator.get("id"))
-            chamber = legislator.get("chamber")
-            party = (legislator.get("politicalParty") or {}).get("name")
-            district = (legislator.get("district") or {}).get("number")
+            chamber = term.get("chamber")
+            party = (term.get("politicalParty") or {}).get("name")
+            district = (term.get("district") or {}).get("number")
             email = legislator.get("emailAddress")
             for field, value in (
                 ("chamber", chamber),
@@ -312,8 +337,8 @@ class MTBillScraper(Scraper):
                     "first_name": legislator["firstName"],
                     "last_name": legislator["lastName"],
                     "middle_name": legislator.get("middleName"),
-                    "start_date": legislator.get("startDate"),
-                    "end_date": legislator.get("endDate"),
+                    "start_date": term.get("startDate"),
+                    "end_date": term.get("endDate"),
                     "chamber": None
                     if chamber is None
                     else "upper"
@@ -322,7 +347,7 @@ class MTBillScraper(Scraper):
                     "party": party,
                     "district": district,
                     "email": email,
-                    "legislative_position": legislator.get("position") or None,
+                    "legislative_position": term.get("position") or None,
                 }
             )
 
