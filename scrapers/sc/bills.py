@@ -537,25 +537,25 @@ class SCBillScraper(Scraper):
         # for prefiles, the link just points right to the version, not to a versions page
         if "/bills/" in version_url.lower():
             bill.add_version_link(
-                note="Filed",
+                note="Current",
                 url=version_url,
                 on_duplicate="ignore",
                 media_type="text/html",  # Still a MIME type
             )
             bill.add_version_link(
-                note="Filed",
+                note="Current",
                 url=version_url.replace(".htm", ".docx"),
                 on_duplicate="ignore",
                 media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
             )
         else:
             # OPEN-1703: the 127th (2027-2028) pages link to /billtext.php?session=127&bill=NNNN, which
-            # redirects to /sess127_2027-2028/bills/NNNN (final URL has no extension). Record the "Filed"
+            # redirects to /sess127_2027-2028/bills/NNNN (final URL has no extension). Record the "Current"
             # version from the URL the request ended at, and the Word file from the page's own anchor.
             final_url = getattr(version_resp, "url", None) or version_url
             if "/bills/" in final_url.lower():
                 bill.add_version_link(
-                    note="Filed",
+                    note="Current",
                     url=final_url,
                     on_duplicate="ignore",
                     media_type="text/html",
@@ -568,7 +568,7 @@ class SCBillScraper(Scraper):
                     '//a[substring(@href, string-length(@href) - 4) = ".docx"]/@href'
                 )[:1]:
                     bill.add_version_link(
-                        note="Filed",
+                        note="Current",
                         url=docx_url,
                         on_duplicate="ignore",
                         media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",

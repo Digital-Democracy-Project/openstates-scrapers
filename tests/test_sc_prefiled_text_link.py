@@ -1,4 +1,4 @@
-"""OPEN-1703: South Carolina's 127th (2027-2028) pre-filed bills get a "Filed" version.
+"""OPEN-1703: South Carolina's 127th (2027-2028) pre-filed bills get a "Current" version.
 
 The 127th bill page links "View full text" to /billtext.php?session=127&bill=3002, which REDIRECTS (301, 302, 301) to the
 extensionless /sess127_2027-2028/bills/3002; the text page carries `<a href="3002.docx">This Bill</a>`. The old guard looked
@@ -58,7 +58,7 @@ DIRECT126 = BASE + "/sess126_2025-2026/bills/3003.htm"
 FINAL126 = BASE + "/sess126_2025-2026/bills/3003"
 
 
-def test_127th_billtext_php_link_records_filed_html_and_docx_from_the_final_url():
+def test_127th_billtext_php_link_records_current_html_and_docx_from_the_final_url():
     s = scraper(
         {
             SEARCH127: (fixture("127-3002-billsearch-excerpt.html"), SEARCH127),
@@ -66,8 +66,8 @@ def test_127th_billtext_php_link_records_filed_html_and_docx_from_the_final_url(
         }
     )
     assert versions(s, SEARCH127, "127") == [
-        ("Filed", FINAL127, "text/html"),
-        ("Filed", FINAL127 + ".docx", DOCX),
+        ("Current", FINAL127, "text/html"),
+        ("Current", FINAL127 + ".docx", DOCX),
     ]
 
 
@@ -92,8 +92,8 @@ def test_126th_direct_bills_link_is_unchanged_even_though_the_site_redirects_it(
             ("02/13/2025", "20250213"),
         ]
     ] + [
-        ("Filed", DIRECT126, "text/html"),
-        ("Filed", BASE + "/sess126_2025-2026/bills/3003.docx", DOCX),
+        ("Current", DIRECT126, "text/html"),
+        ("Current", BASE + "/sess126_2025-2026/bills/3003.docx", DOCX),
     ]
 
 
@@ -117,4 +117,28 @@ def test_resolved_bills_page_with_no_word_link_records_html_only():
             BILLTEXT127: ("<html><body>text</body></html>", FINAL127),
         }
     )
-    assert versions(s, SEARCH127, "127") == [("Filed", FINAL127, "text/html")]
+    assert versions(s, SEARCH127, "127") == [("Current", FINAL127, "text/html")]
+
+
+def test_every_version_from_a_bills_text_link_is_current_and_none_is_filed():
+    # OPEN-1477: the fixed note was "Filed" (wrong: it is the legislature's current text). Both the 126th direct
+    # /bills/ link and the 127th redirect branch, HTML and .docx, must say "Current"; the dated /prever/ notes stay.
+    s127 = scraper(
+        {
+            SEARCH127: (fixture("127-3002-billsearch-excerpt.html"), SEARCH127),
+            BILLTEXT127: (fixture("127-3002-billtext-excerpt.html"), FINAL127),
+        }
+    )
+    s126 = scraper(
+        {
+            SEARCH126: (fixture("126-3003-billsearch-excerpt.html"), SEARCH126),
+            DIRECT126: (fixture("126-3003-billtext-excerpt.html"), FINAL126),
+        }
+    )
+    got127 = versions(s127, SEARCH127, "127")
+    got126 = versions(s126, SEARCH126, "126")
+    for got in (got127, got126):
+        assert "Filed" not in [n for n, _, _ in got]
+        bills_links = [v for v in got if "/bills/" in v[1]]
+        assert {m for _, _, m in bills_links} == {"text/html", DOCX}
+        assert {n for n, _, _ in bills_links} == {"Current"}
