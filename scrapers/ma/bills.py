@@ -362,6 +362,10 @@ def rollcall_of(vote):
     return key.rsplit("#", 1)[0]
 
 
+# OPEN-1601: waits between the tries of one bill's /CoSponsor page (see MABillScraper.read_cosponsor_page): 3 tries, 7 s.
+COSPONSOR_BACKOFF_SECONDS = (2, 5)
+COSPONSOR_ATTEMPTS = len(COSPONSOR_BACKOFF_SECONDS) + 1
+
 # OPEN-1650: waits between the tries of the session's bill list (see MABillScraper.fetch_bill_list): 4 tries, 10 minutes.
 BILL_LIST_BACKOFF_SECONDS = (90, 180, 330)
 BILL_LIST_ATTEMPTS = len(BILL_LIST_BACKOFF_SECONDS) + 1
@@ -408,6 +412,10 @@ class MABillScraper(Scraper):
         # OPEN-1601: the pages whose body was empty or not html this run, (what, url): skipped, counted, and
         # named in one line at the end of scrape()
         self.skipped_pages = []
+        # OPEN-1601: the /CoSponsor pages that could not be fetched (or came back as an error status) on every try,
+        # (what, url); counted in the same end-of-run line. cosponsor_skipped: the bill urls saved without cosponsors.
+        self.fetch_failed_pages = []
+        self.cosponsor_skipped = set()
 
     def parse_html(self, text, url, what):
         """OPEN-1601: the parsed page, or None (warned, and counted in skipped_pages) when its body is empty,
@@ -541,6 +549,7 @@ class MABillScraper(Scraper):
         self.scrape_amendment_papers(session)
 
         unread = set()
+        skipped_cosponsors = set()
         for bill_meta in self.with_paper_pairs(metas):
             read = False
             for obj in self.scrape_bill(session, bill_meta, meta_chamber(bill_meta)):
@@ -549,21 +558,59 @@ class MABillScraper(Scraper):
             # a bill whose page failed, or whose history only partly loaded, is read again next run (review 21038)
             if not read or self.bill_url(session, bill_meta) in self.failed_histories:
                 unread.add(meta_id(bill_meta))
+            if self.bill_url(session, bill_meta) in self.cosponsor_skipped:
+                skipped_cosponsors.add(meta_id(bill_meta))
             yield from self.group_member_done(meta_id(bill_meta))
         if bill_no and len(metas) == 1:
             self.info("Finished individual bill scrape, exiting.")
+        named = ["{} {}".format(w, u) for w, u in self.skipped_pages] + [
+            "{} {} (fetch failed)".format(w, u) for w, u in self.fetch_failed_pages
+        ]
         self.info(
-            "OPEN-1601: {} pages skipped (empty or unreadable): {}".format(
+            "OPEN-1601: {} pages skipped (empty or unreadable: {}; fetch failed: {}): {}".format(
+                len(named),
                 len(self.skipped_pages),
-                ", ".join("{} {}".format(w, u) for w, u in self.skipped_pages[:20]),
+                len(self.fetch_failed_pages),
+                ", ".join(named[:20]),
             )
         )
+        if not whole_run and skipped_cosponsors:
+            self.remember_skipped_cosponsors(session, skipped_cosponsors)
         if whole_run:
             # a bill that could not be read is read again next run, whatever named it
             walked_on = (
                 datetime.utcnow().date() if selected is None else state["full_walk_on"]
             )
             self.save_catch_up(session, hearings, walked_on, unread)
+
+    def remember_skipped_cosponsors(self, session, skipped):
+        """OPEN-1601: a bare, partial or manual run (not a whole run) saved these bills without their cosponsors; add
+        them to the retry list of the catch-up record so the next whole run reads them again. Nothing else in the
+        record changes (bills, hearings and the full-walk date are written back as read), and with no record there
+        is nothing to add to (the next whole run then reads every bill). A failure here only warns."""
+        try:
+            state = catchup.load_state(catchup.state_path(session))
+            if state is None:
+                self.info(
+                    "OPEN-1601: no catch-up record, {} bills saved without cosponsors not queued".format(
+                        len(skipped)
+                    )
+                )
+                return
+            catchup.save_state(
+                catchup.state_path(session),
+                state["bills"],
+                state["hearings"],
+                state["full_walk_on"],
+                state["retry"] | skipped,
+            )
+            self.info(
+                "OPEN-1601: {} bills saved without cosponsors queued for the next whole run".format(
+                    len(skipped)
+                )
+            )
+        except Exception as e:
+            self.warning("OPEN-1601: could not queue the skipped bills ({})".format(e))
 
     def catch_up(self, session, start, state):
         """OPEN-609: (the numbers of the bills to read, this run's hearing ids); the numbers are None for a full walk.
@@ -1221,19 +1268,62 @@ class MABillScraper(Scraper):
         vote.extras["ddp_amendment_paper"] = bill.identifier
         return vote
 
+    def read_cosponsor_page(self, cosponsor_url):
+        """OPEN-1601: (page, failed): the parsed /CoSponsor page; (None, True) when it could not be fetched; (None,
+        False) when its body was empty or not html (warned and counted by parse_html).
+
+        COSPONSOR_ATTEMPTS tries (3), waiting 2 then 5 seconds, ONLY on a failed fetch (no answer, a 5xx or 429) or an
+        empty or unreadable body: a state site, and only the failed page is asked again. Any other status, a 404 too,
+        fails at once, and is not asked again."""
+        for attempt in range(1, COSPONSOR_ATTEMPTS + 1):
+            response = self.get_as_ajax(cosponsor_url)
+            status = None if response is None else response.status_code
+            if status is not None and status != 200 and status < 500 and status != 429:
+                return None, True
+            page = None
+            if status == 200:
+                last = attempt == COSPONSOR_ATTEMPTS
+                try:
+                    page = (
+                        self.parse_html(response.text, cosponsor_url, "cosponsor")
+                        if last
+                        else lxml.html.fromstring(response.text)
+                    )
+                except (lxml.etree.ParserError, lxml.etree.XMLSyntaxError):
+                    pass
+                if page is not None:
+                    return page, False
+            if attempt == COSPONSOR_ATTEMPTS:
+                return None, status != 200
+            wait = COSPONSOR_BACKOFF_SECONDS[attempt - 1]
+            self.warning(
+                "OPEN-1601: {} {} on try {}/{}; trying again in {}s".format(
+                    cosponsor_url,
+                    "not fetched (status {})".format(status)
+                    if status != 200
+                    else "empty or unreadable",
+                    attempt,
+                    COSPONSOR_ATTEMPTS,
+                    wait,
+                )
+            )
+            time.sleep(wait)
+
     def scrape_cosponsors(self, bill, bill_url):
         # https://malegislature.gov/Bills/189/S1194/CoSponsor
         cosponsor_url = "{}/CoSponsor".format(bill_url)
-        response = self.get_as_ajax(cosponsor_url)
-        if response is None:
-            self.warning("Skipping cosponsors for {} -- fetch failed".format(bill_url))
-            self.failed_histories.add(bill_url)
-            return
-        page = self.parse_html(response.text, cosponsor_url, "cosponsor")
+        page, failed = self.read_cosponsor_page(cosponsor_url)
         if page is None:
             # saved without cosponsors, so read again next run (the import replaces the stored list)
-            self.warning("Skipping cosponsors for {} -- empty page".format(bill_url))
+            self.warning(
+                "Skipping cosponsors for {} -- {}".format(
+                    bill_url, "fetch failed" if failed else "empty page"
+                )
+            )
+            if failed:
+                self.fetch_failed_pages.append(("cosponsor", cosponsor_url))
             self.failed_histories.add(bill_url)
+            self.cosponsor_skipped.add(bill_url)
             return
         cosponsor_rows = page.xpath("//tbody/tr")
         for row in cosponsor_rows:

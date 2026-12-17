@@ -30,6 +30,12 @@ from ma.bills import (  # noqa: E402
 )
 
 
+@pytest.fixture(autouse=True)
+def no_real_waits(monkeypatch):
+    """OPEN-1601: scrape_cosponsors waits between tries of a failed page; no test waits for real."""
+    monkeypatch.setattr("ma.bills.time.sleep", mock.Mock())
+
+
 def make_scraper() -> MABillScraper:
     scraper = MABillScraper(Massachusetts(), "/tmp/")
     # class-level cache dict is shared across instances -- keep tests isolated
@@ -623,7 +629,7 @@ COSPONSOR_PAGE = (
 
 
 def _ajax(text):
-    return mock.Mock(return_value=mock.Mock(text=text))
+    return mock.Mock(return_value=mock.Mock(text=text, status_code=200))
 
 
 def _cosponsors(scraper, body, url=SD3020):
@@ -753,7 +759,7 @@ def test_scrape_summarises_the_skipped_pages(caplog):
 
     assert list(scraper.scrape(session="194th")) == []
 
-    assert "1 pages skipped" in caplog.text
+    assert "1 pages skipped (empty or unreadable: 1; fetch failed: 0)" in caplog.text
     assert SD3020 + "/CoSponsor" in caplog.text
 
 
@@ -770,7 +776,9 @@ def test_a_skipped_cosponsor_page_survives_scrape_bill_and_the_bill_is_still_sav
     scraper.get = mock.Mock(return_value=mock.Mock(content=b"<ul></ul>"))
 
     def ajax(url):
-        return mock.Mock(text="" if url.endswith("/CoSponsor") else HISTORY_PAGE)
+        return mock.Mock(
+            text="" if url.endswith("/CoSponsor") else HISTORY_PAGE, status_code=200
+        )
 
     scraper.get_as_ajax = ajax
     meta = {"BillNumber": None, "DocketNumber": "SD3020"}
