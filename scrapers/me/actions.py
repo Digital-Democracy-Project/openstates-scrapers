@@ -40,6 +40,18 @@ rules = (
     Rule("passed to be enacted", "passage"),
     Rule(r"COMMITTED to the (?P<committees>Committee on .+?)\.", "referral-committee"),
     Rule(r"Sent to the Engrossing Department", "became-law"),
+    # OPEN-1744: Maine has no "Vetoed by the Governor" line. The governor's veto is the bill "having been
+    # returned by the Governor, together with objections", which opens the override vote (the House's
+    # question line, or the Senate's one line that also carries the result)
+    Rule(
+        r"having been returned by the Governor, together with objections",
+        "executive-veto",
+    ),
+    # the House's result line when the override carries (the question line says "Shall this Bill become")
+    Rule(
+        r"that the Bill become a law notwithstanding the objections of the Governor",
+        "veto-override-passage",
+    ),
     Rule(r"VETO was NOT SUSTAINED", "veto-override-passage"),
     Rule(r"VETO was OVERRIDDEN", "veto-override-passage"),
     Rule(r"VETO was SUSTAINED", "veto-override-failure"),
