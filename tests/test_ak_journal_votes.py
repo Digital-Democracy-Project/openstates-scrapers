@@ -348,3 +348,18 @@ def test_ordinary_votes_keep_the_prefix_chamber(scraper):
     assert voting_chamber_of(scraper, "(S) PASSED Y4 N2 E0 A0", "upper") == "upper"
     assert voting_chamber_of(scraper, "(H) PASSED Y4 N2 E0 A0", "lower") == "lower"
     assert voting_chamber_of(scraper, "(H) FAILED Y2 N4 E0 A0", "lower") == "lower"
+
+
+# OPEN-1684: a joint-session veto vote is the whole legislature's, filed under "legislature" so core looks its 60 voters up in both chambers
+def test_a_joint_session_veto_vote_is_filed_under_the_legislature(scraper):
+    for action, act_chamber in (
+        ("(H) GOVERNOR VETO OVERRIDDEN Y4 N2", "lower"),
+        ("(S) GOVERNOR VETO SUSTAINED Y4 N2", "upper"),
+    ):
+        assert voting_chamber_of(scraper, action, act_chamber) == "legislature"
+
+
+def test_other_alaska_votes_keep_their_chamber_next_to_a_veto_wording(scraper):
+    assert voting_chamber_of(scraper, "(S) PASSED Y4 N2", "upper") == "upper"
+    assert voting_chamber_of(scraper, "(H) HOUSE VOTE Y4 N2", "lower") == "lower"
+    assert voting_chamber_of(scraper, "(H) VETO MESSAGE READ Y4 N2", "lower") == "lower"

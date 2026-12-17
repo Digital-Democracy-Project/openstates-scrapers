@@ -77,9 +77,17 @@ def _flatten(html):
 VOTING_CHAMBER_WORDING = re.compile(r"\b(HOUSE|SENATE) VOTE\b")
 
 
+# OPEN-1684: a veto is overridden (or sustained) by the two chambers voting together in joint session, so the vote's body is
+# the whole legislature. Core looks a voter up only among the members of the vote's chamber (OPEN-608: a "legislature" vote takes
+# any chamber), so filed under the (S) or (H) journal the 60 names matched only that chamber's 20 or 40 members.
+JOINT_VETO_WORDING = re.compile(r"\bGOVERNOR VETO (SUSTAINED|OVERRIDDEN)\b")
+
+
 def voting_chamber(action, act_chamber):
-    """The chamber that cast the vote: the action's own "HOUSE VOTE" / "SENATE VOTE" wording, else `act_chamber` (the
-    (S)/(H) prefix)."""
+    """The chamber that cast the vote: "legislature" for a joint-session veto vote, else the action's own "HOUSE VOTE" /
+    "SENATE VOTE" wording, else `act_chamber` (the (S)/(H) prefix)."""
+    if JOINT_VETO_WORDING.search(action):
+        return "legislature"
     match = VOTING_CHAMBER_WORDING.search(action)
     if match:
         return "lower" if match.group(1) == "HOUSE" else "upper"
