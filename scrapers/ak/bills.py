@@ -99,9 +99,11 @@ def parse_journal_roll_calls(html):
             zip(("yes", "no", "excused", "absent"), (int(n) for n in header.groups()))
         )
         end = headers[i + 1].start() if i + 1 < len(headers) else len(text)
+        previous_end = headers[i - 1].end() if i else 0
         calls.append(
             {
                 "counts": counts,
+                "chamber": _roll_call_chamber(text[previous_end : header.start()]),
                 "voters": _read_roll_call_names(text[header.end() : end], counts),
                 "anchors": [],
                 "total": bool(
@@ -125,6 +127,31 @@ def parse_journal_roll_calls(html):
                 call["anchors"].append(name)
                 break
     return calls
+
+
+CHAMBER_MARK = re.compile(r"roll of the (Senate|House)|\b(SENATE|HOUSE)\b")
+
+
+def _roll_call_chamber(before):
+    """ "upper" or "lower": the chamber the text just before a roll call's header names ("The roll of the House was taken ..." or the
+    header's own "HOUSE" / "SENATE" word), the last one when there are several; None when it names none."""
+    marks = CHAMBER_MARK.findall(before)
+    if not marks:
+        return None
+    return "lower" if (marks[-1][0] or marks[-1][1]).lower() == "house" else "upper"
+
+
+def _merge_garbled_total(calls, wanted):
+    """OPEN-1684: SB 21's veto vote is a real joint-session roll call whose closing total line is garbled on the legislature's own page
+    ("TOTALS: 39 YEAS: 21 NAYS: EXCUSED: 0 ABSENT: 0"), so no TOTAL call exists. The names are then the two chamber calls', when two
+    consecutive calls, one Senate and one House, add up to the action's numbers in every option (_merge_chamber_roll_calls checks that
+    and that both were read): never a guess. None otherwise."""
+    for first, second in zip(calls, calls[1:]):
+        if {first["chamber"], second["chamber"]} == {"upper", "lower"}:
+            merged = _merge_chamber_roll_calls(first, second, wanted)
+            if merged is not None:
+                return merged
+    return None
 
 
 def _merge_chamber_roll_calls(first, second, total_counts):
@@ -576,6 +603,9 @@ class AKBillScraper(Scraper):
         if len(anchored) == 1:
             matching = [c for c in anchored if c["counts"] == wanted]
         if not matching:
+            merged = _merge_garbled_total(calls, wanted)
+            if merged is not None:
+                return merged
             self.warning(
                 "no roll call with the numbers %s on the journal page %s", wanted, url
             )
