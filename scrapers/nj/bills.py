@@ -303,6 +303,8 @@ class NJBillScraper(Scraper, MDBMixin):
 
         # keep a dictionary of bills (mapping bill_id to Bill obj)
         bill_dict = {}
+        # bills whose Synopsis is blank: kept only if they turn out to have a text (below)
+        blank_synopsis_ids = set()
 
         for rec in main_bill_csv:
             bill_type = rec["BillType"].strip()
@@ -314,9 +316,12 @@ class NJBillScraper(Scraper, MDBMixin):
             else:
                 chamber = "upper"
 
-            # some bills have a blank title.. just skip it
+            # Some bills have a blank synopsis. OPEN-1029 (Ramon 2026-12-16: "store bills that have
+            # text"): keep one that has a text version, under a placeholder title set from the
+            # document list below; one with no text is still dropped after that loop.
             if not title:
-                continue
+                blank_synopsis_ids.add(bill_id)
+                title = bill_id
 
             bill = Bill(
                 bill_id,
@@ -405,11 +410,19 @@ class NJBillScraper(Scraper, MDBMixin):
                     bill.add_version_link(
                         doc_name, pdf_url, media_type="application/pdf"
                     )
+                    if bill_id in blank_synopsis_ids and bill.title == bill_id:
+                        # the next run's real synopsis replaces this title (the importer updates it)
+                        bill.title = f"{bill_id} - {doc_name} (title not yet published)"
                 except ValueError:
                     self.warning("Couldn't find a document for bill {}".format(bill_id))
                     pass
             else:
                 bill.add_document_link(doc_name, htm_url)
+
+        # a blank-synopsis bill with no text version is skipped, as before OPEN-1029
+        for bill_id in blank_synopsis_ids:
+            if not bill_dict[bill_id].versions:
+                del bill_dict[bill_id]
 
         # Votes
         next_year = int(year_abr) + 1
