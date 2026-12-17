@@ -107,7 +107,7 @@ def test_the_sample_holds_every_kind_the_list_speaks_of():
         ("Accept Amendatory Veto - Senate Passed 036-021-000", "bill", []),
         ("Motion to Suspend Rule 21 - Prevailed 075-039-000", "bill", []),
         ("House Floor Amendment No. 3 Adopted 060-050-000", "bill", []),
-        ("Do Pass Transportation; 013-004-000", "bill", []),
+        ("Do Pass Transportation; 013-004-000", "bill", ["committee-passage"]),
         ("", "bill", []),
     ],
 )

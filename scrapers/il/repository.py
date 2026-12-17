@@ -385,6 +385,34 @@ def is_floor_vote(action_text):
     )
 
 
+# OPEN-1608: a committee's vote on a bill carries only its tally here (no names), in one of these shapes (every committee text with counts
+# in the 104th General Assembly on the Mac replica, 2026-12-17): "Do Pass / Short Debate Executive Committee; 012-000-000",
+# "Do Pass Transportation;  013-004-000", "House Floor Amendment No. 1 Recommends Be Adopted Rules Committee; 008-004-000",
+# "Senate Floor Amendment No. 2 Recommend Do Adopt Transportation; 018-001-000", "Approved for Consideration Rules Committee; 005-000-000",
+# "Be Adopted Public Health; 017-000-000", "Reported Back To Executive; 011-000-000", "Motion Do Pass - Lost Judiciary - Civil Committee;
+# 003-014-001". Anything else with counts (a motion to suspend a rule, "Motion Prevailed", a reconsideration, a committee amendment's
+# adoption) is still counted and not recorded.
+COMMITTEE_VOTE = re.compile(
+    r"^(?P<lead>(?:(?:House|Senate) (?:Floor|Committee) Amendment No\. \d+ )?"
+    r"(?:(?:Recommends? Be Adopted|Recommend Do Adopt|Recommends? Do Pass|Do Pass|Be Adopted|Approved for Consideration|Reported Back To)"
+    r"(?: as Amended)?(?: / (?:Short|Standard) Debate)?|Motion Do Pass - Lost))"
+    r"\s+(?P<name>\S.*?)(?:\s+Committee)?\s*;\s*" + VOTE_COUNTS_RE.pattern + r"\s*$",
+    re.IGNORECASE,
+)
+
+
+def committee_vote(action_text):
+    """(committee name, "pass" or "fail") for a committee's tally-only vote, or None for any other text. The result is the committee's own
+    wording (a do-pass or adopt recommendation passed; "Motion Do Pass - Lost" failed), never read off the counts."""
+    text = " ".join((action_text or "").split())
+    match = COMMITTEE_VOTE.match(text)
+    if match is None or is_floor_vote(text):
+        return None
+    return match.group("name"), (
+        "fail" if FAIL_WORDS.search(match.group("lead")) else "pass"
+    )
+
+
 def vote_result(action_text):
     """ "pass" or "fail" from the words of the action text, or None. The counts are never used to guess the outcome: a vote that needs a
     supermajority can fail with more yeas than nays, and the repository says what happened in words."""
