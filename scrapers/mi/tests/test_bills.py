@@ -1703,3 +1703,151 @@ def test_vote_dedupe_key_differs_across_sessions(monkeypatch):
     ]
     assert keys[0] != keys[1]
     assert "/2023-2024/" in keys[1]
+
+
+# --- OPEN-1082: a real 404 on a roll-call document is not a WAF block ---
+#
+# Prod's 12-18 Michigan run logged 16 "WAF block detected" skip lines, all one HTTP 404: the
+# House journal of the newest sitting day, not published when the nightly runs. A 404 now gets
+# its own wording and is not counted; a 403, a challenge page, a 429 or a refused connection
+# (all WafBlockDetected, or a non-404 HTTPError) keep the old wording and the old count.
+
+JOURNAL_404_URL = "https://legislature.mi.gov/documents/2025-2026/Journal/House/htm/2026-HJ-12-17-090.htm?x=1"
+
+
+def _http_error(status):
+    class FakeHTTPResponse:
+        status_code = status
+        url = JOURNAL_404_URL
+        text = "Not Found"
+
+    return scrapelib.HTTPError(FakeHTTPResponse())
+
+
+def _fetch_raises(monkeypatch, *excs):
+    """Each call of mi_waf_get raises the next exception, or returns a good journal page."""
+    queue = list(excs)
+
+    def fake(request_func):
+        if queue:
+            exc = queue.pop(0)
+            if exc is not None:
+                raise exc
+        return FakeVoteResponse(VALID_ROLL_CALL_HTML)
+
+    monkeypatch.setattr("mi.bills.mi_waf_get", fake)
+
+
+def _capture_scraper_warnings(scraper):
+    lines = []
+    scraper.warning = lines.append
+    return lines
+
+
+def test_404_is_skipped_with_its_own_wording_and_not_counted(monkeypatch):
+    scraper = _make_scraper()
+    lines = _capture_scraper_warnings(scraper)
+    _fetch_raises(monkeypatch, _http_error(404))
+
+    assert scraper.parse_roll_call(JOURNAL_404_URL, "7", "2025-2026") is None
+
+    assert scraper._consecutive_waf_blocks == 0
+    assert lines == [
+        "Skipping roll call #7 document: 404 while retrieving "
+        "(page not published or wrong address) "
+        "(/documents/2025-2026/Journal/House/htm/2026-HJ-12-17-090.htm)"
+    ]
+    assert "waf block" not in lines[0].lower()
+
+
+def test_many_404s_in_a_row_never_abort_the_run(monkeypatch):
+    scraper = _make_scraper()
+    lines = _capture_scraper_warnings(scraper)
+    n = MAX_CONSECUTIVE_WAF_BLOCKS * 6  # the 12-18 run had 16 of them
+    _fetch_raises(monkeypatch, *[_http_error(404) for _ in range(n)])
+
+    for _ in range(n):
+        assert scraper.parse_roll_call(JOURNAL_404_URL, "7", "2025-2026") is None
+
+    assert scraper._consecutive_waf_blocks == 0
+    assert len(lines) == n
+    assert not any("WAF block detected" in line for line in lines)
+    # the run really continues: the next page that exists parses normally
+    assert scraper.parse_roll_call(ROLL_CALL_URL, "1", "2025-2026")["no"] == ["Doe"]
+
+
+def test_403_keeps_the_old_wording_counts_and_aborts_at_three(monkeypatch):
+    scraper = _make_scraper()
+    lines = _capture_scraper_warnings(scraper)
+    _fetch_raises(monkeypatch, *[_http_error(403) for _ in range(3)])
+
+    for expected in (1, 2):
+        assert scraper.parse_roll_call(ROLL_CALL_URL, "1", "2025-2026") is None
+        assert scraper._consecutive_waf_blocks == expected
+    with pytest.raises(ScrapeError):
+        scraper.parse_roll_call(ROLL_CALL_URL, "1", "2025-2026")
+
+    assert lines[0].startswith("Skipping roll call #1 document (")
+    assert "WAF block detected even after cookie re-warm" in lines[0]
+    assert "consecutive blocks: 1" in lines[0]
+
+
+def test_429_and_challenge_page_and_connection_error_still_count(monkeypatch):
+    for exc in (
+        _http_error(429),
+        WafBlockDetected("response matched known WAF block-page marker 'captcha'"),
+        WafBlockDetected("connection refused"),
+    ):
+        scraper = _make_scraper()
+        lines = _capture_scraper_warnings(scraper)
+        _fetch_raises(monkeypatch, exc)
+        scraper.parse_roll_call(ROLL_CALL_URL, "1", "2025-2026")
+        assert scraper._consecutive_waf_blocks == 1
+        assert "WAF block detected" in lines[0]
+
+
+def test_404_between_blocks_neither_hides_nor_resets_them(monkeypatch):
+    # The rule: only real blocks are counted, and only a real success resets. Block, 404,
+    # block, block aborts at the third BLOCK (the fourth failure), not at the third failure.
+    scraper = _make_scraper()
+    _capture_scraper_warnings(scraper)
+    _fetch_raises(
+        monkeypatch,
+        _http_error(403),
+        _http_error(404),
+        _http_error(403),
+        _http_error(403),
+    )
+
+    scraper.parse_roll_call(ROLL_CALL_URL, "1", "2025-2026")
+    scraper.parse_roll_call(JOURNAL_404_URL, "2", "2025-2026")
+    assert scraper._consecutive_waf_blocks == 1  # the 404 did not reset it
+    scraper.parse_roll_call(ROLL_CALL_URL, "3", "2025-2026")
+    assert scraper._consecutive_waf_blocks == 2  # ...and was not counted
+    with pytest.raises(ScrapeError):
+        scraper.parse_roll_call(ROLL_CALL_URL, "4", "2025-2026")
+
+
+def test_real_success_after_a_404_still_resets_the_counter(monkeypatch):
+    scraper = _make_scraper()
+    _capture_scraper_warnings(scraper)
+    _fetch_raises(monkeypatch, _http_error(403), _http_error(404), None)
+
+    scraper.parse_roll_call(ROLL_CALL_URL, "1", "2025-2026")
+    scraper.parse_roll_call(JOURNAL_404_URL, "2", "2025-2026")
+    scraper.parse_roll_call(ROLL_CALL_URL, "1", "2025-2026")
+    assert scraper._consecutive_waf_blocks == 0
+
+
+def test_a_block_that_carries_a_404_response_is_still_a_block(monkeypatch):
+    # a fake-404 block page is raised as WafBlockDetected: whatever it carries, it is a block
+    scraper = _make_scraper()
+    lines = _capture_scraper_warnings(scraper)
+    blocked = WafBlockDetected("404 response matched fake-404 WAF block-page heuristic")
+    blocked.response = _http_error(404).response
+    _fetch_raises(monkeypatch, blocked)
+
+    scraper.parse_roll_call(ROLL_CALL_URL, "1", "2025-2026")
+
+    assert scraper._consecutive_waf_blocks == 1
+    assert "WAF block detected" in lines[0]

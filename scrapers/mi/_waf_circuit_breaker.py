@@ -24,6 +24,8 @@ existing per-instance `_consecutive_waf_blocks` attribute, both left
 unchanged so nothing calling into this mixin needed to change.
 """
 
+from urllib.parse import urlparse
+
 from openstates.utils.resilience_profiles import RESILIENCE_PROFILES
 from openstates.utils.waf_circuit_breaker import raise_if_waf_block_threshold_reached
 
@@ -63,6 +65,22 @@ class MIWafCircuitBreakerMixin:
             exc,
             scrape_label=scrape_label,
             fetch_description=fetch_description,
+        )
+
+    def _register_not_found(self, item_label: str, url: str) -> None:
+        """A real HTTP 404 on a document (OPEN-1082): not a block, so not counted.
+
+        The journal of the newest sitting day is not published when the nightly runs, so a
+        roll call that points at it answers 404. That used to be logged as "WAF block
+        detected" and added to _consecutive_waf_blocks. The counter is left exactly as it is:
+        a 404 is no block, and it is no success either, so a 404 between two real blocks
+        neither hides nor resets them (block, 404, block, block aborts at the third block).
+        Path only in the line, like the OPEN-334 marker message.
+        """
+        path = urlparse(url or "").path or "?"
+        self.warning(
+            f"Skipping {item_label}: 404 while retrieving "
+            f"(page not published or wrong address) ({path})"
         )
 
     def _register_waf_success(self) -> None:
