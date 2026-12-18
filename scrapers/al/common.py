@@ -88,7 +88,12 @@ def _log_refusal(scraper, error, sent_headers: dict, what: str) -> None:
     )
 
 
-def require_gql_data(scraper, response, parsed, what: str):
+def has_no_data(parsed) -> bool:
+    """True for a parsed reply that require_gql_data would reject (OPEN-523)."""
+    return isinstance(parsed, dict) and parsed.get("data") is None
+
+
+def require_gql_data(scraper, response, parsed, what: str, attempt: str = ""):
     """Return `parsed`; raise a clear RuntimeError when it is a reply without usable `data` (OPEN-1545).
 
     Alabama's first bill-list reply on v176 had no `data` key and the caller died on a bare
@@ -100,7 +105,7 @@ def require_gql_data(scraper, response, parsed, what: str):
         return parsed
     status = getattr(response, "status_code", None)
     try:
-        _log_no_data(scraper, status, parsed, what)
+        _log_no_data(scraper, status, parsed, what, attempt)
     except Exception:  # noqa: BLE001
         pass
     raise RuntimeError(
@@ -109,7 +114,7 @@ def require_gql_data(scraper, response, parsed, what: str):
     )
 
 
-def _log_no_data(scraper, status, parsed: dict, what: str) -> None:
+def _log_no_data(scraper, status, parsed: dict, what: str, attempt: str = "") -> None:
     errors = parsed.get("errors")
     shown = []
     for error in (errors if isinstance(errors, list) else [])[:3]:
@@ -120,6 +125,6 @@ def _log_no_data(scraper, status, parsed: dict, what: str) -> None:
         code = extensions.get("code") if isinstance(extensions, dict) else None
         shown.append(f"{text!r} (code {str(code)[:100]!r})" if code else repr(text))
     scraper.warning(
-        f"ALISON answered {what} with no data: HTTP {status}, "
+        f"ALISON answered {what} with no data{attempt}: HTTP {status}, "
         f"top-level keys {sorted(parsed)}, errors {shown}"
     )

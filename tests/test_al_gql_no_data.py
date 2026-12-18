@@ -10,6 +10,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scrapers"))
 
+from al import bills  # noqa: E402
 from al.bills import ALBillScraper  # noqa: E402
 from al.events import ALEventScraper  # noqa: E402
 
@@ -45,9 +46,11 @@ ERRORS = [
 class TestNoData(unittest.TestCase):
     def raises(self, cls, body, call):
         s = scraper(cls, reply(body, 200))
-        with self.assertRaises(RuntimeError) as caught:
-            call(s)
-        s.warning.assert_called_once()
+        # OPEN-523: ALISON's gql() now tries a no-data reply 3 times (one line each) before raising
+        with mock.patch.object(bills.time, "sleep"):
+            with self.assertRaises(RuntimeError) as caught:
+                call(s)
+        self.assertEqual(s.warning.call_count, 3)
         return s, caught.exception, s.warning.call_args[0][0]
 
     def gql(self, s):
@@ -62,7 +65,7 @@ class TestNoData(unittest.TestCase):
         self.assertNotIn("fourth", line)
         self.assertIn("the bill list", str(err))
         self.assertNotIn(SECRET, line + str(err))
-        self.assertEqual(s.post.call_count, 1)
+        self.assertEqual(s.post.call_count, 3)
 
     def test_reply_with_neither_key(self):
         s, err, line = self.raises(ALBillScraper, {"message": "nope"}, self.gql)
@@ -83,8 +86,9 @@ class TestNoData(unittest.TestCase):
     def test_a_failing_warning_does_not_mask_the_error(self):
         s = scraper(ALBillScraper, reply({"errors": ERRORS}))
         s.warning.side_effect = OSError("log broke")
-        with self.assertRaises(RuntimeError) as caught:
-            s.gql(REQUEST, "the bill list")
+        with mock.patch.object(bills.time, "sleep"):
+            with self.assertRaises(RuntimeError) as caught:
+                s.gql(REQUEST, "the bill list")
         self.assertIn("the bill list", str(caught.exception))
 
     def test_normal_reply_unchanged(self):
