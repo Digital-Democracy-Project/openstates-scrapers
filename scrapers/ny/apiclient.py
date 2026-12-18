@@ -7,6 +7,7 @@ import logging
 import functools
 import contextlib
 from collections import defaultdict
+from urllib.parse import urlsplit
 
 import requests
 
@@ -20,9 +21,11 @@ MAX_429_RETRIES = 5
 # Retry-After is honoured up to this many seconds (missing or unreadable: DEFAULT_RETRY_AFTER)
 MAX_RETRY_AFTER = 60
 DEFAULT_RETRY_AFTER = 5
-# a 5xx or a dropped connection is retried this many times, waiting 5, 10, 20 seconds
-MAX_TRANSIENT_RETRIES = 3
+# a 5xx or a dropped connection is retried this many times, waiting 5, 10, 20, 40, 60, 60, 60, 60
+# seconds (315 s in all; OPEN-1083: 3 retries / 35 s lost a 13-hour run to one network blip)
+MAX_TRANSIENT_RETRIES = 8
 TRANSIENT_WAIT = 5
+MAX_TRANSIENT_WAIT = 60
 
 # OPEN-1458: the API takes its key as a "key=" query parameter, and scrapelib (INFO), urllib3
 # (DEBUG) and requests' own error texts all print the full URL, so the key must be cut out of
@@ -231,7 +234,19 @@ class OpenLegislationAPIClient(object):
             if response is not None and response.status_code < 500:
                 return response
             if attempt < MAX_TRANSIENT_RETRIES:
-                time.sleep(TRANSIENT_WAIT * 2**attempt)
+                wait = min(TRANSIENT_WAIT * 2**attempt, MAX_TRANSIENT_WAIT)
+                what = (
+                    problem.split(":")[0]
+                    if problem
+                    else "HTTP %s" % response.status_code
+                )
+                # the path only: the query string carries the key
+                where = urlsplit(url).path.split("/api/3/")[-1]
+                self.scraper.warning(
+                    "NY API: %s on %s, retry %d of %d in %d s"
+                    % (what, where, attempt + 1, MAX_TRANSIENT_RETRIES, wait)
+                )
+                time.sleep(wait)
         if response is None:
             raise BadAPIResponse(None, "API request failed: %s" % problem) from None
         return response  # a 5xx: check_response raises it
