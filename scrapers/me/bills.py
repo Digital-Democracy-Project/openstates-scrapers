@@ -14,7 +14,7 @@ from openstates.scrape import Scraper, Bill, VoteEvent
 
 from classify_motion import classify_motion, yes_is_against
 
-from .actions import Categorizer
+from .actions import Categorizer, joint_committee_chamber
 from .sessions import legislature, session_for_bill, session_for_roll_call
 
 # by Legislature (OPEN-747: every session of it reads its one bill list)
@@ -696,7 +696,7 @@ class MEBillScraper(Scraper):
                 bill.add_action(
                     action,
                     date,
-                    chamber=chamber,
+                    chamber=joint_committee_chamber(action, chamber),
                     classification=attrs["classification"],
                 )
 

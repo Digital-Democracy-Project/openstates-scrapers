@@ -128,6 +128,27 @@ actor_regex = [
 ]
 
 
+# OPEN-1745: a joint standing committee has members of both chambers, so what it (or the Legislature's
+# Joint Rules) does with a bill is the Legislature's, not one chamber's. The floor docket files these lines
+# under "Senate" or "House": the Joint Rule 310 "Placed in Legislative Files (DEAD)" line of a bill that
+# never left committee, and the committee's own "possession" lines. A line that says the bill died in the
+# possession of a chamber ("Died in Possession of the Senate ... PLACED IN THE LEGISLATIVE FILES") is that
+# chamber's, and so is a floor vote on a report (an "Ought Not to Pass Report ... ACCEPTED" line, or a
+# "Placed in Legislative Files (DEAD) Roll Call Number ..." line, which carries the Senate's roll call).
+JOINT_COMMITTEE_LINES = re.compile(
+    r"^(?:Pursuant to Joint Rule [\d.]+,? )?Placed in (?:the )?Legislative Files\.? \(DEAD\.?\)\.?$"
+    r"|\bin (?:the )?possession of the Committee\b",
+    re.I,
+)
+
+
+def joint_committee_chamber(action_text, chamber):
+    """The chamber a docket line is stored under: "legislature" for a joint committee's line, else its own."""
+    if chamber in ("upper", "lower") and JOINT_COMMITTEE_LINES.search(action_text):
+        return "legislature"
+    return chamber
+
+
 def get_actor(action_text, chamber, rgxs=actor_regex):
     """Guess the actor for a particular action."""
     for r, actor in rgxs:
