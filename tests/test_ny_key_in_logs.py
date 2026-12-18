@@ -260,3 +260,123 @@ def test_the_session_listing_turns_redaction_on_before_any_client_exists(
     except Exception as exc:  # the listing's own handling is tested elsewhere
         _assert_no_key(logs, exc)
     _assert_no_key(logs)
+
+
+# OPEN-1083: the retry budget for a dropped connection / 5xx (about 5 minutes, was about 35 s)
+SCHEDULE = [5, 10, 20, 40, 60, 60, 60, 60]
+
+
+class _Fake:
+    """Stands in for the scraper: ConnectionError `fails` times (carrying the key in its text, as
+    requests' does), then a 200; or a status script."""
+
+    raise_errors, retry_attempts = True, 3
+
+    def __init__(self, script):
+        self.script, self.calls, self.lines = list(script), 0, []
+
+    def info(self, *a):
+        pass
+
+    def warning(self, msg):
+        self.lines.append(msg)
+        logging.getLogger("openstates").warning(msg)
+
+    def get(self, url, *a, **k):
+        self.calls += 1
+        item = self.script.pop(0)
+        if item == "conn":
+            raise apiclient.requests.ConnectionError(
+                "HTTPSConnectionPool(host='h', port=443): Max retries exceeded with url: "
+                "%s (Caused by NewConnectionError)" % url
+            )
+        return item
+
+
+class _Resp:
+    def __init__(self, status):
+        self.status_code, self.text, self.headers = status, "", {}
+
+    def json(self):
+        return {"ok": 1}
+
+
+@pytest.fixture
+def fake_client(monkeypatch):
+    monkeypatch.setenv("NEW_YORK_API_KEY", KEY)
+    slept = []
+    monkeypatch.setattr(apiclient.time, "sleep", slept.append)
+
+    def make(script):
+        c = apiclient.OpenLegislationAPIClient(_Fake(script))
+        c.slept = slept
+        return c
+
+    yield make
+    apiclient.remove_log_redaction()
+
+
+def _bill(c):
+    return c.get(
+        "bill", session_year=2025, bill_id="S10220", summary="False", detail="True"
+    )
+
+
+def _waits(c):
+    return [s for s in c.slept if s >= 1]  # not the 0.11 s pacing
+
+
+def test_the_budget_is_about_five_minutes():
+    assert apiclient.MAX_TRANSIENT_RETRIES == 8 and sum(SCHEDULE) == 315
+
+
+def test_a_connection_error_is_retried_on_the_capped_schedule(fake_client):
+    c = fake_client(["conn"] * 8 + [_Resp(200)])
+    assert _bill(c) == {"ok": 1}
+    assert c.scraper.calls == 9
+    assert _waits(c) == SCHEDULE and sum(_waits(c)) == 315
+
+
+def test_each_retry_logs_one_line_without_the_key(fake_client):
+    c = fake_client(["conn"] * 2 + [_Resp(200)])
+    _bill(c)
+    assert c.scraper.lines == [
+        "NY API: ConnectionError on bills/2025/S10220, retry 1 of 8 in 5 s",
+        "NY API: ConnectionError on bills/2025/S10220, retry 2 of 8 in 10 s",
+    ]
+
+
+def test_every_attempt_failing_raises_todays_error_scrubbed(fake_client, logs):
+    c = fake_client(["conn"] * 9)
+    with pytest.raises(apiclient.BadAPIResponse) as e:
+        _bill(c)
+    assert c.scraper.calls == 9 and _waits(c) == SCHEDULE
+    assert "API request failed: ConnectionError: " in str(e.value)
+    assert "key=<key>" in str(e.value)
+    assert e.value.__cause__ is None and e.value.__suppress_context__
+    assert not [x for x in c.scraper.lines if KEY in x]
+    _assert_no_key(logs, e.value)
+
+
+def test_a_5xx_is_retried_on_the_same_schedule(fake_client):
+    c = fake_client([_Resp(503)] * 8 + [_Resp(200)])
+    assert _bill(c) == {"ok": 1}
+    assert _waits(c) == SCHEDULE
+    assert (
+        c.scraper.lines[0]
+        == "NY API: HTTP 503 on bills/2025/S10220, retry 1 of 8 in 5 s"
+    )
+
+
+def test_a_5xx_on_every_attempt_still_raises(fake_client):
+    c = fake_client([_Resp(503)] * 9)
+    with pytest.raises(apiclient.BadAPIResponse) as e:
+        _bill(c)
+    assert c.scraper.calls == 9 and "503" in str(e.value)
+
+
+def test_a_4xx_is_not_retried(fake_client):
+    c = fake_client([_Resp(404), _Resp(200)])
+    with pytest.raises(apiclient.BadAPIResponse):
+        _bill(c)
+    assert c.scraper.calls == 1 and not c.scraper.lines and not _waits(c)
