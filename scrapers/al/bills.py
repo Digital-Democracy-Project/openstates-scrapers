@@ -11,7 +11,7 @@ from openstates.exceptions import EmptyScrape
 from utils.media import get_media_type
 from classify_motion import classify_motion
 from .actions import Categorizer
-from .common import log_refusal, require_gql_data
+from .common import _log_no_data, has_no_data, log_refusal, require_gql_data
 
 # OPEN-527: a "Motion to Adopt" on a history row that names an amendment or substitute (amdSub)
 # adopts that amendment; without one it adopts a resolution, which classify_motion() calls passage.
@@ -141,7 +141,8 @@ class ALBillScraper(Scraper):
         ALISON sometimes answers 200 with a body that is not JSON (an HTML page, an empty
         body); the bare json.loads this replaces left only a JSONDecodeError in the log. On
         such a body this logs the status, content type and first 500 characters, waits and
-        tries again, then fails naming the request (`what`)."""
+        tries again, then fails naming the request (`what`). A JSON reply with no `data` is
+        retried the same way (OPEN-523); one with `data`, even with partial `errors`, is not."""
         for attempt in range(1, GQL_ATTEMPTS + 1):
             try:
                 response = self.post(
@@ -164,7 +165,18 @@ class ALBillScraper(Scraper):
                     raise
                 time.sleep(GQL_RETRY_SECONDS * attempt)
             else:
-                return require_gql_data(self, response, parsed, what)  # OPEN-1545
+                # OPEN-523: a JSON reply with no `data` ("Unexpected error.") is retried like a
+                # non-JSON body; the last attempt still raises through require_gql_data
+                where = f" (attempt {attempt} of {GQL_ATTEMPTS})"
+                if attempt == GQL_ATTEMPTS or not has_no_data(parsed):
+                    return require_gql_data(
+                        self, response, parsed, what, where
+                    )  # OPEN-1545
+                try:
+                    _log_no_data(self, response.status_code, parsed, what, where)
+                except Exception:  # noqa: BLE001  a log failure never replaces the retry
+                    pass
+                time.sleep(GQL_RETRY_SECONDS * attempt)
 
     def scrape(self, session):
         scraper_ids = self.jurisdiction.get_scraper_ids(session)
