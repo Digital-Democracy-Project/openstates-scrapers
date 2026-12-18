@@ -228,7 +228,7 @@ def test_the_session_check_accepts_the_menu_and_2025_and_2026_are_active(monkeyp
 
     menu = read("form_sessions.html")
 
-    def url_xpath(url, path, verify=None, user_agent=None):
+    def url_xpath(url, path, verify=None, user_agent=None, **schedule):
         from lxml import html
 
         return html.fromstring(menu).xpath(path)

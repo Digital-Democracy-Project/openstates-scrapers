@@ -1,5 +1,13 @@
 from openstates.scrape import State
-from .bills import OKBillScraper, log_egress_address, logged_connection_errors
+from .bills import (
+    OKBillScraper,
+    log_egress_address,
+    logged_connection_errors,
+    SESSION_LIST_TIMEOUT,
+    SESSION_LIST_ATTEMPTS,
+    SESSION_LIST_BACKOFF_FACTOR,
+    SESSION_LIST_BACKOFF_MAX,
+)
 from .events import OKEventScraper
 
 
@@ -335,7 +343,14 @@ class Oklahoma(State):
         url = "https://webapps.oklegislature.gov/WebApplication3/WebForm1.aspx"
         log_egress_address()
         with logged_connection_errors("GET", url):
-            sessions = url_xpath(url, "//select[@name='cbxSessionId']/option/text()")
+            sessions = url_xpath(
+                url,
+                "//select[@name='cbxSessionId']/option/text()",
+                timeout=SESSION_LIST_TIMEOUT,
+                attempts=SESSION_LIST_ATTEMPTS,
+                backoff_factor=SESSION_LIST_BACKOFF_FACTOR,
+                backoff_max=SESSION_LIST_BACKOFF_MAX,
+            )
         # OK Sometimes appends (Mainsys) to their session listings
         sessions = [
             s.replace("(Mainsys)", "").replace("(PROD)", "").strip() for s in sessions
