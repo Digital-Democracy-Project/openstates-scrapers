@@ -1064,6 +1064,15 @@ class MIBillScraper(MIResilientScraperMixin, MIWafCircuitBreakerMixin, Scraper):
                 )
             )
         except (scrapelib.HTTPError, WafBlockDetected) as e:
+            # OPEN-1082: a real 404 (a plain HTTPError: a fake-404 block page already became a
+            # WafBlockDetected inside mi_waf_get and stays a block) is a page not published yet,
+            # e.g. the newest sitting day's journal: skip the roll call, count nothing.
+            if (
+                isinstance(e, scrapelib.HTTPError)
+                and getattr(e.response, "status_code", None) == 404
+            ):
+                self._register_not_found(f"roll call #{rc_num} document", url)
+                return
             # OPEN-30: this fetch used to swallow both exception types with a
             # bare self.warning()+return -- invisible to the consecutive-block
             # counter, the ScrapeError abort threshold, and OPEN-22's
