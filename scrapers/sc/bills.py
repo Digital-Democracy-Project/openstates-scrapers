@@ -42,6 +42,27 @@ def toggle_http_version(method):
     return wrapper
 
 
+# OPEN-1469: a name-ending suffix, one space, then the start of the next name ("Surname,").
+# The suffixes are the ones the stored SC roll-call names end in (Jr., Sr., III, IV, Ph.D.).
+JOINED_NAMES = re.compile(
+    r"(?<![\w.])(?:Jr\.|Sr\.|III|IV|Ph\.D\.) (?=[A-Z][A-Za-z'’.-]*(?: [A-Z][A-Za-z'’.-]*)*,)"
+)
+
+
+def split_joined_names(text):
+    """
+    A long name can fill its column and leave a single space before the next column, so
+    the column cut leaves two names in one piece. Split a piece where a suffix is followed
+    by one space and the start of a new "Surname," name; a piece without that boundary is
+    returned whole.
+    """
+    start = 0
+    for match in JOINED_NAMES.finditer(text):
+        yield text[start : match.end()].strip()
+        start = match.end()
+    yield text[start:].strip()
+
+
 def split_columns(pages):
     """
     Split the fixed-width name columns of a roll call page into names.
@@ -61,9 +82,9 @@ def split_columns(pages):
         )
         for line in lines:
             for start, end in zip(offsets, offsets[1:] + [len(line)]):
-                name = line[start:end].strip()
-                if name:
-                    yield name
+                for name in split_joined_names(line[start:end]):
+                    if name:
+                        yield name
 
 
 ACTION_CHAMBERS = {"Senate": "upper", "House": "lower", "": "legislature"}
