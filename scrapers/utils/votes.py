@@ -92,6 +92,7 @@ def count_only_vote(
     * `dedupe_key` is the source's own key when given (`source_key`, so a later scrape that adds the
       names replaces this event instead of doubling it), else bill + date + chamber + text +
       counts + occurrence;
+    * an all-zero tally is never built (BROKER-891 guards only events with a non-zero printed tally);
     * `extras["ddp_count_only"] = True` marks it for later reads.
 
     Returns None (and logs why) when a rule cannot be met, so the caller skips just that vote.
@@ -112,6 +113,11 @@ def count_only_vote(
         return None
     if yes is None or no is None:
         logger.warning(f"count-only vote on {ident}: no yes/no counts")
+        return None
+
+    if not any((yes, no, abstain, other)):
+        # BROKER-891 guards only an event with a non-zero printed tally; an all-zero one prints nothing
+        logger.warning(f"count-only vote on {ident}: all counts are zero")
         return None
 
     neutral = f"Vote (count only): {yes} yes, {no} no"

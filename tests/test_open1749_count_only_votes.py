@@ -345,3 +345,51 @@ def test_parse_vote_tally():
     assert parse_vote_tally("(30-Y 9-N 0-A)") == (30, 9, 0)
     assert parse_vote_tally("(Voice Vote)") is None
     assert parse_vote_tally(None) is None
+
+
+# ---- BROKER-891: never an all-zero tally; never a voice vote ----
+
+
+def test_an_all_zero_tally_is_never_built():
+    assert make(yes=0, no=0) is None
+    assert make(yes=0, no=0, abstain=0, other=0) is None
+
+
+def test_one_non_zero_count_is_enough():
+    v = make(yes=0, no=40, result="fail")
+    assert v.votes == []
+    assert {c["option"]: c["value"] for c in v.counts}["no"] == 40
+
+
+def test_va_all_zero_tally_yields_nothing(monkeypatch):
+    rows = [
+        lis_row(
+            "1",
+            "2026-03-02T10:00:00",
+            voice=False,
+            pass_fail="P",
+            tally="(0-Y 0-N 0-A)",
+        )
+    ]
+    assert run(monkeypatch, rows) == []
+
+
+def test_va_one_non_zero_count_is_emitted(monkeypatch):
+    rows = [
+        lis_row(
+            "1",
+            "2026-03-12T10:00:00",
+            voice=False,
+            pass_fail="F",
+            tally="(0-Y 40-N 0-A)",
+        )
+    ]
+    (c,) = run(monkeypatch, rows)
+    assert c.votes == []
+    assert {x["option"]: x["value"] for x in c.counts}["no"] == 40
+
+
+@pytest.mark.parametrize("tally", ["(Voice Vote)", "(30-Y 9-N 0-A)"])
+def test_va_voice_votes_are_never_built(monkeypatch, tally):
+    rows = [lis_row("1", "2026-03-02T10:00:00", voice=True, pass_fail="P", tally=tally)]
+    assert run(monkeypatch, rows) == []
