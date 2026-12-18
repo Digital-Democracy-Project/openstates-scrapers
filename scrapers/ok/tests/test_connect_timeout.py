@@ -1,6 +1,8 @@
 """OPEN-666: Oklahoma's session-list fetch (the run's first request) gives up on a connect after
 15 s and tries 12 times with capped waits, so an unreachable host costs at most 272 s (it cost
 ~870 s: 5 attempts x ~130 s of operating-system connect wait + 210 s of waits)."""
+import http.client
+import io
 import logging
 import sys
 from unittest import mock
@@ -12,6 +14,7 @@ import urllib3
 from .. import Oklahoma
 from .. import bills as ok_bills
 from utils import url_xpath
+from utils.lxmlize import capped_retry
 
 HTML = "<select name='cbxSessionId'><option>2026 Regular Session</option></select>"
 
@@ -36,18 +39,23 @@ class FakeHost:
         self.timeouts.append(timeout)
         if self.calls <= self.fail_times:
             raise urllib3.exceptions.ConnectTimeoutError(conn, "timed out")
-        resp = mock.MagicMock()
-        resp.status = 200
-        resp.headers = {}
-        resp.version = 11
-        resp.reason = "OK"
-        resp.length_remaining = None
-        resp.drain_conn = lambda: None
-        resp.release_conn = lambda: None
-        resp.stream = lambda *a, **k: iter([HTML.encode()])
-        resp.read = lambda *a, **k: HTML.encode()
-        resp.get_redirect_location = lambda: False
-        return resp
+        raw = (
+            b"HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: %d\r\n\r\n%s"
+            % (len(HTML), HTML.encode())
+        )
+        if int(urllib3.__version__.split(".")[0]) < 2:
+            # urllib3 1.x: _make_request returns the http.client response
+            sock = mock.MagicMock()
+            sock.makefile.return_value = io.BytesIO(raw)
+            resp = http.client.HTTPResponse(sock)
+            resp.begin()
+            return resp
+        return urllib3.response.HTTPResponse(
+            body=io.BytesIO(raw.split(b"\r\n\r\n", 1)[1]),
+            status=200,
+            headers={"Content-Type": "text/html"},
+            preload_content=False,
+        )
 
 
 @pytest.fixture
@@ -68,10 +76,20 @@ def session_list():
         return Oklahoma().get_session_list()
 
 
-def test_urllib3_takes_a_wait_cap():
-    """Retry(backoff_max=) is urllib3 2.x; the image installs from poetry.lock (2.8.0)."""
-    assert int(urllib3.__version__.split(".")[0]) >= 2
-    assert urllib3.util.Retry(backoff_max=10).backoff_max == 10
+def test_the_cap_gives_the_same_waits_on_urllib3_1_and_2():
+    """The image installs urllib3 1.26.20 (requirements-openstates.txt); the lock has 2.x. The
+    waits are computed by the Retry itself, one retry after another, as urllib3 does."""
+    retry = capped_retry(
+        ok_bills.SESSION_LIST_BACKOFF_MAX,
+        total=ok_bills.SESSION_LIST_ATTEMPTS - 1,
+        backoff_factor=ok_bills.SESSION_LIST_BACKOFF_FACTOR,
+    )
+    waits = []
+    for n in range(1, ok_bills.SESSION_LIST_ATTEMPTS):
+        retry = retry.increment(method="GET", error=OSError("connect timed out"))
+        waits.append(retry.get_backoff_time())
+    assert waits == [0, 4, 8] + [10] * 8
+    assert sum(waits) == NEW_MAX_WAIT == 92
 
 
 def test_configured_numbers():

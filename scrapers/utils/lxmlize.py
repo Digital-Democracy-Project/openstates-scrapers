@@ -18,6 +18,18 @@ URL_XPATH_ATTEMPTS = 5
 URL_XPATH_BACKOFF_FACTOR = 15
 
 
+def capped_retry(cap, **retry_args):
+    """A Retry whose wait is never more than `cap` seconds. Retry(backoff_max=) is urllib3 2.x only
+    and the scrapers image installs urllib3 1.26.20 (requirements-openstates.txt, not the lock), so
+    the cap is applied by a subclass, which Retry.new() keeps on every retry, on both versions."""
+
+    class CappedRetry(Retry):
+        def get_backoff_time(self):
+            return min(cap, super().get_backoff_time())
+
+    return CappedRetry(**retry_args)
+
+
 def url_xpath(
     url,
     path,
@@ -35,9 +47,11 @@ def url_xpath(
     # certificates checked by core's per-host rule (OPEN-803)
     session = checked_requests.Session()
     retry_args = {"total": attempts - 1, "backoff_factor": backoff_factor}
-    if backoff_max is not None:
-        retry_args["backoff_max"] = backoff_max  # urllib3 2.x
-    session.mount("https://", HTTPAdapter(max_retries=Retry(**retry_args)))
+    if backoff_max is None:
+        retry = Retry(**retry_args)
+    else:
+        retry = capped_retry(backoff_max, **retry_args)
+    session.mount("https://", HTTPAdapter(max_retries=retry))
     # the request carries a timeout only when the caller sets one (as before for every other state)
     get_args = {"headers": headers}
     if timeout is not None:
