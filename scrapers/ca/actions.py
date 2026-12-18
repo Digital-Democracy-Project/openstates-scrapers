@@ -63,7 +63,9 @@ _categorizer_rules = (
     Rule(r"Read first time", "reading-1"),
     Rule(r"Read second time", "reading-2"),
     Rule(r"Read third time", "reading-3"),
-    Rule(r"veto stricken from file", "veto-override-failure"),
+    # OPEN-1746: "Consideration of Governor's veto stricken from file." is the Legislature closing its consideration of a
+    # bill the Governor already vetoed: the bill stays vetoed, it did not fail. Was "veto-override-failure" (stage Failed).
+    Rule(r"veto stricken from file", "executive-veto"),
     Rule(r"failed passage", "committee-passage-unfavorable"),
     Rule(r"refused to concur", "committee-failure"),
     Rule(r"from committee with ", "committee-passage"),
