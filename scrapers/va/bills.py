@@ -10,7 +10,7 @@ import urllib3
 from openstates.exceptions import EmptyScrape
 from openstates.scrape import Scraper, Bill, VoteEvent
 from classify_motion import classify_motion
-from utils.votes import safe_lookup
+from utils.votes import safe_lookup, count_only_vote
 from .actions import Categorizer
 from openstates.utils.transformers import fix_bill_id
 
@@ -28,6 +28,20 @@ SENATE_TIE_PASSED_RE = re.compile(
     r"|^senate concurred in\b",
     re.IGNORECASE,
 )
+
+
+# OPEN-1749: LIS prints a vote's tally as "(30-Y 9-N 0-A)"; a few rows drop the abstain part or the opening bracket.
+VOTE_TALLY_RE = re.compile(
+    r"(\d+)\s*-\s*Y\s+(\d+)\s*-\s*N(?:\s+(\d+)\s*-\s*A)?", re.IGNORECASE
+)
+
+
+def parse_vote_tally(text):
+    """(yes, no, abstain) from LIS's VoteTally text, or None when it has no Y-N counts ("(Voice Vote)", empty)."""
+    m = VOTE_TALLY_RE.search(text or "")
+    if not m:
+        return None
+    return int(m.group(1)), int(m.group(2)), int(m.group(3) or 0)
 
 
 def tie_result(chamber, motion_text):
@@ -655,6 +669,13 @@ class VaBillScraper(Scraper):
 
                 if tally["Y"] == 0 and tally["N"] == 0 and tally["A"] == 0:
                     # some voice votes are miscoded so don't contain data
+                    # OPEN-1749: but a recorded (not voice) vote LIS passes or fails and prints a tally for, with no
+                    # member list (HB 728, Senate 30-9, 2026-03-02), is stored as a count-only vote: totals, no names.
+                    # Its key is the key a full vote would have, so a later LIS fix that adds the members replaces it.
+                    count_only = self.count_only_event(bill, row, bill_action, v)
+                    if count_only is not None:
+                        vote_ids_processed.add(row["VoteID"])
+                        yield count_only
                     continue
 
                 if tally["Y"] > tally["N"]:
@@ -684,6 +705,34 @@ class VaBillScraper(Scraper):
                 yield v
             else:
                 self.info(f"Skipping vote {row['BatchNumber']} with no pass fail")
+
+    def count_only_event(self, bill, row, bill_action, full_event):
+        """OPEN-1749: the count-only vote for a LIS vote row with a tally and no members, or None (a voice vote, no
+        P/F, or no readable Y-N tally stay skipped as before). full_event is the event add_votes built for the row:
+        its key and roll-call extras are reused so the two shapes never differ."""
+        if row["IsVoice"] is not False or row["PassFail"] not in ("P", "F"):
+            return None
+        counts = parse_vote_tally(row.get("VoteTally"))
+        if counts is None:
+            return None
+        yes, no, abstain = counts
+        return count_only_vote(
+            bill,
+            self.chamber_map[row["ChamberCode"]],
+            dateutil.parser.parse(row["VoteDate"]).date(),
+            yes,
+            no,
+            "pass" if row["PassFail"] == "P" else "fail",
+            text=bill_action,
+            abstain=abstain,
+            source_key=full_event.dedupe_key,
+            identifier=row["VoteID"],
+            source_url=f"https://lis.virginia.gov/vote-details/{bill.identifier}/"
+            f"{self.session_code}/{row.get('BatchNumber') or row['VoteID']}",
+            extras={
+                k: v for k, v in full_event.extras.items() if k.endswith("rollcall-num")
+            },
+        )
 
     def classify_bill(self, row: dict):
         # OPEN-545: resolutions are labelled by their number, as upstream does since
