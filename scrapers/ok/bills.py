@@ -210,6 +210,18 @@ def block_day(text):
         return text
 
 
+# OPEN-666: the run's first request (the session list) failed on 12-15, 12-16 and 12-18 with a connect
+# timeout after ~870 s: 5 attempts x ~130 s (the operating system's connect wait; no timeout was set)
+# + 210 s of waits (0, 30, 60, 120; url_xpath's schedule). Now: give up on a connect after 15 s (read
+# unlimited, as core's archive fetch does), 12 attempts, waits 0, 4, 8, then 10 s each (capped; 11 waits): at
+# worst 12 x 15 + (0 + 4 + 8 + 8 x 10) = 272 s of connect time plus waits (read and DNS time not counted). urllib3 waits min(cap, factor x 2 ** (retry - 1)) and
+# does not wait before the first retry; only connection errors are retried (no status codes).
+SESSION_LIST_TIMEOUT = (15, None)
+SESSION_LIST_ATTEMPTS = 12
+SESSION_LIST_BACKOFF_FACTOR = 2
+SESSION_LIST_BACKOFF_MAX = 10
+
+
 def log_egress_address():
     """OPEN-892: once per run, log the address our requests leave from (what a public lookup
     service sees), so a connect timeout on the legislature's site can be told apart from a
