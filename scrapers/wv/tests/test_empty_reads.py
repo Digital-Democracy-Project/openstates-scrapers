@@ -84,6 +84,24 @@ def test_amendment_link_without_href_skipped_with_warning():
     assert len(scraper.warnings) == 1
 
 
+def test_roll_call_record_link_is_not_listed_as_an_amendment_document():
+    # OPEN-1752: real shapes from the 2026 regular session bill pages (SB 937, SB 972)
+    from openstates.scrape import Bill
+
+    scraper = _bills()
+    bill = Bill("SB 937", legislative_session="2026", chamber="upper", title="t")
+    page = lxml.html.fromstring(
+        '<div><a class="billbundle" href="https://www.wvlegislature.gov/legisdocs/2026/RS/votes/senate/03-03-0315.pdf">'
+        "Charnock amendments adopted Roll No 315</a>"
+        '<a class="billbundle" href="https://www.wvlegislature.gov/legisdocs/chamber/2026/RS/floor_amends/sb937 sfa 3-3 adopted.htm">'
+        "SFA Charnock 3-3 adopted</a></div>"
+    )
+    scraper.scrape_amendments(page, bill)
+    assert [v["links"][0]["url"] for v in bill.versions] == [
+        "https://www.wvlegislature.gov/legisdocs/chamber/2026/RS/floor_amends/sb937%20sfa%203-3%20adopted.htm"
+    ]
+
+
 MEETING = '<html><body><div id="wrapleftcol">{h1}{h2}{loc}{bq}</div></body></html>'
 
 

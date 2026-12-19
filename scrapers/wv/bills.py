@@ -600,6 +600,11 @@ class WVBillScraper(Scraper):
                 continue
             version_url = hrefs[0]
             version_url = version_url.replace(" ", "%20")
+            if "/votes/" in version_url:
+                # OPEN-1752: a "... adopted Roll No 315" link on the bill page points at the roll-call record
+                # (".../votes/senate/03-03-0315.pdf"), which the vote scraper already reads. As a document it was
+                # saved as text/html, so its PDF bytes read as empty text (24 stored 2026 error rows).
+                continue
             bill.add_version_link(
                 version_name, version_url, media_type="text/html", on_duplicate="ignore"
             )
