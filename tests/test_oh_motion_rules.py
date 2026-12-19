@@ -14,7 +14,7 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scrapers"))
 
-from classify_motion import classify_motion  # noqa: E402
+from classify_motion import classify_motion, is_lost_motion  # noqa: E402
 from oh.bills import OHBillScraper  # noqa: E402
 from openstates.scrape import Bill  # noqa: E402
 
@@ -232,3 +232,79 @@ def test_bills_are_unchanged_whatever_the_title_says():
 def test_a_failed_resolution_vote_is_not_passage_either():
     vote = run("Adopted", None, False, result="Failed", bill_id="HR 1", title="x")
     assert vote.motion_classification == [] and vote.result == "fail"
+
+
+# OPEN-1754: the real wordings of the Governor-objection votes on the Mac replica (session 136, read 2026-12-19) with the
+# tallies the legislature's status pages show for them. "Objection of the Governor sustained" is a LOST override vote (the
+# veto stands): the API calls it "Passed", the tallies are under three fifths (60 of 99 House, 20 of 33 Senate).
+SUSTAINED = [
+    # (bill, chamber, yeas, nays)
+    ("HB 96", "House", 52, 44),
+    ("HB 96", "House", 48, 47),
+    ("HB 96", "House", 52, 40),
+    ("HB 96", "Senate", 19, 13),
+    ("SB 278", "House", 59, 36),
+    ("SB 278", "House", 59, 36),
+]
+
+
+@pytest.mark.parametrize("bill,chamber,yeas,nays", SUSTAINED)
+def test_an_objection_sustained_is_a_lost_override_not_a_passage(
+    bill, chamber, yeas, nays
+):
+    needed = 60 if chamber == "House" else 20
+    assert yeas < needed  # the tally itself says the override lost
+    vote = run("Objection of the Governor sustained", None, False, bill_id=bill)
+    assert vote.result == "fail"
+    assert vote.motion_classification == []
+
+
+def test_the_other_override_wordings_keep_result_and_label():
+    # HB 96 House 2026-12-16 63-32 (over 60) and SB 61 / SB 278 Senate 22-10, 23-9 (over 20): the override won
+    item = run("Item passed notwithstanding objections of the Governor", None, False)
+    assert item.result == "pass" and item.motion_classification == []
+    whole = run(
+        "Passed notwithstanding objections of the Governor",
+        None,
+        False,
+        bill_id="SB 61",
+    )
+    assert whole.result == "pass" and whole.motion_classification == ["passage"]
+    assert classify_motion(
+        "oh", "Passed notwithstanding objections of the Governor"
+    ) == ["passage"]
+
+
+def test_only_the_exact_sustained_wording_is_a_lost_motion():
+    assert is_lost_motion("oh", "  Objection of the Governor sustained ")
+    assert not is_lost_motion("oh", "Passed")
+    assert not is_lost_motion(
+        "oh", "Item passed notwithstanding objections of the Governor"
+    )
+    assert not is_lost_motion("ca", "Objection of the Governor sustained")
+
+
+# OPEN-1754: every other odd wording of the 227 leftovers (212 unlabelled, 15 odd passage) is already what Ramon's rules say
+# (OPEN-1629, OPEN-1635, OPEN-1149); this pins the real texts with their stored label so a later edit cannot move them.
+LEFTOVERS = [
+    # (text, bill, title, result, label)
+    ("Concurred in Senate amendments", "HB 1", "x", "Passed", []),
+    ("Concurred in House amendments", "SB 1", "x", "Passed", []),
+    ("Refused to concur in Senate amendments", "HB 1", "x", "Failed", []),
+    ("Refused to concur in House amendments", "SB 1", "x", "Failed", []),
+    ("Conference report agreed to", "HB 96", "x", "Passed", ["passage"]),
+    ("Conference report agreed to", "SB 56", "x", "Passed", ["passage"]),
+    ("Failed passage", "SB 281", "x", "Failed", ["passage"]),
+    ("Adopted", "SJR 10", "CA: Require identification to vote", "Adopted", ["passage"]),
+    ("Adopted", "SJR 7", "Apply for a convention", "Adopted", []),
+    ("Adopted", "HR 29", "x", "Adopted", []),
+    ("Adopted", "SCR 13", "x", "Adopted", []),
+]
+
+
+@pytest.mark.parametrize("text,bill,title,result,label", LEFTOVERS)
+def test_the_other_leftover_wordings_are_labelled_by_the_decided_rules(
+    text, bill, title, result, label
+):
+    vote = run(text, None, False, result=result, bill_id=bill, title=title)
+    assert vote.motion_classification == label

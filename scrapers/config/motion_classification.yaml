@@ -1191,7 +1191,19 @@ jurisdictions:
     not_passage:
       - '^(concurred|refused to concur)\b'                     # a vote on the other chamber's amendments, never the bill
       - '^item passed notwithstanding\b'                       # a line-item veto override, never counts (Rule 2)
+      - '^objection of the governor sustained$'                 # OPEN-1754: a LOST override vote (see below), never counts
+    # OPEN-1754 (read against the legislature's own bill status pages, 2026-12-19). "Objection of the Governor sustained" is
+    # what Ohio calls an override vote that FAILED: the veto stands. The API reports the vote as "Passed" (the question was put
+    # and recorded), so the scraper stored result pass; the tallies show it lost (Ohio Const. art. II sec. 16: three fifths of
+    # the members elected, 60 of 99 in the House, 20 of 33 in the Senate): HB 96 House 52-44, 48-47, 52-40 and Senate 19-13
+    # (12-16-2026, beside the same day's successful "Item passed notwithstanding objections" 63-32), SB 278 House 59-36 twice.
+    # These six are stored as result pass labelled passage; read by the scraper through is_lost_motion() they are result fail
+    # and, as a line-item veto override never counts (Rule 2), unlabelled. SB 278 is a whole-bill veto: whether its lost
+    # override is a failed passage vote is Ramon's call (listed in the PR); the text cannot tell a whole-bill vote from an item.
+    lost_motion:
+      - '^objection of the governor sustained$'
     passage:
+      - '^passed notwithstanding objections of the governor$'   # OPEN-1754: a whole-bill veto override (SB 61, SB 278 Senate), passage as before
       - '^conference report\b'                                 # the chamber adopting (or rejecting) a conference report
       - '^passed$'                                             # the chamber's vote on the bill
     default: passage                                           # an unseen wording stays as the scraper labelled it

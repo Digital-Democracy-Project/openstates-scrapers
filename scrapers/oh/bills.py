@@ -1,5 +1,5 @@
 import datetime
-from classify_motion import classify_motion
+from classify_motion import classify_motion, is_lost_motion
 from openstates.scrape import Scraper, Bill, VoteEvent
 import scrapelib
 import lxml
@@ -292,7 +292,10 @@ class OHBillScraper(Scraper):
             if drops_passage(bill.identifier, bill.title):
                 # OPEN-1635: a resolution's adoption is not passage (a committee report keeps its own label)
                 classifications = [c for c in classifications if c != "passage"]
-            if action["result"] in self.passing_results:
+            if is_lost_motion("oh", action["description"]):
+                # OPEN-1754: "Objection of the Governor sustained" is a failed override, though the API says "Passed"
+                result = "fail"
+            elif action["result"] in self.passing_results:
                 result = "pass"
             else:
                 result = "fail"

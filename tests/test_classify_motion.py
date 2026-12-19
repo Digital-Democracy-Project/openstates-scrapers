@@ -34,7 +34,7 @@ def test_all_preprocess_values_are_known():
 
 def test_all_patterns_are_valid_regex():
     for jur, cfg in _config["jurisdictions"].items():
-        for key in ("not_passage", "passage", "committee_passage", "two_thirds"):
+        for key in ("not_passage", "passage", "committee_passage", "two_thirds", "lost_motion"):
             for pattern in cfg.get(key, []):
                 try:
                     re.compile(pattern)
