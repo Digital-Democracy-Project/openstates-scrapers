@@ -168,6 +168,96 @@ def test_sponsor_free_text_rules():
     assert repo.split_names("") == []
 
 
+# OPEN-1027: a suffix followed by the dash between two chief sponsors. The strings are rebuilt from the sponsor names stored for the
+# 104th General Assembly (the repository's raw text is not stored): HB 4248 stored "Edgar González" and "Jr.-Michael Crawford" next to
+# each other, which is what the comma split of "Edgar González, Jr.-Michael Crawford" gives; ilga.gov prints it "Edgar González, Jr. - Michael Crawford".
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        (  # HB 4248: Jr. then a dash then the next chief sponsor
+            "Rep. Maura Hirschauer-Kam Buckner-Edgar González, Jr.-Michael Crawford, Suzanne M. Ness",
+            [
+                "Maura Hirschauer",
+                "Kam Buckner",
+                "Edgar González, Jr.",
+                "Michael Crawford",
+                "Suzanne M. Ness",
+            ],
+        ),
+        (  # the same with the spaced dash ilga.gov prints
+            "Edgar González, Jr. - Michael Crawford",
+            ["Edgar González, Jr.", "Michael Crawford"],
+        ),
+        (  # Sr. with and without the dot
+            "Sen. Pat Ray, Sr.-Mattie Hunter-Dan Swanson",
+            ["Pat Ray, Sr.", "Mattie Hunter", "Dan Swanson"],
+        ),
+        (
+            "Pat Ray, Sr-Mattie Hunter",
+            ["Pat Ray, Sr", "Mattie Hunter"],
+        ),
+        (  # SB 2801 / HB 5151: II and III, a roman numeral, no dot
+            "Sen. Elgie R. Sims, Jr.-Mattie Hunter-Bob Morgan, Napoleon Harris, III-Rachel Ventura",
+            [
+                "Elgie R. Sims, Jr.",
+                "Mattie Hunter",
+                "Bob Morgan",
+                "Napoleon Harris, III",
+                "Rachel Ventura",
+            ],
+        ),
+        (  # a multi-sponsor line with a suffix in the middle (dash after it) and at the end (no dash)
+            "Rep. Curtis J. Tarver, II-Edgar González, Jr.-Theresa Mah, Ann M. Williams, Jaime M. Andrade, Jr.",
+            [
+                "Curtis J. Tarver, II",
+                "Edgar González, Jr.",
+                "Theresa Mah",
+                "Ann M. Williams",
+                "Jaime M. Andrade, Jr.",
+            ],
+        ),
+        (  # the person after the dash has a hyphenated name, or a suffix of their own
+            "Rep. Li Arellano, Jr.-Jehan Gordon-Booth-Michael J. Coffey, Jr., Mary Edly-Allen",
+            [
+                "Li Arellano, Jr.",
+                "Jehan Gordon-Booth",
+                "Michael J. Coffey, Jr.",
+                "Mary Edly-Allen",
+            ],
+        ),
+        (  # a hyphenated given name after the dash stays whole
+            "Rep. Dan Swanson, Jr.-Eva-Dina Delgado, Kam Buckner",
+            ["Dan Swanson, Jr.", "Eva-Dina Delgado", "Kam Buckner"],
+        ),
+    ],
+)
+def test_suffix_then_dash_keeps_the_suffix_with_the_person_before_it(text, expected):
+    assert repo.split_names(text) == expected
+    assert not [n for n in repo.split_names(text) if re.match(r"^(Jr|Sr|I+)\.?-", n)]
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [  # no suffix-dash: unchanged
+        ("Mary Smith-Jones, Rita Mayfield", ["Mary Smith-Jones", "Rita Mayfield"]),
+        (
+            "Rep. Jehan Gordon-Booth-Debbie Meyers-Martin",
+            ["Jehan Gordon-Booth", "Debbie Meyers-Martin"],
+        ),
+        (  # a suffix with no dash, in the middle and at the end
+            "Maurice A. West, II, Marcus C. Evans, Jr. and Napoleon Harris III",
+            ["Maurice A. West, II", "Marcus C. Evans, Jr.", "Napoleon Harris III"],
+        ),
+        (  # a suffix as the very first piece is not a person to attach to
+            "Jr.-Michael Crawford",
+            ["Jr.-Michael Crawford"],
+        ),
+    ],
+)
+def test_names_without_a_suffix_dash_are_unchanged(text, expected):
+    assert repo.split_names(text) == expected
+
+
 @pytest.mark.parametrize(
     "bad",
     [
