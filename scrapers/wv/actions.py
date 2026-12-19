@@ -108,7 +108,10 @@ rules = (
     Rule(["Adopted by"], ["passage"]),
     Rule(["House appointed conferees:  (?P<legislators>.+)"], []),
     Rule(["Read 3rd time"], ["reading-3"]),
-    Rule(["Be adopted$"], ["passage"]),
+    # OPEN-1752: "Reported be adopted", "Be adopted", "With amendment, be adopted" and "By substitute, be adopted" are a
+    # committee's recommendation on a resolution (19 stored 2026 actions labelled `passage` with no vote event on the
+    # day); the floor adoption is the separate "Adopted by Senate/House (Voice vote)" line, above.
+    Rule(["[Bb]e adopted$"], ["committee-passage"]),
     Rule(
         [
             "originating in (House|Senate) (?P<committees>.+)",

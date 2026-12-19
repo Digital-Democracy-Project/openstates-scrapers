@@ -1,5 +1,6 @@
 import os
 import re
+import collections
 import pytz
 import operator
 import itertools
@@ -365,6 +366,62 @@ def rescinded_passage_action(measure_type, action_log, chamber, date):
     return None
 
 
+def vote_chamber_of(location_description):
+    """The chamber a California vote's location belongs to ("lower" for "Asm ...", "upper" for "Sen ..."), else None.
+
+    A vote at any other location is skipped by the scraper (OPEN-1760: counted and logged, see `skipped_vote_line`)."""
+    first_part = location_description.split(" ")[0].lower()
+    if first_part in ["asm", "assembly"]:
+        return "lower"
+    if first_part.startswith("sen"):
+        return "upper"
+    return None
+
+
+def clean_vote_motion(motion):
+    """The stored motion text of a California vote: leginfo's text without its session suffix, house prefix and bill tags.
+
+    Empty when nothing is left, and the scraper skips such a vote (OPEN-1760: counted and logged)."""
+    motion = motion.strip()
+    motion = re.compile(r"(\w+)( Extraordinary)? Session$", re.IGNORECASE).sub(
+        "", motion
+    )
+    motion = re.compile(r"^(Senate|Assembly) ", re.IGNORECASE).sub("", motion)
+    motion = re.sub(r"^(SCR|SJR|SB|AB|AJR|ACR)\s?\d+ \w+\.?  ", "", motion)
+    motion = re.sub(r" \(\w+\)$", "", motion)
+    motion = re.sub(r"(SCR|SB|AB|AJR|ACR)\s?\d+ \w+\.?$", "", motion)
+    motion = re.sub(
+        r"(SCR|SJR|SB|AB|AJR|ACR)\s?\d+ \w+\.? " r"Urgency Clause$",
+        "(Urgency Clause)",
+        motion,
+    )
+    return re.sub(r"\s+", " ", motion)
+
+
+def skipped_vote_line(bill_id, vote, reason):
+    """OPEN-1760: one plain log line for a vote the scraper drops: bill, date, location, motion, counts and the reason.
+
+    Until this line existed a skipped vote left no trace, so a vote absent from our copy could not be told from one the source
+    never carried. Reads the vote's own columns (leginfo's `ayes` / `noes` / `abstain`), never its voters. A log line must not
+    stop a scrape that used to just skip the vote, so a missing date, relation or count prints as None / empty."""
+    when = getattr(vote, "vote_date_time", None)
+    location = getattr(getattr(vote, "location", None), "description", "")
+    motion = getattr(getattr(vote, "motion", None), "motion_text", "")
+    return (
+        "CA vote skipped (%s): bill=%s date=%s location=%r motion=%r ayes=%s noes=%s abstain=%s"
+        % (
+            reason,
+            bill_id,
+            when.date() if when else None,
+            location,
+            motion,
+            getattr(vote, "ayes", None),
+            getattr(vote, "noes", None),
+            getattr(vote, "abstain", None),
+        )
+    )
+
+
 class CABillScraper(Scraper, LXMLMixin):
     categorizer = CACategorizer()
 
@@ -389,6 +446,13 @@ class CABillScraper(Scraper, LXMLMixin):
         self.engine = create_engine(conn_str)
         self.Session = sessionmaker(bind=self.engine)
         self.session = self.Session()
+        # OPEN-1760: the votes this scrape drops, by reason (see `_skip_vote`); logged once when the scrape ends
+        self.skipped_votes = collections.Counter()
+
+    def _skip_vote(self, bill_id, vote, reason):
+        """OPEN-1760: count a dropped vote under its reason and log it (one line per vote)."""
+        self.skipped_votes[reason] += 1
+        self.warning(skipped_vote_line(bill_id, vote, reason))
 
     def committee_code_to_name(
         self, code, committee_code_to_name=get_committee_code_data()
@@ -418,6 +482,8 @@ class CABillScraper(Scraper, LXMLMixin):
             session = self.jurisdiction.legislative_sessions[-1]["identifier"]
             self.info("no session specified, using %s", session)
         chambers = [chamber] if chamber is not None else ["upper", "lower"]
+        # OPEN-1760: counts of THIS scrape only
+        self.skipped_votes = collections.Counter()
 
         bill_types = {
             "lower": {
@@ -443,6 +509,9 @@ class CABillScraper(Scraper, LXMLMixin):
                     yield from self.scrape_bill_type(chamber, session, type_, abbr)
                 except (StopIteration, RuntimeError):
                     continue
+
+        # OPEN-1760: what the vote loop dropped in this scrape (none is the expected answer)
+        self.info("CA votes skipped: %s" % (dict(self.skipped_votes) or "none"))
 
     def scrape_bill_type(
         self,
@@ -724,18 +793,14 @@ class CABillScraper(Scraper, LXMLMixin):
                         result = False
 
                     if not vote.location:
+                        self._skip_vote(bill_id, vote, "no location")
                         continue
 
-                    full_loc = vote.location.description
-                    first_part = full_loc.split(" ")[0].lower()
-                    if first_part in ["asm", "assembly"]:
-                        vote_chamber = "lower"
-                        # vote_location = ' '.join(full_loc.split(' ')[1:])
-                    elif first_part.startswith("sen"):
-                        vote_chamber = "upper"
-                        # vote_location = ' '.join(full_loc.split(' ')[1:])
-                    else:
-                        # raise ScrapeError("Bad location: %s" % full_loc) # To uncomment
+                    vote_chamber = vote_chamber_of(vote.location.description)
+                    if vote_chamber is None:
+                        self._skip_vote(
+                            bill_id, vote, "location is not Assembly or Senate"
+                        )
                         continue
 
                     if vote.motion:
@@ -814,27 +879,10 @@ class CABillScraper(Scraper, LXMLMixin):
                         concurrence_action=concurrence_action,
                     )
 
-                    motion = motion.strip()
-                    motion = re.compile(
-                        r"(\w+)( Extraordinary)? Session$", re.IGNORECASE
-                    ).sub("", motion)
-                    motion = re.compile(r"^(Senate|Assembly) ", re.IGNORECASE).sub(
-                        "", motion
-                    )
-                    motion = re.sub(
-                        r"^(SCR|SJR|SB|AB|AJR|ACR)\s?\d+ \w+\.?  ", "", motion
-                    )
-                    motion = re.sub(r" \(\w+\)$", "", motion)
-                    motion = re.sub(r"(SCR|SB|AB|AJR|ACR)\s?\d+ \w+\.?$", "", motion)
-                    motion = re.sub(
-                        r"(SCR|SJR|SB|AB|AJR|ACR)\s?\d+ \w+\.? " r"Urgency Clause$",
-                        "(Urgency Clause)",
-                        motion,
-                    )
-                    motion = re.sub(r"\s+", " ", motion)
+                    motion = clean_vote_motion(motion)
 
                     if not motion:
-                        self.warning("Got blank motion on vote for %s" % bill_id)
+                        self._skip_vote(bill_id, vote, "blank motion")
                         continue
 
                     # XXX this is responsible for all the CA 'committee' votes, not
