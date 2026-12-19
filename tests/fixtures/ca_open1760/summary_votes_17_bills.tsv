@@ -1,0 +1,98 @@
+bill	location_code	vote_date_time	vote_date_seq	ayes	noes	abstain	vote_result	location	motion_text
+AB1685	CX18	2026-03-24 00:00:00	1	8	0	1	(PASS)	Asm Public Safety	Do pass as amended and be re-referred to the Committee on [Transportation]
+AB1685	CX22	2026-04-20 00:00:00	1	15	0	1	(PASS)	Asm Transportation	Do pass and be re-referred to the Committee on [Appropriations]
+AB1685	CX25	2026-05-14 00:00:00	1	15	0	0	(PASS)	Asm Appropriations	Do pass.
+AB1685	AFLOOR	2026-05-26 13:50:00	1017	72	0	8	(PASS)	Assembly Floor	AB 1685 Lackey Assembly Third Reading
+AB1685	CS72	2026-06-23 00:00:00	1	6	0	0	(PASS)	Sen Public Safety	Do pass, but first be re-referred to the Committee on [Transportation]
+AB1685	CS59	2026-06-30 00:00:00	3	12	0	0	(PASS)	Sen Transportation	Do pass, but first be re-referred to the Committee on [Appropriations]
+AB1685	CS61	2026-08-03 00:00:00	1	7	0	0	(PASS)	Sen Appropriations	Placed on suspense file
+AB1685	CS61	2026-08-13 00:00:00	1	6	0	0	(PASS)	Sen Appropriations	Do pass
+AB1685	SFLOOR	2026-08-26 00:00:00	1059	37	0	3	(PASS)	Senate Floor	Assembly 3rd Reading AB1685 Lackey et al. By Archuleta
+AB1685	AFLOOR	2026-08-26 16:26:48	1123	75	0	4	(PASS)	Assembly Floor	AB 1685 Lackey Concurrence in Senate Amendments
+AB1687	CX18	2026-03-24 00:00:00	1	8	0	1	(PASS)	Asm Public Safety	Do pass as amended and be re-referred to the Committee on [Transportation]
+AB1687	CX22	2026-04-20 00:00:00	1	15	0	1	(PASS)	Asm Transportation	Do pass and be re-referred to the Committee on [Appropriations]
+AB1687	CX25	2026-05-14 00:00:00	1	15	0	0	(PASS)	Asm Appropriations	Do pass.
+AB1687	AFLOOR	2026-05-26 13:50:55	1018	73	0	7	(PASS)	Assembly Floor	AB 1687 Lackey Assembly Third Reading
+AB1687	CS72	2026-06-23 00:00:00	1	6	0	0	(PASS)	Sen Public Safety	Do pass, but first be re-referred to the Committee on [Transportation]
+AB1687	CS59	2026-06-30 00:00:00	3	12	0	0	(PASS)	Sen Transportation	Do pass, but first be re-referred to the Committee on [Appropriations]
+AB1687	CS61	2026-08-03 00:00:00	1	7	0	0	(PASS)	Sen Appropriations	Placed on suspense file
+AB1687	CS61	2026-08-13 00:00:00	1	6	0	0	(PASS)	Sen Appropriations	Do pass
+AB1687	SFLOOR	2026-08-30 00:00:00	1042	39	0	1	(PASS)	Senate Floor	Assembly 3rd Reading AB1687 Lackey et al. By Archuleta
+AB1687	AFLOOR	2026-08-30 20:43:05	1087	75	0	4	(PASS)	Assembly Floor	AB 1687 Lackey Concurrence in Senate Amendments
+AB1802	CX24	2026-04-14 00:00:00	1	13	0	0	(PASS)	Asm Water, Parks and Wildlife	Do pass and be re-referred to the Committee on [Local Government] with recommendation: To Consent Calendar
+AB1802	CX15	2026-04-22 00:00:00	1	10	0	0	(PASS)	Asm Local Government	Do pass and be re-referred to the Committee on [Appropriations] with recommendation: To Consent Calendar
+AB1802	CX25	2026-05-14 00:00:00	1	15	0	0	(PASS)	Asm Appropriations	Do pass.
+AB1802	AFLOOR	2026-05-22 10:07:01	1016	74	0	6	(PASS)	Assembly Floor	AB 1802 Stefani Assembly Third Reading
+AB1802	CS55	2026-06-23 00:00:00	1	7	0	0	(PASS)	Sen Natural Resources and Water	Do pass, but first be re-referred to the Committee on [Local Government] with the recommendation: To Consent Calendar
+AB1802	CS82	2026-07-01 00:00:00	1	7	0	0	(PASS)	Sen Local Government	Do pass as amended, but first amend, and re-refer to the Committee on [Appropriations]  with the recommendation: To Consent Calendar
+AB1802	CS61	2026-08-03 00:00:00	1	7	0	0	(PASS)	Sen Appropriations	Placed on suspense file
+AB1802	CS61	2026-08-13 00:00:00	1	7	0	0	(PASS)	Sen Appropriations	Do pass
+AB1802	SFLOOR	2026-08-20 00:00:00	1052	39	0	1	(PASS)	Senate Floor	Special Consent AB1802 Stefani By Becker
+AB1802	AFLOOR	2026-08-24 15:05:53	1058	78	0	1	(PASS)	Assembly Floor	AB 1802 Stefani Concurrence in Senate Amendments
+AB2741	CX10	2026-04-22 00:00:00	1	9	0	3	(PASS)	Asm Housing and Community Development	Do pass as amended and be re-referred to the Committee on [Local Government]
+SB1070	CS72	2026-03-24 00:00:00	1	1	5	0	(FAIL)	Sen Public Safety	Do pass, but first be re-referred to the Committee on [Appropriations]
+SB1070	CS72	2026-03-24 00:00:00	2	6	0	0	(PASS)	Sen Public Safety	[First] hearing set for [03-25-2026]: Failed passage in Committee. Reconsideration granted
+SB1170	CS82	2026-04-22 00:00:00	1	7	0	0	(PASS)	Sen Local Government	Do pass and be ordered to the Consent Calendar
+SB1170	SFLOOR	2026-04-30 00:00:00	4101	36	0	4	(PASS)	Senate Floor	Consent Calendar 2nd SB1170 Durazo
+SB1170	CX28	2026-06-17 00:00:00	1	17	0	0	(PASS)	Asm Insurance	Do pass and be re-referred to the Committee on [Local Government] with recommendation: To Consent Calendar
+SB1170	CX15	2026-07-01 00:00:00	1	10	0	0	(PASS)	Asm Local Government	Do pass.
+SB1170	AFLOOR	2026-08-25 15:57:05	1100	77	0	2	(PASS)	Assembly Floor	SB 1170 Durazo Senate Third Reading By Caloza
+SB1206	CS70	2026-04-22 00:00:00	1	7	0	0	(PASS)	Sen Insurance	Do pass, but first be re-referred to the Committee on [Judiciary] with the recommendation: To Consent Calendar
+SB1206	SFLOOR	2026-05-14 00:00:00	4212	35	0	5	(PASS)	Senate Floor	Consent Calendar 2nd SB1206          INS. (Padilla)
+SB1206	CX28	2026-06-17 00:00:00	1	17	0	0	(PASS)	Asm Insurance	Do pass and be re-referred to the Committee on [Appropriations] with recommendation: To Consent Calendar
+SB1206	CX25	2026-08-05 00:00:00	1	15	0	0	(PASS)	Asm Appropriations	Do pass. To Consent Calendar.
+SB1206	AFLOOR	2026-08-27 11:59:26	1038	78	0	1	(PASS)	Assembly Floor	SB 1206 Insurance Senate Third Reading By CALDERON
+SB1206	SFLOOR	2026-08-30 00:00:00	1071	40	0	0	(PASS)	Senate Floor	Unfinished Business SB1206          INS. (Padilla) Concurrence
+SB1367	CS82	2026-04-22 00:00:00	1	5	2	0	(PASS)	Sen Local Government	Do pass, but first be re-referred to the Committee on [Appropriations]
+SB1367	SFLOOR	2026-05-26 00:00:00	4412	29	8	3	(PASS)	Senate Floor	Senate 3rd Reading SB1367 Cervantes
+SB1367	CX15	2026-07-01 00:00:00	1	8	2	0	(PASS)	Asm Local Government	Do pass and be re-referred to the Committee on [Appropriations]
+SB1367	CX25	2026-08-05 00:00:00	1	11	4	0	(PASS)	Asm Appropriations	Do pass.
+SB1367	SFLOOR	2026-08-30 00:00:00	1114	30	10	0	(PASS)	Senate Floor	Unfinished Business SB1367 Cervantes et al. Concurrence
+SB1367	AFLOOR	2026-08-30 15:15:38	1024	60	19	0	(PASS)	Assembly Floor	SB 1367 Cervantes Senate Third Reading By Kalra
+SB1444	CS56	2026-04-22 00:00:00	1	5	0	0	(PASS)	Sen Labor, Public Employment and Retirement	Do pass as amended, but first amend, and re-refer to the Committee on [Appropriations]  with the recommendation: To Consent Calendar
+SB1444	SFLOOR	2026-05-07 00:00:00	1039	36	0	4	(PASS)	Senate Floor	Consent Calendar 2nd SB1444 L., P.E. & R. (Smallwood-Cuevas)
+SB1444	CX28	2026-06-17 00:00:00	1	17	0	0	(PASS)	Asm Insurance	Do pass and be re-referred to the Committee on [Public Employment and Retirement] with recommendation: To Consent Calendar
+SB1444	CX17	2026-06-24 00:00:00	1	6	0	1	(PASS)	Asm Public Employment and Retirement	Do pass and be re-referred to the Committee on [Appropriations] with recommendation: To Consent Calendar
+SB1444	CX25	2026-08-05 00:00:00	1	15	0	0	(PASS)	Asm Appropriations	Do pass. To Consent Calendar.
+SB1444	AFLOOR	2026-08-13 11:10:40	1058	72	0	7	(PASS)	Assembly Floor	SB 1444 Labor, Public Employment and Retirement Consent Calendar Second Day Regular Session
+SB254	CS71	2025-04-29 00:00:00	1	13	2	2	(PASS)	Sen Energy, Utilities and Communications	Do pass, but first be re-referred to the Committee on [Appropriations]
+SB254	CS61	2025-05-12 00:00:00	1	7	0	0	(PASS)	Sen Appropriations	Placed on suspense file
+SB254	CS61	2025-05-23 00:00:00	1	5	1	0	(PASS)	Sen Appropriations	Do pass as amended
+SB254	SFLOOR	2025-06-04 00:00:00	1020	29	10	1	(PASS)	Senate Floor	Senate 3rd Reading SB254 Becker et al. Urgency Clause
+SB254	CX23	2025-07-16 00:00:00	1	11	5	2	(PASS)	Asm Utilities and Energy	Do pass and be re-referred to the Committee on [Natural Resources]
+SB254	CX16	2025-07-17 00:00:00	1	9	4	1	(PASS)	Asm Natural Resources	Do pass and be re-referred to the Committee on [Appropriations]
+SB254	CX25	2025-08-29 00:00:00	1	9	4	2	(PASS)	Asm Appropriations	Do pass.
+SB254	CX23	2025-09-12 00:00:00	1	16	0	2	(PASS)	Asm Utilities and Energy	Do pass.
+SB254	SFLOOR	2025-09-13 00:00:00	1191	30	2	8	(PASS)	Senate Floor	W/O REF. TO FILE SB254 Becker Urgency Clause
+SB254	AFLOOR	2025-09-13 11:25:19	1163	69	0	11	(PASS)	Assembly Floor	SB 254 Becker Third Reading Urgency By Petrie-Norris
+SB415	CS82	2025-04-30 00:00:00	1	7	0	0	(PASS)	Sen Local Government	Do pass, but first be re-referred to the Committee on [Appropriations]
+SB415	SFLOOR	2025-06-03 00:00:00	1106	38	0	2	(PASS)	Senate Floor	Senate 3rd Reading SB415 Reyes et al. By Durazo
+SB415	CX15	2025-07-16 00:00:00	1	7	0	3	(PASS)	Asm Local Government	Do pass and be re-referred to the Committee on [Appropriations]
+SB415	CX25	2025-08-20 00:00:00	1	11	1	3	(PASS)	Asm Appropriations	Do pass.
+SB415	AFLOOR	2025-09-12 20:08:46	1065	62	3	15	(PASS)	Assembly Floor	SB 415 Reyes Senate Third Reading By CARRILLO
+SB415	SFLOOR	2025-09-13 00:00:00	1161	36	0	4	(PASS)	Senate Floor	Unfinished Business SB415 Reyes et al. Concurrence
+SB716	CS71	2025-04-29 00:00:00	1	13	3	0	(PASS)	Sen Energy, Utilities and Communications	Do pass as amended, but first amend, and re-refer to the Committee on [Appropriations]
+SB716	CS61	2025-05-19 00:00:00	1	5	0	0	(PASS)	Sen Appropriations	Placed on suspense file
+SB716	CS61	2025-05-23 00:00:00	1	5	1	0	(PASS)	Sen Appropriations	Do pass as amended
+SB716	SFLOOR	2025-06-04 00:00:00	1061	29	8	3	(PASS)	Senate Floor	Senate 3rd Reading SB716 Durazo
+SB716	CX39	2025-07-16 00:00:00	1	7	1	1	(PASS)	Asm Communications and Conveyance	Do pass as amended and be re-referred to the Committee on [Appropriations]
+SB716	CX25	2025-08-29 00:00:00	1	11	4	0	(PASS)	Asm Appropriations	Do pass.
+SB716	SFLOOR	2026-08-31 00:00:00	6294	30	10	0	(PASS)	Senate Floor	W/O REF. TO FILE SB716 Durazo
+SB716	AFLOOR	2026-08-31 21:48:18	1115	45	18	16	(PASS)	Assembly Floor	SB 716 Durazo Senate Third Reading By Mark González
+SB840	CS64	2025-04-30 00:00:00	1	8	0	0	(PASS)	Sen Environmental Quality	Do pass, but first be re-referred to the Committee on [Appropriations]
+SB840	CS61	2025-05-12 00:00:00	1	7	0	0	(PASS)	Sen Appropriations	Placed on suspense file
+SB840	CS61	2025-05-23 00:00:00	1	6	0	0	(PASS)	Sen Appropriations	Do pass
+SB840	SFLOOR	2025-06-02 00:00:00	1129	38	0	2	(PASS)	Senate Floor	Senate 3rd Reading SB840 Limón et al.
+SB840	CX16	2025-07-14 00:00:00	1	12	0	2	(PASS)	Asm Natural Resources	Do pass and be re-referred to the Committee on [Appropriations]
+SB840	CX25	2025-08-29 00:00:00	1	15	0	0	(PASS)	Asm Appropriations	Do pass.
+SB840	CX16	2025-09-12 00:00:00	1	10	2	2	(PASS)	Asm Natural Resources	Do pass.
+SB840	SFLOOR	2025-09-13 00:00:00	1192	28	6	6	(PASS)	Senate Floor	W/O REF. TO FILE SB840 Limón Urgency Clause
+SB840	AFLOOR	2025-09-13 12:01:05	1164	59	15	6	(PASS)	Assembly Floor	SB 840 Limón Third Reading Urgency By IRWIN
+SCA2	CS72	2026-03-24 00:00:00	1	1	4	1	(FAIL)	Sen Public Safety	Be adopted, but first be re-referred to the Committee on [Elections and Constitutional Amendments]
+SCA2	CS72	2026-03-24 00:00:00	2	6	0	0	(PASS)	Sen Public Safety	[First] hearing set for [03-25-2026]: Failed passage in Committee. Reconsideration granted
+SCR136	SFLOOR	2026-04-27 00:00:00	4040	28	4	8	(PASS)	Senate Floor	Senate 3rd Reading SCR136 Laird et al.
+SCR136	CX16	2026-06-08 00:00:00	1	10	2	2	(PASS)	Asm Natural Resources	Be adopted. To third reading.
+SJR12	CS55	2026-03-24 00:00:00	1	5	1	1	(PASS)	Sen Natural Resources and Water	Be adopted. Ordered to third reading
+SJR12	SFLOOR	2026-04-23 00:00:00	4030	27	8	5	(PASS)	Senate Floor	Senate 3rd Reading SJR12 Laird et al.
+SJR12	CX16	2026-06-08 00:00:00	1	9	4	1	(PASS)	Asm Natural Resources	Be adopted. To third reading.
+SJR12	AFLOOR	2026-08-03 16:04:48	1017	56	13	10	(PASS)	Assembly Floor	SJR 12 Laird Senate Third Reading By Hart
