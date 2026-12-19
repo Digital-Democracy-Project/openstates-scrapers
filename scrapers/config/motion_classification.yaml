@@ -1620,7 +1620,7 @@ jurisdictions:
     # OPEN-1608: a committee's tally-only vote (il/repository.py COMMITTEE_VOTE), anchored on its first words so the floor
     # "<amendment> Motion to Concur Recommends Be Adopted" concurrence stays unlabelled. Never passage: not a scorecard vote.
     committee_passage:
-      - '^((house|senate) (floor|committee) amendment no\. \d+ )?(recommends? be adopted|recommend do adopt|recommends? do pass|do pass|motion do pass|be adopted|approved for consideration|reported back to)\b'
+      - '^((house|senate) (floor|committee) amendment no\. \d+ )?(motion to concur recommended do adopt|recommends? be adopted|recommend do adopt|recommends? do pass|do pass|motion do pass|be adopted|approved for consideration|reported back to)\b'
     passage:
       - '^third reading\b'                       # a chamber's vote on the bill, passed or lost
       - '\boverrid(e|den)\b.*\bveto\b|\bveto\b.*\boverrid(e|den)\b'

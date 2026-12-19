@@ -386,9 +386,21 @@ FLOOR_VOTE = re.compile(
 )
 
 
+# OPEN-1027: the Senate committee's vote on the House's amendment ("House Floor Amendment No. 3 Motion To Concur Recommended Do Adopt
+# Executive; 013-000-000") contains the word "Concur", but it is the committee's recommendation, not the chamber's concurrence vote:
+# it is a tally-only committee vote (COMMITTEE_VOTE below). Only this exact wording is taken out of the floor family: the floor
+# "Motion to Concur Recommends Be Adopted" and every other concurrence stay as they were.
+COMMITTEE_CONCUR_DO_ADOPT = re.compile(
+    r"^(?:(?:House|Senate) (?:Floor|Committee) Amendment No\. \d+ )?Motion To Concur Recommended Do Adopt\b",
+    re.IGNORECASE,
+)
+
+
 def is_floor_vote(action_text):
+    text = (action_text or "").strip()
     return (
-        bool(FLOOR_VOTE.search((action_text or "").strip()))
+        bool(FLOOR_VOTE.search(text))
+        and not COMMITTEE_CONCUR_DO_ADOPT.match(text)
         and vote_counts(action_text) is not None
     )
 
@@ -397,12 +409,12 @@ def is_floor_vote(action_text):
 # in the 104th General Assembly on the Mac replica, 2026-12-17): "Do Pass / Short Debate Executive Committee; 012-000-000",
 # "Do Pass Transportation;  013-004-000", "House Floor Amendment No. 1 Recommends Be Adopted Rules Committee; 008-004-000",
 # "Senate Floor Amendment No. 2 Recommend Do Adopt Transportation; 018-001-000", "Approved for Consideration Rules Committee; 005-000-000",
-# "Be Adopted Public Health; 017-000-000", "Reported Back To Executive; 011-000-000", "Motion Do Pass - Lost Judiciary - Civil Committee;
+# "Motion To Concur Recommended Do Adopt Judiciary; 008-000-000" (OPEN-1027), "Be Adopted Public Health; 017-000-000", "Reported Back To Executive; 011-000-000", "Motion Do Pass - Lost Judiciary - Civil Committee;
 # 003-014-001". Anything else with counts (a motion to suspend a rule, "Motion Prevailed", a reconsideration, a committee amendment's
 # adoption) is still counted and not recorded.
 COMMITTEE_VOTE = re.compile(
     r"^(?P<lead>(?:(?:House|Senate) (?:Floor|Committee) Amendment No\. \d+ )?"
-    r"(?:(?:Recommends? Be Adopted|Recommend Do Adopt|Recommends? Do Pass|Do Pass|Be Adopted|Approved for Consideration|Reported Back To)"
+    r"(?:(?:Motion To Concur Recommended Do Adopt|Recommends? Be Adopted|Recommend Do Adopt|Recommends? Do Pass|Do Pass|Be Adopted|Approved for Consideration|Reported Back To)"
     r"(?: as Amended)?(?: / (?:Short|Standard) Debate)?|Motion Do Pass - Lost))"
     r"\s+(?P<name>\S.*?)(?:\s+Committee)?\s*;\s*" + VOTE_COUNTS_RE.pattern + r"\s*$",
     re.IGNORECASE,
