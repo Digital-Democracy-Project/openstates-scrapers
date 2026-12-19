@@ -15,6 +15,20 @@ from classify_motion import classify_motion
 from .common import get_slug_for_session, get_biennium_year
 
 TIMEZONE = pytz.timezone("US/Central")
+
+# OPEN-1762: the range path is for the small sessions LegislativeMeasures.txt no longer lists (a special
+# session has a few dozen measures). A session that lists more than this many is NOT read that way:
+# a regular session is thousands of page requests and a partial read would look complete.
+AR_RANGE_MEASURE_CAP = 150
+_AR_CHAMBERS = {"H": "lower", "S": "upper"}
+_AR_BILL_TYPES = {
+    "B": "bill",
+    "R": "resolution",
+    "JR": "joint resolution",
+    "CR": "concurrent resolution",
+    "MR": "memorial",
+    "CMR": "concurrent memorial",
+}
 _AR_ORGANIZATION_ENTITY_NAME_KEYWORDS = [
     "Committee",
     "House Management",
@@ -101,8 +115,14 @@ class ARBillScraper(Scraper):
 
         page = csv.reader(self.get_utf_16_ftp_content(url).splitlines(), delimiter="|")
 
+        # OPEN-1762: the file lists only the CURRENT session; a past or special session (2026S1) has
+        # no row in it at all, and that is the only case read through the range list instead.
+        session_rows = 0
         for row in page:
             bill_chamber = {"H": "lower", "S": "upper"}[row[0]]
+
+            if row[-1] == self.slug:
+                session_rows += 1
 
             if bill_chamber != chamber:
                 continue
@@ -135,29 +155,200 @@ class ARBillScraper(Scraper):
                 f"https://www.arkleg.state.ar.us/Bills/FTPDocument/?path=%2fSessionInformation%2{url}"
             )
 
-            # need year before if it's a fiscal or special session beyond first
-            year = session[0:4]
-            if len(session) > 4 and session[-1] != "1":
-                year = int(year) - 1
-            bill_url = bill_id.replace(" ", "")
-
-            # versions for special sessions have a different format
-            is_special = True if len(session) > 5 else False
-            if is_special:
-                version_url = f"https://www.arkleg.state.ar.us/Bills/FTPDocument?path=%2FBills%2F{self.slug}%2FPublic%2F{bill_url}.pdf"
-            else:
-                version_url = f"https://www.arkleg.state.ar.us/assembly/{year}/{self.slug}/Bills/{bill_url}.pdf"
-            # OPEN-1289: the note was the bill id ("HB 1004"), which openstates-core note_stage()
-            # cannot read, so every Arkansas version had no stage. "Introduced" is the base text.
-            bill.add_version_link(
-                "Introduced", version_url, media_type="application/pdf"
-            )
+            self.add_introduced_version(bill, session, bill_id)
 
             # scrape_bill_page is a generator: running it fills the bill and yields its votes,
             # which are kept and yielded by scrape() after the bills (OPEN-1174).
             self.votes.extend((bill_id, v) for v in self.scrape_bill_page(bill))
 
             self.bills[bill_id] = bill
+
+        if session_rows == 0:
+            self.scrape_bills_by_range(chamber, session)
+
+    def add_introduced_version(self, bill, session, bill_id):
+        # need year before if it's a fiscal or special session beyond first
+        year = session[0:4]
+        if len(session) > 4 and session[-1] != "1":
+            year = int(year) - 1
+        bill_url = bill_id.replace(" ", "")
+
+        # versions for special sessions have a different format
+        is_special = True if len(session) > 5 else False
+        if is_special:
+            version_url = f"https://www.arkleg.state.ar.us/Bills/FTPDocument?path=%2FBills%2F{self.slug}%2FPublic%2F{bill_url}.pdf"
+        else:
+            version_url = f"https://www.arkleg.state.ar.us/assembly/{year}/{self.slug}/Bills/{bill_url}.pdf"
+        # OPEN-1289: the note was the bill id ("HB 1004"), which openstates-core note_stage()
+        # cannot read, so every Arkansas version had no stage. "Introduced" is the base text.
+        bill.add_version_link("Introduced", version_url, media_type="application/pdf")
+
+    def odd_year(self):
+        session_year = int(self.slug[:4])
+        return session_year if session_year % 2 else session_year - 1
+
+    def range_page_url(self):
+        return (
+            "https://www.arkleg.state.ar.us/Bills/SearchByRange"
+            f"?ddBienniumSession={self.odd_year()}%2F{self.slug}"
+        )
+
+    def bill_page_url(self, measureno):
+        return (
+            "https://www.arkleg.state.ar.us/assembly/%s/%s/"
+            "Pages/BillInformation.aspx?measureno=%s"
+            % (self.odd_year(), self.slug, measureno)
+        )
+
+    def parse_measure_range(self, html):
+        """The measures the legislature's "Search by Range" page lists for the session, as
+        (prefix, number) pairs: each row reads "HB1001 through HB1040"."""
+        page = lxml.html.fromstring(html)
+        measures = []
+        for cell in page.xpath(
+            "//*[@id='billTypesListWrapper']//div[a]/following-sibling::div"
+        ):
+            found = re.match(
+                r"^\s*([A-Z]+)(\d+)\s+through\s+([A-Z]+)(\d+)\s*$",
+                cell.text_content(),
+            )
+            if not found or found.group(1) != found.group(3):
+                continue
+            for number in range(int(found.group(2)), int(found.group(4)) + 1):
+                measures.append((found.group(1), number))
+        return measures
+
+    def scrape_bills_by_range(self, chamber, session):
+        """OPEN-1762: the bills of a session LegislativeMeasures.txt no longer lists (2026S1),
+        read from the session's own pages: the range list names the measures; each measure's
+        BillInformation page gives the title, actions, sponsors, versions and votes. A page that
+        fails or has no title is skipped with a warning and counted, never a crash."""
+        range_url = self.range_page_url()
+        measures = self.parse_measure_range(self.get(range_url).text)
+        if not measures:
+            self.warning(f"No measures listed by {range_url}")
+            return
+        if len(measures) > AR_RANGE_MEASURE_CAP:
+            self.warning(
+                f"{len(measures)} measures listed by {range_url}, more than the "
+                f"{AR_RANGE_MEASURE_CAP} this path reads: reading none"
+            )
+            return
+
+        skipped = 0
+        for prefix, number in measures:
+            measure_chamber = _AR_CHAMBERS.get(prefix[0])
+            if measure_chamber is not None and measure_chamber != chamber:
+                continue
+            measureno = f"{prefix}{number}"
+            bill_type = _AR_BILL_TYPES.get(prefix[1:])
+            if measure_chamber is None or bill_type is None:
+                self.warning(f"Skipping {measureno}: unknown measure type {prefix}")
+                skipped += 1
+                continue
+            try:
+                html = self.get(self.bill_page_url(measureno)).text
+                heading = lxml.html.fromstring(html).xpath("string(//h1)")
+            except Exception as exc:  # an HTTP 4xx/5xx, or a body that is not a page at all
+                self.warning(f"Skipping {measureno}: its page failed ({exc})")
+                skipped += 1
+                continue
+            titled = re.match(rf"^\s*{measureno}\s*-\s*(.+?)\s*$", heading)
+            if not titled:
+                self.warning(f"Skipping {measureno}: its page has no title")
+                skipped += 1
+                continue
+
+            bill_id = f"{prefix} {number}"
+            bill = Bill(
+                bill_id,
+                legislative_session=session,
+                chamber=chamber,
+                title=titled.group(1),
+                classification=bill_type,
+            )
+            bill.add_source(range_url)
+            self.add_introduced_version(bill, session, bill_id)
+            self.add_page_actions(bill, bill_id, lxml.html.fromstring(html))
+            self.votes.extend(
+                (bill_id, v) for v in self.scrape_bill_page(bill, html=html)
+            )
+            self.bills[bill_id] = bill
+
+        self.info(
+            f"Range list for {session}: {len(self.bills)} bills read, {skipped} measures skipped"
+        )
+
+    def add_page_actions(self, bill, bill_id, doc):
+        """The actions of a bill whose session has no ChamberActions.txt rows: the "Bill Status
+        History" table of its page (chamber, date, action, vote link). They also go into
+        self.history, which label_votes() reads, exactly as scrape_actions() does."""
+        rows = doc.xpath(
+            "//h3[normalize-space(.)='Bill Status History']/ancestor::div[@class='row'][1]"
+            "/following-sibling::div[@id='tableDataWrapper']"
+            "/div[@role='row' and not(contains(@class, 'tableHeader'))]"
+        )
+        for row in rows:
+            cells = [" ".join(c.text_content().split()) for c in row.xpath("./div")]
+            if len(cells) < 3 or not cells[2]:
+                continue
+            actor = {"house": "lower", "senate": "upper"}.get(
+                cells[0].lower(), "legislature"
+            )
+            date = TIMEZONE.localize(
+                datetime.datetime.strptime(cells[1], "%m/%d/%Y %I:%M:%S %p")
+            )
+            self.history.setdefault(bill_id, []).append(
+                (actor, date.strftime("%Y-%m-%d"), cells[2])
+            )
+            bill.add_action(
+                cells[2],
+                date,
+                chamber=actor,
+                classification=self.classify_action(cells[2]),
+            )
+
+    def classify_action(self, action):
+        action_type = []
+        if action.startswith("Filed"):
+            action_type.append("introduction")
+        elif action.startswith("Read first time") or action.startswith(
+            "Read the first time"
+        ):
+            action_type.append("reading-1")
+        if re.match("Read the first time, .*, read the second time", action):
+            action_type.append("reading-2")
+        elif action.startswith("Read the third time and passed"):
+            action_type.append("passage")
+            action_type.append("reading-3")
+        elif action.startswith("Read the third time"):
+            action_type.append("reading-3")
+        elif action.startswith("DELIVERED TO GOVERNOR"):
+            action_type.append("executive-receipt")
+        elif action.startswith("Notification"):
+            action_type.append("executive-signature")
+        elif "vetoed by the Governor" in action or "Governor Vetoed" in action:
+            action_type.append("executive-veto")
+        elif "override" in action.casefold() and "veto passed" in action.casefold():
+            action_type.append("veto-override-passage")
+            action_type.append("passage")
+        elif "override" in action.casefold() and "veto failed" in action.casefold():
+            action_type.append("veto-override-failure")
+            action_type.append("failure")
+
+        if "referred to" in action:
+            action_type.append("referral-committee")
+
+        if "Returned by the Committee" in action:
+            if "recommendation that it Do Pass" in action:
+                action_type.append("committee-passage-favorable")
+            else:
+                action_type.append("committee-passage")
+
+        if re.match(r"Amendment No\. \d+ read and adopted", action):
+            action_type.append("amendment-introduction")
+            action_type.append("amendment-passage")
+        return action_type
 
     def scrape_actions(self):
         url = "ChamberActions.txt"
@@ -190,45 +381,7 @@ class ARBillScraper(Scraper):
                 (actor, date.strftime("%Y-%m-%d"), action)
             )
 
-            action_type = []
-            if action.startswith("Filed"):
-                action_type.append("introduction")
-            elif action.startswith("Read first time") or action.startswith(
-                "Read the first time"
-            ):
-                action_type.append("reading-1")
-            if re.match("Read the first time, .*, read the second time", action):
-                action_type.append("reading-2")
-            elif action.startswith("Read the third time and passed"):
-                action_type.append("passage")
-                action_type.append("reading-3")
-            elif action.startswith("Read the third time"):
-                action_type.append("reading-3")
-            elif action.startswith("DELIVERED TO GOVERNOR"):
-                action_type.append("executive-receipt")
-            elif action.startswith("Notification"):
-                action_type.append("executive-signature")
-            elif "vetoed by the Governor" in action or "Governor Vetoed" in action:
-                action_type.append("executive-veto")
-            elif "override" in action.casefold() and "veto passed" in action.casefold():
-                action_type.append("veto-override-passage")
-                action_type.append("passage")
-            elif "override" in action.casefold() and "veto failed" in action.casefold():
-                action_type.append("veto-override-failure")
-                action_type.append("failure")
-
-            if "referred to" in action:
-                action_type.append("referral-committee")
-
-            if "Returned by the Committee" in action:
-                if "recommendation that it Do Pass" in action:
-                    action_type.append("committee-passage-favorable")
-                else:
-                    action_type.append("committee-passage")
-
-            if re.match(r"Amendment No\. \d+ read and adopted", action):
-                action_type.append("amendment-introduction")
-                action_type.append("amendment-passage")
+            action_type = self.classify_action(action)
 
             if not action:
                 action = "[No text provided]"
@@ -252,19 +405,14 @@ class ARBillScraper(Scraper):
             chamber = "legislature"
         return chamber
 
-    def scrape_bill_page(self, bill):
+    def scrape_bill_page(self, bill, html=None):
         # We need to scrape each bill page in order to grab associated votes.
         # It's still more efficient to get the rest of the data we're
         # interested in from the CSVs, though, because their site splits
         # other info (e.g. actions) across many pages
-        session_year = int(self.slug[:4])
-        odd_year = session_year if session_year % 2 else session_year - 1
-        measureno = bill.identifier.replace(" ", "")
-        url = (
-            "https://www.arkleg.state.ar.us/assembly/%s/%s/"
-            "Pages/BillInformation.aspx?measureno=%s" % (odd_year, self.slug, measureno)
-        )
-        page = self.get(url).text
+        # OPEN-1762: html is the page already fetched (the range path reads the title from it).
+        url = self.bill_page_url(bill.identifier.replace(" ", ""))
+        page = html if html is not None else self.get(url).text
         bill.add_source(url)
         page = lxml.html.fromstring(page)
         page.make_links_absolute(url)
