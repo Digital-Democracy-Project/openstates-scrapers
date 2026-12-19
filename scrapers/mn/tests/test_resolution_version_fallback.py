@@ -63,3 +63,11 @@ def test_a_page_with_a_version_table_keeps_its_rows_and_adds_nothing():
     bill = _scraper(TABLE_PAGE).extract_versions(_bill("SR 2"), _doc())
     assert [v["note"] for v in bill.versions] == ["Introduction"]
     assert str(bill.versions[0]["date"]) == "2025-01-16"
+
+
+def test_resolution_page_that_has_no_text_container_does_not_become_a_version():
+    # an error page or a changed layout must not be stored as a document
+    bill = _scraper(
+        "<html><body><p>Service unavailable</p></body></html>"
+    ).extract_versions(_bill("SR 1"), _doc())
+    assert bill.versions == []
