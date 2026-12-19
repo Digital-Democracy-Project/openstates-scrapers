@@ -346,6 +346,21 @@ def categorize_action(action: str) -> str:
             return atype
 
 
+def substitute_document_href(hrefs: typing.List[str]) -> typing.Optional[str]:
+    """The bill-text link of a History row that names a substitute (OPEN-1750).
+
+    The row of "reported with recommendation for referral to Committee on Rules with
+    substitute (H-1)" links the committee first (/Committees/CBR?committeeID=1980, the
+    committee's web page, the same for every bill), and 68 Substitute versions stored that
+    page as their text. A committee page is never bill text: take the first link that is not
+    one, or None when the row has none (the later rows carry the real GetObject documents).
+    """
+    for href in hrefs:
+        if "/committees/" not in href.lower():
+            return href
+    return None
+
+
 def _history_rows(page: lxml.html.HtmlElement) -> list:
     """The bill page's History rows, oldest day first (OPEN-1082).
 
@@ -816,7 +831,7 @@ class MIBillScraper(MIResilientScraperMixin, MIWafCircuitBreakerMixin, Scraper):
             )
 
             if "substitute" in action.lower() and row.xpath("td[3]/a/@href"):
-                version_url = row.xpath("td[3]/a/@href")[0]
+                version_url = substitute_document_href(row.xpath("td[3]/a/@href"))
                 sub = re.search(r"\(.*?\)", action)
 
                 version_name = None
@@ -839,6 +854,14 @@ class MIBillScraper(MIResilientScraperMixin, MIWafCircuitBreakerMixin, Scraper):
                     version_name = f"{version_name} - {seen_subs[version_name]}"
                 else:
                     seen_subs[version_name] = 1
+                if version_url is None:
+                    # the row links only a committee page (OPEN-1750): no bill text
+                    # here. The number above stays used so later printings keep
+                    # their names (and the stored rows' identity).
+                    self.info(
+                        f"Substitute {version_name}: committee link only, skipped"
+                    )
+                    continue
                 self.info(f"Found Substitute {version_name}, {version_url}")
                 bill.add_version_link(
                     version_name,
