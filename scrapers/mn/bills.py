@@ -858,7 +858,10 @@ class MNBillScraper(Scraper, LXMLMixin):
                     on_duplicate="ignore",
                 )
 
-            if not other_page_version_rows and bill.identifier[:2].upper() in ("SR", "SC"):
+            if not other_page_version_rows and bill.identifier[:2].upper() in (
+                "SR",
+                "SC",
+            ):
                 # OPEN-1753: a Senate resolution's page can have no version table at all (22 stored 2026 resolution
                 # bills, e.g. SR 1 "temporary organization", have no document); the page itself is the one
                 # (Introduction) text, the same layout core's Minnesota reader already reads (OPEN-1646).

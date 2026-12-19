@@ -24,7 +24,9 @@ TABLE_PAGE = (
 
 
 def _scraper(text_page):
-    scraper = MNBillScraper({"name": "Minnesota"}, tempfile.mkdtemp(), strict_validation=False)
+    scraper = MNBillScraper(
+        {"name": "Minnesota"}, tempfile.mkdtemp(), strict_validation=False
+    )
     scraper.get = lambda url, **kw: SimpleNamespace(content=text_page.encode())
     return scraper
 
@@ -36,7 +38,9 @@ def _bill(identifier):
 
 
 def _doc():
-    return lxml.html.fromstring(BILL_PAGE.replace("Current bill text: <div>", "<div>", 1))
+    return lxml.html.fromstring(
+        BILL_PAGE.replace("Current bill text: <div>", "<div>", 1)
+    )
 
 
 def test_resolution_page_without_a_version_table_becomes_its_one_version():
@@ -45,7 +49,9 @@ def test_resolution_page_without_a_version_table_becomes_its_one_version():
     version = bill.versions[0]
     assert version["note"] == "Introduction" and version["date"] == "2025-01-14"
     assert version["links"][0]["media_type"] == "text/html"
-    assert version["links"][0]["url"].startswith("https://www.senate.mn/resolutions/display_resolution.html?")
+    assert version["links"][0]["url"].startswith(
+        "https://www.senate.mn/resolutions/display_resolution.html?"
+    )
 
 
 def test_bill_that_is_not_a_resolution_still_gets_no_invented_version():
