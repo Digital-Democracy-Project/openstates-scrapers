@@ -242,7 +242,15 @@ class MDVoteScraper(Scraper, LXMLMixin):
         if "Maryland" not in text:
             self.warning(f"empty vote from {url}")
             return []
-        date = re.findall(r"Legislative Date: (\w+ \d+, \d{4})", text)[0]
+        # OPEN-1764: the PDF prints two dates. The Calendar Date is the day the vote was taken (the
+        # day the bill page's action line shows); the Legislative Date is the legislative day it
+        # belongs to, which can be days or weeks earlier. The vote's date is the Calendar Date.
+        calendar_date = re.findall(r"Calendar Date: (\w+ \d+, \d{4})", text)
+        if calendar_date:
+            date = calendar_date[0]
+        else:
+            self.warning(f"no Calendar Date in {url}: using its Legislative Date")
+            date = re.findall(r"Legislative Date: (\w+ \d+, \d{4})", text)[0]
 
         section = "preamble"
         motion = None
