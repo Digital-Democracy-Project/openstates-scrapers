@@ -350,6 +350,13 @@ class DCBillScraper(Scraper):
                                             bill=bill,
                                         )
                                         v.add_source(leg_listing_url)
+                                        # OPEN-1761: the importer matches a vote that carries a dedupe_key on
+                                        # that key alone, across every session and bill (PRIMITIVES.md), and
+                                        # the coverage vote-key gate counts stored votes that carry one (D.C.:
+                                        # 0 of 1,975). `id_text` is the bill number, the action and the result;
+                                        # it is distinct on all 1,975 stored votes, the bill number carries the
+                                        # council period, and the period is added for a later session.
+                                        v.dedupe_key = f"{session}#{id_text}"
 
                                         yes_count = (
                                             no_count
