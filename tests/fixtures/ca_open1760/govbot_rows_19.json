@@ -1,0 +1,138 @@
+{
+ "source": "govbot ca-legislation commit 730abdc0 (2026-11-25), the 19 vote rows with no stored match (datachecks-ca note, 12-19); counts only",
+ "rows": [
+  {
+   "bill": "AB1685",
+   "date": "2026-06-30",
+   "motion": "Set For Hearing [06-30-2026]",
+   "yes": 12,
+   "no": 0
+  },
+  {
+   "bill": "AB1687",
+   "date": "2026-06-30",
+   "motion": "Set For Hearing [06-30-2026]",
+   "yes": 12,
+   "no": 0
+  },
+  {
+   "bill": "AB1783",
+   "date": "2026-04-15",
+   "motion": "Do pass and be re-referred to Revenue and Taxation",
+   "yes": 2,
+   "no": 6
+  },
+  {
+   "bill": "AB1802",
+   "date": "2026-07-01",
+   "motion": "Do pass, but first be re-referred to Appropriations",
+   "yes": 7,
+   "no": 0
+  },
+  {
+   "bill": "AB2741",
+   "date": "2026-04-29",
+   "motion": "Do pass.",
+   "yes": 3,
+   "no": 0
+  },
+  {
+   "bill": "AB2741",
+   "date": "2026-04-29",
+   "motion": "Reconsideration.",
+   "yes": 10,
+   "no": 0
+  },
+  {
+   "bill": "SB1070",
+   "date": "2026-03-24",
+   "motion": "hearing: Motion to Reconsider (Reconsideration Granted)",
+   "yes": 6,
+   "no": 0
+  },
+  {
+   "bill": "SB1170",
+   "date": "2026-06-17",
+   "motion": "Do pass as amended, re-referred to Local Government",
+   "yes": 17,
+   "no": 0
+  },
+  {
+   "bill": "SB1206",
+   "date": "2026-06-17",
+   "motion": "Do pass as amended, re-referred to Appropriations",
+   "yes": 17,
+   "no": 0
+  },
+  {
+   "bill": "SB1367",
+   "date": "2026-08-27",
+   "motion": "Do pass.",
+   "yes": 8,
+   "no": 2
+  },
+  {
+   "bill": "SB1444",
+   "date": "2026-06-17",
+   "motion": "Do pass as amended, re-referred to Public Employment and Retirement",
+   "yes": 17,
+   "no": 0
+  },
+  {
+   "bill": "SB254",
+   "date": "2025-09-13",
+   "motion": "W/O REF. TO FILE",
+   "yes": 30,
+   "no": 2
+  },
+  {
+   "bill": "SB415",
+   "date": "2025-09-11",
+   "motion": "Do pass.",
+   "yes": 10,
+   "no": 0
+  },
+  {
+   "bill": "SB716",
+   "date": "2026-08-27",
+   "motion": "Do pass.",
+   "yes": 2,
+   "no": 2
+  },
+  {
+   "bill": "SB716",
+   "date": "2026-08-27",
+   "motion": "Reconsideration.",
+   "yes": 10,
+   "no": 0
+  },
+  {
+   "bill": "SB840",
+   "date": "2025-09-13",
+   "motion": "W/O REF. TO FILE",
+   "yes": 28,
+   "no": 6
+  },
+  {
+   "bill": "SCA2",
+   "date": "2026-03-24",
+   "motion": "hearing: Motion to Reconsider (Reconsideration Granted)",
+   "yes": 6,
+   "no": 0
+  },
+  {
+   "bill": "SCR136",
+   "date": "2026-06-08",
+   "motion": "Be adopted and re-referred to Appropriations",
+   "yes": 10,
+   "no": 2
+  },
+  {
+   "bill": "SJR12",
+   "date": "2026-06-08",
+   "motion": "Be adopted and re-referred to Appropriations",
+   "yes": 9,
+   "no": 4
+  }
+ ]
+}
