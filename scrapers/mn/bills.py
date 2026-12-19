@@ -858,6 +858,23 @@ class MNBillScraper(Scraper, LXMLMixin):
                     on_duplicate="ignore",
                 )
 
+            if (
+                not other_page_version_rows
+                and bill.identifier[:2].upper() in ("SR", "SC")
+                and current_content.xpath('.//div[@class="xtend"]')
+            ):
+                # OPEN-1753: a Senate resolution's page can have no version table at all (22 stored 2026 resolution
+                # bills, e.g. SR 1 "temporary organization", have no document); the page itself is the one
+                # (Introduction) text, the same layout core's Minnesota reader already reads (OPEN-1646).
+                introduced = min((a["date"] for a in bill.actions), default="")
+                bill.add_version_link(
+                    "Introduction",
+                    current_html_url,
+                    date=introduced,
+                    media_type="text/html",
+                    on_duplicate="ignore",
+                )
+
         # Otherwise if there IS a 'Version List' to show versions table
         for row in version_rows:
             html_link = row.xpath("td[1]/a")[0]
