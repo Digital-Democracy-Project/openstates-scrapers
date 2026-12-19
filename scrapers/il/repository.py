@@ -259,13 +259,16 @@ def to_iso_date(value):
 
 
 SUFFIXES = {"jr", "jr.", "sr", "sr.", "ii", "iii", "iv"}
+# a suffix that opens a comma piece and is followed by the dash that separates two chief sponsors: "Edgar González, Jr.-Michael Crawford"
+# (or "Jr. - Michael Crawford") splits at the comma into "Edgar González" and "Jr.-Michael Crawford" (OPEN-1027)
+SUFFIX_THEN_DASH = re.compile(r"^(jr\.?|sr\.?|ii|iii|iv)\s*-\s*(?=\S)", re.IGNORECASE)
 
 
 def split_names(text):
     """Person names from the sponsor free text, as the repository prints it (HB 1: "Rep. La Shawn K. Ford and Rita Mayfield"; SB 2111:
     "Sen. Ram Villivalam-Celina Villanueva-Mike Porfirio-Robert Peters, Adriane L. Johnson, ... and Mike Simmons" and, for the other
     chamber, "(Rep. Eva-Dina Delgado-Kam Buckner-..., Jaime M. Andrade, Jr., ...)"). Titles and the wrapping parentheses are dropped; commas
-    and "and" separate people; a suffix ("Jr.") stays with its person; a hyphen is a separator between people only when each side holds
+    and "and" separate people; a suffix ("Jr.", with or without the dot, also when a dash follows it) stays with its person; a hyphen is a separator between people only when each side holds
     at least two words, so "Eva-Dina Delgado" and "Jehan Gordon-Booth" stay whole."""
     text = (text or "").strip().strip("()").strip()
     text = re.sub(r"\b(Reps?|Sens?|Representatives?|Senators?)\.?\s+", "", text)
@@ -274,8 +277,13 @@ def split_names(text):
     ]
     merged = []
     for piece in pieces:
+        with_dash = SUFFIX_THEN_DASH.match(piece) if merged else None
         if merged and piece.lower().strip(".") in {x.strip(".") for x in SUFFIXES}:
             merged[-1] += ", " + piece
+        elif with_dash:
+            # the suffix belongs to the person before it; what follows the dash is the next person
+            merged[-1] += ", " + with_dash.group(1)
+            merged.append(piece[with_dash.end() :].strip())
         else:
             merged.append(piece)
     names = []
