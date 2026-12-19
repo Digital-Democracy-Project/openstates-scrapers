@@ -28,7 +28,11 @@ def fixture(name):
         return handle.read()
 
 
-RANGE_PAGE = fixture("arkleg_search_by_range_page.html")
+# The real Search by range page of 2026S1 (read 2026-12-19: exactly two measures) and, as a larger stand-in
+# for the generic behaviours (a failing page, a cap, a chamber pass), the same page of the 2027 regular
+# session (54 measures: the page structure is the same for every session).
+RANGE_PAGE_2026S1 = fixture("arkleg_search_by_range_2026S1_page.html")
+RANGE_PAGE_2027R = fixture("arkleg_search_by_range_2027R_page.html")
 HB1001_PAGE = fixture("arkleg_2026S1_bill_information_HB1001.html")
 
 # LegislativeMeasures.txt today: only 2027R rows, so no row matches 2026S1.
@@ -50,7 +54,8 @@ def make_scraper(slug="2026S1", name="2026 First Extraordinary Session"):
 class FakeSite:
     """Answers scraper.get(url): the range page, the HB 1001 page, and whatever else a test asks."""
 
-    def __init__(self, pages=None, failing=()):
+    def __init__(self, pages=None, failing=(), range_page=None):
+        self.range_page = range_page or RANGE_PAGE_2026S1
         self.pages = pages or {}
         self.failing = set(failing)
         self.urls = []
@@ -61,7 +66,7 @@ class FakeSite:
             if f"measureno={measure}" in url:
                 raise RuntimeError("500 Server Error")
         if "SearchByRange" in url:
-            return mock.Mock(text=RANGE_PAGE)
+            return mock.Mock(text=self.range_page)
         for key, html in self.pages.items():
             if url.endswith(key):
                 return mock.Mock(text=html)
@@ -83,8 +88,29 @@ def run_scrape_bill(scraper, site, chamber, session, measures=CURRENT_ONLY):
     return scrape_vote
 
 
-def test_range_page_lists_the_measures_of_the_session():
-    measures = make_scraper().parse_measure_range(RANGE_PAGE)
+def test_the_real_2026S1_range_lists_exactly_hb1001_and_sb1():
+    measures = make_scraper().parse_measure_range(RANGE_PAGE_2026S1)
+    assert measures == [("HB", 1001), ("SB", 1)]
+
+
+def test_the_range_url_is_the_one_the_page_itself_links_for_2026S1():
+    from urllib.parse import parse_qs, urlparse
+
+    import lxml.html
+
+    page = lxml.html.fromstring(RANGE_PAGE_2026S1)
+    hrefs = page.xpath("//*[@id='billTypesListWrapper']//a/@href")
+    assert hrefs and all(
+        parse_qs(urlparse(h).query)["ddBienniumSession"] == ["2025/2026S1"]
+        for h in hrefs
+    )
+    ours = urlparse(make_scraper().range_page_url())
+    assert ours.path == "/Bills/SearchByRange"
+    assert parse_qs(ours.query)["ddBienniumSession"] == ["2025/2026S1"]
+
+
+def test_a_larger_range_page_lists_every_measure_of_every_type():
+    measures = make_scraper().parse_measure_range(RANGE_PAGE_2027R)
     assert len(measures) == 40 + 1 + 13
     assert measures[0] == ("HB", 1001) and measures[39] == ("HB", 1040)
     assert ("HJR", 1001) in measures
@@ -113,8 +139,8 @@ def test_a_session_with_no_row_in_the_file_is_read_through_the_range_list():
     assert bill.versions[0]["links"][0]["url"].endswith(
         "FTPDocument?path=%2FBills%2F2026S1%2FPublic%2FHB1001.pdf"
     )
-    # the House's 40 measures + the resolution were all asked for; only HB 1001 had a page
-    assert len(site.bill_pages()) == 40 + 1
+    # the House pass asks for the House's one measure and nothing else
+    assert [u.rsplit("measureno=", 1)[1] for u in site.bill_pages()] == ["HB1001"]
     assert set(scraper.bills) == {"HB 1001"}
 
 
@@ -162,8 +188,26 @@ def test_only_the_asked_chamber_is_read():
     site = FakeSite()
     scraper = make_scraper()
     run_scrape_bill(scraper, site, "upper", "2026S1")
+    assert [u.rsplit("measureno=", 1)[1] for u in site.bill_pages()] == ["SB1"]
+
+
+def test_only_the_asked_chamber_is_read_on_a_larger_range():
+    site = FakeSite(range_page=RANGE_PAGE_2027R)
+    scraper = make_scraper()
+    run_scrape_bill(scraper, site, "upper", "2026S1")
     assert len(site.bill_pages()) == 13
     assert all("measureno=SB" in u for u in site.bill_pages())
+
+
+def test_the_senate_measure_is_asked_for_as_sb1_and_stored_as_sb_1():
+    # SB 1 is the second measure of the real range; its page was not saved, so a titled page is built
+    page = HB1001_PAGE.replace("HB1001 - TO REDUCE", "SB1 - A SENATE ACT TO REDUCE")
+    site = FakeSite(pages={"measureno=SB1": page})
+    scraper = make_scraper()
+    run_scrape_bill(scraper, site, "upper", "2026S1")
+    assert set(scraper.bills) == {"SB 1"}
+    assert scraper.bills["SB 1"].classification == ["bill"]
+    assert scraper.bills["SB 1"].title.startswith("A SENATE ACT")
 
 
 def test_a_session_the_file_does_list_never_touches_the_range_page():
@@ -189,7 +233,9 @@ def test_a_session_whose_rows_are_all_in_the_other_chamber_is_not_a_past_session
 
 def test_a_failing_or_blank_measure_page_is_skipped_not_fatal():
     site = FakeSite(
-        pages={"measureno=HB1001": HB1001_PAGE}, failing=["HB1002"]
+        pages={"measureno=HB1001": HB1001_PAGE},
+        failing=["HB1002"],
+        range_page=RANGE_PAGE_2027R,
     )  # HB1003 answers a page with no title (the default fake page)
     scraper = make_scraper()
     with mock.patch.object(scraper, "warning") as warning:
@@ -202,7 +248,7 @@ def test_a_failing_or_blank_measure_page_is_skipped_not_fatal():
 
 def test_a_range_longer_than_the_cap_is_not_read_at_all():
     # a regular session lists thousands of measures: reading the first few would look complete
-    site = FakeSite()
+    site = FakeSite(range_page=RANGE_PAGE_2027R)
     scraper = make_scraper()
     with mock.patch.object(ar_bills, "AR_RANGE_MEASURE_CAP", 3), mock.patch.object(
         scraper, "warning"
@@ -215,7 +261,7 @@ def test_a_range_longer_than_the_cap_is_not_read_at_all():
 
 
 def test_a_range_at_the_cap_is_read():
-    site = FakeSite()
+    site = FakeSite(range_page=RANGE_PAGE_2027R)
     scraper = make_scraper()
     with mock.patch.object(ar_bills, "AR_RANGE_MEASURE_CAP", 54):
         run_scrape_bill(scraper, site, "lower", "2026S1")
@@ -274,7 +320,10 @@ def test_a_measure_type_the_scraper_does_not_know_is_skipped_with_a_warning():
 
 def test_a_measure_page_with_an_empty_body_is_skipped_not_fatal():
     # an empty HTTP body is not a page at all (lxml raises), and must not abort the whole session
-    site = FakeSite(pages={"measureno=HB1001": HB1001_PAGE, "measureno=HB1002": ""})
+    site = FakeSite(
+        pages={"measureno=HB1001": HB1001_PAGE, "measureno=HB1002": ""},
+        range_page=RANGE_PAGE_2027R,
+    )
     scraper = make_scraper()
     with mock.patch.object(scraper, "warning") as warning:
         run_scrape_bill(scraper, site, "lower", "2026S1")
