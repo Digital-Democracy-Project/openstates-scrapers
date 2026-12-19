@@ -237,21 +237,22 @@ class ARBillScraper(Scraper):
 
         skipped = 0
         for prefix, number in measures:
-            if _AR_CHAMBERS[prefix[0]] != chamber:
+            measure_chamber = _AR_CHAMBERS.get(prefix[0])
+            if measure_chamber is not None and measure_chamber != chamber:
                 continue
             measureno = f"{prefix}{number}"
             bill_type = _AR_BILL_TYPES.get(prefix[1:])
-            if bill_type is None:
+            if measure_chamber is None or bill_type is None:
                 self.warning(f"Skipping {measureno}: unknown measure type {prefix}")
                 skipped += 1
                 continue
             try:
                 html = self.get(self.bill_page_url(measureno)).text
-            except Exception as exc:  # scrapelib raises HTTPError for a 4xx/5xx
+                heading = lxml.html.fromstring(html).xpath("string(//h1)")
+            except Exception as exc:  # an HTTP 4xx/5xx, or a body that is not a page at all
                 self.warning(f"Skipping {measureno}: its page failed ({exc})")
                 skipped += 1
                 continue
-            heading = lxml.html.fromstring(html).xpath("string(//h1)")
             titled = re.match(rf"^\s*{measureno}\s*-\s*(.+?)\s*$", heading)
             if not titled:
                 self.warning(f"Skipping {measureno}: its page has no title")

@@ -270,3 +270,32 @@ def test_a_measure_type_the_scraper_does_not_know_is_skipped_with_a_warning():
     messages = " | ".join(str(c.args[0]) for c in warning.call_args_list)
     assert "Skipping HX1001: unknown measure type HX" in messages
     assert "Skipping HX1002: unknown measure type HX" in messages
+
+
+def test_a_measure_page_with_an_empty_body_is_skipped_not_fatal():
+    # an empty HTTP body is not a page at all (lxml raises), and must not abort the whole session
+    site = FakeSite(pages={"measureno=HB1001": HB1001_PAGE, "measureno=HB1002": ""})
+    scraper = make_scraper()
+    with mock.patch.object(scraper, "warning") as warning:
+        run_scrape_bill(scraper, site, "lower", "2026S1")
+    assert set(scraper.bills) == {"HB 1001"}
+    messages = " | ".join(str(c.args[0]) for c in warning.call_args_list)
+    assert "Skipping HB1002: its page failed" in messages
+
+
+def test_a_measure_prefix_that_is_neither_house_nor_senate_is_skipped():
+    scraper = make_scraper()
+    page = mock.Mock(
+        text=(
+            "<div id='billTypesListWrapper'><div class='row'><div class='col-md-5'>"
+            "<a href='/x'>Odd</a></div><div class='col-md-5'>XB1001 through XB1001"
+            "</div></div></div>"
+        )
+    )
+    with mock.patch.object(scraper, "get", return_value=page), mock.patch.object(
+        scraper, "warning"
+    ) as warning:
+        scraper.scrape_bills_by_range("lower", "2026S1")
+    assert scraper.bills == {}
+    messages = " | ".join(str(c.args[0]) for c in warning.call_args_list)
+    assert "Skipping XB1001: unknown measure type XB" in messages
