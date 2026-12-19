@@ -441,8 +441,11 @@ class UTBillScraper(Scraper, LXMLMixin):
         if self._start and data.get("actionHistoryList"):
             try:
                 start_dt = datetime.datetime.strptime(self._start, "%Y-%m-%dT%H:%M:%S")
-                most_recent_date = parser.parse(
-                    data["actionHistoryList"][0]["actionDate"]
+                # OPEN-1763: le.utah.gov lists a bill's actions oldest first, so [0] is the
+                # FIRST action, not the latest: a bill whose first action predates the
+                # cutoff was skipped however recent its newest action.
+                most_recent_date = max(
+                    parser.parse(a["actionDate"]) for a in data["actionHistoryList"]
                 )
                 if most_recent_date.replace(tzinfo=None) <= start_dt:
                     return True
