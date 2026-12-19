@@ -59,6 +59,20 @@ def yes_is_against(jurisdiction: str, motion_text: str) -> bool:
     return any(re.search(p, t) for p in cfg["yes_is_against"])
 
 
+def is_lost_motion(jurisdiction: str, motion_text: str) -> bool:
+    """True when the motion's wording says the vote LOST although the source reports it as passed.
+
+    OPEN-1754: Ohio's "Objection of the Governor sustained" is a failed veto-override vote (the veto
+    stands), recorded by the API with the result "Passed". Patterns are the jurisdiction's
+    `lost_motion` list in config/motion_classification.yaml; a jurisdiction without one returns False.
+    """
+    cfg = _config["jurisdictions"].get(jurisdiction)
+    if not cfg or not cfg.get("lost_motion"):
+        return False
+    t = _normalise(jurisdiction, cfg, motion_text)
+    return any(re.search(p, t) for p in cfg["lost_motion"])
+
+
 def classify_motion(
     jurisdiction: str,
     motion_text: str,
