@@ -247,7 +247,34 @@ class NHBillScraper(Scraper):
                 primary=is_prime,
             )
 
-    def scrape_versions_from_web_2026(self, bill, bill_page):
+    def billtext_introduced_pdf_url(self, bill, lsr, session):
+        """
+        OPEN-1774: the legislature's own address for a bill's Introduced text, built with no request.
+
+        The bill page's version dropdown carries only opaque numeric ids (pdf.aspx?id=20456), and
+        gc.nh.gov answers pdf.aspx with an empty 577-byte page, so the link behind our "Latest version"
+        pill is dead. The docket page's `billText.aspx?sy=&v=HI|SI&id=<LSR><year>&txtFormat=pdf` serves the
+        document (64 such documents are stored, 58 with text, from the OPEN-1734 bills). Only the Introduced version can be
+        built safely: "HI"/"SI" is the chamber of origin, and the id is the bulk data's own id for the
+        bill, used only when it has the shape the docket page's links show (the LSR without its leading
+        zeros, then the session year; 231 of 241 stored 2026/2027 docket links have it, the other ten
+        are 2027 bills). Anything else returns None and the bill keeps its pdf.aspx link alone.
+        """
+        file_id = self.versions_by_lsr.get(lsr)
+        if not (file_id and lsr.isdigit()) or file_id != f"{int(lsr)}{session}":
+            return None
+        # pupa keeps the chamber as the bill's from_organization, the string '~{"classification": "lower"}'
+        match = re.search(r'"classification":\s*"(\w+)"', bill.from_organization or "")
+        body = match.group(1) if match else None
+        origin = {"lower": "H", "upper": "S"}.get(body)
+        if origin is None:
+            return None
+        return (
+            "https://gc.nh.gov/bill_status/legacy/bs2016/"
+            f"billText.aspx?sy={session}&v={origin}I&id={file_id}&txtFormat=pdf"
+        )
+
+    def scrape_versions_from_web_2026(self, bill, bill_page, introduced_pdf_url=None):
         version_selector_options = bill_page.xpath(
             "//select[@name='ctl00$pageBody$ddlBillVersions']/option"
         )
@@ -257,6 +284,15 @@ class NHBillScraper(Scraper):
             try:
                 int(version_id_string)
                 # Parses as an integer, so this is a real ID and not a placeholder string like "Select version..."
+                if introduced_pdf_url and version_name_string.strip() == "Introduced":
+                    # OPEN-1774: first, so a reader that takes a version's first PDF gets the address
+                    # that serves; the pdf.aspx link stays beside it, so the stored text still matches it.
+                    bill.add_version_link(
+                        note=version_name_string,
+                        url=introduced_pdf_url,
+                        media_type="application/pdf",
+                        on_duplicate="ignore",
+                    )
                 bill.add_version_link(
                     note=version_name_string,
                     url=f"https://gc.nh.gov/bill_Status/pdf.aspx?id={version_id_string}&q=billVersion",
@@ -800,7 +836,11 @@ class NHBillScraper(Scraper):
             version_id = self.versions_by_lsr[lsr]
             self.add_source(self.bills[lsr], lsr, session)
             bill_page = self.get_bill_page(version_id)
-            self.scrape_versions_from_web_2026(self.bills[lsr], bill_page)
+            self.scrape_versions_from_web_2026(
+                self.bills[lsr],
+                bill_page,
+                self.billtext_introduced_pdf_url(self.bills[lsr], lsr, session),
+            )
             self.scrape_sponsors_from_bill_page(self.bills[lsr], bill_page)
         else:
             self.warning(f"Missing version_id for {bill_id}, can't build bill page")
