@@ -25,7 +25,7 @@ def _run(rows):
     resp.json.return_value = {"TextsList": rows}
     with mock.patch.object(scraper, "get", return_value=resp):
         scraper.add_versions(bill, "1")
-    return [(v["note"], [l["url"] for l in v["links"]]) for v in bill.versions]
+    return [(v["note"], [lk["url"] for lk in v["links"]]) for v in bill.versions]
 
 
 def _row(desc, pdf=None, html=None, draft="text"):
