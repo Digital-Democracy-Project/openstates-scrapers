@@ -476,23 +476,19 @@ class VaBillScraper(Scraper):
                     on_duplicate="ignore",
                 )
 
-            # Some versions (commonly ones that never got a generated PDF,
-            # e.g. still-prefiled bills) have no PDFFile/HTMLFile at all --
-            # getlegislationtextbyidasync only returns their text inline as
-            # DraftText, which isn't a URL we can hand off. The old
-            # legacylis.virginia.gov site still serves a rendered HTML page
-            # of that same text, so fall back to it rather than dropping
-            # the version entirely.
+            # A version with no PDFFile/HTMLFile (committee and subcommittee
+            # amendment papers, some still-prefiled texts) carries its text only
+            # inline as DraftText, which is not a URL we can hand off. An older
+            # fallback linked the legacylis.virginia.gov full-text page for the
+            # BILL; that page answers 200 with "the document you requested does
+            # not exist or is not available", so the archive stored a blank
+            # error document. OPEN-1773: on the replica every legacylis link
+            # ever stored (2026: 4, 2026S1: 1, 2027: 74) is an error document,
+            # none ever held text. No link is emitted for such a row.
             if not row["PDFFile"] and not row["HTMLFile"] and row.get("DraftText"):
-                legacy_url = (
-                    "https://legacylis.virginia.gov/cgi-bin/legp604.exe?"
-                    f"{self.session_code[2:]}+ful+{bill.identifier}"
-                )
-                bill.add_version_link(
-                    row["Description"],
-                    legacy_url,
-                    media_type="text/html",
-                    on_duplicate="ignore",
+                self.info(
+                    f"{bill.identifier}: version {row['Description']!r} has only "
+                    f"inline draft text; no linkable document, skipped"
                 )
 
             if row["ImpactFile"]:
