@@ -909,7 +909,11 @@ jurisdictions:
       - ':recommend (amend and )?do pass\b'      # "S01 - Judiciary:Recommend Do Pass 4-0-1-0-0", "... Amend and Do Pass ..."
     passage:
       - '^[sh] 3rd reading:(passed|failed)\b'    # a lost third reading is a lost passage vote (pa, al, nc, or)
-      - '^[sh] concur:(passed|failed)\b'         # concurrence in the other chamber's amendments = passage (pa OPEN-617, la OPEN-583)
+      # A passed concurrence = passage (pa OPEN-617, la OPEN-583). OPEN-1777: a FAILED one is not: Wyoming's rules
+      # (House Rule 10-10, Senate Rule 10-8) make "Concur" a motion on the other chamber's amendments, and each of the
+      # 8 failed ones of 2026 sends the bill to a conference committee whose report was then adopted in both chambers.
+      # It stays unclassified (result still "fail"), so the chamber's earlier third reading is its passage vote again.
+      - '^[sh] concur:passed\b'
       - '\b[sh] adopted [a-z]{2}\d+jc\d+\b'      # conference committee report adopted = passage (pa, la, ut, mi, nc, or)
       # OPEN-874 (Ramon, 2026-11-24: whole-bill overrides only, as pa, ne, la): "HB0178VT001: Did Not Override Veto
       # 36-21-5-0-0" (HB 178, SF 101, SF 119 of 2026; no passed one seen, so "Veto Override" is by analogy). The budget
