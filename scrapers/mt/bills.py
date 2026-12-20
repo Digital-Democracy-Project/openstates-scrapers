@@ -138,6 +138,59 @@ def bills_only_classification(bill_id, classification):
     return classification
 
 
+# OPEN-1772 (Ramon, /ask-me 2026-12-20: "Yes, count them as that chamber's vote"): a bill that dies in a chamber on a lost
+# second-reading vote counts that lost vote as the chamber's passage vote. Second reading is otherwise unlabelled (the mt
+# block of config/motion_classification.yaml). This one exception depends on the bill's other roll calls, so it is a
+# settle step like Utah's (ut/bills.py settle_second_readings, OPEN-875) in reverse: Utah clears a typing a later vote
+# supersedes, this adds one when nothing else is the chamber's vote. A second-reading roll call has "2nd Reading" in its
+# bill action and a whole-chamber motion ("Do Pass", "Do Concur", "Do Adopt", "... As Amended"), not an amendment, a
+# postponement, a reconsideration or a take-from-committee motion. It is lost by the result already read from the
+# roll call, so no result changes. Resolutions stay out (OPEN-1618): bills only.
+SECOND_READING_ACTION = re.compile(r"^\([hs]\) 2nd reading\b", re.I)
+WHOLE_CHAMBER_MOTION = re.compile(r"^do (pass|concur|adopt)( as amended)?$", re.I)
+
+
+def _is_second_reading_vote(vote):
+    """True for a bill's whole-chamber roll call on second reading (not an amendment, postponement or other motion)."""
+    return bool(
+        SECOND_READING_ACTION.match((vote.bill_action or "").strip())
+        and WHOLE_CHAMBER_MOTION.match((vote.motion_text or "").strip())
+    )
+
+
+def settle_failed_second_readings(votes):
+    """Gives the passage typing to the last lost second-reading roll call of each chamber on a bill, unless that chamber
+    already has a passage roll call on it (a third reading) or a later second-reading roll call of its own passed (the
+    lost vote was reversed, so it did not end the bill there). `votes` are all the roll calls scraped for one bill,
+    floor and committee, in any order."""
+    # chamber -> (start date, position, roll call) of its last lost second reading
+    lost = {}
+    for position, vote in enumerate(votes):
+        if (
+            vote.result == "fail"
+            and not vote.motion_classification
+            and not RESOLUTION_PREFIX.match(vote.bill_identifier or "")
+            and _is_second_reading_vote(vote)
+        ):
+            chamber = vote.organization
+            if chamber not in lost or (vote.start_date, position) >= lost[chamber][:2]:
+                lost[chamber] = (vote.start_date, position, vote)
+    for chamber, (when, _, vote) in lost.items():
+        if not any(
+            other.organization == chamber
+            and (
+                "passage" in other.motion_classification
+                or (
+                    other.result == "pass"
+                    and other.start_date >= when
+                    and _is_second_reading_vote(other)
+                )
+            )
+            for other in votes
+        ):
+            vote.motion_classification = ["passage"]
+
+
 # OPEN-801: a version's name says its stage. The legislature names each text's file after the bill and its
 # version number ("HB0477_1.pdf" ... "HB0477_5.pdf", then "HB0477_X.pdf"), and the LC draft after its draft
 # number ("LC0382.pdf"). Read on 2025 and 2027 bills (api.legmt.gov and the texts themselves, 2026-11-23):
@@ -633,8 +686,11 @@ class MTBillScraper(Scraper):
             yield bill
             # LC drafts have no floor or committee votes
             if not is_draft:
-                yield from self.scrape_votes(bill, str(row["id"]))
-                yield from self.scrape_committee_votes(bill, str(row["id"]))
+                # held back until the bill's last roll call is known (OPEN-1772)
+                votes = list(self.scrape_votes(bill, str(row["id"])))
+                votes += self.scrape_committee_votes(bill, str(row["id"]))
+                settle_failed_second_readings(votes)
+                yield from votes
 
         if response["totalPages"] > page_num + 1:
             yield from self.scrape_list_page(session, page_num + 1)

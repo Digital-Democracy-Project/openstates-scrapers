@@ -1,0 +1,410 @@
+[
+ {
+  "bill": "HB 223",
+  "chamber": "H",
+  "start_date": "2025-01-31T21:10:11+00:00",
+  "bill_action": "(H) 2nd Reading Passed",
+  "motion": "Do Pass",
+  "result": "pass",
+  "yes": 99,
+  "no": 0,
+  "stored": [],
+  "changes": false
+ },
+ {
+  "bill": "HB 223",
+  "chamber": "H",
+  "start_date": "2025-02-03T21:30:38+00:00",
+  "bill_action": "(H) 3rd Reading Passed",
+  "motion": "Do Pass",
+  "result": "pass",
+  "yes": 99,
+  "no": 0,
+  "stored": [
+   "passage"
+  ],
+  "changes": false
+ },
+ {
+  "bill": "HB 223",
+  "chamber": "S",
+  "start_date": "2025-03-26T20:04:57+00:00",
+  "bill_action": "(S) 2nd Reading Not Concurred",
+  "motion": "Do Concur",
+  "result": "fail",
+  "yes": 15,
+  "no": 33,
+  "stored": [],
+  "changes": false
+ },
+ {
+  "bill": "HB 223",
+  "chamber": "S",
+  "start_date": "2025-03-26T20:05:49+00:00",
+  "bill_action": "(S) 2nd Reading Indefinitely Postponed Carried",
+  "motion": "Indefinitely Postpone -McGillvray",
+  "result": "pass",
+  "yes": 43,
+  "no": 6,
+  "stored": [],
+  "changes": false
+ },
+ {
+  "bill": "HB 223",
+  "chamber": "S",
+  "start_date": "2025-03-27T21:03:48+00:00",
+  "bill_action": "(S) 2nd Reading Not Concurred",
+  "motion": "ReconsAction -Dunwell",
+  "result": "pass",
+  "yes": 26,
+  "no": 24,
+  "stored": [],
+  "changes": false
+ },
+ {
+  "bill": "HB 223",
+  "chamber": "S",
+  "start_date": "2025-03-28T21:14:32+00:00",
+  "bill_action": "(S) 2nd Reading Not Concurred",
+  "motion": "Do Concur",
+  "result": "fail",
+  "yes": 24,
+  "no": 26,
+  "stored": [],
+  "changes": true
+ },
+ {
+  "bill": "HB 223",
+  "chamber": "S",
+  "start_date": "2025-03-28T21:15:11+00:00",
+  "bill_action": "(S) 2nd Reading Not Concurred",
+  "motion": "Indefinitely Postpone -McGillvray",
+  "result": "pass",
+  "yes": 39,
+  "no": 9,
+  "stored": [],
+  "changes": false
+ },
+ {
+  "bill": "HB 322",
+  "chamber": "H",
+  "start_date": "2025-02-22T16:39:20+00:00",
+  "bill_action": "(H) 2nd Reading Not Passed",
+  "motion": "Do Pass",
+  "result": "fail",
+  "yes": 29,
+  "no": 71,
+  "stored": [],
+  "changes": true
+ },
+ {
+  "bill": "HB 709",
+  "chamber": "H",
+  "start_date": "2025-03-05T17:24:59+00:00",
+  "bill_action": "(H) 2nd Reading Motion to Amend Carried",
+  "motion": "AMD-HB0709.001.001 Love DO PASS",
+  "result": "pass",
+  "yes": 62,
+  "no": 37,
+  "stored": [
+   "amendment"
+  ],
+  "changes": false
+ },
+ {
+  "bill": "HB 709",
+  "chamber": "H",
+  "start_date": "2025-03-05T17:41:23+00:00",
+  "bill_action": "(H) 2nd Reading Not Passed as Amended",
+  "motion": "Do Pass As Amended",
+  "result": "fail",
+  "yes": 47,
+  "no": 52,
+  "stored": [],
+  "changes": true
+ },
+ {
+  "bill": "HB 827",
+  "chamber": "H",
+  "start_date": "2025-03-31T19:38:42+00:00",
+  "bill_action": "(H) 2nd Reading Not Passed",
+  "motion": "Do Pass",
+  "result": "fail",
+  "yes": 50,
+  "no": 50,
+  "stored": [],
+  "changes": false
+ },
+ {
+  "bill": "HB 827",
+  "chamber": "H",
+  "start_date": "2025-04-01T21:38:43+00:00",
+  "bill_action": "(H) 2nd Reading Not Passed",
+  "motion": "ReconsAction - Cunningham",
+  "result": "pass",
+  "yes": 58,
+  "no": 40,
+  "stored": [],
+  "changes": false
+ },
+ {
+  "bill": "HB 827",
+  "chamber": "H",
+  "start_date": "2025-04-04T19:46:12+00:00",
+  "bill_action": "(H) 2nd Reading Passed",
+  "motion": "Do Pass",
+  "result": "pass",
+  "yes": 78,
+  "no": 21,
+  "stored": [],
+  "changes": false
+ },
+ {
+  "bill": "HB 827",
+  "chamber": "H",
+  "start_date": "2025-04-05T14:27:24+00:00",
+  "bill_action": "(H) 3rd Reading Passed",
+  "motion": "Do Pass",
+  "result": "pass",
+  "yes": 79,
+  "no": 19,
+  "stored": [
+   "passage"
+  ],
+  "changes": false
+ },
+ {
+  "bill": "HB 827",
+  "chamber": "S",
+  "start_date": "2025-04-18T19:48:44+00:00",
+  "bill_action": "(S) 2nd Reading Indefinitely Postponed Carried",
+  "motion": "Do Concur",
+  "result": "fail",
+  "yes": 20,
+  "no": 30,
+  "stored": [],
+  "changes": false
+ },
+ {
+  "bill": "HB 827",
+  "chamber": "S",
+  "start_date": "2025-04-18T19:49:15+00:00",
+  "bill_action": "(S) 2nd Reading Indefinitely Postponed Carried",
+  "motion": "Indefinitely Postpone -McGillvray",
+  "result": "pass",
+  "yes": 31,
+  "no": 14,
+  "stored": [],
+  "changes": false
+ },
+ {
+  "bill": "HB 827",
+  "chamber": "S",
+  "start_date": "2025-04-23T00:41:33+00:00",
+  "bill_action": "(S) 2nd Reading Concurred",
+  "motion": "Do Concur",
+  "result": "pass",
+  "yes": 27,
+  "no": 23,
+  "stored": [],
+  "changes": false
+ },
+ {
+  "bill": "HB 827",
+  "chamber": "S",
+  "start_date": "2025-04-23T21:05:47+00:00",
+  "bill_action": "(S) 3rd Reading Concurred",
+  "motion": "Do Concur",
+  "result": "fail",
+  "yes": 25,
+  "no": 25,
+  "stored": [
+   "passage"
+  ],
+  "changes": false
+ },
+ {
+  "bill": "HB 827",
+  "chamber": "S",
+  "start_date": "2025-04-24T22:31:56+00:00",
+  "bill_action": "(S) Reconsidered Previous Action Failed",
+  "motion": "ReconsAction -Zolnikov",
+  "result": "fail",
+  "yes": 21,
+  "no": 29,
+  "stored": [],
+  "changes": false
+ },
+ {
+  "bill": "HJ 67",
+  "chamber": "H",
+  "start_date": "2025-04-25T16:18:57+00:00",
+  "bill_action": "(H) 2nd Reading Not Passed",
+  "motion": "Do Pass",
+  "result": "fail",
+  "yes": 50,
+  "no": 50,
+  "stored": [],
+  "changes": false
+ },
+ {
+  "bill": "SB 114",
+  "chamber": "S",
+  "start_date": "2025-02-05T21:53:59+00:00",
+  "bill_action": "(S) 2nd Reading Motion to Amend Failed",
+  "motion": "SB0114.001.001",
+  "result": "fail",
+  "yes": 21,
+  "no": 29,
+  "stored": [
+   "amendment"
+  ],
+  "changes": false
+ },
+ {
+  "bill": "SB 114",
+  "chamber": "S",
+  "start_date": "2025-02-05T22:04:39+00:00",
+  "bill_action": "(S) 2nd Reading Motion to Amend Failed",
+  "motion": "SB0114.001.002",
+  "result": "fail",
+  "yes": 17,
+  "no": 32,
+  "stored": [
+   "amendment"
+  ],
+  "changes": false
+ },
+ {
+  "bill": "SB 114",
+  "chamber": "S",
+  "start_date": "2025-02-05T22:54:12+00:00",
+  "bill_action": "(S) 2nd Reading Not Passed",
+  "motion": "Do Pass",
+  "result": "fail",
+  "yes": 25,
+  "no": 25,
+  "stored": [],
+  "changes": false
+ },
+ {
+  "bill": "SB 114",
+  "chamber": "S",
+  "start_date": "2025-02-05T22:57:04+00:00",
+  "bill_action": "(S) 2nd Reading Not Passed",
+  "motion": "Indefinitely Postpone -SB 114McGillvray",
+  "result": "fail",
+  "yes": 24,
+  "no": 24,
+  "stored": [],
+  "changes": false
+ },
+ {
+  "bill": "SB 114",
+  "chamber": "S",
+  "start_date": "2025-02-06T23:09:13+00:00",
+  "bill_action": "(S) 2nd Reading Indefinitely Postponed Carried",
+  "motion": "Rerefer - SB 114 back to Judicaray Usher",
+  "result": "pass",
+  "yes": 26,
+  "no": 23,
+  "stored": [],
+  "changes": false
+ },
+ {
+  "bill": "SB 114",
+  "chamber": "S",
+  "start_date": "2025-02-15T16:29:17+00:00",
+  "bill_action": "(S) 2nd Reading Not Passed",
+  "motion": "Do Pass",
+  "result": "fail",
+  "yes": 24,
+  "no": 26,
+  "stored": [],
+  "changes": true
+ },
+ {
+  "bill": "SB 114",
+  "chamber": "S",
+  "start_date": "2025-02-15T16:30:34+00:00",
+  "bill_action": "(S) 2nd Reading Indefinitely Postponed Carried",
+  "motion": "Indefinitely Postpone -",
+  "result": "pass",
+  "yes": 29,
+  "no": 17,
+  "stored": [],
+  "changes": false
+ },
+ {
+  "bill": "SB 159",
+  "chamber": "S",
+  "start_date": "2025-02-04T20:23:33+00:00",
+  "bill_action": "(S) 2nd Reading Not Passed",
+  "motion": "Do Pass",
+  "result": "fail",
+  "yes": 22,
+  "no": 28,
+  "stored": [],
+  "changes": false
+ },
+ {
+  "bill": "SB 159",
+  "chamber": "S",
+  "start_date": "2025-02-04T20:30:44+00:00",
+  "bill_action": "(S) 2nd Reading Indefinitely Postponed Carried",
+  "motion": "Indefinitely Postpone -SB 159McGillvray",
+  "result": "pass",
+  "yes": 31,
+  "no": 19,
+  "stored": [],
+  "changes": false
+ },
+ {
+  "bill": "SB 159",
+  "chamber": "S",
+  "start_date": "2025-02-05T23:07:35+00:00",
+  "bill_action": "(S) 2nd Reading Passed",
+  "motion": "ReconsAction -Emrich",
+  "result": "pass",
+  "yes": 26,
+  "no": 22,
+  "stored": [],
+  "changes": false
+ },
+ {
+  "bill": "SB 159",
+  "chamber": "S",
+  "start_date": "2025-02-06T20:12:12+00:00",
+  "bill_action": "(S) 2nd Reading Passed",
+  "motion": "Do Pass",
+  "result": "pass",
+  "yes": 39,
+  "no": 11,
+  "stored": [],
+  "changes": false
+ },
+ {
+  "bill": "SB 543",
+  "chamber": "S",
+  "start_date": "2025-04-04T23:54:17+00:00",
+  "bill_action": "(S) 2nd Reading Passed",
+  "motion": "Do Pass",
+  "result": "fail",
+  "yes": 22,
+  "no": 27,
+  "stored": [],
+  "changes": true
+ },
+ {
+  "bill": "SB 543",
+  "chamber": "S",
+  "start_date": "2025-04-04T23:54:55+00:00",
+  "bill_action": "(S) 2nd Reading Indefinitely Postponed Carried",
+  "motion": "Indefinitely Postpone -McGillvray",
+  "result": "pass",
+  "yes": 27,
+  "no": 20,
+  "stored": [],
+  "changes": false
+ }
+]
