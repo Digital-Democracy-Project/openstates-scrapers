@@ -5,7 +5,7 @@ import pytz
 import urllib.parse
 
 from openstates.scrape import Scraper, Bill, VoteEvent
-from openstates.exceptions import EmptyScrape
+from openstates.exceptions import EmptyScrape, ScrapeError
 from openstates.scrape.popolo import pseudo_organization
 
 import lxml.html
@@ -42,12 +42,14 @@ class ARBillScraper(Scraper):
     bills = {}
     sponsors_chamber_cache = {}
     history = {}
+    range_skipped_measures = ()
 
     def scrape(self, chamber=None, session=None):
 
         self.slug = get_slug_for_session(session)
         self.votes = []
         self.history = {}
+        self.range_skipped_measures = []
 
         for i in self.jurisdiction.legislative_sessions:
             if i["identifier"] == session:
@@ -60,6 +62,14 @@ class ARBillScraper(Scraper):
             self.scrape_bill(leg_chamber, session)
 
         self.scrape_actions()
+
+        if not self.bills and self.range_skipped_measures:
+            # OPEN-1762: EmptyScrape is swallowed by the runner ("continuing without any results"),
+            # so a session whose every measure was skipped would look like a clean empty run.
+            raise ScrapeError(
+                f"Every measure of {session} was skipped, none read: "
+                f"{', '.join(self.range_skipped_measures)} (see the warnings)"
+            )
 
         if not self.bills:
             raise EmptyScrape
@@ -235,7 +245,7 @@ class ARBillScraper(Scraper):
             )
             return
 
-        skipped = 0
+        skipped_measures = []
         for prefix, number in measures:
             measure_chamber = _AR_CHAMBERS.get(prefix[0])
             if measure_chamber is not None and measure_chamber != chamber:
@@ -244,45 +254,70 @@ class ARBillScraper(Scraper):
             bill_type = _AR_BILL_TYPES.get(prefix[1:])
             if measure_chamber is None or bill_type is None:
                 self.warning(f"Skipping {measureno}: unknown measure type {prefix}")
-                skipped += 1
+                skipped_measures.append(measureno)
                 continue
             try:
                 html = self.get(self.bill_page_url(measureno)).text
                 heading = lxml.html.fromstring(html).xpath("string(//h1)")
             except Exception as exc:  # an HTTP 4xx/5xx, or a body that is not a page at all
                 self.warning(f"Skipping {measureno}: its page failed ({exc})")
-                skipped += 1
+                skipped_measures.append(measureno)
                 continue
             titled = re.match(rf"^\s*{measureno}\s*-\s*(.+?)\s*$", heading)
             if not titled:
                 self.warning(f"Skipping {measureno}: its page has no title")
-                skipped += 1
+                skipped_measures.append(measureno)
                 continue
 
             bill_id = f"{prefix} {number}"
-            bill = Bill(
-                bill_id,
-                legislative_session=session,
-                chamber=chamber,
-                title=titled.group(1),
-                classification=bill_type,
-            )
-            bill.add_source(range_url)
-            self.add_introduced_version(bill, session, bill_id)
-            self.add_page_actions(bill, bill_id, lxml.html.fromstring(html))
-            self.votes.extend(
-                (bill_id, v) for v in self.scrape_bill_page(bill, html=html)
-            )
+            page_url = self.bill_page_url(measureno)
+            # OPEN-1762: a page shape nobody has seen (a vote count that is not a number, a history
+            # date in another format, a table with other columns) skips THIS measure, not the run.
+            # The measure is read completely into locals first; self.bills / self.votes / self.history
+            # are touched only when the whole read succeeded, so a measure that fails halfway leaves
+            # no half-built bill (no bill without its votes or actions) in the output.
+            try:
+                bill = Bill(
+                    bill_id,
+                    legislative_session=session,
+                    chamber=chamber,
+                    title=titled.group(1),
+                    classification=bill_type,
+                )
+                bill.add_source(range_url)
+                self.add_introduced_version(bill, session, bill_id)
+                history = self.add_page_actions(
+                    bill, bill_id, lxml.html.fromstring(html)
+                )
+                votes = [(bill_id, v) for v in self.scrape_bill_page(bill, html=html)]
+            except Exception as exc:
+                self.warning(
+                    f"Skipping {measureno}: {type(exc).__name__} reading {page_url}: {exc}"
+                )
+                skipped_measures.append(measureno)
+                continue
+            self.history[bill_id] = history
+            self.votes.extend(votes)
             self.bills[bill_id] = bill
 
+        # one line for the whole run so far (the bills count is cumulative over the chamber passes too)
+        self.range_skipped_measures = (
+            list(self.range_skipped_measures) + skipped_measures
+        )
+        all_skipped = self.range_skipped_measures
+        listed = f" ({', '.join(all_skipped)})" if all_skipped else ""
         self.info(
-            f"Range list for {session}: {len(self.bills)} bills read, {skipped} measures skipped"
+            f"Range list for {session}: {len(self.bills)} bills read, "
+            f"{len(all_skipped)} measures skipped{listed}"
         )
 
     def add_page_actions(self, bill, bill_id, doc):
         """The actions of a bill whose session has no ChamberActions.txt rows: the "Bill Status
         History" table of its page (chamber, date, action, vote link). They also go into
-        self.history, which label_votes() reads, exactly as scrape_actions() does."""
+        the history list this returns (the caller stores it in self.history, which label_votes() reads,
+        as scrape_actions() does): nothing of the scraper's state is touched here, so a failure
+        halfway leaves nothing behind."""
+        history = []
         rows = doc.xpath(
             "//h3[normalize-space(.)='Bill Status History']/ancestor::div[@class='row'][1]"
             "/following-sibling::div[@id='tableDataWrapper']"
@@ -298,15 +333,14 @@ class ARBillScraper(Scraper):
             date = TIMEZONE.localize(
                 datetime.datetime.strptime(cells[1], "%m/%d/%Y %I:%M:%S %p")
             )
-            self.history.setdefault(bill_id, []).append(
-                (actor, date.strftime("%Y-%m-%d"), cells[2])
-            )
+            history.append((actor, date.strftime("%Y-%m-%d"), cells[2]))
             bill.add_action(
                 cells[2],
                 date,
                 chamber=actor,
                 classification=self.classify_action(cells[2]),
             )
+        return history
 
     def classify_action(self, action):
         action_type = []
