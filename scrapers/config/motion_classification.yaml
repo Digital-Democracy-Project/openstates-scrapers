@@ -60,6 +60,8 @@ jurisdictions:
       - '^\([hs]\) resolution (adopted|failed): do adopt$'
       - '^\([hs]\) 2nd reading passed: do adopt$'
       - '^\([hs]\) veto overrid(den by|e failed in) legislature$'   # archive: whole-bill veto override (Ramon, OPEN-677)
+    # OPEN-1772 (Ramon 2026-12-20): a bill's LOST second-reading vote that ends it in a chamber counts as that chamber's passage vote; that depends on the
+    # bill's other roll calls, so mt/bills.py settle_failed_second_readings() types it, not a pattern here.
     default: null                                # second reading, motions, reconsiderations, cloture, re-referral: unlabelled
 
   # OPEN-625: these text rules apply only to Third and Final Reading roll calls. Every other floor
