@@ -1,3 +1,4 @@
+import urllib.parse
 import re
 import datetime as dt
 from collections import defaultdict
@@ -274,10 +275,61 @@ class NHBillScraper(Scraper):
             f"billText.aspx?sy={session}&v={origin}I&id={file_id}&txtFormat=pdf"
         )
 
-    def scrape_versions_from_web_2026(self, bill, bill_page, introduced_pdf_url=None):
+    def latest_billtext_pdf_url(self, bill, lsr, session, bill_page):
+        """
+        OPEN-1774 (widening #703): the billText.aspx PDF address for a bill whose latest version is not
+        "Introduced", taken from the docket page's LAST stage code (HI/HA/HP/SP/SA...), the
+        stage codes exist only on the docket. One docket request for such a bill; none for an Introduced
+        latest version (billtext_introduced_pdf_url covers it). The 140 chaptered / adopted-by-both-bodies
+        versions have no code of their own: they get the last docket code too (Ramon, 2026-12-20).
+        Never raises: a docket that fails to load or has no usable code is a warning and the bill is
+        left as it is.
+        """
+        names = [
+            o.text_content().strip()
+            for o in bill_page.xpath(
+                "//select[@name='ctl00$pageBody$ddlBillVersions']/option"
+            )
+            if o.xpath("./@value")[0].isdigit()
+        ]
+        if not names or names[-1] == "Introduced":
+            return None
+        try:
+            docket_url, elems = self.get_docket_version_links(lsr, session)
+            for elem in reversed(elems):
+                query = urllib.parse.parse_qs(
+                    urllib.parse.urlparse(elem.attrib["href"]).query
+                )
+                stage = (query.get("v") or [""])[0]
+                file_id = (query.get("id") or [""])[0]
+                if stage.upper() in ("", "HI", "SI", "CURRENT") or not file_id:
+                    # no code of its own (the top "Bill Text" link, an amendment), or the
+                    # Introduced text, which is not the latest version's
+                    continue
+                return (
+                    "https://gc.nh.gov/bill_status/legacy/bs2016/"
+                    f"billText.aspx?sy={session}&v={stage}&id={file_id}&txtFormat=pdf"
+                )
+            self.warning(
+                f"OPEN-1774: no billText stage code after Introduced on {docket_url} for "
+                f"{bill.identifier}, its latest version keeps the pdf.aspx link alone"
+            )
+        except Exception as e:
+            self.warning(
+                f"OPEN-1774: could not read the docket page for {bill.identifier}: {e!r}, "
+                "its latest version keeps the pdf.aspx link alone"
+            )
+        return None
+
+    def scrape_versions_from_web_2026(
+        self, bill, bill_page, introduced_pdf_url=None, latest_pdf_url=None
+    ):
         version_selector_options = bill_page.xpath(
             "//select[@name='ctl00$pageBody$ddlBillVersions']/option"
         )
+        real_options = [
+            o for o in version_selector_options if o.xpath("./@value")[0].isdigit()
+        ]
         for option in version_selector_options:
             version_id_string = option.xpath("./@value")[0]
             version_name_string = option.text_content()
@@ -293,6 +345,14 @@ class NHBillScraper(Scraper):
                         media_type="application/pdf",
                         on_duplicate="ignore",
                     )
+                if latest_pdf_url and option is real_options[-1]:
+                    # OPEN-1774: the latest version's billText PDF first (the pill reads the first PDF)
+                    bill.add_version_link(
+                        note=version_name_string,
+                        url=latest_pdf_url,
+                        media_type="application/pdf",
+                        on_duplicate="ignore",
+                    )
                 bill.add_version_link(
                     note=version_name_string,
                     url=f"https://gc.nh.gov/bill_Status/pdf.aspx?id={version_id_string}&q=billVersion",
@@ -302,16 +362,10 @@ class NHBillScraper(Scraper):
             except ValueError:
                 continue
 
-    def scrape_versions_from_docket(self, bill, lsr, session):
+    def get_docket_version_links(self, lsr, session):
         """
-        Fetch version/document links from the legacy bs2016 docket page.
-
-        Bills carried over from a prior session year keep that year's LSR
-        prefix (e.g. "25-0059" while being scraped as part of the "2026"
-        session) and so never appear in the current session's LsrsOnly.txt
-        bulk-data dump, leaving versions_by_lsr with no numeric billinfo.aspx
-        id for them. The docket page can be queried directly with just the
-        LSR + session year, so it works as a fallback in that case.
+        Fetch the legacy bs2016 docket page and return (docket_url, its billText.aspx link elements).
+        Shared by scrape_versions_from_docket and the OPEN-1774 latest-version link.
         """
         docket_url = self.docket_url(lsr, session)
         docket_content = None
@@ -340,6 +394,20 @@ class NHBillScraper(Scraper):
             "//table[@id='Table1' or contains(concat(' ', normalize-space(@class), ' '), ' docket-table ')]"
             "//a[contains(@href, 'billtext.aspx') or contains(@href, 'billText.aspx')]"
         )
+        return docket_url, version_elems
+
+    def scrape_versions_from_docket(self, bill, lsr, session):
+        """
+        Fetch version/document links from the legacy bs2016 docket page.
+
+        Bills carried over from a prior session year keep that year's LSR
+        prefix (e.g. "25-0059" while being scraped as part of the "2026"
+        session) and so never appear in the current session's LsrsOnly.txt
+        bulk-data dump, leaving versions_by_lsr with no numeric billinfo.aspx
+        id for them. The docket page can be queried directly with just the
+        LSR + session year, so it works as a fallback in that case.
+        """
+        docket_url, version_elems = self.get_docket_version_links(lsr, session)
         version_urls_seen = []
         for version_elem in version_elems:
             version_url = version_elem.attrib["href"]
@@ -840,6 +908,7 @@ class NHBillScraper(Scraper):
                 self.bills[lsr],
                 bill_page,
                 self.billtext_introduced_pdf_url(self.bills[lsr], lsr, session),
+                self.latest_billtext_pdf_url(self.bills[lsr], lsr, session, bill_page),
             )
             self.scrape_sponsors_from_bill_page(self.bills[lsr], bill_page)
         else:
