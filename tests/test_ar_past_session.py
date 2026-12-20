@@ -282,12 +282,9 @@ def test_an_empty_range_page_adds_nothing():
     assert "No measures listed" in messages
 
 
-def test_a_session_with_nothing_still_raises_empty_scrape():
-    from openstates.exceptions import EmptyScrape
-
+def run_whole_scrape(site):
     scraper = make_scraper()
     scraper.jurisdiction = Arkansas()
-    site = FakeSite()
     with mock.patch.object(
         scraper, "get_utf_16_ftp_content", return_value=CURRENT_ONLY
     ), mock.patch.object(scraper, "get", side_effect=site.get), mock.patch.object(
@@ -295,8 +292,23 @@ def test_a_session_with_nothing_still_raises_empty_scrape():
     ), mock.patch.object(
         scraper, "scrape_actions"
     ):
-        with pytest.raises(EmptyScrape):
-            list(scraper.scrape(session="2026S1"))
+        return list(scraper.scrape(session="2026S1"))
+
+
+def test_a_session_with_no_measures_listed_still_raises_empty_scrape():
+    from openstates.exceptions import EmptyScrape
+
+    with pytest.raises(EmptyScrape):
+        run_whole_scrape(FakeSite(range_page="<html><body></body></html>"))
+
+
+def test_a_session_whose_every_measure_was_skipped_raises_a_real_error():
+    # OPEN-1762: EmptyScrape is swallowed by the runner; "listed measures, all skipped" must not look clean
+    from openstates.exceptions import EmptyScrape, ScrapeError
+
+    with pytest.raises(ScrapeError) as error:
+        run_whole_scrape(FakeSite())  # every measure page has no title
+    assert not isinstance(error.value, EmptyScrape)
 
 
 def test_a_measure_type_the_scraper_does_not_know_is_skipped_with_a_warning():
