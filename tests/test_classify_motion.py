@@ -1076,8 +1076,9 @@ WY_CASES = [
     # not seen: a lost third reading is a lost passage vote
     ("H 3rd Reading:Failed 20-40-2-0-0", ["passage"]),
     ("S Concur:Passed 28-1-2-0-0", ["passage"]),  # SF 4
-    # not seen: a lost concurrence is a lost passage vote
-    ("H Concur:Failed 20-40-2-0-0", ["passage"]),
+    # OPEN-1777: a lost concurrence is not passage (a motion on the other chamber's amendments; 8 of 2026 went to
+    # conference); the real texts are in tests/test_wy_failed_concurrence.py
+    ("H Concur:Failed 20-40-2-0-0", []),
     # conference committee report
     ("SF0001JC001: H Adopted SF0001JC001: 59-1-2-0-0", ["passage"]),
     ("SF0001JC001: S Adopted SF0001JC001: 28-3-0-0-0", ["passage"]),
