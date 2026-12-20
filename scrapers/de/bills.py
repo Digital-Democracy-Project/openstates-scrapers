@@ -1,3 +1,4 @@
+import collections
 import datetime as dt
 from functools import partial
 import json
@@ -13,6 +14,13 @@ from openstates.scrape import Scraper, Bill, VoteEvent
 from classify_motion import classify_motion
 from utils import LXMLMixin
 from .actions import Categorizer
+
+# OPEN-1775: the votes service sometimes answers with something that is not JSON (an error page, a truncated body). The first
+# attempt plus these waits between tries: 4 attempts, 30 to 60 s apart (the old 3 attempts 5 to 10 s apart gave up after about
+# 25 s and ended the whole weekly run). Only the votes requests use them; every other request keeps the defaults.
+VOTES_RETRIES = 4
+VOTES_WAIT_MIN_SECONDS = 30
+VOTES_WAIT_MAX_SECONDS = 60
 
 
 class FailedBillFetch:
@@ -54,6 +62,8 @@ class DEBillScraper(Scraper, LXMLMixin):
         retries=3,
         raise_exception=True,
         empty_ok=False,
+        min_seconds=5,
+        max_seconds=10,
     ):
         """
         Decode a JSON response, retrying the request if it isn't JSON.
@@ -70,8 +80,6 @@ class DEBillScraper(Scraper, LXMLMixin):
             return data
         except (JSONDecodeError, RequestsJSONDecodeError) as error:
             if attempt < retries:
-                min_seconds = 5
-                max_seconds = 10
                 delay = random.uniform(min_seconds, max_seconds)
                 self.warning(
                     f"Failed to fetch {log_label} on attempt {attempt}, retrying w delay {delay}"
@@ -84,6 +92,8 @@ class DEBillScraper(Scraper, LXMLMixin):
                     retries,
                     raise_exception,
                     empty_ok,
+                    min_seconds,
+                    max_seconds,
                 )
             else:
                 self.warning(
@@ -94,7 +104,16 @@ class DEBillScraper(Scraper, LXMLMixin):
                 else:
                     return None
 
+    def skip_votes_page(self, bill_id, reason):
+        """OPEN-1775: count a votes page the service would not answer with JSON and name the bill; the run goes on."""
+        self.skipped_votes[reason] += 1
+        self.skipped_vote_bills.append(bill_id)
+        self.warning(f"DE votes skipped ({reason}): bill={bill_id}")
+
     def scrape(self, session=None, start_page=1, end_page=None):
+        # OPEN-1775: counts of THIS scrape only
+        self.skipped_votes = collections.Counter()
+        self.skipped_vote_bills = []
         start_page = int(start_page)
         if end_page:
             end_page = int(end_page)
@@ -147,6 +166,15 @@ class DEBillScraper(Scraper, LXMLMixin):
             for row in rows:
                 items.extend(self.scrape_bill(row, session))
             yield from self.filter_bills(items)
+
+        # OPEN-1775: what the votes step dropped in this scrape (none is the expected answer); names the bills
+        self.info(
+            "DE votes skipped: %s bills=%s"
+            % (
+                dict(self.skipped_votes) or "none",
+                sorted(set(self.skipped_vote_bills)),
+            )
+        )
 
     def list_rows(self, session, per_page, start_page, end_page):
         """The search list's rows, page by page, until an empty page (or end_page)."""
@@ -421,9 +449,18 @@ class DEBillScraper(Scraper, LXMLMixin):
             timeout=self.timeout,
         )
         # an empty answer means the bill has no roll calls
-        page = self.decode_and_retry_request(
-            "scrape_votes", request_method, empty_ok=True
-        )
+        try:
+            page = self.decode_and_retry_request(
+                "scrape_votes",
+                request_method,
+                retries=VOTES_RETRIES,
+                empty_ok=True,
+                min_seconds=VOTES_WAIT_MIN_SECONDS,
+                max_seconds=VOTES_WAIT_MAX_SECONDS,
+            )
+        except (JSONDecodeError, RequestsJSONDecodeError):
+            self.skip_votes_page(bill.identifier, "votes list not JSON")
+            return
         if page and page["Total"] > 0:
             for row in page["Data"]:
                 yield from self.scrape_vote(bill, row["RollCallId"], session)
@@ -443,7 +480,17 @@ class DEBillScraper(Scraper, LXMLMixin):
             headers=self.headers,
             timeout=self.timeout,
         )
-        page = self.decode_and_retry_request("scrape_vote", request_method)
+        try:
+            page = self.decode_and_retry_request(
+                "scrape_vote",
+                request_method,
+                retries=VOTES_RETRIES,
+                min_seconds=VOTES_WAIT_MIN_SECONDS,
+                max_seconds=VOTES_WAIT_MAX_SECONDS,
+            )
+        except (JSONDecodeError, RequestsJSONDecodeError):
+            self.skip_votes_page(bill.identifier, "roll call not JSON")
+            return
 
         if page:
             roll = page["Model"]
