@@ -350,6 +350,11 @@ class NJBillScraper(Scraper, MDBMixin):
             if bill_id not in bill_dict:
                 self.warning("unknown bill %s in sponsor database" % bill_id)
                 continue
+            # OPEN-1029: Status "W" is a sponsor withdrawn from the bill (WithDate is set); the
+            # legislature's own API no longer lists them. Only an explicit "W" skips a row: a
+            # missing or blank Status is kept, as before.
+            if (rec.get("Status") or "").strip() == "W":
+                continue
             bill = bill_dict[bill_id]
             name = rec["Sponsor"]
             sponsor_type = rec["Type"]
