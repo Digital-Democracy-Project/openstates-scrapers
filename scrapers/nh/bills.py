@@ -328,11 +328,13 @@ class NHBillScraper(Scraper):
                 )
             elif "txtFormat=amend" in version_url:
                 # Amendment version
-                # pretty sure this is always a PDF
+                # OPEN-1030: not a PDF. The site answers txtFormat=amend with an HTML page
+                # ("A PDF is not on file for this bill - the text is shown below instead"),
+                # so label it html; an application/pdf label made the archiver reject the bytes.
                 bill.add_version_link(
                     note=f"Amendment: {version_text}",
                     url=f"https://gc.nh.gov/bill_status/legacy/bs2016/{version_url}",
-                    media_type="application/pdf",
+                    media_type="text/html",
                 )
             elif "v=HP" in version_url or "v=SP" in version_url:
                 # This is the House Passed or Senate Passed version
