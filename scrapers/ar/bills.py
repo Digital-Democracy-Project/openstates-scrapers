@@ -426,7 +426,7 @@ class ARBillScraper(Scraper):
                 continue
 
             primary_sponsors_link = sponsor_path.attrib["href"]
-            chamber = self.scrape_chamber(primary_sponsors_link)
+            chamber = self.scrape_chamber(primary_sponsors_link, bill.identifier)
 
             bill.add_sponsorship(
                 primary_sponsors,
@@ -442,7 +442,7 @@ class ARBillScraper(Scraper):
         for sponsor_path in other_primary_sponsors_path:
             other_primary_sponsors = sponsor_path.text_content().strip()
             other_primary_sponsors_link = sponsor_path.attrib["href"]
-            chamber = self.scrape_chamber(other_primary_sponsors_link)
+            chamber = self.scrape_chamber(other_primary_sponsors_link, bill.identifier)
 
             bill.add_sponsorship(
                 other_primary_sponsors,
@@ -458,7 +458,7 @@ class ARBillScraper(Scraper):
         for sponsor_path in cosponsor_path:
             cosponsor = sponsor_path.text_content().strip()
             cosponsor_link = sponsor_path.attrib["href"]
-            chamber = self.scrape_chamber(cosponsor_link)
+            chamber = self.scrape_chamber(cosponsor_link, bill.identifier)
 
             bill.add_sponsorship(
                 cosponsor,
@@ -657,14 +657,30 @@ class ARBillScraper(Scraper):
                         vote.vote(voteval, name)
             yield vote
 
-    def scrape_chamber(self, url):
+    def scrape_chamber(self, url, bill_id=""):
+        """The chamber named by a sponsor's member page (its h1 reads "Senator ..." or
+        "Representative ..."). OPEN-1762: a member page that fails to load or has no h1 must not
+        stop the scrape (the 2026S1 run died on one): the sponsor is kept with the empty chamber
+        that get_chamber already gives an unknown title, and a warning names the bill and the link.
+        The result, empty or not, is cached so the page is asked once per run."""
         if url in self.sponsors_chamber_cache:
             return self.sponsors_chamber_cache[url]
 
-        page = self.get(url).text
-        page = lxml.html.fromstring(page)
-        title = page.xpath("//h1")[0].text_content().strip()
-        chamber = self.get_chamber(title)
+        chamber = ""
+        try:
+            page = lxml.html.fromstring(self.get(url).text)
+            headings = page.xpath("//h1")
+        except Exception as exc:  # an HTTP 4xx/5xx, or a body that is not a page at all
+            self.warning(
+                f"{bill_id}: member page {url} failed ({exc}): chamber left empty"
+            )
+        else:
+            if headings:
+                chamber = self.get_chamber(headings[0].text_content().strip())
+            else:
+                self.warning(
+                    f"{bill_id}: member page {url} has no h1: chamber left empty"
+                )
         self.sponsors_chamber_cache[url] = chamber
 
         return chamber
