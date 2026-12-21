@@ -147,7 +147,7 @@ CONVERTED = [
     ("ma/__init__.py", "get_session_list", 1),
     ("ma/bills.py", "get_as_ajax", 1),
     ("mi/__init__.py", "get_session_list", 1),
-    ("nj/__init__.py", "get_session_list", 1),
+    ("nj/__init__.py", "read_session_list", 1),
     ("ok/bills.py", "scrape_chamber", 1),
     ("pr/__init__.py", "get_session_list", 1),
     ("usa/bills.py", "scrape_votes", 1),
