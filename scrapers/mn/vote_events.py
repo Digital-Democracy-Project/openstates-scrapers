@@ -8,7 +8,12 @@ import scrapelib
 from openstates.scrape import Scraper, VoteEvent
 
 from classify_motion import classify_motion
-from .bills import BILL_DETAIL_URL_BASE, SITE_IDS
+from .bills import (
+    BILL_DETAIL_URL_BASE,
+    SITE_IDS,
+    action_since_from_start,
+    parse_action_since,
+)
 
 
 SESSION_SOURCE_IDS = {
@@ -63,16 +68,48 @@ def passage_result_from_actions(doc, vote_date):
     return verdicts.pop() if len(verdicts) == 1 else None
 
 
+# OPEN-1784: the bill_type values of MNBillScraper.scrape as the letter the number's type carries (HF/SF, HR/SR, HC/SC)
+BILL_TYPE_LETTERS = {"bill": "F", "resolution": "R", "concurrent": "C"}
+CHAMBER_LETTERS = {"lower": "H", "upper": "S"}
+
+
 # Please note: this only supports the MN House, not the Senate. Senate votes are scraped in bills.py
 class MNVoteScraper(Scraper):
 
     bill_link_number_re = re.compile(r"([A-Z]+)0*([1-9]+[0-9]*)")
 
-    def scrape(self, session=None):
+    def scrape(
+        self,
+        session=None,
+        chamber=None,
+        bill_type=None,
+        bill_num_start=None,
+        bill_num_end=None,
+        bill_has_action_since=None,
+        start=None,
+    ):
+        """The House votes of the session's bills.
+
+        OPEN-1784: takes the bill filters of MNBillScraper.scrape (chamber, bill_type, bill_num_start,
+        bill_num_end, bill_has_action_since, start) and applies them the same way, so a narrowed call touches
+        only bills its bills scraper touches: a bill outside them has no vote event emitted. Why it matters: the
+        importer replaces a seen bill's stored vote events of a chamber the run emitted, and this scraper walks
+        the whole session while the Senate votes come only from the bills scraper. With bill_has_action_since
+        (or start) a bill's House votes are emitted whole or not at all: whole when its newest House vote is on
+        or after that date (a vote is an action, so the bills scraper lists the bill), else none.
+        Without any of them every House vote of the session is emitted, as before.
+        """
         session_internal_id = SESSION_SOURCE_IDS.get(session)
         if not session_internal_id:
             self.warning("no session internal ID recorded for %s", session)
             return
+        if bill_num_start is not None or bill_num_end is not None:
+            # the bills scraper's own defaults for the end that is not given
+            bill_num_start = 1 if bill_num_start is None else int(bill_num_start)
+            bill_num_end = 10000 if bill_num_end is None else int(bill_num_end)
+        action_since = parse_action_since(
+            action_since_from_start(start, bill_has_action_since, self.warning)
+        )
         votes_summary_endpoint = "https://www.house.mn.gov/Votes/GetVoteSummary"
         votes = self.post(
             votes_summary_endpoint,
@@ -85,8 +122,41 @@ class MNVoteScraper(Scraper):
         for vote in votes:
             bill_id_with_leading = vote["Number"]
             bill_id_match = self.bill_link_number_re.search(bill_id_with_leading)
+            if not self.in_walk(
+                bill_id_match.group(1),
+                int(bill_id_match.group(2)),
+                chamber,
+                bill_type,
+                bill_num_start,
+                bill_num_end,
+            ):
+                continue
             bill_id = f"{bill_id_match.group(1)} {bill_id_match.group(2)}"
-            yield from self.scrape_votes(session, bill_id, bill_id_with_leading)
+            events = self.scrape_votes(session, bill_id, bill_id_with_leading)
+            if action_since is not None:
+                events = list(events)
+                newest = max(
+                    (
+                        datetime.date.fromisoformat(str(e.start_date)[:10])
+                        for e in events
+                    ),
+                    default=None,
+                )
+                if newest is None or newest < action_since:
+                    continue
+            yield from events
+
+    @staticmethod
+    def in_walk(letters, number, chamber, bill_type, num_start, num_end):
+        """Whether a bill (its "HF" / "SR" ... letters and number) is one MNBillScraper.scrape would list for
+        these chamber, bill_type and number-range arguments (the end number is exclusive, as its docstring says)."""
+        if chamber and letters[0] != CHAMBER_LETTERS.get(chamber):
+            return False
+        if bill_type and letters[1:] != BILL_TYPE_LETTERS.get(bill_type):
+            return False
+        if num_start is None:  # no number range asked for: every number
+            return True
+        return num_start <= number < num_end
 
     def bill_page(self, session, bill_id):
         """The revisor's page for the bill (its action list), or None when it cannot be read."""

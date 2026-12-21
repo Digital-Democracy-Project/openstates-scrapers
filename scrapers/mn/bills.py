@@ -22,6 +22,31 @@ requests.packages.urllib3.disable_warnings(InsecureRequestWarning)
 # OPEN-1518: the extras key the broker reads (any key ending "rollcall-num", OPEN-685) as a vote's order within a day
 SENATE_ORDER_KEY = "senate-rollcall-num"
 
+
+def action_since_from_start(start, bill_has_action_since, warn):
+    """OPEN-1181: the collector's start= watermark ("YYYY-MM-DDTHH:MM:SS", UTC) as bill_has_action_since (its date less
+    one day). An explicit bill_has_action_since wins; an unreadable start is warned about and ignored."""
+    if start and bill_has_action_since is None:
+        try:
+            return (
+                datetime.datetime.strptime(start[:19], "%Y-%m-%dT%H:%M:%S").date()
+                - datetime.timedelta(days=1)
+            ).isoformat()
+        except ValueError:
+            warn(f"MN OPEN-1181: start={start!r} is not a date, walking every bill")
+    return bill_has_action_since
+
+
+def parse_action_since(bill_has_action_since):
+    """The date of a bill_has_action_since value ("today" or "YYYY-MM-DD"), or None."""
+    if bill_has_action_since is None:
+        return None
+    if bill_has_action_since == "today":
+        # special case value, we translate this to today's date
+        return datetime.datetime.now(zoneinfo.ZoneInfo("America/Chicago")).date()
+    return datetime.date.fromisoformat(bill_has_action_since)
+
+
 # Base URL for the details of a given bill.
 BILL_DETAIL_URL_BASE = "https://www.revisor.mn.gov/bills/"
 BILL_DETAIL_URL = "https://www.revisor.mn.gov/bills/bill.php" "?b=%s&f=%s&ssn=0&y=%s"
@@ -156,16 +181,9 @@ class MNBillScraper(Scraper, LXMLMixin):
             Without start= every bill is walked. An explicit bill_has_action_since wins. Misses edits with no new
             action line, so the manifest also needs a periodic full walk (scrape.full_walk).
         """
-        if start and bill_has_action_since is None:
-            try:
-                bill_has_action_since = (
-                    datetime.datetime.strptime(start[:19], "%Y-%m-%dT%H:%M:%S").date()
-                    - datetime.timedelta(days=1)
-                ).isoformat()
-            except ValueError:
-                self.logger.warning(
-                    f"MN OPEN-1181: start={start!r} is not a date, walking every bill"
-                )
+        bill_has_action_since = action_since_from_start(
+            start, bill_has_action_since, lambda msg: self.logger.warning(msg)
+        )
         # If testing, print a message
         if self.is_testing():
             self.debug("TESTING...")
@@ -269,13 +287,7 @@ class MNBillScraper(Scraper, LXMLMixin):
             bill_types = [bill_type]
 
         if bill_has_action_since is not None:
-            if bill_has_action_since == "today":
-                # special case value, we translate this to today's date
-                action_since_date = datetime.datetime.now(
-                    zoneinfo.ZoneInfo("America/Chicago")
-                ).date()
-            else:
-                action_since_date = datetime.date.fromisoformat(bill_has_action_since)
+            action_since_date = parse_action_since(bill_has_action_since)
             self.logger.info(
                 f"Scraping only bills with action equal to or greater than {action_since_date}"
             )
