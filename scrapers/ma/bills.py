@@ -366,6 +366,10 @@ def rollcall_of(vote):
 COSPONSOR_BACKOFF_SECONDS = (2, 5)
 COSPONSOR_ATTEMPTS = len(COSPONSOR_BACKOFF_SECONDS) + 1
 
+# OPEN-1753: a numbered bill the Documents list says its sponsor filed more than this many days ago has a history; a
+# history page with no rows for it is a page that did not load whole, not a bill with nothing done to it.
+OLD_BILL_DAYS = 60
+
 # OPEN-1650: waits between the tries of the session's bill list (see MABillScraper.fetch_bill_list): 4 tries, 10 minutes.
 BILL_LIST_BACKOFF_SECONDS = (90, 180, 330)
 BILL_LIST_ATTEMPTS = len(BILL_LIST_BACKOFF_SECONDS) + 1
@@ -409,6 +413,15 @@ class MABillScraper(Scraper):
         self.group_read_whole = set()
         self.group_votes = {}
         self.failed_histories = set()
+        # OPEN-1753: the bills (fix_bill_id form) not yielded this run because their history was not read whole, counted
+        # and named in the end-of-run line below; they are read again next run. history_rows / history_problem: the rows
+        # a bill's history gave, and why it was judged not whole (by bill url).
+        self.held_bills = []
+        self.history_rows = {}
+        self.history_total = {}
+        self.history_problem = {}
+        # OPEN-1753: bill (fix_bill_id form) -> the date its sponsor filed it, from the Documents list
+        self.filed_on = {}
         # OPEN-1601: the pages whose body was empty or not html this run, (what, url): skipped, counted, and
         # named in one line at the end of scrape()
         self.skipped_pages = []
@@ -526,11 +539,16 @@ class MABillScraper(Scraper):
         # optionally scrape a single bill then exit
         metas = []
         if bill_no:
+            # OPEN-1753: bill_no="S4,S3072" reads those bills (and, see with_paper_pairs, their paper groups); a
+            # single number is as before. A list used to match nothing and fall through to a walk of every bill.
+            wanted = [number.strip() for number in bill_no.split(",") if number.strip()]
             metas = [
                 bill_meta
                 for bill_meta in self.bill_list
-                if bill_no in [bill_meta["DocketNumber"], bill_meta["BillNumber"]]
-            ][:1]
+                if set(wanted) & {bill_meta["DocketNumber"], bill_meta["BillNumber"]}
+            ]
+            if len(wanted) == 1:
+                metas = metas[:1]
         if not metas:
             for one_chamber in [chamber] if chamber else ["lower", "upper"]:
                 metas += self.chamber_bill_list(one_chamber, scrape_chunk_number)
@@ -566,12 +584,20 @@ class MABillScraper(Scraper):
         named = ["{} {}".format(w, u) for w, u in self.skipped_pages] + [
             "{} {} (fetch failed)".format(w, u) for w, u in self.fetch_failed_pages
         ]
+        held = (
+            "; OPEN-1753: {} bills held, history not read whole: {}".format(
+                len(self.held_bills), ", ".join(self.held_bills[:20])
+            )
+            if self.held_bills
+            else ""
+        )
         self.info(
-            "OPEN-1601: {} pages skipped (empty or unreadable: {}; fetch failed: {}): {}".format(
+            "OPEN-1601: {} pages skipped (empty or unreadable: {}; fetch failed: {}): {}{}".format(
                 len(named),
                 len(self.skipped_pages),
                 len(self.fetch_failed_pages),
                 ", ".join(named[:20]),
+                held,
             )
         )
         if not whole_run and skipped_cosponsors:
@@ -802,6 +828,12 @@ class MABillScraper(Scraper):
         for paper, parent in self.paper_parents.items():
             if paper in scheduled and parent in scheduled:
                 self.group_of[paper] = self.group_of[parent] = parent
+            elif paper in scheduled:
+                self.warning(
+                    "OPEN-1753: {} belongs to {}, which is not in this run's list: its roll calls stay on {}".format(
+                        paper, parent, paper
+                    )
+                )
         for bill_id, root in self.group_of.items():
             self.group_waiting.setdefault(root, set()).add(bill_id)
         return list(metas) + extra
@@ -1068,6 +1100,9 @@ class MABillScraper(Scraper):
             self.bill_list.append(
                 {"BillNumber": row["BillNumber"], "DocketNumber": row["DocketNumber"]}
             )
+            filed = ((row.get("PrimarySponsor") or {}).get("ResponseDate") or "")[:10]
+            if filed:
+                self.filed_on[fix_bill_id(bill_id)] = filed
 
     def chamber_bill_list(self, chamber, scrape_chunk_number):
         chamber_code = "H" if chamber == "lower" else "S"
@@ -1223,14 +1258,31 @@ class MABillScraper(Scraper):
         member = meta_id(bill_meta)
         root = self.group_of.get(member)
         self.failed_histories.discard(bill_url)
-        if root is None:
-            yield from self.scrape_actions(bill, bill_url, session)
-        else:
-            self.group_votes.setdefault(root, []).extend(
-                self.scrape_actions(bill, bill_url, session)
-            )
-            if bill_url not in self.failed_histories:
+        votes = list(self.scrape_actions(bill, bill_url, session))
+        self.check_history_rows(bill_url, member, page)
+        whole = bill_url not in self.failed_histories
+        if root is not None:
+            self.group_votes.setdefault(root, []).extend(votes)
+            if whole:
                 self.group_read_whole.add(member)
+        if not whole:
+            # OPEN-1753: the import replaces a bill's stored actions with the ones it is given and removes the votes of a
+            # bill it is given any vote for that it is not given again, so a bill whose history is missing, empty or
+            # short is not given at all this run: 273 actions and 32 votes of five Senate papers were lost that way
+            # in the 2026-12-18 collection. It is read again next run (the retry list of the catch-up record).
+            self.held_bills.append(member)
+            self.warning(
+                "OPEN-1753: {} is not saved this run: its history was not read whole ({}); "
+                "its stored actions and votes stay as they are".format(
+                    member,
+                    self.history_problem.get(
+                        bill_url, "a page of it could not be fetched or read"
+                    ),
+                )
+            )
+            return
+        if root is None:
+            yield from votes
         # OPEN-1601: after the history's reset above, so a skipped cosponsor page stays in failed_histories (read again
         # next run) and, unlike a failed history, does not hold a paper group's votes back.
         self.scrape_cosponsors(bill, bill_url)
@@ -1353,8 +1405,52 @@ class MABillScraper(Scraper):
                 )
 
     def scrape_actions(self, bill, bill_url, session):
+        rows = 0
         for page in self.action_pages(bill_url):
+            rows += len(page.xpath("//tbody/tr[td[1]/text()]"))
+            if bill_url not in self.history_total:
+                # the first page's "Displaying 1 to 25 of 137 actions for Bill S.4"
+                summary = page.xpath(
+                    "string(//div[contains(@class, 'searchResultSummary')])"
+                )
+                total = re.search(
+                    r"of\s+(\d+)\s+actions", summary if isinstance(summary, str) else ""
+                )
+                self.history_total[bill_url] = int(total.group(1)) if total else 0
             yield from self.scrape_action_page(bill, page)
+        self.history_rows[bill_url] = rows
+
+    def check_history_rows(self, bill_url, member, bill_page):
+        """OPEN-1753: a history that loaded but is shorter than the bill says is a failed history.
+
+        The bill page itself lists the history (its first page), and the Documents list says when the sponsor filed the
+        bill. So a history read with no rows (or fewer than the bill page lists) for a bill whose page lists actions,
+        or for a numbered bill filed more than OLD_BILL_DAYS ago, did not load whole: the site answers an
+        overloaded request with a page that parses and has nothing in it. A bill with nothing in either place (a
+        new filing, an unnumbered docket) is a real empty history and is saved as it is.
+        """
+        if bill_url in self.failed_histories:
+            return
+        rows = self.history_rows.get(bill_url, 0)
+        listed = len(bill_page.xpath("//tbody/tr[td[1]/text()]"))
+        filed = self.filed_on.get(member)
+        old = (
+            filed
+            and "D" not in member
+            and (datetime.utcnow() - datetime.strptime(filed, "%Y-%m-%d")).days
+            > OLD_BILL_DAYS
+        )
+        total = self.history_total.get(bill_url, 0)
+        if rows < total:
+            why = "{} actions read, the history says it has {}".format(rows, total)
+        elif rows < listed:
+            why = "{} actions read, the bill page lists {}".format(rows, listed)
+        elif rows == 0 and old:
+            why = "no actions read for a bill filed {}".format(filed)
+        else:
+            return
+        self.history_problem[bill_url] = why
+        self.failed_histories.add(bill_url)
 
     def action_pages(self, bill_url):
         """Every page of a bill's history, e.g. https://malegislature.gov/Bills/189/S3/BillHistory?pageNumber=2"""
@@ -1388,7 +1484,19 @@ class MABillScraper(Scraper):
         response = self.get_as_ajax(actions_url)
         if response is None:
             return None
-        return self.parse_html(response.text, actions_url, "bill history")
+        page = self.parse_html(response.text, actions_url, "bill history")
+        if page is not None and not page.xpath(
+            "//table | //div[contains(@class, 'searchResultSummary')]"
+        ):
+            # OPEN-1753: an error page the site answers with parses fine and has neither the history table nor its
+            # "Displaying 1 to 25 of 113 actions" line; read as a history it is a bill with no actions
+            self.warning("Not a bill history page {}".format(actions_url))
+            self.history_problem[
+                actions_url.split("/BillHistory")[0]
+            ] = "the history answer is not a history page"
+            self.skipped_pages.append(("bill history", actions_url))
+            return None
+        return page
 
     def add_similar_bills(self, bill, bill_url):
         """OPEN-645: the bill page's "Similar Bills" tab, each listed bill a `related` link labelled "Similar Bills",

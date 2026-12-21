@@ -67,7 +67,11 @@ PAGES = {
     URL.format("H1"): bill_page("H.1", "An Act relative to golf carts"),
 }
 HISTORY = {
-    (URL.format("S3178"), 1): fixture("S3178_history_1.html"),
+    # OPEN-1753: the page says "of 113 actions" but only pages 1 and 5 are here; a history is held when it reads fewer
+    # rows than it says it has, so these tests serve a summary that matches what they serve
+    (URL.format("S3178"), 1): fixture("S3178_history_1.html").replace(
+        "of 113 actions", "of 25 actions"
+    ),
     (URL.format("S3178"), 5): fixture("S3178_history_5.html"),
     (URL.format("S3208"), 1): fixture("S3208_history_1.html"),
 }
@@ -104,6 +108,9 @@ def make_scraper():
 def scrape(s, number, chamber):
     """scrape_bill for one list row; the bill's own history is not what is under test."""
     meta = next(row for row in s.bill_list if row["BillNumber"] == number)
+    # OPEN-1753: the history is "read whole" when it has as many rows as the bill page lists; here, as many as it lists
+    pages = {"S3178": 25, "S3208": 1, "H4819": 4, "S2512": 21}
+    s.history_rows[s.bill_url(SESSION, meta)] = pages.get(number, 0)
     with mock.patch.object(s, "scrape_actions", return_value=iter(())):
         out = list(s.scrape_bill(SESSION, meta, chamber))
     return out[-1]
