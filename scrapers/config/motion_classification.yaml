@@ -1033,6 +1033,8 @@ jurisdictions:
     passage:
       - '^(bill|repass)$'   # the floor codes above (the scraper drops "passage" from a committee row)
     default: null         # an unseen text, CONCUR, ADOPT and ADOPT CCR stay unclassified, never passage
+    # OPEN-1782: "COW * (S.001)" (the Committee of the Whole) stays unlabelled here; co/bills.py settle_second_reading_lost() types the
+    # last lost one of a bill's "Second Reading Lost" day as passage when no later passage vote of the chamber follows
 
   # OPEN-1145 (Alaska, gate E). The motion text is the bill's action line from the journal ("(H) PASSED Y35 N2 E3 #702";
   # the scraper appends the journal entry number, and an amendment line carries a line break and spaces before it). Rules

@@ -8,6 +8,7 @@ import lxml.html
 # import math
 import pytz
 from openstates.scrape import Scraper, Bill, VoteEvent
+from openstates.scrape.popolo import pseudo_organization
 from openstates.data.common import VOTE_OPTIONS
 from utils import LXMLMixin, presiding_officers
 from classify_motion import classify_motion
@@ -57,6 +58,67 @@ AMENDMENT_MOTION = re.compile(
     r"(adopt amendment|amd|amend)\b|amendment [a-z]\.\d+|[a-z]\.\d{3}$|(adopt |this is )?a conceptual amendmen",
     re.I,
 )
+
+# OPEN-1782 (Ramon, /ask-me 2026-12-20: "Yes: same shape as Utah and North Carolina"): the Committee of the Whole is the whole
+# chamber voting on whether a bill goes to third reading (Senate Rule 25(f), House Rule 32(h)), and its roll call is labelled
+# "COW * (S.001)" (an amendment's id, not a word that says passage), so it stays unlabelled (the co block of
+# config/motion_classification.yaml). A bill the chamber kills there has no third reading, so its lost vote is the chamber's
+# vote on the bill, as Utah (ut/bills.py settle_second_readings, OPEN-875), North Carolina (nc/bills.py vote_classification,
+# OPEN-572) and Montana (mt/bills.py settle_failed_second_readings, OPEN-1772) count it. The vote belongs to the bill's own
+# "<Chamber> Second Reading Lost" action (the page lists no link between a vote and an action, so the day and chamber
+# are the key): 19 other failed COW votes on bills that later passed share the same text and must stay unlabelled. Bills
+# only (HB, SB; Ramon's bills-only rule of 2026-12-11): a resolution's second reading is not counted.
+SECOND_READING_LOST = re.compile(r"^(Senate|House) Second Reading Lost\b")
+COW_MOTION = re.compile(r"^COW\b")
+BILL_ONLY = re.compile(r"^[HS]B\s")
+
+
+def settle_second_reading_lost(bill, votes):
+    """Gives the passage label to the chamber's last roll call of the day its bill's "Second Reading Lost" action names,
+    unless a passage roll call of that chamber on that day or later follows (a bill lost and then passed on
+    reconsideration, or one that went on to a third reading, is decided by that vote). `votes` are all the roll calls
+    scraped for `bill`, floor and committee."""
+    if not BILL_ONLY.match(bill.identifier or ""):
+        return
+    lost_on = {}  # chamber -> date of its last "Second Reading Lost" action
+    for action in bill.actions:
+        found = SECOND_READING_LOST.match(action["description"])
+        if found:
+            chamber = ACTION_CHAMBERS[found.group(1)]
+            lost_on[chamber] = max(lost_on.get(chamber, action["date"]), action["date"])
+    for chamber, when in lost_on.items():
+        organization = pseudo_organization(None, chamber, "legislature")
+        in_chamber = [
+            (position, vote)
+            for position, vote in enumerate(votes)
+            if vote.organization == organization
+        ]
+        if any(
+            "passage" in vote.motion_classification and vote.start_date >= when
+            for _, vote in in_chamber
+        ):
+            continue
+        candidates = [
+            (position, vote)
+            for position, vote in in_chamber
+            if vote.start_date == when
+            and vote.result == "fail"
+            and not vote.motion_classification
+            and COW_MOTION.match(vote.motion_text)
+        ]
+        if candidates:
+            # two roll calls of one day: the later is the reconsideration (OPEN-1706 roll-call id, else page order)
+            def order(item):
+                position, vote = item
+                ids = [
+                    int(v)
+                    for k, v in vote.extras.items()
+                    if k.endswith("-rollcall-num")
+                ]
+                return (ids[0] if ids else -1, position)
+
+            max(candidates, key=order)[1].motion_classification = ["passage"]
+
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
@@ -171,7 +233,10 @@ class COBillScraper(Scraper, LXMLMixin):
         self.scrape_subjects(bill, page)
         self.scrape_versions(bill, page)
 
-        yield from self.scrape_votes(bill, page, chamber)
+        # held back until the bill's last roll call is known (OPEN-1782)
+        votes = list(self.scrape_votes(bill, page, chamber))
+        settle_second_reading_lost(bill, votes)
+        yield from votes
 
         bill.add_source(url)
 
