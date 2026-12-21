@@ -7,7 +7,7 @@ from openstates.scrape import Bill, Scraper, VoteEvent
 from openstates.utils.ddp_manifest import manifest_value
 import pytz
 from collections import defaultdict
-from classify_motion import classify_motion, yes_is_against
+from classify_motion import classify_motion
 
 
 eastern = pytz.timezone("US/Eastern")
@@ -78,7 +78,15 @@ READING_ROLL_CALL = re.compile(
 SECOND_READING = re.compile(r"^second reading( with unengrossed h amends)?$", re.I)
 
 
-def vote_classification(subject, rcs, roll_calls):
+# OPEN-1795 (Ramon, 2026-12-21): a failed Senate concurrence ("Motion 9 To Concur", also its second- and third-reading forms; the Senate has no first-reading roll call) is a refusal to
+# concur: the bill goes to a conference committee, so it is not a vote on the bill (the House's "M11 Not Concur" is
+# in the yaml, a text rule). An accepted one stays passage.
+SENATE_CONCURRENCE = re.compile(
+    r"^(second reading |third reading )?motion 9 to concur", re.I
+)
+
+
+def vote_classification(subject, rcs, roll_calls, result="pass"):
     """The vote's motion classification. `rcs` is the page's roll-call number ("[H]-794": a chamber's numbers
     only grow within a session); `roll_calls` is (subject, rcs) of every roll call on the bill page.
 
@@ -86,7 +94,9 @@ def vote_classification(subject, rcs, roll_calls):
     a revenue bill or a bill ruled material gets a third-reading roll call too, and that one is the passage.
     So a "Second Reading" roll call is passage only when no later second- or third-reading roll call of the
     same chamber follows it on the bill (OPEN-572, measured on all stored NC votes). Everything else is the
-    nc block of config/motion_classification.yaml."""
+    nc block of config/motion_classification.yaml, except that a failed Senate concurrence is no vote on the bill."""
+    if result == "fail" and SENATE_CONCURRENCE.match(subject.strip()):
+        return []
     if SECOND_READING.match(subject.strip()):
         chamber, number = rcs.strip().split("-")
         for other_subject, other_rcs in roll_calls:
@@ -377,12 +387,14 @@ class NCBillScraper(Scraper):
                 motion_text=subject,
                 result="pass" if "PASS" in result_text else "fail",
                 bill=bill,
-                classification=vote_classification(subject, rcs, roll_calls),
+                classification=vote_classification(
+                    subject,
+                    rcs,
+                    roll_calls,
+                    "pass" if "PASS" in result_text else "fail",
+                ),
             )
             ve.dedupe_key = vote_dedupe_key(bill.legislative_session, rcs)
-            # OPEN-926: a House YES on "M11 Not Concur" is a vote against the bill; the broker reads this
-            if yes_is_against("nc", subject):
-                ve.extras["ddp_yes_is_against"] = True
             ve.set_count("yes", int(aye))
             ve.set_count("no", int(no))
             ve.set_count("not voting", int(nv))

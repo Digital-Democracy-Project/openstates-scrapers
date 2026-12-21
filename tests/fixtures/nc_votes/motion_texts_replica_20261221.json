@@ -1,0 +1,1382 @@
+[
+{
+"text": "A1 Adams Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 3
+},
+{
+"text": "A1 Almond Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Arp Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 3
+},
+{
+"text": "A1 Arp Third Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Belk Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Bell Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 4
+},
+{
+"text": "A1 Blackwell Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 5
+},
+{
+"text": "A1 Blust Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 2
+},
+{
+"text": "A1 Brody Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Butler R2 For Adoption",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Campbell Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 2
+},
+{
+"text": "A1 Carver Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Chesser Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 3
+},
+{
+"text": "A1 Clampitt Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Clark Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Cotham Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Crawford Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 2
+},
+{
+"text": "A1 Davis Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 2
+},
+{
+"text": "A1 Echevarria Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Eddins Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Gable Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Gillespie Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Goodwin Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Greene Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 2
+},
+{
+"text": "A1 Hall, K. Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 2
+},
+{
+"text": "A1 Harrison Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 2
+},
+{
+"text": "A1 Hastings Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Hawkins Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Howard Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 2
+},
+{
+"text": "A1 Humphrey Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Iler Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Jackson, N. Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Johnson Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Jones, B. Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 5
+},
+{
+"text": "A1 Kidwell Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Lambeth Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Loftis Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Logan Second Reading M3 To Lay On The Table",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Longest Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 2
+},
+{
+"text": "A1 McNeely Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 2
+},
+{
+"text": "A1 Morey Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 3
+},
+{
+"text": "A1 Morey Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Morey Second Reading M3 To Lay On The Table",
+"result": "pass",
+"stored": "{}",
+"n": 2
+},
+{
+"text": "A1 Par\u00e9 Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Pickett Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 2
+},
+{
+"text": "A1 Pyrtle Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 3
+},
+{
+"text": "A1 Quick Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Reeder Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Riddell Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Riddell Third Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Rubin Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Rubin Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Schietzelt Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Smith, Carson Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 2
+},
+{
+"text": "A1 Smith, Charles Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Stevens Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 2
+},
+{
+"text": "A1 Turner Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Warren Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Winslow Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 Zenger Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 von Haefen Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A1 von Haefen Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A10 Crawford Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A11 Ball Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A12 Ball Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A13 Belk Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A14 Dahle Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A15 Greenfield Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A16 Greenfield Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A17 Harrison Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A18 Cervania Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A19 Cervania Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A2 Adams Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A2 Ager Second Reading M3 To Lay On The Table",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A2 Arp Third Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A2 Belk Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A2 Blackwell Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A2 Crawford Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A2 Hall, K. Third Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A2 Harrison R2 For Adoption",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A2 Harrison Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A2 Howard Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A2 Jones, B. Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 2
+},
+{
+"text": "A2 Longest Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A2 Par\u00e9 Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A2 Pierce, R. Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A2 Rubin Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A2 Stevens Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A20 Hawkins Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A21 Hawkins Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A23 Lambeth Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A24 Logan Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A25 Logan Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A26 Logan Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A27 Longest Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A28 Lopez Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A29 Lopez Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A3 Adams Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A3 Brown, G. Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A3 Budd Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A3 Cervania Second Reading M3 To Lay On The Table",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A3 Dahle Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A3 Hall, K. Third Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A3 Morey R2 For Adoption",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A3 Morey Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A30 Lopez Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A31 Lopez Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A32 Morey Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A33 Morey Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A34 Prather Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A34 Prather Second Reading M4 Previous Question",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A35 Prather Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A36 Prather Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A37 Prather Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A38 Price Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A39 Rubin Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A4 Brown, T. Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A4 Cairns Third Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A4 Cervania Second Reading M3 To Lay On The Table",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A4 Morey R2 For Adoption",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A40 Rubin Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A41 Rubin Second Reading M3 To Lay On The Table",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A42 Rubin Second Reading M3 To Lay On The Table",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A43 Schietzelt Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A44 von Haefen Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A45 von Haefen Second Reading M3 To Lay On The Table",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A46 Arp Third Reading",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A5 Brown, G. Third Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A5 Buansi Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A5 Longest Second Reading M3 To Lay On The Table",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A6 Butler Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A6 Rubin Second Reading M3 To Lay On The Table",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A7 Cervania Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A8 Cervania Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "A9 Clark Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Amendment 1",
+"result": "pass",
+"stored": "{}",
+"n": 102
+},
+{
+"text": "Amendment 1  Motion 1 To Table",
+"result": "pass",
+"stored": "{}",
+"n": 14
+},
+{
+"text": "Amendment 10  Motion 1 To Table",
+"result": "pass",
+"stored": "{}",
+"n": 5
+},
+{
+"text": "Amendment 11  Motion 1 To Table",
+"result": "pass",
+"stored": "{}",
+"n": 2
+},
+{
+"text": "Amendment 12",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Amendment 12  Motion 1 To Table",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Amendment 13  Motion 1 To Table",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Amendment 14",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Amendment 14  Motion 1 To Table",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Amendment 15  Motion 1 To Table",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Amendment 16",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Amendment 18",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Amendment 2",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Amendment 2",
+"result": "pass",
+"stored": "{}",
+"n": 20
+},
+{
+"text": "Amendment 2  Motion 1 To Table",
+"result": "pass",
+"stored": "{}",
+"n": 22
+},
+{
+"text": "Amendment 20",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Amendment 23",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Amendment 25",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Amendment 26  Motion 1 To Table",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Amendment 27  Motion 1 To Table",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Amendment 28  Motion 1 To Table",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Amendment 29  Motion 1 To Table",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Amendment 3",
+"result": "pass",
+"stored": "{}",
+"n": 13
+},
+{
+"text": "Amendment 3  Motion 1 To Table",
+"result": "pass",
+"stored": "{}",
+"n": 12
+},
+{
+"text": "Amendment 32",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Amendment 33  Motion 1 To Table",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Amendment 34  Motion 1 To Table",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Amendment 35  Motion 1 To Table",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Amendment 38",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Amendment 4",
+"result": "pass",
+"stored": "{}",
+"n": 6
+},
+{
+"text": "Amendment 4  Motion 1 To Table",
+"result": "pass",
+"stored": "{}",
+"n": 9
+},
+{
+"text": "Amendment 40",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Amendment 41  Motion 1 To Table",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Amendment 43  Motion 1 To Table",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Amendment 45  Motion 1 To Table",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Amendment 46  Motion 1 To Table",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Amendment 47  Motion 1 To Table",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Amendment 49",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Amendment 5",
+"result": "pass",
+"stored": "{}",
+"n": 5
+},
+{
+"text": "Amendment 5  Motion 1 To Table",
+"result": "pass",
+"stored": "{}",
+"n": 8
+},
+{
+"text": "Amendment 51",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Amendment 6",
+"result": "pass",
+"stored": "{}",
+"n": 2
+},
+{
+"text": "Amendment 6  Motion 1 To Table",
+"result": "pass",
+"stored": "{}",
+"n": 6
+},
+{
+"text": "Amendment 7",
+"result": "pass",
+"stored": "{}",
+"n": 2
+},
+{
+"text": "Amendment 7  Motion 1 To Table",
+"result": "pass",
+"stored": "{}",
+"n": 3
+},
+{
+"text": "Amendment 8",
+"result": "pass",
+"stored": "{}",
+"n": 2
+},
+{
+"text": "Amendment 8  Motion 1 To Table",
+"result": "pass",
+"stored": "{}",
+"n": 4
+},
+{
+"text": "Amendment 9  Motion 1 To Table",
+"result": "pass",
+"stored": "{}",
+"n": 5
+},
+{
+"text": "C RPT Adoption",
+"result": "pass",
+"stored": "{passage}",
+"n": 24
+},
+{
+"text": "C RPT Adoption R2 Ruled Mat'l",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Conference Report Motion 8 To Adopt",
+"result": "pass",
+"stored": "{passage}",
+"n": 21
+},
+{
+"text": "Conference Rpt Motion 8 To Adopt",
+"result": "pass",
+"stored": "{passage}",
+"n": 3
+},
+{
+"text": "Conference Rpt Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 9
+},
+{
+"text": "Conference Rpt Third Reading",
+"result": "pass",
+"stored": "{passage}",
+"n": 8
+},
+{
+"text": "M11 Concur",
+"result": "pass",
+"stored": "{passage}",
+"n": 65
+},
+{
+"text": "M11 Concur Sen. Amd. 1",
+"result": "pass",
+"stored": "{passage}",
+"n": 3
+},
+{
+"text": "M11 Not Concur",
+"result": "pass",
+"stored": "{passage}",
+"n": 24
+},
+{
+"text": "M6 Reconsider",
+"result": "pass",
+"stored": "{}",
+"n": 2
+},
+{
+"text": "Motion 1 To Table  Motion 11 To Postpone",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Motion 11 Divide Question",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Motion 11 To Adjourn",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Motion 11 To Substitute",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Motion 11 Veto Override",
+"result": "pass",
+"stored": "{passage}",
+"n": 13
+},
+{
+"text": "Motion 3 Previous Question",
+"result": "pass",
+"stored": "{}",
+"n": 2
+},
+{
+"text": "Motion 8 To Adopt",
+"result": "pass",
+"stored": "{passage}",
+"n": 19
+},
+{
+"text": "Motion 9 To Concur",
+"result": "fail",
+"stored": "{passage}",
+"n": 17
+},
+{
+"text": "Motion 9 To Concur",
+"result": "pass",
+"stored": "{passage}",
+"n": 28
+},
+{
+"text": "Motion 9 To Concur House Amend",
+"result": "pass",
+"stored": "{passage}",
+"n": 3
+},
+{
+"text": "R2 For Adoption",
+"result": "pass",
+"stored": "{passage}",
+"n": 8
+},
+{
+"text": "R2 For Adoption M4 Previous Question",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "R2 Ruled Mat'l C RPT Adoption",
+"result": "pass",
+"stored": "{}",
+"n": 7
+},
+{
+"text": "R2 Ruled Mat'l C RPT Adoption M4 Previous Question",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "R2 Ruled Mat'l M11 Concur",
+"result": "pass",
+"stored": "{}",
+"n": 6
+},
+{
+"text": "R2 Ruled Mat'l M11 Not Concur",
+"result": "pass",
+"stored": "{passage}",
+"n": 1
+},
+{
+"text": "R3 Ruled Mat'l C RPT Adoption",
+"result": "pass",
+"stored": "{passage}",
+"n": 8
+},
+{
+"text": "R3 Ruled Mat'l M11 Concur",
+"result": "pass",
+"stored": "{passage}",
+"n": 6
+},
+{
+"text": "Second Reading",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Second Reading",
+"result": "pass",
+"stored": "{passage}",
+"n": 609
+},
+{
+"text": "Second Reading",
+"result": "pass",
+"stored": "{}",
+"n": 68
+},
+{
+"text": "Second Reading M4 Previous Question",
+"result": "pass",
+"stored": "{}",
+"n": 5
+},
+{
+"text": "Second Reading M6 Reconsider",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Second Reading M8 Re-Refer Appropriations",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Second Reading Motion 1 To Table",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Second Reading Motion 12/Appeal Ruling of Chair",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Second Reading Motion 12/Appeal Ruling of the Chair",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Second Reading Motion 12/Divide",
+"result": "fail",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Second Reading Motion 9 To Concur",
+"result": "fail",
+"stored": "{}",
+"n": 2
+},
+{
+"text": "Second Reading Motion 9 To Concur",
+"result": "pass",
+"stored": "{}",
+"n": 2
+},
+{
+"text": "Second Reading with unengrossed H Amends",
+"result": "pass",
+"stored": "{passage}",
+"n": 1
+},
+{
+"text": "Third Reading",
+"result": "pass",
+"stored": "{passage}",
+"n": 68
+},
+{
+"text": "Third Reading M6 Reconsider",
+"result": "pass",
+"stored": "{}",
+"n": 1
+},
+{
+"text": "Third Reading Motion 9 To Concur",
+"result": "pass",
+"stored": "{passage}",
+"n": 2
+},
+{
+"text": "Veto Override",
+"result": "fail",
+"stored": "{passage}",
+"n": 1
+},
+{
+"text": "Veto Override",
+"result": "pass",
+"stored": "{passage}",
+"n": 13
+},
+{
+"text": "Veto Override M4 Previous Question",
+"result": "pass",
+"stored": "{}",
+"n": 12
+}
+]
