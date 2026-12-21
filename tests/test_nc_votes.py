@@ -61,14 +61,14 @@ HB116 = {
     "[S]-669": [],  # Conference Rpt Second Reading
     "[H]-784": [],  # R2 Ruled Mat'l C RPT Adoption
     "[S]-397": ["passage"],  # Conference Report Motion 8 To Adopt
-    "[H]-396": ["passage"],  # M11 Not Concur (OPEN-920: a refusal to concur counts)
+    "[H]-396": [],  # M11 Not Concur (OPEN-1795: a refusal to concur is no vote on the bill)
     "[H]-24": ["passage"],  # Second Reading, the House's only reading roll call
 }
 # HB 377: the House passed it on second reading ([H]-111) alone; the Senate held both readings.
 HB377 = {
     "[H]-804": ["passage"],  # C RPT Adoption
     "[S]-702": ["passage"],  # Conference Rpt Motion 8 To Adopt
-    "[H]-748": ["passage"],  # M11 Not Concur (OPEN-920)
+    "[H]-748": [],  # M11 Not Concur (OPEN-1795)
     "[S]-556": ["passage"],  # Third Reading
     "[S]-555": [],  # Amendment 2
     "[S]-553": [],  # Amendment 1
@@ -163,12 +163,12 @@ def test_a_failed_second_reading_that_nothing_follows_is_passage_and_its_reconsi
     assert vote_classification("Second Reading", "[H]-100", calls[:2]) == ["passage"]
 
 
-# OPEN-926 (Ramon, 2026-11-26): a House YES on "M11 Not Concur" refuses the Senate's changes, a vote AGAINST the
-# bill; the scraper marks it so the broker turns each member's round. The Senate's "Motion 9 To Concur" is not marked.
+# OPEN-1795 (Ramon, 2026-12-21; reverses OPEN-920, OPEN-926's mark is gone): a refusal to concur is no vote on the bill,
+# end to end through scrape_votes on the real pages: no "M11 Not Concur" roll call is passage or marked yes_is_against.
 @pytest.mark.parametrize(
     "bill", ["H116", "H147", "H268", "H377", "H562", "H834", "H958", "S445"]
 )
-def test_only_the_house_m11_not_concur_roll_calls_are_marked_yes_is_against(bill):
+def test_refusals_to_concur_are_not_passage_and_nothing_is_marked(bill):
     scraper = NCBillScraper(jurisdiction="nc", datadir="/tmp")
     b = Bill("HB 1", "2025", "A bill", chamber="lower")
     transcript = mock.Mock(text="<html><body></body></html>")
@@ -176,21 +176,20 @@ def test_only_the_house_m11_not_concur_roll_calls_are_marked_yes_is_against(bill
         votes = list(scraper.scrape_votes(b, lxml.html.fromstring(page(bill))))
     assert votes
     for v in votes:
-        expected = v.motion_text.strip().lower().endswith("m11 not concur")
-        assert v.extras.get("ddp_yes_is_against", False) is expected, v.motion_text
-        if expected:
-            assert "lower" in v.organization
+        assert "ddp_yes_is_against" not in v.extras
+        if v.motion_text.strip().lower().endswith("m11 not concur"):
+            assert v.motion_classification == [], v.motion_text
 
 
-def test_the_fixtures_hold_marked_roll_calls():
+def test_the_fixtures_hold_refusals_to_concur():
     scraper = NCBillScraper(jurisdiction="nc", datadir="/tmp")
     b = Bill("HB 1", "2025", "A bill", chamber="lower")
     transcript = mock.Mock(text="<html><body></body></html>")
-    marked = []
+    keys = []
     with mock.patch.object(scraper, "get", return_value=transcript):
         for bill in ["H116", "H268", "H377", "H562"]:
             for v in scraper.scrape_votes(b, lxml.html.fromstring(page(bill))):
-                if v.extras.get("ddp_yes_is_against"):
-                    marked.append(v.dedupe_key)
-    assert "[H]-396" in marked and "[H]-748" in marked
-    assert len(marked) == 4
+                if v.motion_text.strip().lower().endswith("m11 not concur"):
+                    keys.append(v.dedupe_key)
+    assert "[H]-396" in keys and "[H]-748" in keys
+    assert len(keys) == 4

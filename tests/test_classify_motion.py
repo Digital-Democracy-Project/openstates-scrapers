@@ -878,10 +878,11 @@ NC_CASES = [
     ("A2 Par\u00e9 Second Reading", []),
     ("A3 Budd Second Reading", []),
     ("A4 Morey R2 For Adoption", []),
-    # OPEN-920: a refusal to concur counts in both chambers (Ramon, 2026-11-26, BROKER-616), like the Senate's
-    # failed "Motion 9 To Concur" above; the R2 form has no R3 "Not Concur" after it, so it is the only roll call
-    ("M11 Not Concur", ["passage"]),
-    ("R2 Ruled Mat'l M11 Not Concur", ["passage"]),
+    # OPEN-1795 (Ramon, 2026-12-21, reverses OPEN-920): a refusal to concur sends the bill to conference, it is no vote on the bill
+    ("M11 Not Concur", []),
+    ("R2 Ruled Mat'l M11 Not Concur", []),
+    ("R3 Ruled Mat'l M11 Not Concur", []),
+    ("M11 Concur", ["passage"]),
     # OPEN-920: the Senate's second reading of a House bill with unengrossed House amendments; the scraper
     # decides it from the bill's later roll calls, like the bare "Second Reading"
     ("Second Reading with unengrossed H Amends", []),
@@ -1109,30 +1110,10 @@ def test_wy(text, expected):
     assert classify_motion("wy", text) == expected
 
 
-# OPEN-926: a House YES on "M11 Not Concur" is a vote against the bill (the broker flips it); nothing else in NC is.
-@pytest.mark.parametrize(
-    "text,expected",
-    [
-        ("M11 Not Concur", True),
-        ("R2 Ruled Mat'l M11 Not Concur", True),
-        ("M11 Concur", False),
-        ("M11 Concur Sen. Amd. 1", False),
-        ("R2 Ruled Mat'l M11 Concur", False),
-        ("R3 Ruled Mat'l M11 Concur", False),
-        # the Senate's concurrence votes: a YES is for concurring, a failed one is only a lost vote
-        ("Motion 9 To Concur", False),
-        ("Motion 9 To Concur House Amend", False),
-        ("Second Reading Motion 9 To Concur", False),
-        ("Third Reading Motion 9 To Concur", False),
-        ("Third Reading", False),
-        ("Second Reading", False),
-        ("Veto Override", False),
-        ("C RPT Adoption", False),
-        ("Conference Report Motion 8 To Adopt", False),
-    ],
-)
-def test_nc_yes_is_against(text, expected):
-    assert yes_is_against("nc", text) is expected
+# OPEN-1795: refusals no longer count, so OPEN-926's yes_is_against list is gone: no NC text is marked.
+def test_nc_has_no_yes_is_against_text():
+    for text in ("M11 Not Concur", "R2 Ruled Mat'l M11 Not Concur", "Motion 9 To Concur", "Third Reading"):
+        assert yes_is_against("nc", text) is False
 
 
 # OPEN-1082: a Michigan tally on its own history row is labelled from the row before it (bill_action); the
