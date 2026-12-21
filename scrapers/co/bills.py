@@ -50,7 +50,13 @@ PRESIDING_OFFICERS = {"President": ("upper", "senate_president_by_session")}
 # date cannot; the broker reads a key ending "rollcall-num" and takes the higher as the later vote
 ROLL_CALL_ID = re.compile(r"/bill_votes/(\d+)(?:[/?#]|$)")
 
-AMENDMENT_MOTION = re.compile(r"(adopt amendment|amd|amend)\b", re.I)
+# OPEN-1779: a committee also records an amendment vote as the bare code ("L.004", "J.001"), as "Amendment J.003" or as a
+# conceptual amendment ("Adopt a conceptual amendment to amendment L.002 ...", "This is a conceptual amendmen:reverse ...";
+# the legislature's own text drops the final "t" in that one, so the match stops at "amendmen")
+AMENDMENT_MOTION = re.compile(
+    r"(adopt amendment|amd|amend)\b|amendment [a-z]\.\d+|[a-z]\.\d{3}$|(adopt |this is )?a conceptual amendmen",
+    re.I,
+)
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
