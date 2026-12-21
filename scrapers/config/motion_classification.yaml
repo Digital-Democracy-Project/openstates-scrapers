@@ -1025,6 +1025,11 @@ jurisdictions:
     bill_action:
       committee_passage:
         - '^committee: refer .+ to the committee (of the whole|on )'
+        # OPEN-1779: a committee's report on a resolution, worded as the legislature words it ("Referred to Full House
+        # for final action.", "Amended, referred to Full Senate for final action ...", "Move Senate Resolution 26-001 to
+        # the full Senate with a favorable recommendation"): the committee's referral onward, as above (8 events)
+        - '^committee: (amended, )?referred to full (house|senate) for final action'
+        - '^committee: move .+ to the full (house|senate) with a favorable recommendation'
     passage:
       - '^(bill|repass)$'   # the floor codes above (the scraper drops "passage" from a committee row)
     default: null         # an unseen text, CONCUR, ADOPT and ADOPT CCR stay unclassified, never passage

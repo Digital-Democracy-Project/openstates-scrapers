@@ -214,3 +214,71 @@ def test_scrape_votes_labels_each_list_by_its_own_rule_and_validates():
     ]
     for v in votes:
         v.validate()
+
+
+# OPEN-1779: the 13 Colorado committee votes of 2026A that stayed unlabelled (texts from the Mac replica, trimmed)
+OPEN_1779_LABELLED = [
+    ("committee", "Referred to Full House for final action.", COMMITTEE),
+    ("committee", "Amended, referred to Full House for final action.", COMMITTEE),
+    (
+        "committee",
+        "Referred to Full Senate for final action and with a recommendation that it be placed on the consent calendar.",
+        COMMITTEE,
+    ),
+    (
+        "committee",
+        "Move Senate Resolution 26-001 to the full Senate with a favorable recommendation",
+        COMMITTEE,
+    ),
+    ("committee", "L.004", AMENDMENT),
+    ("committee", "J.001", AMENDMENT),
+    ("committee", "Amendment J.003", AMENDMENT),
+    (
+        "committee",
+        'Adopt a conceptual amendment to amendment L.002 on page 1, line 9, add "strike" before "lines".',
+        AMENDMENT,
+    ),
+    (
+        "committee",
+        "This is a conceptual amendmen:reverse L001 that was passed in the House.",
+        AMENDMENT,
+    ),
+]
+
+# real texts that must keep the label they had before (unlabelled, or what the older rules give)
+OPEN_1779_UNCHANGED = [
+    ("committee", "Postpone House Bill 26-1222 indefinitely.", []),
+    ("committee", "Reconsider SB 26-080", []),
+    ("committee", "Reconsider motion to refer to the COW", []),
+    ("committee", "Lay over the bill until May 14th", []),
+    (
+        "committee",
+        "Adopt the first conference committee report to House Bill 26-1258.",
+        [],
+    ),
+    (
+        "committee",
+        "Start with the Senate version of the bill but adjust the Dental Cap up",
+        [],
+    ),
+    ("floor", "Roll Call Vote", []),
+    ("floor", "COW * (S.001)", []),
+    ("floor", "COMM REPORT (SA)", []),
+    ("floor", "LIMIT", []),
+    ("floor", "PERM", []),
+    ("floor", "BILL", PASSAGE),
+    (
+        "committee",
+        "Refer House Bill 26-1033, as amended, to the Committee of the Whole.",
+        COMMITTEE,
+    ),
+    ("committee", "Adopt amendment L.004", AMENDMENT),
+    ("floor", "AMD (L.019)", AMENDMENT),
+]
+
+
+@pytest.mark.parametrize(
+    "source,motion,label", OPEN_1779_LABELLED + OPEN_1779_UNCHANGED
+)
+def test_open_1779_labels(scraper, source, motion, label):
+    assert scraper.vote_type(motion, source) == label
