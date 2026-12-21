@@ -78,7 +78,7 @@ READING_ROLL_CALL = re.compile(
 SECOND_READING = re.compile(r"^second reading( with unengrossed h amends)?$", re.I)
 
 
-# OPEN-1795 (Ramon, 2026-12-21): a failed Senate concurrence ("Motion 9 To Concur", on any reading) is a refusal to
+# OPEN-1795 (Ramon, 2026-12-21): a failed Senate concurrence ("Motion 9 To Concur", also its second- and third-reading forms; the Senate has no first-reading roll call) is a refusal to
 # concur: the bill goes to a conference committee, so it is not a vote on the bill (the House's "M11 Not Concur" is
 # in the yaml, a text rule). An accepted one stays passage.
 SENATE_CONCURRENCE = re.compile(
