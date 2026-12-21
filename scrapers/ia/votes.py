@@ -60,9 +60,13 @@ class IAVoteScraper(Scraper):
         super().__init__(*args, **kwargs)
         # OPEN-797: the same site and the same retry budget as the bills (see bills.py)
         self.retry_attempts = RETRY_ATTEMPTS
+        # OPEN-1780: the journal lines this scrape drops, by reason; logged once when the scrape ends
+        self.skipped_votes = collections.Counter()
 
     def scrape(self, chamber=None, session=None):
         event_count = 0
+        # OPEN-1780: counts of THIS scrape only
+        self.skipped_votes = collections.Counter()
         sessions = self.jurisdiction.legislative_sessions
         assembly = of_general_assembly(sessions, ordinal(sessions, session))
         for chamber in [chamber] if chamber else ["upper", "lower"]:
@@ -70,6 +74,11 @@ class IAVoteScraper(Scraper):
                 for event in journal:
                     event_count += 1
                     yield link_to_general_assembly(event, assembly)
+        # OPEN-1780: what the journal reader dropped in this scrape (none is the expected answer)
+        self.info(
+            "IA votes skipped: %s votes stored=%d"
+            % (dict(self.skipped_votes) or "none", event_count)
+        )
         if event_count < 1:
             raise EmptyScrape
 
@@ -112,6 +121,9 @@ class IAVoteScraper(Scraper):
                     date = datetime.strptime(filename, journal_format)
                     # OPEN-745: a journal, with its roll calls, belongs to one session only
                     owner = session_for_journal(sessions, session_id, date.date())
+                    if owner is None:
+                        # a whole journal, not a line: it is never read, so its lines are not counted
+                        self.skipped_votes["journal in no session"] += 1
                     if owner is None or not (
                         owner == session or regular and is_regular(sessions, owner)
                     ):
@@ -203,7 +215,10 @@ class IAVoteScraper(Scraper):
 
             # Go through with vote parse if any of
             # these conditions match.
-            if not line.startswith("On the question") or "shall" not in line.lower():
+            if not line.startswith("On the question"):
+                continue
+            if "shall" not in line.lower():
+                self.skipped_votes["question without shall"] += 1
                 continue
 
             # Get the bill_id
@@ -217,6 +232,7 @@ class IAVoteScraper(Scraper):
                 bill_id = bill_match.group(1) or bill_match.group(2)
             except AttributeError:
                 self.warning(f"This motion did not pertain to legislation: {line}")
+                self.skipped_votes["no bill named"] += 1
                 continue
 
             # Get the motion text
