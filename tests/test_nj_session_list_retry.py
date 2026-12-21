@@ -6,6 +6,7 @@ JSONDecodeError; at 14:10 UTC the same address answered valid JSON. Nothing here
 """
 import logging
 import os
+import subprocess
 import sys
 
 import pytest
@@ -14,10 +15,13 @@ import requests
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scrapers"))
 
 import nj  # noqa: E402
+from openstates.utils.cookie_provider import WafBlockDetected  # noqa: E402
 
 GOOD = '[{"display": "2026-2027 Session", "id": 222}, {"display": "2024-2025 Session"}]'
 EXPECTED = ["2026-2027 Session", "2024-2025 Session"]
-HTML = "<html><head><title>Request Rejected</title></head><body>blocked</body></html>"
+HTML = "<html><head><title>Down for maintenance</title></head><body>back soon</body></html>"
+# the F5 block page the Utah and Florida scrapers also see (HTTP 200)
+BLOCK_PAGE = "<html><head><title>Request Rejected</title></head><body>The requested URL was rejected.</body></html>"
 
 
 def answer(body, status=200):
@@ -137,3 +141,43 @@ def test_the_request_carries_a_timeout(site):
     calls, _ = site(answer(GOOD))
     nj.read_session_list()
     assert calls[0][1]["timeout"] == nj.SESSION_LIST_TIMEOUT
+
+
+@pytest.mark.parametrize(
+    "block, status_text",
+    [
+        (answer("", status=403), "HTTP 403"),
+        (answer(HTML, status=403), "HTTP 403"),
+        (answer("", status=429), "HTTP 429"),
+        (answer(BLOCK_PAGE, status=200), "HTTP 200"),
+        (answer(BLOCK_PAGE, status=403), "HTTP 403"),
+    ],
+)
+def test_a_block_is_one_request_no_wait_and_the_text_carries_the_status(
+    site, block, status_text
+):
+    calls, waits = site(block, answer(GOOD))
+    with pytest.raises(WafBlockDetected) as err:
+        nj.read_session_list()
+    assert len(calls) == 1 and waits == []
+    assert status_text in str(err.value)
+
+
+def test_a_block_after_a_failed_try_stops_there(site):
+    calls, waits = site(answer(""), answer(BLOCK_PAGE), answer(GOOD))
+    with pytest.raises(WafBlockDetected):
+        nj.read_session_list()
+    assert len(calls) == 2 and waits == [5]
+
+
+def test_the_collectors_exit_90_check_matches_the_block_error(site, tmp_path):
+    """cloud_collector.py ends a run with EXIT_DO_NOT_RETRY when import-summary.sh's
+    scrape_output_shows_unreachable_site() matches the scraper output; ddp-sync's classify_failure_reason
+    matches the same phrase. Run the same pattern here (import-summary.sh is in ddp-open-states, not this repo)."""
+    site(answer("", status=403))
+    with pytest.raises(WafBlockDetected) as err:
+        nj.read_session_list()
+    out = tmp_path / "scrape.log"
+    out.write_text(f"WafBlockDetected: {err.value}\n")
+    markers = "waf block detected|consecutive waf blocks"  # import-summary.sh's _SCRAPE_UNREACHABLE_MARKERS
+    assert subprocess.run(["grep", "-qiE", markers, str(out)]).returncode == 0

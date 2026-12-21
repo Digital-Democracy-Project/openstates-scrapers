@@ -5,6 +5,7 @@ import requests
 
 from utils import checked_requests
 from openstates.scrape import State
+from openstates.utils.cookie_provider import WafBlockDetected, matched_block_marker
 from .bills import NJBillScraper
 from .events import NJEventScraper
 from .bills_web import NJBillScraper as NJBillWebScraper
@@ -21,13 +22,20 @@ SESSION_LIST_WAIT = 5
 SESSION_LIST_WAIT_MAX = 60
 # connect, read: a hung answer is one failed try, not a stuck run
 SESSION_LIST_TIMEOUT = (15, 60)
+# A block is never retried (OPEN-53: retrying makes it worse; the collector ends such a run with exit 90).
+SESSION_LIST_BLOCK_STATUSES = (403, 429)
 
 
 def read_session_list():
     """The session list's `display` strings. A connect error or timeout, a status other than 200, an
     empty or non-JSON body, or JSON that is not a non-empty list of objects with a `display` string is one failed
     try: logged with the status and the first 80 characters of the body, then retried after a capped,
-    doubling wait. RuntimeError after the last try."""
+    doubling wait. RuntimeError after the last try.
+
+    A block is not a failed try: a 403 or 429, or a body that is a block page (core's matched_block_marker, the
+    detector Michigan uses), stops the read at once with WafBlockDetected. Its text says "WAF block detected",
+    the phrase import-summary.sh's scrape_output_shows_unreachable_site() looks for, which is how the collector
+    ends the run with exit 90 (do not retry) and ddp-sync classifies it as waf_block."""
     reason = ""
     for attempt in range(1, SESSION_LIST_ATTEMPTS + 1):
         status, body = None, ""
@@ -36,6 +44,13 @@ def read_session_list():
                 SESSION_LIST_URL, timeout=SESSION_LIST_TIMEOUT
             )
             status, body = response.status_code, response.text[:80]
+            marker = matched_block_marker(response.content)
+            if status in SESSION_LIST_BLOCK_STATUSES or marker:
+                raise WafBlockDetected(
+                    f"New Jersey session list refused: HTTP {status} "
+                    f"({'block page ' + repr(marker) if marker else 'status'}): "
+                    "WAF block detected, not retried"
+                )
             if status != 200:
                 reason = f"HTTP {status}"
             else:
