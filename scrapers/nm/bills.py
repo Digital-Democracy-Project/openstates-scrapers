@@ -1,9 +1,12 @@
 import os
 import re
+import time
+import random
 import csv
 import zipfile
 import subprocess
 from datetime import datetime
+from urllib.parse import unquote, urljoin, urlparse
 
 import lxml.html
 import lxml.etree
@@ -42,7 +45,90 @@ def url_session_slug(session):
     return specials.get(session, session[2:])
 
 
+# OPEN-1817: pause before each bill-page request, in seconds, drawn at random between the two (the convention of the other
+# state scrapers here: DE's min/max_seconds, FL's add_random_delay(5, 10)). 8 to 20 is deliberately conservative, about 14 s
+# on average; nothing measured sets it. Env-configurable so it can be tuned without a rebuild.
+NM_PAGE_DELAY_MIN_SECONDS = float(os.environ.get("NM_PAGE_DELAY_MIN_SECONDS", 8))
+NM_PAGE_DELAY_MAX_SECONDS = float(os.environ.get("NM_PAGE_DELAY_MAX_SECONDS", 20))
+
+
+def page_dates_mode():
+    """OPEN-1817: what the scraper does with the bill pages. NM_SCRAPE_PAGE_DATES unset or 1 = "on" (read each bill's page once,
+    paced). 0, false, no or off = "off" (no page request; a rescrape can be rehearsed). "dry" = list the pages it would read
+    in `planned_pages` and log the count, without requesting any of them."""
+    value = os.environ.get("NM_SCRAPE_PAGE_DATES", "1").strip().lower()
+    if value in ("0", "false", "no", "off"):
+        return "off"
+    return "dry" if value == "dry" else "on"
+
+
+def page_dates_enabled():
+    return page_dates_mode() != "off"
+
+
+def _link_key(url):
+    """One comparable form of a document link: its decoded, lower-cased path (the page writes "/Sessions/26%20Regular/..."
+    and the directory listing builds "https://www.nmlegis.gov/Sessions/26%20Regular/...")."""
+    return unquote(urlparse(url).path).lower()
+
+
+def parse_page_dates(html, page_url):
+    """OPEN-1817: {link path: ISO date} for every link on a bill page that shows a date badge ("2/14/26") beside it.
+
+    A link with no badge, or one that is not a plain M/D/YY date, is left out (never guessed). A path the page shows twice
+    with different dates is left out too."""
+    doc = lxml.html.fromstring(html)
+    dates = {}
+    ambiguous = set()
+    for link in doc.xpath("//a[@href]"):
+        badges = link.xpath(".//span[contains(concat(' ', @class, ' '), ' badge ')]")
+        if not badges:
+            continue
+        text = " ".join("".join(badges[0].itertext()).split())
+        if not re.fullmatch(r"\d{1,2}/\d{1,2}/\d{2}", text):
+            continue
+        try:
+            iso = datetime.strptime(text, "%m/%d/%y").date().isoformat()
+        except ValueError:
+            continue
+        key = _link_key(urljoin(page_url, link.get("href")))
+        if key in dates and dates[key] != iso:
+            ambiguous.add(key)
+        dates[key] = iso
+    for key in ambiguous:
+        del dates[key]
+    return dates
+
+
 class NMBillScraper(Scraper):
+    def _version_date(self, bill, url):
+        """OPEN-1817: the date the bill page prints beside the version link `url`, as ISO YYYY-MM-DD, or "" when there is
+        none. The listing directories carry no date, so the page is read once per bill (the first time one of its versions
+        needs a date), after a random NM_PAGE_DELAY_MIN/MAX_SECONDS pause (8 to 20 s by default) on top of the scraper's own
+        `get` pacing. NM_SCRAPE_PAGE_DATES=dry only records the page in `planned_pages`. A page that fails to load or parse never fails the scrape: it is
+        logged and that bill's versions get no date."""
+        if not page_dates_enabled() or not bill.sources:
+            return ""
+        page_url = bill.sources[0]["url"]
+        cache = self.__dict__.setdefault("_page_dates", {})
+        if page_url not in cache and page_dates_mode() == "dry":
+            self.__dict__.setdefault("planned_pages", []).append(page_url)
+            cache[page_url] = {}
+        if page_url not in cache:
+            try:
+                time.sleep(
+                    random.uniform(NM_PAGE_DELAY_MIN_SECONDS, NM_PAGE_DELAY_MAX_SECONDS)
+                )
+                cache[page_url] = parse_page_dates(self.get(page_url).text, page_url)
+            except Exception as exc:
+                self.warning(
+                    "no version dates for {}: bill page {} not read ({}: {})".format(
+                        bill.identifier, page_url, type(exc).__name__, exc
+                    )
+                )
+                cache[page_url] = {}
+        return cache[page_url].get(_link_key(url), "")
+
     def _init_mdb(self, session):
         # NM retired anonymous FTP. www.nmlegis.gov now resolves to AWS
         # anycast addresses (3.33.166.71 / 13.248.161.41): a TCP connect to
@@ -227,6 +313,20 @@ class NMBillScraper(Scraper):
         self.scrape_documents(session, "memorials", chamber, bills)
         self.check_other_documents(session, chamber, bills)
 
+        if page_dates_mode() == "dry":
+            planned = self.__dict__.get("planned_pages", [])
+            self.info(
+                "NM_SCRAPE_PAGE_DATES=dry: {} bill pages would be read, about {:.0f} minutes at {}-{} s between requests".format(
+                    len(planned),
+                    len(planned)
+                    * (NM_PAGE_DELAY_MIN_SECONDS + NM_PAGE_DELAY_MAX_SECONDS)
+                    / 2
+                    / 60,
+                    NM_PAGE_DELAY_MIN_SECONDS,
+                    NM_PAGE_DELAY_MAX_SECONDS,
+                )
+            )
+
         yield from bills.values()
 
     def check_other_documents(self, session, chamber, bills):
@@ -268,11 +368,17 @@ class NMBillScraper(Scraper):
                         else:
                             if doc_type == "Final Version":
                                 bill.add_version_link(
-                                    "Final Version", url + fname, media_type=mimetype
+                                    "Final Version",
+                                    url + fname,
+                                    date=self._version_date(bill, url + fname),
+                                    media_type=mimetype,
                                 )
                             elif doc_type == "Amendments in Context":
                                 bill.add_version_link(
-                                    doc_type, url + fname, media_type=mimetype
+                                    doc_type,
+                                    url + fname,
+                                    date=self._version_date(bill, url + fname),
+                                    media_type=mimetype,
                                 )
                             else:
                                 bill.add_document_link(
@@ -617,7 +723,10 @@ class NMBillScraper(Scraper):
             # no suffix = just the bill
             if suffix == "":
                 bill.add_version_link(
-                    "introduced version", doc_path + fname, media_type=media_type
+                    "introduced version",
+                    doc_path + fname,
+                    date=self._version_date(bill, doc_path + fname),
+                    media_type=media_type,
                 )
 
             # floor amendments
@@ -633,6 +742,7 @@ class NMBillScraper(Scraper):
                 bill.add_version_link(
                     "{} substitute".format(committee_name),
                     doc_path + fname,
+                    date=self._version_date(bill, doc_path + fname),
                     media_type=media_type,
                 )
 
