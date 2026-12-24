@@ -5,6 +5,7 @@ from openstates.scrape import Scraper, Bill, VoteEvent
 from openstates.utils.transformers import fix_bill_id
 
 from .actions import categorize_actions
+from .read_json import get_json_with_retry
 import requests
 import scrapelib
 import dateutil
@@ -481,7 +482,7 @@ class MTBillScraper(Scraper):
     def scrape_legislators(self):
         self.legislators = []
         url = "https://api.legmt.gov/legislators/v1/legislators"
-        response = requests.get(url).json()
+        response = get_json_with_retry(url)
 
         missing_start = []
         # OPEN-670: the 2026-12-17 nightly died on KeyError 'chamber' one record after the startDate one. Only id and
@@ -559,7 +560,7 @@ class MTBillScraper(Scraper):
     def scrape_requesting_agencies(self):
         self.requesting_agencies = []
         url = "https://api.legmt.gov/legislators/v1/organizations"
-        response = requests.get(url).json()
+        response = get_json_with_retry(url)
 
         for agency in response:
             self.requesting_agencies.append(
@@ -592,7 +593,7 @@ class MTBillScraper(Scraper):
     def scrape_standing_committees(self):
         self.standing_committees = []
         url = f"https://api.legmt.gov/committees/v1/standingCommittees/findBySessionId?sessionId={self.new_api_session_identifier}"
-        response = requests.get(url).json()
+        response = get_json_with_retry(url)
 
         for committee in response:
             cmte_code = committee["committeeDetails"]["committeeCode"]

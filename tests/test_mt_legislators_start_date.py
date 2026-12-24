@@ -33,10 +33,13 @@ FULL = {
 
 def run(monkeypatch, records):
     class Response:
+        status_code = 200
+        content = b"[]"
+
         def json(_):
             return records
 
-    monkeypatch.setattr(mt_bills.requests, "get", lambda url: Response())
+    monkeypatch.setattr(mt_bills.requests, "get", lambda url, **kw: Response())
     scraper = OfflineScraper()
     scraper.warned = []
     scraper.warning = lambda message, *args: scraper.warned.append(message % args)

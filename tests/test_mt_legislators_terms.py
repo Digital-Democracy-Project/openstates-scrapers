@@ -63,10 +63,13 @@ def person(pid, terms):
 
 def run(monkeypatch, records, session_ord=None):
     class Response:
+        status_code = 200
+        content = b"[]"
+
         def json(_):
             return records
 
-    monkeypatch.setattr(mt_bills.requests, "get", lambda url: Response())
+    monkeypatch.setattr(mt_bills.requests, "get", lambda url, **kw: Response())
     scraper = OfflineScraper()
     scraper.session_ord = session_ord
     scraper.warned = []
