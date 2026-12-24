@@ -73,6 +73,21 @@ def _link_key(url):
     return unquote(urlparse(url).path).lower()
 
 
+def _sibling_dates(dates):
+    """OPEN-1821: {link path without its extension: ISO date} for the dated links of one page, so a format the page shows no
+    date for (the HTML beside a dated PDF) can take the date of another format of the same document. A document whose
+    formats print different dates is left out (never guessed)."""
+    siblings = {}
+    conflicting = set()
+    for key, iso in dates.items():
+        stem = os.path.splitext(key)[0]
+        if siblings.setdefault(stem, iso) != iso:
+            conflicting.add(stem)
+    for stem in conflicting:
+        del siblings[stem]
+    return siblings
+
+
 def parse_page_dates(html, page_url):
     """OPEN-1817: {link path: ISO date} for every link on a bill page that shows a date badge ("2/14/26") beside it.
 
@@ -128,7 +143,15 @@ class NMBillScraper(Scraper):
                     )
                 )
                 cache[page_url] = {}
-        return cache[page_url].get(_link_key(url), "")
+        dates = cache[page_url]
+        key = _link_key(url)
+        if key in dates:
+            return dates[key]
+        # OPEN-1821: no date of its own; the date printed beside another format of the same document (same path, other
+        # extension). The scrape library merges a version's links only when their dates match, so without this the PDF and
+        # the HTML of one version become two versions.
+        siblings = cache.setdefault(page_url + "#siblings", _sibling_dates(dates))
+        return siblings.get(os.path.splitext(key)[0], "")
 
     def _init_mdb(self, session):
         # NM retired anonymous FTP. www.nmlegis.gov now resolves to AWS

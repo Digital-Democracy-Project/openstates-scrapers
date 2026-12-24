@@ -298,3 +298,68 @@ def test_a_final_version_the_page_does_not_link_keeps_an_empty_date():
     s.check_other_documents("2026", "lower", {"H2": bill})
     versions = {v["note"]: v["date"] for v in bill.versions}
     assert versions == {"Amendments in Context": "", "Final Version": "2026-03-11"}
+
+
+# OPEN-1821: the page prints a substitute's date beside its PDF only (none of the six saved pages has an HTML link for a
+# substitute), while the directory listing gives both formats; the HTML link takes the date of its PDF so the scrape library
+# (which merges links only on equal note, date and classification) makes one version, not two.
+SB261_FILES = ["SB0261.pdf", "SB0261JUS.pdf", "SB0261JUS.html"]
+
+
+def add_page_link(page, name, badge):
+    """A real page with one more link (an HTML format) appended; `badge` is the printed text, or None for no badge."""
+    span = '<span class="badge">{}</span>'.format(badge) if badge else ""
+    link = '<a href="/Sessions/26%20Regular/bills/senate/{}">x{}</a>'.format(name, span)
+    assert "</body>" in page
+    return page.replace("</body>", link + "</body>")
+
+
+def test_the_html_format_takes_the_date_beside_its_pdf_and_merges_into_one_version():
+    _, bill = run("SB261", "S", 261, SB261_FILES)
+    assert dated(bill)["SB0261JUS.pdf"] == "2026-02-14"
+    assert dated(bill)["SB0261JUS.html"] == "2026-02-14"
+    subs = [v for v in bill.versions if v["note"] == "JU substitute"]
+    assert len(subs) == 1  # the real Bill class merged the two links
+    assert sorted(link["media_type"] for link in subs[0]["links"]) == [
+        "application/pdf",
+        "text/html",
+    ]
+    assert subs[0]["date"] == "2026-02-14"
+
+
+def test_the_sibling_is_found_whatever_the_case_or_which_format_is_dated():
+    page = add_page_link(fixture("SB261"), "sb0261jus.HTML", None)
+    _, bill = run(
+        "SB261", "S", 261, ["SB0261JUS.PDF", "SB0261JUS.html"], page_html=page
+    )
+    assert dated(bill) == {
+        "SB0261JUS.PDF": "2026-02-14",
+        "SB0261JUS.html": "2026-02-14",
+    }
+
+
+def test_an_html_link_shown_without_a_badge_still_takes_the_pdf_date():
+    # derived from the real SB 261 page: its HTML link is added with no badge (no saved page shows one)
+    page = add_page_link(fixture("SB261"), "SB0261JUS.html", None)
+    _, bill = run("SB261", "S", 261, SB261_FILES, page_html=page)
+    assert dated(bill)["SB0261JUS.html"] == "2026-02-14"
+    assert len([v for v in bill.versions if v["note"] == "JU substitute"]) == 1
+
+
+def test_formats_with_different_printed_dates_stay_apart():
+    page = add_page_link(fixture("SB261"), "SB0261JUS.html", "2/20/26")
+    _, bill = run("SB261", "S", 261, SB261_FILES, page_html=page)
+    assert dated(bill)["SB0261JUS.pdf"] == "2026-02-14"
+    assert dated(bill)["SB0261JUS.html"] == "2026-02-20"
+    assert len([v for v in bill.versions if v["note"] == "JU substitute"]) == 2
+
+
+def test_a_third_format_is_not_dated_when_the_others_disagree():
+    page = add_page_link(fixture("SB261"), "SB0261JUS.html", "2/20/26")
+    _, bill = run("SB261", "S", 261, SB261_FILES + ["SB0261JUS.docx"], page_html=page)
+    assert dated(bill)["SB0261JUS.docx"] == ""
+
+
+def test_a_link_with_no_dated_sibling_stays_undated_whatever_else_the_bill_has():
+    _, bill = run("SB261", "S", 261, SB261_FILES + ["SB0261XYS.html"])
+    assert dated(bill)["SB0261XYS.html"] == ""
