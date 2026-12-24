@@ -5,12 +5,13 @@ import random
 import csv
 import zipfile
 import subprocess
-from datetime import datetime
+from datetime import datetime, timedelta
 from urllib.parse import unquote, urljoin, urlparse
 
 import lxml.html
 import lxml.etree
 
+from openstates.exceptions import EmptyScrape
 from openstates.scrape import Scraper, Bill
 
 
@@ -203,13 +204,51 @@ class NMBillScraper(Scraper):
             self.warning("Failed to read mdb file. Have you installed " "'mdbtools' ?")
             raise
 
-    def scrape(self, chamber=None, session=None):
+    # OPEN-1820: the runners append start=<watermark> on every run after the first (the collector's value is already the
+    # previous run minus its margin of days). The LegInfo file this scraper downloads anyway gives every bill's actions, each
+    # dated by EntryDate (a day), so a run given start= emits only the bills whose newest action is on or after the day before
+    # start= (the day before, because start= is UTC and the days are not) and never requests the page of any other bill.
+    # No start= (the first run, a full walk) emits every bill, as before.
+    def scrape(self, chamber=None, session=None, start=None):
         chambers = [chamber] if chamber else ["upper", "lower"]
+        cutoff = self.start_cutoff(start)
+        counts = {"listed": 0, "kept": 0}
 
         for chamber in chambers:
-            yield from self.scrape_chamber(chamber, session)
+            yield from self.scrape_chamber(chamber, session, cutoff, counts)
+        # nothing changed since the watermark is a real answer, not a broken scrape
+        if cutoff and counts["listed"] and not counts["kept"]:
+            self.info("NM OPEN-1820: no bill has an action since %s", cutoff)
+            raise EmptyScrape
 
-    def scrape_chamber(self, chamber, session):
+    def start_cutoff(self, start):
+        """The first day whose bills an incremental run emits, or None (a full walk) without start= or when it is not a
+        date."""
+        if not start:
+            return None
+        try:
+            return datetime.strptime(
+                start[:19], "%Y-%m-%dT%H:%M:%S"
+            ).date() - timedelta(days=1)
+        except ValueError:
+            self.warning("NM OPEN-1820: invalid start=%r, doing a full walk", start)
+            return None
+
+    @staticmethod
+    def changed_since(bill, cutoff):
+        """False only for a bill whose newest action day is before `cutoff`. A bill with no actions, or whose action dates
+        cannot be read, is kept: a bill we cannot place in time must not be skipped."""
+        days = []
+        for action in bill.actions:
+            try:
+                days.append(
+                    datetime.strptime(str(action["date"])[:10], "%Y-%m-%d").date()
+                )
+            except (KeyError, TypeError, ValueError):
+                return True
+        return not days or max(days) >= cutoff
+
+    def scrape_chamber(self, chamber, session, cutoff=None, counts=None):
         chamber_letter = "S" if chamber == "upper" else "H"
         bill_type_map = {
             "B": "bill",
@@ -308,6 +347,23 @@ class NMBillScraper(Scraper):
 
         # bills and actions come from other tables
         self.scrape_actions(chamber_letter, bills)
+        if cutoff:
+            # before the documents and the page reads: a dropped bill costs no request and is never emitted (emitted without
+            # its page, its versions would carry no date and look changed)
+            listed = len(bills)
+            bills = {
+                key: bill
+                for key, bill in bills.items()
+                if self.changed_since(bill, cutoff)
+            }
+            if counts is not None:
+                counts["listed"] += listed
+                counts["kept"] += len(bills)
+            self.info(
+                "NM OPEN-1820: {} of {} {} bills have an action on or after {}".format(
+                    len(bills), listed, chamber, cutoff
+                )
+            )
         self.scrape_documents(session, "bills", chamber, bills)
         self.scrape_documents(session, "resolutions", chamber, bills)
         self.scrape_documents(session, "memorials", chamber, bills)
