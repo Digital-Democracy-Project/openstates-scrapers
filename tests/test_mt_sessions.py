@@ -56,6 +56,9 @@ def by_scraped_name():
 
 
 class _Resp:
+    status_code = 200
+    content = b"[]"
+
     def __init__(self, data):
         self.data = data
 

@@ -1,7 +1,7 @@
 from openstates.scrape import State
 from .bills import MTBillScraper
 from .events import MTEventScraper
-import requests
+from .read_json import get_json_with_retry
 
 
 class Montana(State):
@@ -133,13 +133,13 @@ class Montana(State):
         # archive of sessions
         url = "https://api.legmt.gov/archive/v1/sessions"
         sessions = []
-        page = requests.get(url).json()
+        page = get_json_with_retry(url)
         for row in page:
             sessions.append(str(row["sessionId"]))
 
         # incoming session can be found in another endpoint
         legislators_sessions_url = "https://api.legmt.gov/legislators/v1/sessions"
-        page = requests.get(legislators_sessions_url).json()
+        page = get_json_with_retry(legislators_sessions_url)
         for row in page:
             # skip if this session was already found above
             if row["ordinals"] in sessions:
