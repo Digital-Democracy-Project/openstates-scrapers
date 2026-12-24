@@ -129,6 +129,7 @@ class LABillScraper(Scraper, LXMLMixin):
     }
 
     _start_year = ""
+    unreadable_vote_pdfs = 0  # OPEN-1819: vote PDFs skipped in this run
 
     def pdf_to_lxml(self, filename, type="html"):
         text = convert_pdf(filename, type)
@@ -230,6 +231,7 @@ class LABillScraper(Scraper, LXMLMixin):
         #     "lower", session, "https://www.legis.la.gov/Legis/BillInfo.aspx?i=250628", "HB"
         # )
 
+        self.unreadable_vote_pdfs = 0
         # there are duplicates we need to skip
         seen_bill_urls = set()
         for chamber in chambers:
@@ -257,6 +259,7 @@ class LABillScraper(Scraper, LXMLMixin):
                     yield from self.scrape_bill_page(
                         chamber, session, bill_list_url, bill_abbreviation
                     )
+        self.info("LA: %d vote PDFs skipped as unreadable", self.unreadable_vote_pdfs)
 
     def get_one_xpath(self, page, xpath):
         ret = page.xpath(xpath)
@@ -361,9 +364,17 @@ class LABillScraper(Scraper, LXMLMixin):
         fd, temp_path = tempfile.mkstemp()
         self.urlretrieve(url, temp_path)
 
-        html = self.pdf_to_lxml(temp_path)
-        os.close(fd)
-        os.remove(temp_path)
+        try:
+            html = self.pdf_to_lxml(temp_path)
+        except lxml.etree.ParserError:
+            # OPEN-1819: an unreadable or truncated PDF converts to empty text and
+            # lxml raises "Document is empty"; skip this one vote, as for a date error
+            self.warning("BAD VOTE: unreadable PDF %s", url)
+            self.unreadable_vote_pdfs += 1
+            return
+        finally:
+            os.close(fd)
+            os.remove(temp_path)
 
         vote_type = None
         body = html.xpath("string(/html/body)")
