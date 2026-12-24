@@ -16,7 +16,21 @@ from .events import WIEventScraper
 # request count and run time are not measured either (the scraper makes one request for each
 # bill's history page, one for each of its Amendments / Fiscal Estimates / Record of Committee
 # Proceedings pages and one for each distinct vote).
-settings = {"SCRAPELIB_RPM": 30}
+#
+# OPEN-1818: one 503 from the site that outlasted scrapelib's retry ladder ended the 2026-12-24 run
+# after 28 minutes with nothing loaded. scrapelib retries every response with a status of 400 or
+# more (and every exception except an SSL error), waiting retry_wait_seconds * 2**(n-1) before
+# retry n, so a 503 IS retried; the platform default (3 retries, 10 s) gives up after 70 s. Five
+# retries from 30 s wait 30 + 60 + 120 + 240 + 480 = 930 s (15.5 minutes) before the error is
+# raised, which waits out a site blip of about 15 minutes. Cost: a run that meets a longer outage
+# now ends about 860 s (14.3 minutes) later than before. A 429 is retried by the same loop, so the
+# OPEN-1035 penalty window now gets 15.5 minutes to clear instead of 70 s (more time, not more
+# requests per minute: the 30-a-minute rate is unchanged and 5 retries replace 3 on one request).
+settings = {
+    "SCRAPELIB_RPM": 30,
+    "SCRAPELIB_RETRY_ATTEMPTS": 5,
+    "SCRAPELIB_RETRY_WAIT_SECONDS": 30,
+}
 
 
 class Wisconsin(State):
