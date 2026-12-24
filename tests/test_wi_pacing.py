@@ -27,7 +27,12 @@ def make(cls):
 
 
 def test_the_state_package_asks_for_30_requests_a_minute():
-    assert wi.settings == {"SCRAPELIB_RPM": 30}
+    # OPEN-1818: the retry settings sit beside the pace (tests: scrapers/wi/tests/test_retry_settings.py)
+    assert wi.settings == {
+        "SCRAPELIB_RPM": 30,
+        "SCRAPELIB_RETRY_ATTEMPTS": 5,
+        "SCRAPELIB_RETRY_WAIT_SECONDS": 30,
+    }
     assert wi.settings["SCRAPELIB_RPM"] < core_settings.SCRAPELIB_RPM
 
 

@@ -41,14 +41,23 @@ def test_without_the_states_settings_the_scrapers_keep_the_platform_pace():
 
 def test_other_states_are_unchanged():
     assert sc.settings == {"SCRAPELIB_RPM": 30}
-    assert wi.settings == {"SCRAPELIB_RPM": 30}
+    # OPEN-1818: Wisconsin also carries its longer retry; its pacing is still 30 a minute
+    assert wi.settings == {
+        "SCRAPELIB_RPM": 30,
+        "SCRAPELIB_RETRY_ATTEMPTS": 5,
+        "SCRAPELIB_RETRY_WAIT_SECONDS": 30,
+    }
 
 
 def test_requests_are_two_seconds_apart(monkeypatch):
     """scrapelib's own throttle (what every self.get() goes through) with a fake clock; no network."""
     clock = [1000.0]
     monkeypatch.setattr(scrapelib.time, "time", lambda: clock[0])
-    monkeypatch.setattr(scrapelib.time, "sleep", lambda seconds: clock.__setitem__(0, clock[0] + seconds))
+    monkeypatch.setattr(
+        scrapelib.time,
+        "sleep",
+        lambda seconds: clock.__setitem__(0, clock[0] + seconds),
+    )
     with override_settings(core_settings, nh.settings):
         scraper = make(NHBillScraper)
     sent = []
