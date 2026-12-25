@@ -14,6 +14,7 @@ from openstates.scrape import Bill, VoteEvent, Scraper
 from classify_motion import classify_motion
 from openstates.utils import format_datetime
 from openstates.utils.ddp_manifest import manifest_value
+from openstates.utils.scrape_incomplete import note_skipped_item
 from openstates.utils.resilience_profiles import RESILIENCE_PROFILES
 from openstates.utils.cookie_provider import (
     WafBlockDetected,
@@ -990,6 +991,8 @@ def _flhouse_waf_retry_verdict(
         f"flhouse.gov WAF rejection persists at {response.url} for {label} "
         f"after {attempts} attempts; giving up"
     )
+    # OPEN-1823: the skipped hop is on record, so an import of this run keeps stored votes
+    note_skipped_item(f"flhouse.gov {label}")
     return True
 
 

@@ -156,6 +156,25 @@ def test_parse_roll_call_registers_waf_block_on_waf_block_detected(monkeypatch):
     assert scraper._consecutive_waf_blocks == 1
 
 
+def test_parse_roll_call_notes_the_skipped_roll_call_for_the_importer(monkeypatch):
+    """OPEN-1823: a blocked roll call below the abort threshold is on record (the scrape then
+    writes a marker and the import keeps stored votes); a roll call that was read is not."""
+    from openstates.utils import scrape_incomplete
+
+    scrape_incomplete.reset_skipped_items()
+    scraper = _make_scraper()
+    _always_blocked(monkeypatch)
+    scraper.parse_roll_call(ROLL_CALL_URL, "1", "2025-2026")
+    assert len(scrape_incomplete.take_skipped_items()) == 1
+
+    monkeypatch.setattr(
+        "mi.bills.mi_waf_get",
+        lambda request_func: FakeVoteResponse(VALID_ROLL_CALL_HTML),
+    )
+    scraper.parse_roll_call(ROLL_CALL_URL, "1", "2025-2026")
+    assert scrape_incomplete.take_skipped_items() == []
+
+
 def test_parse_roll_call_registers_waf_block_on_http_error(monkeypatch):
     scraper = _make_scraper()
 

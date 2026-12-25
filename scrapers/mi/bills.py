@@ -1110,6 +1110,8 @@ class MIBillScraper(MIResilientScraperMixin, MIWafCircuitBreakerMixin, Scraper):
                 scrape_label="MI bill scrape",
                 fetch_description="fetching roll call vote documents",
             )
+            # OPEN-1823: the skipped roll call is on record, so an import of this run keeps stored votes
+            self.note_skipped_item(f"roll call #{rc_num} document ({url})")
             return
         self._register_waf_success()
         # journals are UTF-8 but don't say so in the response headers, so parse
