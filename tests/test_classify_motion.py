@@ -320,19 +320,13 @@ def test_wa_the_other_passage_wordings_still_count(text):
     ("Defeated by Senate (18-Y 21-N 0-A)", ["passage"]),
     ("Agreed to by House (96-Y 0-N 0-A)", ["passage"]),
     ("Agreed to by Senate (39-Y 0-N 0-A)", ["passage"]),
-    ("Senate substitute agreed to by House (98-Y 0-N 0-A)", ["passage"]),
-    ("Senate substitute rejected by House (3-Y 95-N 0-A)", ["passage"]),
-    ("Senate amendments agreed to by House (71-Y 28-N 0-A)", ["passage"]),
-    ("Senate substitute with amendment rejected by House (40-Y 55-N 0-A)", ["passage"]),
     ("Conference report agreed to by Senate (21-Y 18-N 0-A)", ["passage"]),
     ("Conference report agreed to by House (60-Y 38-N 0-A)", ["passage"]),
     # OPEN-919: the vote that adopts the conference report is still passage; acceding is not (below)
     ("Adopt Conference Committee Report  R", ["passage"]),
-    ("House concurred in Governor's recommendation (60-Y 38-N 0-A)", ["passage"]),
-    ("Senate concurred in Governor's recommendation nos 1 - 3 (21-Y 18-N 0-A)", ["passage"]),
-    ("Governor's amendment nos. 1 - 3 agreed to (96-Y 0-N 0-A)", ["passage"]),
-    ("Governor's recommendation adopted (96-Y 0-N 0-A)", ["passage"]),
-    ("Governor's recommendation nos. 1 - 3 passed by House (60-Y 38-N 0-A)", ["passage"]),
+    # OPEN-1832: a conference report rejected still counts (Ramon 12-11: adoption AND rejection)
+    ("Conference report rejected by House (42-Y 52-N 0-A)", ["passage"]),
+    ("Conference report rejected by Senate (17-Y 22-N 0-A)", ["passage"]),
     # OPEN-934: the final vote on a resolution, a lost floor vote, and a floor-substitute number in front
     ("Read third time and agreed to by Senate (40-Y 0-N 0-A)", ["passage"]),
     ("Read third time and agreed to by House (99-Y 0-N 0-A)", ["passage"]),
@@ -390,12 +384,47 @@ def test_va_passage(text, expected):
     "Senate acceded to request (40-Y 0-N 0-A)",
     "Senate acceded to request  Block Vote (40-Y 0-N 0-A)",
     "House acceded to request (98-Y 0-N 0-A)",
+    # OPEN-1832 (Ramon, 2026-12-27, "Apply the 12-11 rules to Virginia before Jan 1"): a vote on the other house's
+    # amendment or substitute is a vote on the changes, not on the bill, whether agreed or rejected ...
+    "Senate substitute agreed to by House (98-Y 0-N 0-A)",
+    "Senate substitute rejected by House (3-Y 95-N 0-A)",
+    "Senate amendments agreed to by House (71-Y 28-N 0-A)",
+    "Senate substitute with amendment rejected by House (40-Y 55-N 0-A)",
+    "House amendment rejected by Senate (0-Y 40-N 0-A)",
+    "House substitute agreed to by Senate (21-Y 19-N 0-A)",
+    # ... and so is a vote on the Governor's recommendations
+    "House concurred in Governor's recommendation (60-Y 38-N 0-A)",
+    "Senate concurred in Governor's recommendation nos 1 - 3 (21-Y 18-N 0-A)",
+    "Governor's amendment nos. 1 - 3 agreed to (96-Y 0-N 0-A)",
+    "Governor's recommendation adopted (96-Y 0-N 0-A)",
+    "Governor's recommendation nos. 1 - 3 passed by House (60-Y 38-N 0-A)",
+    "Governor's recommendation rejected by Senate (10-Y 29-N 0-A)",
+    # ... and so are the LIS "concur" / "adopt governor" action forms of the vote
+    "Concur House Amendment  R",
+    "Concur Senate Amendment  R",
+    "Adopt Governor's Recommendation  R",
 ])
 def test_va_not_passage(text):
     assert classify_motion("va", text) == []
     # the bill_action override must not turn these into committee passage either (the scraper
     # now hands classify_motion the same text as bill_action)
     assert classify_motion("va", text, bill_action=text) == []
+
+
+# OPEN-1832: the chamber's own passage vote of a bill amended or substituted by that chamber stays passage (it is
+# the chamber's whole-bill vote), and so do the conference-report votes; only the votes on the OTHER house's
+# changes and on the Governor's recommendations left the passage list.
+@pytest.mark.parametrize("text", [
+    "Passed Senate with substitute (22-Y 18-N 0-A)",
+    "Passed House with amendments (60-Y 38-N 0-A)",
+    "Read third time and passed House (96-Y 0-N 0-A)",
+    "Read third time and defeated by House (3-Y 95-N 0-A)",
+    "Adopt Conference Committee Report  R",
+    "Conference report agreed to by House (60-Y 38-N 0-A)",
+    "Conference report rejected by Senate (17-Y 22-N 0-A)",
+])
+def test_va_own_passage_and_conference_reports_still_count(text):
+    assert classify_motion("va", text) == ["passage"]
 
 
 def test_va_first_matching_section_wins():

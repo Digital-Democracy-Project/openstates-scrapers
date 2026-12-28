@@ -28,16 +28,26 @@ def test_the_three_failed_side_votes_are_not_passage(text):
 @pytest.mark.parametrize(
     "text",
     [
-        "Senate substitute rejected by House (2-Y 94-N 0-A)",  # HB 19 03-04: stays as stored (passage)
-        "House Amendment rejected by Senate (0-Y 40-N 0-A)",  # SB 764 03-10: stays as stored (passage)
         "Conference report agreed to by Senate (27-Y 11-N 0-A)",
         "Passed House with amendment (65-Y 34-N 0-A)",
         "Read third time and passed Senate (37-Y 2-N 0-A)",
-        "Senate concurred in Governor's recommendation (30-Y 10-N 0-A)",
     ],
 )
 def test_neighbouring_passage_wordings_are_unchanged(text):
     assert classify_motion("va", text) == ["passage"]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Senate substitute rejected by House (2-Y 94-N 0-A)",  # HB 19 03-04
+        "House Amendment rejected by Senate (0-Y 40-N 0-A)",  # SB 764 03-10
+        "Senate concurred in Governor's recommendation (30-Y 10-N 0-A)",
+    ],
+)
+def test_votes_on_the_other_houses_changes_and_the_governors_recommendations_are_no_longer_passage(text):
+    """OPEN-1832 (Ramon, 2026-12-27): these three wordings were passage until the 12-11 rules were applied to Virginia."""
+    assert classify_motion("va", text) == []
 
 
 def test_the_rule_is_written_down_in_the_va_block():
