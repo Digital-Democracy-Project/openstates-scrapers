@@ -565,9 +565,12 @@ jurisdictions:
       - "^h vote:"                               # House floor passage (VoteActionDescription fallback)
       - "^s vote:"                               # Senate floor passage
       - "^adopt conference committee report"     # conference committee resolution
-      - "^adopt governor"                        # adopting governor's recommendation
-      - "^concur house"                          # concurrence in House amendments
-      - "^concur senate"                         # concurrence in Senate amendments
+      # OPEN-1832 (Ramon, 2026-12-27, "Apply the 12-11 rules to Virginia before Jan 1"): a vote on the OTHER house's
+      # amendment or substitute ("concur", "agree/reject"), and a vote on the Governor's recommendations, is a vote on
+      # the changes, not on the bill. They left this list: "^adopt governor", "^concur house", "^concur senate",
+      # the "(house|senate) (substitute|amendments?) ... agreed to/rejected by" rule and the two Governor rules at
+      # the end. What stays passage: the chamber's own vote (above) and the conference-report votes, adopted OR
+      # rejected ("^adopt conference committee report", "^conference report (agreed to|rejected) by").
       # OPEN-919: "^accede conference committee" left this list (see not_passage above).
       - '^agree to\b'                            # "Agree to R" = chamber adopts a resolution (incl. a joint resolution, SJ 140 in 2026)
       # OPEN-416: LIS now sends the bill's own action text as the vote's motion (it used to send
@@ -584,11 +587,7 @@ jurisdictions:
       - '^defeated by (house|senate)\b'
       - '^failed to pass (house|senate)\b'                 # a lost floor vote on the bill, the same class as "defeated" above ("Failed to pass House (40-Y 59-N 0-A)")
       - '^(vote: )?agreed to by (house|senate)\b'          # resolutions adopted
-      - '^(house|senate) (substitute|amendments?)\b.*\b(agreed to|rejected) by (house|senate)\b'   # concurrence
       - '^conference report (agreed to|rejected) by (house|senate)\b'
-      - '^(house|senate) concurred in governor'            # governor's recommendations
-      # needs a disposition: LIS also logs "Governor's recommendation received by House" (not a vote)
-      - '^governor''s (amendment|recommendation)s?\b.*\b(agreed to|adopted|rejected|passed by|defeated)'
     default: null
 
   # OPEN-687 (Oklahoma, gate E). The motion text is the link text of a floor roll call on a bill's
