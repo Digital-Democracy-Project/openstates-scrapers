@@ -59,6 +59,25 @@ class OHBillScraper(Scraper):
     passing_results = {"Passed", "Adopted", "Favorable Passage", "Re-referred"}
     failing_results = {"Failed"}
 
+    def add_version_links(self, bill, api_bill_version):
+        """Add a version's PDF and HTML links. OPEN-1836: a version can come without one of them (HB 553 had no
+        "download_html" on 2026-12-28 and the KeyError ended the whole run); then that one link is skipped with a
+        warning and the version, the bill and the rest of the run are kept."""
+        version_name = api_bill_version["version"]
+        for key, media_type in (
+            ("download", "application/pdf"),
+            ("download_html", "text/html"),
+        ):
+            path = api_bill_version.get(key)
+            if not path:
+                self.logger.warning(
+                    f"Ohio {bill.identifier} version {version_name!r} has no {key}: that link is skipped"
+                )
+                continue
+            bill.add_version_link(
+                version_name, self.short_base_url + path, media_type=media_type
+            )
+
     def scrape(self, session=None, chambers=None):
         # Bills endpoint can sometimes take a very long time to load
         self.timeout = 300
@@ -135,13 +154,7 @@ class OHBillScraper(Scraper):
                     bill.add_abstract(api_bill_version["long_title"], "long title")
 
                 # this stuff is version-specific
-                version_name = api_bill_version["version"]
-                pdf_link = self.short_base_url + api_bill_version["download"]
-                bill.add_version_link(
-                    version_name, pdf_link, media_type="application/pdf"
-                )
-                html_link = self.short_base_url + api_bill_version["download_html"]
-                bill.add_version_link(version_name, html_link, media_type="text/html")
+                self.add_version_links(bill, api_bill_version)
 
                 # we'll use the latest bill_version for source
                 bill.add_source(bill_versions_url)
