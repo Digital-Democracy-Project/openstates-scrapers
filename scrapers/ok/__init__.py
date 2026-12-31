@@ -324,6 +324,7 @@ class Oklahoma(State):
         "1999 Special Session",
         "1999 Regular Session",
         "1998 Regular Session",
+        "1998 Regular Session (WEB)",  # OPEN-1844: the form's menu began listing this duplicate of 1998 between 2026-12-29 14:00 and 12-30 02:06 UTC; same kind of entry as "1995 Regular Session (web)" above
         "1997 Regular Session",
         "1996 Regular Session",
         "1995 Regular Session (web)",
