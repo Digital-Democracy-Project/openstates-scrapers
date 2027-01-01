@@ -56,11 +56,9 @@ def _restore_real_clock(monkeypatch):
 # (state, session, gate date, True from the gate date on? else True only before it): the old gates, by hand
 GATED_ROWS = [
     ("de", "153", "2027-01-12", False),
-    ("de", "154", "2027-01-12", True),
     ("tx", "892", "2027-01-12", False),
     ("ar", "2026S1", "2027-01-11", False),
     ("sd", "2026", "2027-01-12", False),
-    ("sd", "2027", "2027-01-12", True),
 ]
 
 

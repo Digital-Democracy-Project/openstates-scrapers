@@ -219,8 +219,9 @@ def test_before_the_70th_a_nightly_run_scrapes_69_and_both_2026_specials_each_ke
     """With no session given, os-update scrapes every active session in turn (openstates-core
     cli/update.py, check_session_list then do_scrape). All three read the 69-2025 list; each
     keeps only its own bills and roll calls, and together they keep every bill exactly once."""
-    active = active_on(date(2026, 12, 8))
-    assert sorted(active) == ["69", "69S1", "69S2"]
+    # OPEN-659: the 70th is collected from 2027-01-01 (prefiled bills) alongside them; this test reads the 69-2025 list
+    assert sorted(active_on(date(2026, 12, 8))) == ["69", "69S1", "69S2", "70"]
+    active = [i for i in active_on(date(2026, 12, 8)) if i != "70"]
     kept = {}
     for identifier in active:
         assert nd_bills.site_session(session(identifier))[0] == "69-2025"
@@ -242,8 +243,8 @@ def test_before_the_70th_a_nightly_run_scrapes_69_and_both_2026_specials_each_ke
 @pytest.mark.parametrize(
     "today,active",
     [
-        (date(2026, 12, 8), ["69", "69S1", "69S2"]),
-        (date(2027, 1, 4), ["69", "69S1", "69S2"]),
+        (date(2026, 12, 8), ["69", "69S1", "69S2", "70"]),
+        (date(2027, 1, 4), ["69", "69S1", "69S2", "70"]),
         (date(2027, 1, 5), ["70"]),
         (date(2027, 4, 30), ["70"]),
     ],

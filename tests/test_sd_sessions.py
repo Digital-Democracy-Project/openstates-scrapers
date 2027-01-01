@@ -48,9 +48,9 @@ def test_the_saved_list_names_session_2027(saved_list):
 
 def test_session_check_accepts_the_list_with_2027(saved_list):
     active = check_session_list(sd.SouthDakota())
-    # 2026 stays the active session until 2027 starts, then 2027 takes over
+    # OPEN-659: 2027 is collected from now (prefiled bills); 2026 stays active until 2027 starts, then 2027 alone
     started = date.today() >= date.fromisoformat(sd.SESSION_2027_START)
-    assert active == ({"2027"} if started else {"2026"})
+    assert active == ({"2027"} if started else {"2026", "2027"})
 
 
 def test_session_check_rejects_the_list_when_2027_is_unknown(saved_list, monkeypatch):
@@ -80,8 +80,9 @@ def test_2027_is_a_regular_session_starting_on_the_legislatures_date():
     old = by_id["2026"]
     assert (old["start_date"], old["end_date"]) == ("2026-01-13", "2026-03-30")
     assert len(by_id) == len(sd.SouthDakota.legislative_sessions)
-    # exactly one of the two is active at a time
-    assert old["active"] != new["active"]
+    # OPEN-659: 2027 is always active; 2026 is active only until 2027 starts
+    assert new["active"] is True
+    assert old["active"] is (not sd.SESSION_2027_STARTED)
 
 
 def test_the_bill_scraper_knows_the_2027_session_id():
@@ -94,8 +95,8 @@ def test_the_bill_scraper_knows_the_2027_session_id():
 @pytest.mark.parametrize(
     "today,active",
     [
-        (date(2026, 11, 29), {"2026"}),
-        (date(2027, 1, 11), {"2026"}),
+        (date(2026, 11, 29), {"2026", "2027"}),
+        (date(2027, 1, 11), {"2026", "2027"}),
         (date(2027, 1, 12), {"2027"}),
     ],
 )

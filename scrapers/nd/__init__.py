@@ -188,7 +188,9 @@ class NorthDakota(State):
             # placeholder: the 80th legislative day (see the note above)
             "end_date": "2027-04-30",
             "classification": "primary",
-            "active": SESSION_70_STARTED,
+            # OPEN-659 (Ramon 2027-01-01, at prod): collected NOW, before its start date, so the prefiled bills
+            # load; the 69th and its special sessions stay active until SESSION_70_START (`not SESSION_70_STARTED`).
+            "active": True,
         },
     ]
     ignored_scraped_sessions = [
