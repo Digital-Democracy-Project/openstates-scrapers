@@ -255,7 +255,9 @@ class SouthDakota(State):
             # start from the legislature's Sessions list; end from its calendar (see above)
             "start_date": SESSION_2027_START,
             "end_date": "2027-03-31",
-            "active": SESSION_2027_STARTED,
+            # OPEN-659 (Ramon 2027-01-01, at prod): collected NOW so the prefiled bills load; 2026 stays active
+            # until SESSION_2027_START (`not SESSION_2027_STARTED`).
+            "active": True,
         },
     ]
     ignored_scraped_sessions = []

@@ -155,7 +155,9 @@ class Delaware(State):
             # start confirmed, end is the constitutional limit (see GA154_START above)
             "start_date": GA154_START,
             "end_date": "2028-06-30",
-            "active": GA154_STARTED,
+            # OPEN-659 (Ramon 2027-01-01, at prod): collected NOW so the prefiled bills load; GA 153 stays active
+            # until GA154_START (`not GA154_STARTED`).
+            "active": True,
         },
     ]
     ignored_scraped_sessions = [

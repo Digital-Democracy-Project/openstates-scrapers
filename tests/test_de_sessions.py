@@ -58,9 +58,9 @@ def test_the_served_menu_names_ga_154(served_menu):
 
 def test_session_check_accepts_the_menu_with_ga_154(served_menu):
     active = check_session_list(de.Delaware())
-    # GA 153 stays the active session until GA 154 starts, then 154 takes over
+    # OPEN-659: GA 154 is collected from now (prefiled bills); GA 153 stays active until GA 154 starts, then 154 alone
     started = date.today() >= date.fromisoformat(de.GA154_START)
-    assert active == ({"154"} if started else {"153"})
+    assert active == ({"154"} if started else {"153", "154"})
 
 
 def test_session_check_rejects_the_menu_when_ga_154_is_unknown(
@@ -99,17 +99,17 @@ def test_ga_154_is_a_regular_entry_shaped_like_its_neighbours():
     assert len({s["identifier"] for s in de.Delaware.legislative_sessions}) == len(
         de.Delaware.legislative_sessions
     )
-    # exactly one session is active at a time
+    # OPEN-659: 154 is always active; 153 is active only until 154 starts
     assert [
         s["identifier"] for s in de.Delaware.legislative_sessions if s.get("active")
-    ] in (["153"], ["154"])
+    ] in (["153", "154"], ["154"])
 
 
 @pytest.mark.parametrize(
     "today,active",
     [
-        (date(2026, 11, 30), {"153"}),
-        (date(2027, 1, 11), {"153"}),
+        (date(2026, 11, 30), {"153", "154"}),
+        (date(2027, 1, 11), {"153", "154"}),
         (date(2027, 1, 12), {"154"}),
     ],
 )
