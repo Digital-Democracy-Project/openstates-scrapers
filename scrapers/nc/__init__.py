@@ -1,7 +1,19 @@
 import lxml
 from openstates.scrape import State
+from utils import scrapable_from
 from .bills import NCBillScraper
 from .events import NCEventScraper
+
+# OPEN-659: the legislature's own session list (webservices.ncleg.net/sessionselectlist/false) began listing
+# "2027-2028 Session" on 2027-01-01, and a listed name missing from legislative_sessions makes every run fail
+# in core's check_session_list (as Indiana OPEN-1141 and New York OPEN-1386 did). As New York, Connecticut and
+# Arizona do, 2027 becomes the active session on its start date and 2025 switches off then; before it 2025 (and
+# its extra session) stay the active ones, because no 2027 bill is pre-filed yet (ncleg.gov/BillLookUp/2027/H1
+# and /S1 are the not-found page, read 2027-01-01). Read once per run.
+# Start: the legislature's own calendar, ncleg.gov/LegislativeCalendar, "Wednesday, January 13, 2027 12:00 PM
+# House: Session Convenes ... Senate: Session Convenes" (read 2027-01-01).
+SESSION_2027_START = "2027-01-13"
+SESSION_2027_STARTED = scrapable_from(SESSION_2027_START)
 
 
 class NorthCarolina(State):
@@ -376,7 +388,7 @@ class NorthCarolina(State):
             # It was 2026-07-01, so a member sworn in later (Sen. Jerry Tillett, 2026-09-03) fell
             # outside the session and his votes were not matched.
             "end_date": "2026-12-18",
-            "active": True,
+            "active": not SESSION_2027_STARTED,
         },
         {
             "_scraped_name": "2026 First Extra Session",
@@ -389,6 +401,21 @@ class NorthCarolina(State):
             # Session Sine Die") was ratified that day (ncleg.gov/BillLookUp/2025E1/H2). The list had said 2026-10-08 before.
             "end_date": "2026-10-07",
             "active": True,
+        },
+        {
+            "_scraped_name": "2027-2028 Session",
+            "classification": "primary",
+            "identifier": "2027",
+            "name": "2027-2028 Session",
+            "start_date": SESSION_2027_START,
+            # PLACEHOLDER (OPEN-659, for Ramon to accept or replace): the legislature publishes no end date
+            # for this session (its calendar gives only the start), and it ends by an adjournment resolution
+            # passed during the session (2025's was Resolution 2026-6, OPEN-765). 2028-12-31 is the end of the
+            # two-year term, a LATE bound on purpose: OPEN-765 showed an early placeholder (2026-07-01) makes
+            # members sworn in later fall outside the session and their votes go unmatched. Replace it with
+            # the adjournment resolution's date when the legislature passes it.
+            "end_date": "2028-12-31",
+            "active": SESSION_2027_STARTED,
         },
     ]
     ignored_scraped_sessions = []
